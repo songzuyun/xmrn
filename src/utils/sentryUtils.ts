@@ -24,16 +24,6 @@ export default class SentryUtils {
 
   static init = () => {
     return
-    // if (SentryUtils.HAS_INIT) {
-    //   return
-    // }
-    // SentryUtils.HAS_INIT = true
-    // const Sentry = require('@xmly/sentry-react-native')
-    // Sentry.init({
-    //   dsn: 'https://0d7c4d521cbc455792204aebdfeffb96@websentry.ximalaya.com/3802',
-    //   release: SENTRY_RELEASE,
-    //   sampleRate: 0.1,
-    // })
   }
 
   static unmount = () => {
@@ -53,17 +43,5 @@ export default class SentryUtils {
       subType: 'error',
       log: safetyToString(e),
     })
-    // SentryUtils.init()
-    // const Sentry = require('@xmly/sentry-react-native')
-    // const deviceInfo = await RNDeviceInfo.getDeviceInfo()
-    // const env: Env = await NativeModules.Env.getEnv()
-    // Sentry.withScope(async (scope: any) => {
-    //   if (tags) {
-    //     const { source, user, ...rest } = tags
-    //     user && scope.setUser(user)
-    //     scope.setTags({ source, ...rest, env: env.envType, ...deviceInfo })
-    //   }
-    //   Sentry.captureException(e)
-    // })
   }
 }

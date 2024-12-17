@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
 
-interface Props {
+interface Props extends React.PropsWithChildren<{}> {
   ErrorViewComponent: (() => React.ReactNode) | null
   catchCallback: ({ error, info }: { error: any; info: any }) => void
 }
