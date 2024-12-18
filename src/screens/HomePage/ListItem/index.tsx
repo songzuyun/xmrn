@@ -1,18 +1,18 @@
 import React from 'react'
 import { ListItemType } from '../../../types/listItem'
 import BannerList from './BannerList'
-import ModuleHeader from './ModuleHeader'
 import AlbumList from './AlbumList'
 import RankList from './RankList'
 import SubRankList from './SubRankList'
 import IPList from './IPList'
 import CategoryList from './CategoryList'
 import MyPageHeader from './MyPageHeader'
+import { TabContentListItem } from '../../../types/tabContent'
 
 type Props = {
-  type: ListItemType
+  moduleType: number
   index: number
-  itemData: any
+  itemData: TabContentListItem<any>
 }
 
 type ItemStrategiesProps<T> = {
@@ -20,13 +20,21 @@ type ItemStrategiesProps<T> = {
   itemData: T
 }
 
+const getListItemType = (type: number) => {
+  switch (type) {
+    case 23:
+      return ListItemType.RankList
+    default:
+      return ListItemType.UnknownType
+  }
+}
+
 const ListItemStrategies: {
-  [key in ListItemType]: (props: ItemStrategiesProps<any>) => JSX.Element
+  [key in ListItemType]: (
+    props: ItemStrategiesProps<TabContentListItem<any>>,
+  ) => JSX.Element
 } = {
   [ListItemType.BannerList]: (props) => <BannerList data={props.itemData} />,
-  [ListItemType.ModuleHeader]: (props) => (
-    <ModuleHeader data={props.itemData} />
-  ),
   [ListItemType.AlbumList]: (props) => <AlbumList data={props.itemData} />,
   [ListItemType.RankList]: (props) => <RankList data={props.itemData} />,
   [ListItemType.SubRankList]: (props) => <SubRankList data={props.itemData} />,
@@ -37,11 +45,18 @@ const ListItemStrategies: {
   [ListItemType.MyPageHeader]: (props) => (
     <MyPageHeader data={props.itemData} />
   ),
+  [ListItemType.UnknownType]: () => <></>,
 }
 
 const ListItem = (props: Props) => {
-  const ListItemStrategy = ListItemStrategies[props.type]
-  return ListItemStrategy({ type: props.type, itemData: props.itemData })
+  const ListItemStrategy = ListItemStrategies[getListItemType(props.moduleType)]
+  if (ListItemStrategy) {
+    return ListItemStrategy({
+      type: getListItemType(props.moduleType),
+      itemData: props.itemData,
+    })
+  }
+  return null
 }
 
 export default ListItem

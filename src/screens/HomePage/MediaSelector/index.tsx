@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native'
 import React from 'react'
-import { MediaSelectorWidth } from '../../../constants'
-import { xmUIEle } from '../../../utils/bigScreen'
+import { MediaSelectorMarginL, MediaSelectorWidth } from '../../../constants'
+import { xmUIEle, xmUIHSpace } from '../../../utils/bigScreen'
 
 type Props = {}
 
@@ -11,6 +11,7 @@ const MediaSelector = ({}: Props) => {
       style={{
         width: xmUIEle(MediaSelectorWidth),
         height: xmUIEle(52),
+        marginLeft: xmUIHSpace(MediaSelectorMarginL),
         alignItems: 'center',
         justifyContent: 'center',
       }}>

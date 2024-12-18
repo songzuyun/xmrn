@@ -7,3 +7,9 @@ export enum IncreasedType {
 export interface Env {
   envType: 'online' | 'uat' | 'test' | 'dev'
 }
+
+export enum EnvName {
+  test = 'test',
+  uat = 'uat',
+  prod = 'prod',
+}

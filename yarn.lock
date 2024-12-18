@@ -1596,6 +1596,15 @@
     xpipe "^1.0.5"
     yargs "^14.2.0"
 
+"@xmly/react-native-app-page@^0.9.2":
+  version "0.9.2"
+  resolved "http://xnpm.ximalaya.com/@xmly/react-native-app-page/download/@xmly/react-native-app-page-0.9.2.tgz#eb2aa5101b9f5f73c7358a4a68cf86043d45bff9"
+  integrity sha1-6yqlEBufX3PHNYpKaM+GBD1Fv/k=
+  dependencies:
+    "@xmly/rn-utils" "0.0.13"
+    lodash.isequal "^4.5.0"
+    react-native-safe-area-context "3.1.7"
+
 "@xmly/react-native-launch-performance@^0.1.13":
   version "0.1.13"
   resolved "http://xnpm.ximalaya.com/@xmly/react-native-launch-performance/download/@xmly/react-native-launch-performance-0.1.13.tgz#4b8fc4a5b4a4ebeb30e9f40fc980a28b554b5c7f"
@@ -1683,6 +1692,17 @@
     react-native-permissions "2.1.5"
     react-native-view-shot "3.1.2"
 
+"@xmly/rn-sdk@^0.0.29":
+  version "0.0.29"
+  resolved "http://xnpm.ximalaya.com/@xmly/rn-sdk/download/@xmly/rn-sdk-0.0.29.tgz#e6fe3b0d78b9886baefa76ea5ca865b45135d3ec"
+  integrity sha1-5v47DXi5iGuu+nbqXKhltFE10+w=
+  dependencies:
+    "@react-native-community/cameraroll" "4.0.0"
+    "@react-native-community/netinfo" "5.9.6"
+    "@react-native-community/push-notification-ios" "1.5.0"
+    react-native-permissions "2.1.5"
+    react-native-view-shot "3.1.2"
+
 "@xmly/rn-sdk@^0.0.35-alpha.11":
   version "0.0.35-alpha.11"
   resolved "http://xnpm.ximalaya.com/@xmly/rn-sdk/download/@xmly/rn-sdk-0.0.35-alpha.11.tgz#d407cd7c74d8168e7d8e10f8ad455168d319b842"
@@ -1693,6 +1713,14 @@
     "@xmly/rn-netinfo" "^0.1.4"
     react-native-permissions "4.0.0"
     react-native-view-shot "3.8.0"
+
+"@xmly/rn-utils@0.0.13":
+  version "0.0.13"
+  resolved "http://xnpm.ximalaya.com/@xmly/rn-utils/download/@xmly/rn-utils-0.0.13.tgz#87010afc4f03e044376cc7a7d317a5fa1bb67510"
+  integrity sha1-hwEK/E8D4EQ3bMen0xel+hu2dRA=
+  dependencies:
+    "@xmly/rn-sdk" "^0.0.29"
+    react-native-haptic "^1.0.1"
 
 "@xmly/rn-utils@^0.0.30-alpha.0", "@xmly/rn-utils@^0.0.30-alpha.12":
   version "0.0.30-alpha.12"

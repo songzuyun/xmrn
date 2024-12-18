@@ -4,6 +4,7 @@ import { xmUIEle } from '../utils/bigScreen'
 export const ScreenWidth = Dimensions.get('screen').width
 
 export const MediaSelectorWidth = 184
+export const MediaSelectorMarginL = 52
 export const TabBatPaddingL = 126
 export const TabBatPaddingR = 30
 export const SearchEntryWidth = 33
@@ -12,7 +13,8 @@ export const SearchEntryMarginR = 61
 export const TabBarWidth =
   ScreenWidth -
   xmUIEle(
-    MediaSelectorWidth +
+    MediaSelectorMarginL +
+      MediaSelectorWidth +
       SearchEntryWidth +
       SearchEntryMarginL +
       SearchEntryMarginR,

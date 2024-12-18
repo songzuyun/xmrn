@@ -2,14 +2,9 @@
  * 统一请求接口
  */
 import { NativeModules } from 'react-native'
-import getEnv from '../utils/getEnv'
-import SentryUtils from '../utils/sentryUtils'
+import getDomainEnvSync from '../utils/getEnvSync'
 
-export const API_DEFAULT = {
-  prod: 'http://mobile.ximalaya.com/',
-  test: 'http://ops.test.ximalaya.com/',
-  uat: 'http://mobile.uat.ximalaya.com/',
-}
+import SentryUtils from '../utils/sentryUtils'
 
 const Http = NativeModules.Http
 export type ResDataType<T> = {
@@ -22,6 +17,7 @@ interface Option {
   method?: 'post' | 'get'
   headers?: any
   catchJsonParse?: boolean
+  dataType?: 'json' | 'form'
 }
 
 const request = (url: string, option: Option) => {
@@ -38,17 +34,19 @@ const request = (url: string, option: Option) => {
   console.log('请求地址', url)
 
   return new Promise((resolve, reject) => {
+    let requestResult = ''
     if (Http) {
       if (option.method && option.method.toLowerCase() === 'post') {
         Http.post({
           url,
           data,
-          dataType: 'json',
+          dataType: option.dataType || 'json',
           header: option.headers || {
             'Content-Type': 'application/x-www-form-urlencoded',
           },
         })
           .then((result: any) => {
+            requestResult = result
             if (option.catchJsonParse) {
               try {
                 resolve(JSON.parse(result))
@@ -67,19 +65,24 @@ const request = (url: string, option: Option) => {
             SentryUtils.captureException(err, {
               source: 'request.Http.post.catch',
               option,
+              requestResult,
             })
+
             reject(err)
           })
       } else {
         Http.get({ url })
           .then((result: any) => {
+            requestResult = result
             resolve(JSON.parse(result))
           })
           .catch((err: any) => {
             SentryUtils.captureException(err, {
               source: 'request.Http.get.catch',
               option,
+              requestResult,
             })
+
             reject(err)
           })
       }
@@ -140,14 +143,14 @@ export default async <T,>({
   test,
   uat,
   prod,
-  protocol = 'http',
+  protocol = 'https',
   url,
   mock,
   option = {},
   tip = false,
   run_mock = false,
 }: RequestParam) => {
-  const domain = await getEnv(test, uat, prod)
+  const domain = getDomainEnvSync(test, uat, prod)
   if (/^http/.test(domain)) {
     url = `${domain}${url}`
   } else {
@@ -156,7 +159,7 @@ export default async <T,>({
 
   try {
     return await new Promise<ResDataType<T>>(async (resolve, reject) => {
-      let data = null
+      let data: any = null
       try {
         if (__DEV__ && (!Http || run_mock)) {
           // 使用 mock数据
