@@ -82,7 +82,5 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     width: '100%',
-    borderWidth: 1,
-    borderColor: 'red',
   },
 })

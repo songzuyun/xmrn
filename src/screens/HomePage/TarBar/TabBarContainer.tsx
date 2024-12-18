@@ -332,8 +332,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBottom: 10,
-    paddingTop: 6,
   },
   tabBarIndicator: {
     borderRadius: 1,

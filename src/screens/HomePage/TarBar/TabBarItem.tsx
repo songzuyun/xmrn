@@ -43,7 +43,10 @@ const TabBarItem = ({
     <View style={styles.container} onLayout={handleLayout}>
       <TouchableOpacity activeOpacity={1} onPress={handlePress}>
         <Text
-          style={[styles.label, { fontWeight: isCurrent ? 'bold' : '500' }]}>
+          style={[
+            styles.label,
+            { color: isCurrent ? '#131313' : 'rgba(68, 68, 68, 0.8)' },
+          ]}>
           {tab.tab_name}
         </Text>
       </TouchableOpacity>
@@ -59,7 +62,6 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '500',
     lineHeight: 42,
-    color: '#444444',
   },
 })
 
