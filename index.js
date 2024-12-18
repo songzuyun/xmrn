@@ -3,6 +3,10 @@ import { AppRegistry, LogBox } from 'react-native'
 import App from './App'
 import pkgJson from './package.json'
 
+import { disableYellowBox, disableFontScaling } from '@xmly/rn-utils'
+disableYellowBox()
+disableFontScaling()
+
 LogBox.ignoreAllLogs()
 
 if (__DEV__) {

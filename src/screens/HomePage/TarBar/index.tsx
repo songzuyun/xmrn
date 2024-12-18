@@ -1,6 +1,5 @@
 import { StyleSheet, LayoutRectangle, View } from 'react-native'
-import Animated, { interpolate } from 'react-native-reanimated'
-import React, { useCallback, useContext, useMemo } from 'react'
+import React, { useCallback, useContext } from 'react'
 import {
   ScrollAnalyticWapper,
   ScrollEventSender,
@@ -9,7 +8,7 @@ import TabBarContainer from './TabBarContainer'
 import ContentTabContextNoEffect from '../../../context/contentTabContextNoEffect'
 import TabBarItem from './TabBarItem'
 import { TabItem } from '../../../types/tab'
-import { ContentTabOffsetY, ScreenWidth } from '../../../constants'
+import { TabBarWidth, TabBatPaddingL } from '../../../constants'
 
 const tabBarId = 'tab_bar'
 
@@ -19,19 +18,10 @@ type Props = {
 }
 
 const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
-  const { mainTabScrollValue, contentTabOffsetYAnimationValue } = useContext(
-    ContentTabContextNoEffect,
-  )
-
-  const translateY = useMemo(() => {
-    return interpolate(contentTabOffsetYAnimationValue, {
-      inputRange: [0, 1],
-      outputRange: [0, -ContentTabOffsetY],
-    })
-  }, [])
+  const { mainTabScrollValue } = useContext(ContentTabContextNoEffect)
 
   const handleTabBarItemShow = useCallback((item: TabItem, index: number) => {
-    // 零播内容推荐落地页-标签  控件曝光
+    // 控件曝光
   }, [])
 
   const handleTabBarScroll = () => {
@@ -62,15 +52,13 @@ const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
   }
   return (
     <View style={styles.container}>
-      <ScrollAnalyticWapper id={tabBarId} viewStyle={{ width: ScreenWidth }}>
-        <Animated.View style={{ transform: [{ translateY }] }}>
-          <TabBarContainer
-            // contentContainerStyle={{ paddingLeft: 16 }}
-            tabScrollValue={mainTabScrollValue}
-            renderItem={renderItem}
-            onScroll={handleTabBarScroll}
-          />
-        </Animated.View>
+      <ScrollAnalyticWapper id={tabBarId} viewStyle={{ width: TabBarWidth }}>
+        <TabBarContainer
+          contentContainerStyle={{ paddingLeft: TabBatPaddingL }}
+          tabScrollValue={mainTabScrollValue}
+          renderItem={renderItem}
+          onScroll={handleTabBarScroll}
+        />
       </ScrollAnalyticWapper>
     </View>
   )
@@ -81,6 +69,6 @@ export default TabBar
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    width: '100%',
+    overflow: 'hidden',
   },
 })

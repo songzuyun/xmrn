@@ -1,14 +1,21 @@
-import { StyleProp, View, ViewStyle } from 'react-native'
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import { Image, StyleProp, StyleSheet, View, ViewStyle } from 'react-native'
+import React, { useCallback, useRef, useState } from 'react'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
 import TabContent from './TabContent'
 import ContentTabContextNoEffect from '../../context/contentTabContextNoEffect'
-import { Easing, useValue } from 'react-native-reanimated'
-import { withTimingTransition } from '../../utils/animations/transitions'
+import { useValue } from 'react-native-reanimated'
 import ScrollableTabView from '../../lib/rn-scrollable-tab-view'
 import useTabs from '../../models/tabs'
 import { TabItem } from '../../types/tab'
+import MediaSelector from './MediaSelector'
+import icon_search from '../../appImages/icon_search'
+import {
+  SearchEntryMarginL,
+  SearchEntryMarginR,
+  SearchEntryWidth,
+} from '../../constants'
+import { xmUIEle, xmUIHSpace } from '../../utils/bigScreen'
 
 const contentProps: any = {
   bounces: false,
@@ -21,15 +28,6 @@ const HomePage = () => {
   const { tabs } = useTabs()
   const [currentPage, setCurrentPage] = useState(0)
   const mainTabScrollValue = useValue(0)
-  const animationState = useValue<0 | 1>(0)
-  const contentTabOffsetYAnimationValue = useMemo(
-    () =>
-      withTimingTransition(animationState, {
-        duration: 300,
-        easing: Easing.out(Easing.ease),
-      }),
-    [],
-  )
 
   const handleChangeTab = useCallback(({ i }: { i: number }) => {
     setCurrentPage(i)
@@ -42,16 +40,18 @@ const HomePage = () => {
   }
 
   return (
-    <ContentTabContextNoEffect.Provider
-      value={{
-        mainTabScrollValue,
-        contentTabOffsetYAnimationValue,
-      }}>
+    <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={{ flex: 1 }}>
-        <TabBar
-          currentPage={currentPage}
-          onTabBarItemPress={handleTabItemPress}
-        />
+        <View style={styles.tabHeader}>
+          <MediaSelector />
+          <TabBar
+            currentPage={currentPage}
+            onTabBarItemPress={handleTabItemPress}
+          />
+          <View style={styles.searchWrapper}>
+            <Image style={styles.searchIcon} source={icon_search} />
+          </View>
+        </View>
         <ScrollableTabView
           style={ScrollableTabViewStyle}
           ref={mainTabRef}
@@ -75,5 +75,22 @@ const HomePage = () => {
     </ContentTabContextNoEffect.Provider>
   )
 }
+
+const styles = StyleSheet.create({
+  tabHeader: {
+    height: xmUIEle(52),
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  searchWrapper: {
+    width: xmUIEle(SearchEntryWidth),
+    marginLeft: xmUIHSpace(SearchEntryMarginL),
+    marginRight: xmUIHSpace(SearchEntryMarginR),
+  },
+  searchIcon: {
+    width: xmUIEle(33),
+    height: xmUIEle(33),
+  },
+})
 
 export default React.memo(HomePage, isEqual)

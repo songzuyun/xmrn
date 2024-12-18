@@ -1,3 +1,12 @@
+const bigScreenFuncName = [
+  'xmUIFix',
+  'xmUIPic',
+  'xmUIFont',
+  'xmUIIcon',
+  'xmUIHSpace',
+  'xmUIVSpace',
+  'xmUIEle',
+]
 const config = {
   presets: ['module:metro-react-native-babel-preset'],
   plugins: [
@@ -37,6 +46,10 @@ const config = {
         transformToDefaultImport: false,
         camel2DashComponentName: false,
         customName: (name, file) => {
+          // return `@xmly/rn-utils/dist/${name}`
+          if (bigScreenFuncName.includes(name)) {
+            return `@xmly/rn-utils/dist/bigScreen`
+          }
           return `@xmly/rn-utils/dist/${name}`
         },
       },

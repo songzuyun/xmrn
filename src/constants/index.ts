@@ -1,4 +1,19 @@
 import { Dimensions } from 'react-native'
+import { xmUIEle } from '../utils/bigScreen'
 
 export const ScreenWidth = Dimensions.get('screen').width
-export const ContentTabOffsetY = 18
+
+export const MediaSelectorWidth = 184
+export const TabBatPaddingL = 126
+export const TabBatPaddingR = 30
+export const SearchEntryWidth = 33
+export const SearchEntryMarginL = 30
+export const SearchEntryMarginR = 61
+export const TabBarWidth =
+  ScreenWidth -
+  xmUIEle(
+    MediaSelectorWidth +
+      SearchEntryWidth +
+      SearchEntryMarginL +
+      SearchEntryMarginR,
+  )

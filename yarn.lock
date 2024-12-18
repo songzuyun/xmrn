@@ -1683,17 +1683,6 @@
     react-native-permissions "2.1.5"
     react-native-view-shot "3.1.2"
 
-"@xmly/rn-sdk@^0.0.29":
-  version "0.0.29"
-  resolved "http://xnpm.ximalaya.com/@xmly/rn-sdk/download/@xmly/rn-sdk-0.0.29.tgz#e6fe3b0d78b9886baefa76ea5ca865b45135d3ec"
-  integrity sha1-5v47DXi5iGuu+nbqXKhltFE10+w=
-  dependencies:
-    "@react-native-community/cameraroll" "4.0.0"
-    "@react-native-community/netinfo" "5.9.6"
-    "@react-native-community/push-notification-ios" "1.5.0"
-    react-native-permissions "2.1.5"
-    react-native-view-shot "3.1.2"
-
 "@xmly/rn-sdk@^0.0.35-alpha.11":
   version "0.0.35-alpha.11"
   resolved "http://xnpm.ximalaya.com/@xmly/rn-sdk/download/@xmly/rn-sdk-0.0.35-alpha.11.tgz#d407cd7c74d8168e7d8e10f8ad455168d319b842"
@@ -1705,15 +1694,7 @@
     react-native-permissions "4.0.0"
     react-native-view-shot "3.8.0"
 
-"@xmly/rn-utils@^0.0.25":
-  version "0.0.25"
-  resolved "http://xnpm.ximalaya.com/@xmly/rn-utils/download/@xmly/rn-utils-0.0.25.tgz#db8a67169a834223b3a43a02ac572e736b82c723"
-  integrity sha1-24pnFpqDQiOzpDoCrFcuc2uCxyM=
-  dependencies:
-    "@xmly/rn-sdk" "^0.0.29"
-    react-native-haptic "^1.0.1"
-
-"@xmly/rn-utils@^0.0.30-alpha.12":
+"@xmly/rn-utils@^0.0.30-alpha.0", "@xmly/rn-utils@^0.0.30-alpha.12":
   version "0.0.30-alpha.12"
   resolved "http://xnpm.ximalaya.com/@xmly/rn-utils/download/@xmly/rn-utils-0.0.30-alpha.12.tgz#920e1640f46de896be5840d7714b154ec8b8f12c"
   integrity sha1-kg4WQPRt6Ja+WEDXcUsVTsi48Sw=

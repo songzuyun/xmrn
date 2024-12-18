@@ -35,6 +35,7 @@ import decay from '../../../utils/animations/decay'
 import clamp from '../../../utils/animations/clamp'
 import useTabs from '../../../models/tabs'
 import { TabItem } from '../../../types/tab'
+import { xmUIEle } from '../../../utils/bigScreen'
 
 type Props = {
   changeTab?: (index: number) => void
@@ -334,9 +335,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tabBarIndicator: {
-    borderRadius: 1,
-    width: 40,
-    height: 4,
+    borderRadius: xmUIEle(1),
+    width: xmUIEle(40),
+    height: xmUIEle(4),
     backgroundColor: '#ff4444',
   },
 })

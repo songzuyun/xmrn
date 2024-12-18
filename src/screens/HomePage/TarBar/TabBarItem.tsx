@@ -8,6 +8,7 @@ import {
 } from 'react-native'
 import React from 'react'
 import { TabItem } from '../../../types/tab'
+import { xmUIEle, xmUIHSpace } from '../../../utils/bigScreen'
 
 type Props = {
   isCurrent: boolean
@@ -46,7 +47,8 @@ const TabBarItem = ({
           style={[
             styles.label,
             { color: isCurrent ? '#131313' : 'rgba(68, 68, 68, 0.8)' },
-          ]}>
+          ]}
+          numberOfLines={1}>
           {tab.tab_name}
         </Text>
       </TouchableOpacity>
@@ -56,12 +58,12 @@ const TabBarItem = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 58,
+    marginHorizontal: xmUIHSpace(58),
   },
   label: {
-    fontSize: 28,
+    fontSize: xmUIEle(28),
     fontWeight: '500',
-    lineHeight: 42,
+    lineHeight: xmUIEle(42),
   },
 })
 

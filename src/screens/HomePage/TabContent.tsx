@@ -4,6 +4,7 @@ import { TabItem } from '../../types/tab'
 import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
 import { ScreenWidth } from '../../constants'
+import { xmUIEle } from '../../utils/bigScreen'
 
 const ScrollAnalyticWapperId = 'ScrollAnalyticWapperId'
 
@@ -18,7 +19,8 @@ type Props = {
 const TabContent = ({ tab, isCurrent }: Props) => {
   const renderItem = ({ index }: { item: any; index: number }) => {
     return (
-      <View style={{ height: 100, borderWidth: 1, borderColor: 'red' }}>
+      <View
+        style={{ height: xmUIEle(100), borderWidth: 1, borderColor: 'red' }}>
         <Text>{index} TabContent</Text>
       </View>
     )
