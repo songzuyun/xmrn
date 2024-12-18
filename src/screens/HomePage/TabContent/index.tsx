@@ -1,10 +1,10 @@
 import { View, Text } from 'react-native'
 import React from 'react'
-import { TabItem } from '../../types/tab'
+import { TabItem } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
-import { ScreenWidth } from '../../constants'
-import { xmUIEle } from '../../utils/bigScreen'
+import { ScreenWidth } from '../../../constants'
+import { xmUIEle } from '../../../utils/bigScreen'
 
 const ScrollAnalyticWapperId = 'ScrollAnalyticWapperId'
 
