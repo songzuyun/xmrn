@@ -11,13 +11,15 @@
     "@react-native-community/masked-view": "0.1.10",
     "@react-navigation/native": "5.7.3",
     "@react-navigation/stack": "5.9.0",
+    "@shopify/flash-list": "1.4.1",
     "@xmly/react-native-launch-performance": "^0.1.13",
-    "@xmly/react-native-page-analytics": "^0.4.4",
+    "@xmly/react-native-page-analytics": "0.4.4",
     "@xmly/rn-components": "^1.0.23",
     "@xmly/rn-scrollable-tab-view": "^0.7.1",
     "@xmly/rn-sdk": "^0.0.28",
     "@xmly/rn-utils": "^0.0.25",
     "@xmly/xmlog-rn": "^1.0.2",
+    "lodash.isequal": "^4.5.0",
     "react": "16.13.1",
     "react-native": "git+ssh://git@gitlab.ximalaya.com:react-native-app/xm-react-native-0.56.1.git#0.63-hermes-supportCompile",
     "react-native-gesture-handler": "1.7.0",
@@ -25,14 +27,15 @@
     "react-native-safe-area-context": "3.1.7",
     "react-native-screens": "2.10.1",
     "react-navigation-lazy-screen": "^1.1.5",
-    "styled-components": "3.4.10",
     "zustand": "^4.5.5"
   },
   "devDependencies": {
     "@babel/core": "7.11.6",
     "@babel/runtime": "7.11.2",
     "@react-native-community/eslint-config": "^1.1.0",
+    "@react-native-community/viewpager": "3.3.0",
     "@types/jest": "^25.2.3",
+    "@types/lodash.isequal": "^4.5.8",
     "@types/react-native": "^0.63.2",
     "@types/react-test-renderer": "^16.9.2",
     "@typescript-eslint/eslint-plugin": "^2.27.0",
@@ -51,6 +54,8 @@
     "preset": "react-native"
   },
   "resolutions": {
+    "@react-native-community/viewpager": "3.3.0",
+    "@xmly/react-native-page-analytics": "0.4.4",
     "react-native": "git+ssh://git@gitlab.ximalaya.com:react-native-app/xm-react-native-0.56.1.git#0.63-hermes-supportCompile"
   }
 }
