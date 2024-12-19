@@ -14,6 +14,7 @@ const MediaSelector = ({}: Props) => {
         marginLeft: xmUIHSpace(MediaSelectorMarginL),
         alignItems: 'center',
         justifyContent: 'center',
+        backgroundColor: 'red',
       }}>
       <Text
         style={{

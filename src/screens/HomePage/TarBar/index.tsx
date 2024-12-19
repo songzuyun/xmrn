@@ -9,6 +9,7 @@ import ContentTabContextNoEffect from '../../../context/contentTabContextNoEffec
 import TabBarItem from './TabBarItem'
 import { TabItem } from '../../../types/tab'
 import { TabBarWidth, TabBatPaddingL } from '../../../constants'
+import { xmUIHSpace } from '../../../utils/bigScreen'
 
 const tabBarId = 'tab_bar'
 
@@ -54,7 +55,7 @@ const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
     <View style={styles.container}>
       <ScrollAnalyticWapper id={tabBarId} viewStyle={{ width: TabBarWidth }}>
         <TabBarContainer
-          contentContainerStyle={{ paddingLeft: TabBatPaddingL }}
+          contentContainerStyle={{ paddingLeft: xmUIHSpace(TabBatPaddingL) }}
           tabScrollValue={mainTabScrollValue}
           renderItem={renderItem}
           onScroll={handleTabBarScroll}
