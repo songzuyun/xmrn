@@ -1,5 +1,5 @@
 import { View, Text, InteractionManager } from 'react-native'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { memo, useEffect, useRef, useState } from 'react'
 import { TabItem } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
@@ -11,6 +11,7 @@ import mockTabDetailData from '../../../mocks/tabDetail.json'
 import { TabContentListItem } from '../../../types/tabContent'
 import ListItem from '../ListItem'
 import { ListItemType } from '../../../types/listItem'
+import isEqual from 'lodash.isequal'
 
 const ScrollAnalyticWapperId = 'ScrollAnalyticWapperId'
 
@@ -20,15 +21,14 @@ type Props = {
   isCurrent: boolean
 }
 
-const TabContent = ({ tab, isCurrent }: Props) => {
-  console.log(tab.tab_name, { isCurrent })
-
+const TabContent = ({ tab, isCurrent, index }: Props) => {
   const isInit = useRef(false)
   const [fetchStatus, setFetchStatus] = useState(FetchStatus.loading)
   const [contentList, setContentList] = useState<TabContentListItem<any>[]>([])
   useEffect(() => {
     const mInteractionManager = InteractionManager.runAfterInteractions(() => {
       if (isCurrent) {
+        console.log(tab.tab_name, { isCurrent })
         init()
       }
     })
@@ -42,7 +42,7 @@ const TabContent = ({ tab, isCurrent }: Props) => {
     if (isInit.current) return
     try {
       setFetchStatus(FetchStatus.loading)
-      const list = (await fetchData()) as TabContentListItem<any>[]
+      const list = await fetchData()
       setContentList(list)
       setFetchStatus(FetchStatus.finished)
     } catch (err) {
@@ -78,25 +78,20 @@ const TabContent = ({ tab, isCurrent }: Props) => {
     )
   }
 
-  if (fetchStatus === FetchStatus.finished && contentList.length > 0) {
-    return (
-      <View style={{ height: '100%' }}>
-        <ScrollAnalyticWapper
-          id={ScrollAnalyticWapperId}
-          viewStyle={{ flex: 1 }}>
-          <FlashList
-            data={contentList}
-            keyExtractor={(_, index) => `${index}`}
-            renderItem={renderItem}
-            estimatedItemSize={50}
-            estimatedListSize={{ width: ScreenWidth, height: 1000 }}
-          />
-        </ScrollAnalyticWapper>
-      </View>
-    )
-  } else {
-    return null
-  }
+  return (
+    <View style={{ height: '100%' }}>
+      <ScrollAnalyticWapper id={ScrollAnalyticWapperId} viewStyle={{ flex: 1 }}>
+        <FlashList
+          data={contentList}
+          bounces={false}
+          keyExtractor={(_) => `${_.id}`}
+          renderItem={renderItem}
+          estimatedItemSize={10}
+          getItemType={(_) => _.module_type}
+        />
+      </ScrollAnalyticWapper>
+    </View>
+  )
 }
 
-export default TabContent
+export default memo(TabContent, isEqual)

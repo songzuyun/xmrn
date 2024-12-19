@@ -1,4 +1,4 @@
-import { Dimensions, Platform } from 'react-native'
+import { Dimensions, PixelRatio, Platform } from 'react-native'
 
 export enum XMUIScaleType {
   kFix = 0,
@@ -18,7 +18,7 @@ class XMUIScaleMng {
     const screenWidth = Math.ceil(Dimensions.get('screen').width)
     const maxWidth = Platform.OS == 'android' ? 420 : 450
     const minSC = maxWidth < screenWidth ? maxWidth : screenWidth
-    const sc = minSC < 375 ? 375 : minSC
+    const sc = 375 > minSC ? 375 : minSC
     const scale = Number(sc) / 375.0
     myScale = scale
     return scale
@@ -26,7 +26,8 @@ class XMUIScaleMng {
 }
 
 function xmUI_FixedScale() {
-  return 0.5
+  const screenWidth = Dimensions.get('screen').width
+  return screenWidth / 1920
 }
 
 function xmUI_PicScale(fixed: boolean) {
@@ -103,3 +104,5 @@ export function xmUIVSpace(space: number) {
 export function xmUIEle(space: number) {
   return spaceFor(space, true, XMUIScaleType.kEle) ?? space
 }
+
+console.log('😯', 200, xmUIEle(200))

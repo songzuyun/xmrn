@@ -1,28 +1,25 @@
-import { View, Text, Image, StyleSheet } from 'react-native'
+import { View, StyleSheet } from 'react-native'
 import React from 'react'
 import { RankItemData } from '../../../../types/tabContent'
+import CoverImage from '../../../../components/CoverImage'
 import { xmUIEle } from '../../../../utils/bigScreen'
 
 type Props = {
   item: RankItemData
+  index: number
 }
 
-const RankItem = ({ item }: Props) => {
+const RankItem = ({ item, index }: Props) => {
   return (
-    <View style={styles.container}>
-      <Image style={styles.cover} source={{ uri: item.cover_path }} />
-      <Text>{item.rank_name}</Text>
+    <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+      <CoverImage cover={item.cover_path} />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  container: {},
-  cover: {
-    width: xmUIEle(180),
-    height: xmUIEle(180),
-    borderRadius: xmUIEle(4),
-    overflow: 'hidden',
+  container: {
+    marginLeft: xmUIEle(28.5),
   },
 })
 export default RankItem

@@ -711,6 +711,20 @@
             "cover_path": "https://imagev2.xmcdn.com/storages/a6b8-audiofreehighqps/BD/13/GMCoOSMJkT2gAAEDsgKjU5CX.png",
             "content_type": 2,
             "content_ids": null
+          },
+          {
+            "rank_id": 100151,
+            "rank_name": "口碑全站榜",
+            "cover_path": "https://imagev2.xmcdn.com/storages/05d4-audiofreehighqps/61/EE/GAqh4zILOC8lAABgywNCtOgU.png",
+            "content_type": 2,
+            "content_ids": null
+          },
+          {
+            "rank_id": 100292,
+            "rank_name": "VIP全站榜",
+            "cover_path": "https://imagev2.xmcdn.com/storages/a6b8-audiofreehighqps/BD/13/GMCoOSMJkT2gAAEDsgKjU5CX.png",
+            "content_type": 2,
+            "content_ids": null
           }
         ]
       }

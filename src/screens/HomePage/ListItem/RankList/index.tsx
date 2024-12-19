@@ -10,14 +10,12 @@ type Props = {
 }
 
 const RankList = ({ data }: Props) => {
-  console.log({ data })
-  const list = data.module_data.rank_list
   return (
     <View style={styles.container}>
       <ModuleHeader label={data.title} />
       <View style={styles.listWrapper}>
-        {list.map((item, index) => {
-          return <RankItem key={index} item={item} />
+        {data.module_data.rank_list?.map((item, index) => {
+          return <RankItem key={index} item={item} index={index} />
         })}
       </View>
     </View>
@@ -30,7 +28,8 @@ const styles = StyleSheet.create({
   },
   listWrapper: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    // justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     marginHorizontal: xmUIHSpace(52),
   },
 })
