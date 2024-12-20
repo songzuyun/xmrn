@@ -43,6 +43,7 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
     try {
       setFetchStatus(FetchStatus.loading)
       const list = await fetchData()
+      console.log('🐶list', list)
       setContentList(list)
       setFetchStatus(FetchStatus.finished)
     } catch (err) {

@@ -53,6 +53,12 @@ interface SceneBodyItem {
   track: TrackT | null // `any` 可以根据具体情况更改为更具体的类型
 }
 
+// 专辑列表
+export type TabContentAlbumList = TabContentListItem<{
+  album_list: AlbumT[]
+}>
+
+// -----------------
 // 通用子属性
 export type AlbumT = {
   play_source: string

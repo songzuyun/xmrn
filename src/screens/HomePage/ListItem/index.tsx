@@ -7,6 +7,7 @@ import SubRankList from './SubRankList'
 import IPList from './IPList'
 import CategoryList from './CategoryList'
 import ListenList from './ListenList'
+import AlbumList from './AlbumList'
 import MyPageHeader from './MyPageHeader'
 import { TabContentListItem } from '../../../types/tabContent'
 import { ModuleType } from '../../../types/moduleType'
@@ -30,6 +31,9 @@ const getListItemType = (type: number) => {
       return ListItemType.GuessLikeList
     case ModuleType.MODULE_TYPE_SCENE_CARD:
       return ListItemType.ListenList
+    case ModuleType.MODULE_TYPE_RANK:
+    case ModuleType.MODULE_TYPE_PANORAMIC_ALBUMS:
+      return ListItemType.AlbumList
     default:
       return ListItemType.UnknownType
   }
@@ -45,6 +49,7 @@ const ListItemStrategies: {
     <GuessLikeList data={props.itemData} />
   ),
   [ListItemType.ListenList]: (props) => <ListenList data={props.itemData} />,
+  [ListItemType.AlbumList]: (props) => <AlbumList data={props.itemData} />,
   [ListItemType.RankList]: (props) => <RankList data={props.itemData} />,
   [ListItemType.SubRankList]: (props) => <SubRankList data={props.itemData} />,
   [ListItemType.IPList]: (props) => <IPList data={props.itemData} />,
