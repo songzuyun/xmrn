@@ -1,5 +1,5 @@
 import { Image, StyleProp, StyleSheet, View, ViewStyle } from 'react-native'
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
 import TabContent from './TabContent'
@@ -25,9 +25,17 @@ const ScrollableTabViewStyle: StyleProp<ViewStyle> = {}
 
 const HomePage = () => {
   const mainTabRef = useRef<any>(null)
-  const { tabs } = useTabs()
+  const { tabs, fetchTabsData } = useTabs()
   const [currentPage, setCurrentPage] = useState(0)
   const mainTabScrollValue = useValue(0)
+
+  useEffect(() => {
+    init()
+  }, [])
+
+  const init = async () => {
+    await fetchTabsData()
+  }
 
   const handleChangeTab = useCallback(({ i }: { i: number }) => {
     setCurrentPage(i)
@@ -58,7 +66,7 @@ const HomePage = () => {
           contentProps={contentProps}
           page={currentPage}
           prerenderingSiblingsNumber={1} // 预渲染所有子tab
-          initialPage={0}
+          initialPage={1}
           onChangeTab={handleChangeTab}
           withoutTabBar
           parentAnimationValue={mainTabScrollValue}>

@@ -1,16 +1,26 @@
 import { create } from 'zustand'
 import { TabItem } from '../types/tab'
 import tabsData from '../mocks/tabs.json'
+import requestTabs from '../services/requestTabs'
 
 interface TabsState {
   tabs: TabItem[]
-  setTabs: (tabs: TabItem[]) => void
+  fetchTabsData: () => Promise<void>
 }
 
 const useTabs = create<TabsState>((set) => ({
-  tabs: tabsData,
-  setTabs: (tabs: TabItem[]) => {
-    set(() => ({ tabs }))
+  tabs: [],
+  fetchTabsData: async () => {
+    try {
+      const res = await requestTabs()
+      const resParsed = JSON.parse(res)
+      console.log('🐱tabs', { resParsed })
+      if (resParsed.length > 0) {
+        set(() => ({ tabs: tabsData }))
+      }
+    } catch (error) {
+      console.log('error', error)
+    }
   },
 }))
 

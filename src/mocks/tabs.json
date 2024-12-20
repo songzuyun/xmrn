@@ -1,5 +1,13 @@
 [
   {
+    "id": 303,
+    "tab_type": 0,
+    "tab_name": "我的",
+    "tab_icon": "http://imagev2.xmcdn.com/storages/361d-audiofreehighqps/46/9E/GKwRIJEI4xl6AABl7QJe4Mox.png",
+    "tab_icon_small": null,
+    "corner_mark_url": null
+  },
+  {
     "id": 304,
     "tab_type": 1,
     "tab_name": "推荐",
@@ -10,7 +18,7 @@
   {
     "id": 306,
     "tab_type": 2,
-    "tab_name": "听书",
+    "tab_name": "VIP",
     "tab_icon": "http://imagev2.xmcdn.com/storages/2942-audiofreehighqps/4F/6D/GKwRIJEJhWSWAAACrAKfPvEw.png",
     "tab_icon_small": "",
     "corner_mark_url": null
@@ -18,15 +26,31 @@
   {
     "id": 311,
     "tab_type": 2,
-    "tab_name": "会员精选",
+    "tab_name": "SVIP",
     "tab_icon": "http://imagev2.xmcdn.com/storages/b62e-audiofreehighqps/5A/DF/GKwRIMAJj_REAAANEwKi1Zfb.png",
+    "tab_icon_small": "",
+    "corner_mark_url": null
+  },
+  {
+    "id": 305,
+    "tab_type": 2,
+    "tab_name": "有声书",
+    "tab_icon": "http://imagev2.xmcdn.com/storages/2597-audiofreehighqps/70/71/GKwRINsJhPHrAADk1AKfB2E8.png",
+    "tab_icon_small": "",
+    "corner_mark_url": null
+  },
+  {
+    "id": 313,
+    "tab_type": 2,
+    "tab_name": "娱乐",
+    "tab_icon": "http://imagev2.xmcdn.com/storages/9ac1-audiofreehighqps/42/E8/GKwRIasJj_SGAAAPSQKi1bI6.png",
     "tab_icon_small": "",
     "corner_mark_url": null
   },
   {
     "id": 312,
     "tab_type": 2,
-    "tab_name": "空间音频",
+    "tab_name": "相声评书",
     "tab_icon": "http://imagev2.xmcdn.com/storages/8779-audiofreehighqps/EA/5B/GKwRIaIJj_QGAAAPaAKi1YEj.png",
     "tab_icon_small": "",
     "corner_mark_url": null
@@ -34,58 +58,33 @@
   {
     "id": 307,
     "tab_type": 2,
-    "tab_name": "儿童专区",
+    "tab_name": "儿童",
     "tab_icon": "http://imagev2.xmcdn.com/storages/1cac-audiofreehighqps/30/2F/GMCoOR8Jh_-GAAAPSQKgJOuA.png",
     "tab_icon_small": "",
     "corner_mark_url": null
   },
   {
-    "id": 305,
-    "tab_type": 2,
-    "tab_name": "全部分类",
-    "tab_icon": "http://imagev2.xmcdn.com/storages/2597-audiofreehighqps/70/71/GKwRINsJhPHrAADk1AKfB2E8.png",
+    "id": 310,
+    "tab_type": 3,
+    "tab_name": "广播",
+    "tab_icon": "http://imagev2.xmcdn.com/storages/1003-audiofreehighqps/0F/1D/GKwRINsJj_NrAAAPSQKi1S_w.png",
     "tab_icon_small": "",
     "corner_mark_url": null
   },
   {
-    "id": 303,
-    "tab_type": 0,
-    "tab_name": "我的",
-    "tab_icon": "http://imagev2.xmcdn.com/storages/361d-audiofreehighqps/46/9E/GKwRIJEI4xl6AABl7QJe4Mox.png",
-    "tab_icon_small": null,
+    "id": 331,
+    "tab_type": 2,
+    "tab_name": "播客",
+    "tab_icon": "http://imagev2.xmcdn.com/storages/c20f-audiofreehighqps/DA/7E/GKwRIJEKAUpUAAAFuQLLdkfr.png",
+    "tab_icon_small": "",
+    "corner_mark_url": null
+  },
+  {
+    "id": 376,
+    "tab_type": 2,
+    "tab_name": "全景声",
+    "tab_icon": "http://imagev2.xmcdn.com/storages/90ab-audiofreehighqps/68/73/GKwRIJEKIg5eAAASCgLWIazE.png",
+    "tab_icon_small": "",
     "corner_mark_url": null
   }
-
-  // {
-  //   "id": 313,
-  //   "tab_type": 2,
-  //   "tab_name": "娱乐",
-  //   "tab_icon": "http://imagev2.xmcdn.com/storages/9ac1-audiofreehighqps/42/E8/GKwRIasJj_SGAAAPSQKi1bI6.png",
-  //   "tab_icon_small": "",
-  //   "corner_mark_url": null
-  // },
-  // {
-  //   "id": 310,
-  //   "tab_type": 3,
-  //   "tab_name": "广播",
-  //   "tab_icon": "http://imagev2.xmcdn.com/storages/1003-audiofreehighqps/0F/1D/GKwRINsJj_NrAAAPSQKi1S_w.png",
-  //   "tab_icon_small": "",
-  //   "corner_mark_url": null
-  // },
-  // {
-  //   "id": 331,
-  //   "tab_type": 2,
-  //   "tab_name": "播客",
-  //   "tab_icon": "http://imagev2.xmcdn.com/storages/c20f-audiofreehighqps/DA/7E/GKwRIJEKAUpUAAAFuQLLdkfr.png",
-  //   "tab_icon_small": "",
-  //   "corner_mark_url": null
-  // },
-  // {
-  //   "id": 376,
-  //   "tab_type": 2,
-  //   "tab_name": "全景声",
-  //   "tab_icon": "http://imagev2.xmcdn.com/storages/90ab-audiofreehighqps/68/73/GKwRIJEKIg5eAAASCgLWIazE.png",
-  //   "tab_icon_small": "",
-  //   "corner_mark_url": null
-  // }
 ]

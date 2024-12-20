@@ -8,6 +8,7 @@ import IPList from './IPList'
 import CategoryList from './CategoryList'
 import MyPageHeader from './MyPageHeader'
 import { TabContentListItem } from '../../../types/tabContent'
+import { ModuleType } from '../../../types/moduleType'
 
 type Props = {
   moduleType: number
@@ -22,7 +23,7 @@ type ItemStrategiesProps<T> = {
 
 const getListItemType = (type: number) => {
   switch (type) {
-    case 23:
+    case ModuleType.MODULE_TYPE_RANK_GROUP:
       return ListItemType.RankList
     default:
       return ListItemType.UnknownType

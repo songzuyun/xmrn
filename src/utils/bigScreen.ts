@@ -104,5 +104,3 @@ export function xmUIVSpace(space: number) {
 export function xmUIEle(space: number) {
   return spaceFor(space, true, XMUIScaleType.kEle) ?? space
 }
-
-console.log('😯', 200, xmUIEle(200))

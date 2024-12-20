@@ -55,13 +55,13 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
 
   const fetchData = async () => {
     try {
-      return mockTabDetailData.module_list
-      // const res = await requestTabContent({ tabId: tab.id })
-      // if (res.data) {
-      //   return res.data
-      // } else {
-      //   return []
-      // }
+      const res = await requestTabContent({ tabId: tab.id })
+      const resParsed = JSON.parse(res)
+      if (resParsed.module_list) {
+        return resParsed.module_list
+      } else {
+        return []
+      }
     } catch (error) {
       return mockTabDetailData.module_list
     }
