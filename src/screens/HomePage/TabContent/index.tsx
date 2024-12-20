@@ -65,8 +65,10 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
   }
 
   const handleContentLayout = () => {
-    // 详情内容绘制完成
-    NativeModules.LoadTime.trace('contentRendered')
+    if (contentList.length > 0) {
+      // 详情内容绘制完成
+      NativeModules.LoadTime.trace('contentRendered')
+    }
   }
 
   const renderItem = ({
