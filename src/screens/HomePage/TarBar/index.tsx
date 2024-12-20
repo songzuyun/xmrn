@@ -1,4 +1,10 @@
-import { StyleSheet, LayoutRectangle, View } from 'react-native'
+import {
+  StyleSheet,
+  LayoutRectangle,
+  View,
+  LayoutChangeEvent,
+  NativeModules,
+} from 'react-native'
 import React, { useCallback, useContext } from 'react'
 import {
   ScrollAnalyticWapper,
@@ -10,6 +16,7 @@ import TabBarItem from './TabBarItem'
 import { TabItem } from '../../../types/tab'
 import { TabBarWidth, TabBatPaddingL } from '../../../constants'
 import { xmUIHSpace } from '../../../utils/bigScreen'
+import useTabs from '../../../models/tabs'
 
 const tabBarId = 'tab_bar'
 
@@ -20,13 +27,20 @@ type Props = {
 
 const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
   const { mainTabScrollValue } = useContext(ContentTabContextNoEffect)
-
+  const { tabs } = useTabs()
   const handleTabBarItemShow = useCallback((item: TabItem, index: number) => {
     // 控件曝光
   }, [])
 
   const handleTabBarScroll = () => {
     ScrollEventSender.send(tabBarId, 'scroll')
+  }
+
+  const handleTabBarLayout = (e: LayoutChangeEvent) => {
+    if (tabs.length > 0) {
+      // tab 绘制完成
+      NativeModules.LoadTime.trace('tabRendered')
+    }
   }
 
   const renderItem = (
@@ -52,7 +66,7 @@ const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
     )
   }
   return (
-    <View style={styles.container}>
+    <View style={styles.container} onLayout={handleTabBarLayout}>
       <ScrollAnalyticWapper id={tabBarId} viewStyle={{ width: TabBarWidth }}>
         <TabBarContainer
           contentContainerStyle={{ paddingLeft: xmUIHSpace(TabBatPaddingL) }}

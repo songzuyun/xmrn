@@ -1,4 +1,4 @@
-import { View, InteractionManager, Dimensions } from 'react-native'
+import { View, Dimensions, NativeModules } from 'react-native'
 import React, { memo, useEffect, useRef, useState } from 'react'
 import { TabItem } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
@@ -24,15 +24,11 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
   const [fetchStatus, setFetchStatus] = useState(FetchStatus.loading)
   const [contentList, setContentList] = useState<TabContentListItem<any>[]>([])
   useEffect(() => {
-    const mInteractionManager = InteractionManager.runAfterInteractions(() => {
-      if (isCurrent) {
-        console.log(tab.tab_name, { isCurrent })
-        init()
-      }
-    })
-
-    return () => {
-      mInteractionManager.cancel()
+    if (isCurrent) {
+      console.log(tab.tab_name, { isCurrent })
+      // 请求第二个接口
+      NativeModules.LoadTime.trace('secondRequest')
+      init()
     }
   }, [isCurrent])
 
@@ -41,6 +37,8 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
     try {
       setFetchStatus(FetchStatus.loading)
       const list = await fetchData()
+      // 第二个接口请求完成
+      NativeModules.LoadTime.trace('secondResponse')
       console.log('🐶list', list)
       setContentList(list)
       setFetchStatus(FetchStatus.finished)
@@ -65,6 +63,12 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
       return mockTabDetailData.module_list
     }
   }
+
+  const handleContentLayout = () => {
+    // 详情内容绘制完成
+    NativeModules.LoadTime.trace('contentRendered')
+  }
+
   const renderItem = ({
     item,
     index,
@@ -78,7 +82,9 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
   }
 
   return (
-    <View style={{ height: Dimensions.get('window').height - xmUIEle(208) }}>
+    <View
+      style={{ height: Dimensions.get('window').height - xmUIEle(208) }}
+      onLayout={handleContentLayout}>
       <ScrollAnalyticWapper id={ScrollAnalyticWapperId} viewStyle={{ flex: 1 }}>
         <FlashList
           data={contentList}

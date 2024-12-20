@@ -1,4 +1,11 @@
-import { Image, StyleProp, StyleSheet, View, ViewStyle } from 'react-native'
+import {
+  Image,
+  NativeModules,
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from 'react-native'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
@@ -30,6 +37,8 @@ const HomePage = () => {
   const mainTabScrollValue = useValue(0)
 
   useEffect(() => {
+    // 请求第一个接口
+    NativeModules.LoadTime.trace('firstRequest')
     init()
   }, [])
 
