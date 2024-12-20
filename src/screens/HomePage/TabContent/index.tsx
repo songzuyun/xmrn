@@ -1,16 +1,14 @@
-import { View, Text, InteractionManager } from 'react-native'
+import { View, InteractionManager, Dimensions } from 'react-native'
 import React, { memo, useEffect, useRef, useState } from 'react'
 import { TabItem } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
-import { ScreenWidth } from '../../../constants'
 import { xmUIEle } from '../../../utils/bigScreen'
 import { FetchStatus } from '../../../types/fetchStatus'
 import requestTabContent from '../../../services/requestTabContent'
 import mockTabDetailData from '../../../mocks/tabDetail.json'
 import { TabContentListItem } from '../../../types/tabContent'
 import ListItem from '../ListItem'
-import { ListItemType } from '../../../types/listItem'
 import isEqual from 'lodash.isequal'
 
 const ScrollAnalyticWapperId = 'ScrollAnalyticWapperId'
@@ -80,7 +78,7 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
   }
 
   return (
-    <View style={{ height: '100%' }}>
+    <View style={{ height: Dimensions.get('window').height - xmUIEle(208) }}>
       <ScrollAnalyticWapper id={ScrollAnalyticWapperId} viewStyle={{ flex: 1 }}>
         <FlashList
           data={contentList}

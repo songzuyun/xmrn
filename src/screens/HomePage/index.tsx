@@ -49,7 +49,7 @@ const HomePage = () => {
 
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
-      <View style={{ flex: 1 }}>
+      <View style={styles.container}>
         <View style={styles.tabHeader}>
           <MediaSelector />
           <TabBar
@@ -85,6 +85,10 @@ const HomePage = () => {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#E5E9EA',
+  },
   tabHeader: {
     height: xmUIEle(52),
     flexDirection: 'row',
