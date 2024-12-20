@@ -19,3 +19,5 @@ export const TabBarWidth =
       SearchEntryMarginL +
       SearchEntryMarginR,
   )
+
+export const LIST_MAX_LENGTH = 8

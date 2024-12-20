@@ -3,7 +3,8 @@ import React from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { TabContentRankList } from '../../../../types/tabContent'
 import RankItem from './RankItem'
-import { xmUIHSpace } from '../../../../utils/bigScreen'
+import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { LIST_MAX_LENGTH } from '../../../../constants'
 
 type Props = {
   data: TabContentRankList
@@ -15,9 +16,11 @@ const RankList = ({ data }: Props) => {
     <View style={styles.container}>
       <ModuleHeader label={data.title} />
       <View style={styles.listWrapper}>
-        {data.module_data.rank_list?.map((item, index) => {
-          return <RankItem key={index} item={item} index={index} />
-        })}
+        {data.module_data.rank_list
+          .slice(0, LIST_MAX_LENGTH)
+          ?.map((item, index) => {
+            return <RankItem key={index} item={item} index={index} />
+          })}
       </View>
     </View>
   )
@@ -29,9 +32,9 @@ const styles = StyleSheet.create({
   },
   listWrapper: {
     flexDirection: 'row',
-    // justifyContent: 'space-between',
     justifyContent: 'flex-start',
     marginHorizontal: xmUIHSpace(52),
+    marginBottom: xmUIVSpace(60),
   },
 })
 

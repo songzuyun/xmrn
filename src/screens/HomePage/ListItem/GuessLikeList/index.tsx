@@ -1,0 +1,41 @@
+import { View, Text, StyleSheet } from 'react-native'
+import React from 'react'
+import ModuleHeader from '../ModuleHeader'
+import { TabContentGuessList } from '../../../../types/tabContent'
+import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import AlbumItem from './AlbumItem'
+import { LIST_MAX_LENGTH } from '../../../../constants'
+
+type Props = {
+  data: TabContentGuessList
+}
+
+const GuessLikeList = ({ data }: Props) => {
+  console.log('🦋guess data', data)
+
+  return (
+    <View>
+      <ModuleHeader label={data.title} />
+      <View style={styles.listWrapper}>
+        {data.module_data.item_list
+          ?.slice(0, LIST_MAX_LENGTH)
+          .map((item, index) => {
+            return <AlbumItem key={index} item={item} index={index} />
+          })}
+      </View>
+    </View>
+  )
+}
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  listWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    marginHorizontal: xmUIHSpace(52),
+    marginBottom: xmUIVSpace(60),
+  },
+})
+
+export default GuessLikeList

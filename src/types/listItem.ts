@@ -1,6 +1,6 @@
 export enum ListItemType {
   BannerList = 'BannerList', // banner列表
-  AlbumList = 'AlbumList', // 专辑列表
+  GuessLikeList = 'GuessLikeList', // 猜你喜欢列表
   RankList = 'RankList', // 排行榜
   SubRankList = 'SubRankList', // 子排行榜
   IPList = 'IPList', // ip列表

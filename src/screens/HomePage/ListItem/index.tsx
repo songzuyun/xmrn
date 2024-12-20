@@ -1,7 +1,7 @@
 import React from 'react'
 import { ListItemType } from '../../../types/listItem'
 import BannerList from './BannerList'
-import AlbumList from './AlbumList'
+import GuessLikeList from './GuessLikeList'
 import RankList from './RankList'
 import SubRankList from './SubRankList'
 import IPList from './IPList'
@@ -25,6 +25,8 @@ const getListItemType = (type: number) => {
   switch (type) {
     case ModuleType.MODULE_TYPE_RANK_GROUP:
       return ListItemType.RankList
+    case ModuleType.MODULE_TYPE_GUESS_LIKE:
+      return ListItemType.GuessLikeList
     default:
       return ListItemType.UnknownType
   }
@@ -36,7 +38,9 @@ const ListItemStrategies: {
   ) => JSX.Element
 } = {
   [ListItemType.BannerList]: (props) => <BannerList data={props.itemData} />,
-  [ListItemType.AlbumList]: (props) => <AlbumList data={props.itemData} />,
+  [ListItemType.GuessLikeList]: (props) => (
+    <GuessLikeList data={props.itemData} />
+  ),
   [ListItemType.RankList]: (props) => <RankList data={props.itemData} />,
   [ListItemType.SubRankList]: (props) => <SubRankList data={props.itemData} />,
   [ListItemType.IPList]: (props) => <IPList data={props.itemData} />,
