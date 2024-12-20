@@ -34,6 +34,8 @@ const getListItemType = (type: number) => {
     case ModuleType.MODULE_TYPE_RANK:
     case ModuleType.MODULE_TYPE_PANORAMIC_ALBUMS:
       return ListItemType.AlbumList
+    case ModuleType.MODULE_TYPE_CHILD_IP:
+      return ListItemType.IPList
     default:
       return ListItemType.UnknownType
   }

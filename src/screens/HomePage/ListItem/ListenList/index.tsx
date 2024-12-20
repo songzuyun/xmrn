@@ -4,6 +4,7 @@ import ModuleHeader from '../ModuleHeader'
 import { TabContentListenList } from '../../../../types/tabContent'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import AlbumItem from '../../../../components/AlbumItem'
+import { LIST_MAX_LENGTH } from '../../../../constants'
 
 type Props = {
   data: TabContentListenList
@@ -16,9 +17,11 @@ const ListenList = ({ data }: Props) => {
     <View style={styles.container}>
       <ModuleHeader label={data.title} />
       <View style={styles.listWrapper}>
-        {data.module_data.scene.data.body.map((item, index) => {
-          return <AlbumItem album={item.album} index={index} key={index} />
-        })}
+        {data.module_data.scene.data.body
+          ?.slice(0, LIST_MAX_LENGTH)
+          ?.map((item, index) => {
+            return <AlbumItem album={item.album} index={index} key={index} />
+          })}
       </View>
     </View>
   )

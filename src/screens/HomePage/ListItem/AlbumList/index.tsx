@@ -13,18 +13,22 @@ type Props = {
 const AlbumList = ({ data }: Props) => {
   console.log('albumList data', data)
 
-  return (
-    <View>
-      <ModuleHeader label={data.title} />
-      <View style={styles.listWrapper}>
-        {data.module_data.album_list
-          ?.slice(0, LIST_MAX_LENGTH)
-          .map((item, index) => {
-            return <AlbumItem key={index} album={item} index={index} />
-          })}
+  if (data.module_data.album_list) {
+    return (
+      <View>
+        <ModuleHeader label={data.title} />
+        <View style={styles.listWrapper}>
+          {data.module_data.album_list
+            ?.slice(0, LIST_MAX_LENGTH)
+            .map((item, index) => {
+              return <AlbumItem key={index} album={item} index={index} />
+            })}
+        </View>
       </View>
-    </View>
-  )
+    )
+  } else {
+    return null
+  }
 }
 const styles = StyleSheet.create({
   container: {

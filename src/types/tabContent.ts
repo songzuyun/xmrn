@@ -58,6 +58,17 @@ export type TabContentAlbumList = TabContentListItem<{
   album_list: AlbumT[]
 }>
 
+// IP列表
+export type TabContentIPList = TabContentListItem<{
+  ip_list: IPItemData[]
+}>
+export type IPItemData = {
+  hot_ip_name: string
+  age_group_id: number
+  hot_ip_icon: string
+  hot_ip_id: number
+}
+
 // -----------------
 // 通用子属性
 export type AlbumT = {
