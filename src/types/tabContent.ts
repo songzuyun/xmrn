@@ -32,6 +32,28 @@ export type GuessItemData = {
   category_name: string
 }
 
+// 听单列表
+export type TabContentListenList = TabContentListItem<{
+  id: number
+  name: string
+  namespace: string
+  scene: Scene
+}>
+interface Scene {
+  id: number
+  data: {
+    body: SceneBodyItem[]
+    has_more: boolean
+  }
+}
+interface SceneBodyItem {
+  biz_type: string
+  ref_id: number
+  album: AlbumT
+  track: TrackT | null // `any` 可以根据具体情况更改为更具体的类型
+}
+
+// 通用子属性
 export type AlbumT = {
   play_source: string
   id: number
@@ -42,6 +64,10 @@ export type AlbumT = {
   cover: CoverImage
   description: string | null
   subscript_configs?: Tag[] | null
+}
+
+export type TrackT = {
+  // TODO: 待补充
 }
 
 interface CoverImage {
@@ -59,4 +85,14 @@ export type Tag = {
   height: number
   width: number
   url: string
+}
+
+interface CoverImage {
+  small: string | null
+  middle: {
+    height: number
+    width: number
+    url: string
+  }
+  large: string | null
 }

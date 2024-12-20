@@ -93,5 +93,7 @@ const styles = StyleSheet.create({
   },
   tagCover: {
     height: xmUIEle(30),
+    borderTopLeftRadius: xmUIEle(4),
+    overflow: 'hidden',
   },
 })

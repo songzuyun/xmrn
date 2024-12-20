@@ -1,25 +1,25 @@
 import { View, StyleSheet, Text } from 'react-native'
 import React, { memo } from 'react'
-import { GuessItemData } from '../../../../types/tabContent'
-import CoverImage from '../../../../components/CoverImage'
-import { xmUIEle, xmUIFont } from '../../../../utils/bigScreen'
+import { AlbumT } from '../../types/tabContent'
+import CoverImage from '../../components/CoverImage'
+import { xmUIEle, xmUIFont } from '../../utils/bigScreen'
 import isEqual from 'lodash.isequal'
 
 type Props = {
-  item: GuessItemData
+  album: AlbumT
   index: number
 }
 
-const AlbumItem = ({ item, index }: Props) => {
+const AlbumItem = ({ album, index }: Props) => {
   return (
     <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
       <CoverImage
-        cover={item.album.cover.middle?.url}
-        playCount={item.album.play_count}
-        tags={item.album.subscript_configs}
+        cover={album.cover.middle?.url}
+        playCount={album.play_count}
+        tags={album.subscript_configs}
       />
       <Text style={styles.title} numberOfLines={2}>
-        {item.album.title}
+        {album.title}
       </Text>
     </View>
   )
@@ -27,7 +27,7 @@ const AlbumItem = ({ item, index }: Props) => {
 
 const styles = StyleSheet.create({
   container: {
-    width: xmUIEle(202.46),
+    width: xmUIEle(202.5),
     marginLeft: xmUIEle(28.5),
   },
   title: {

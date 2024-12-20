@@ -1,10 +1,10 @@
-import { View, Text, StyleSheet } from 'react-native'
+import { View, StyleSheet } from 'react-native'
 import React from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { TabContentGuessList } from '../../../../types/tabContent'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
-import AlbumItem from './AlbumItem'
 import { LIST_MAX_LENGTH } from '../../../../constants'
+import AlbumItem from '../../../../components/AlbumItem'
 
 type Props = {
   data: TabContentGuessList
@@ -20,7 +20,7 @@ const GuessLikeList = ({ data }: Props) => {
         {data.module_data.item_list
           ?.slice(0, LIST_MAX_LENGTH)
           .map((item, index) => {
-            return <AlbumItem key={index} item={item} index={index} />
+            return <AlbumItem key={index} album={item.album} index={index} />
           })}
       </View>
     </View>

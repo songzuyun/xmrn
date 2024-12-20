@@ -6,6 +6,7 @@ import RankList from './RankList'
 import SubRankList from './SubRankList'
 import IPList from './IPList'
 import CategoryList from './CategoryList'
+import ListenList from './ListenList'
 import MyPageHeader from './MyPageHeader'
 import { TabContentListItem } from '../../../types/tabContent'
 import { ModuleType } from '../../../types/moduleType'
@@ -27,6 +28,8 @@ const getListItemType = (type: number) => {
       return ListItemType.RankList
     case ModuleType.MODULE_TYPE_GUESS_LIKE:
       return ListItemType.GuessLikeList
+    case ModuleType.MODULE_TYPE_SCENE_CARD:
+      return ListItemType.ListenList
     default:
       return ListItemType.UnknownType
   }
@@ -41,6 +44,7 @@ const ListItemStrategies: {
   [ListItemType.GuessLikeList]: (props) => (
     <GuessLikeList data={props.itemData} />
   ),
+  [ListItemType.ListenList]: (props) => <ListenList data={props.itemData} />,
   [ListItemType.RankList]: (props) => <RankList data={props.itemData} />,
   [ListItemType.SubRankList]: (props) => <SubRankList data={props.itemData} />,
   [ListItemType.IPList]: (props) => <IPList data={props.itemData} />,
