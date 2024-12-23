@@ -37,7 +37,9 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
   }, [isCurrent])
 
   const init = async () => {
-    if (isInit.current) return
+    if (isInit.current) {
+      return
+    }
     try {
       setFetchStatus(FetchStatus.loading)
       const list = await fetchData()
