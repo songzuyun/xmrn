@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import { TabItem } from '../types/tab'
-import tabsData from '../mocks/tabs.json'
 import requestTabs from '../services/requestTabs'
 import { NativeModules } from 'react-native'
 
@@ -18,7 +17,7 @@ const useTabs = create<TabsState>((set) => ({
       const resParsed = JSON.parse(res)
       console.log('🐱tabs', { resParsed })
       if (resParsed.length > 0) {
-        set(() => ({ tabs: tabsData }))
+        set(() => ({ tabs: resParsed }))
       }
     } catch (error) {
       console.log('error', error)

@@ -6,7 +6,6 @@ import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
 import { xmUIEle } from '../../../utils/bigScreen'
 import { FetchStatus } from '../../../types/fetchStatus'
 import requestTabContent from '../../../services/requestTabContent'
-import mockTabDetailData from '../../../mocks/tabDetail.json'
 import { TabContentListItem } from '../../../types/tabContent'
 import ListItem from '../ListItem'
 import isEqual from 'lodash.isequal'
@@ -60,7 +59,7 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
         return []
       }
     } catch (error) {
-      return mockTabDetailData.module_list
+      return []
     }
   }
 
