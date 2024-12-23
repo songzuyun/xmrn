@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, Text, View } from 'react-native'
 import React, { memo, useContext } from 'react'
 import icon_cover_light from '../../appImages/icon_cover_light'
 import { xmUIEle, xmUIFont, xmUIHSpace } from '../../utils/bigScreen'
@@ -20,13 +20,13 @@ const CoverImage = ({ cover, playCount, tags }: Props) => {
   return (
     <View style={styles.coverWrapper}>
       <FastImage style={styles.cover} source={{ uri: cover }} />
-      <FastImage
+      <Image
         style={[styles.coverMask, { tintColor: theme.cover_mask_color }]}
         source={icon_cover_light}
       />
       {playCount ? (
         <View style={styles.playCountWrapper}>
-          <FastImage style={styles.playIcon} source={icon_play} />
+          <Image style={styles.playIcon} source={icon_play} />
           <Text style={styles.label}>{numberToString(playCount)}</Text>
         </View>
       ) : null}

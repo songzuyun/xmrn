@@ -1,4 +1,5 @@
 import {
+  Image,
   NativeModules,
   StyleProp,
   StyleSheet,
@@ -29,7 +30,6 @@ import {
 } from '../../constants'
 import { xmUIEle, xmUIHSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
-import { FastImage } from '@xmly/rn-components'
 
 const contentProps: any = {
   bounces: false,
@@ -74,7 +74,7 @@ const HomePage = () => {
             onTabBarItemPress={handleTabItemPress}
           />
           <View style={styles.searchWrapper}>
-            <FastImage
+            <Image
               style={[styles.searchIcon, { tintColor: theme.tab_icon_color }]}
               source={icon_search}
             />
