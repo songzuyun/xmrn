@@ -17,9 +17,33 @@ type Props = {
 
 const CoverImage = ({ cover, playCount, tags }: Props) => {
   const theme = useContext(ThemeContext)
+
+  const renderTag = () => {
+    if (tags && tags.length > 0) {
+      const width = (tags[0].height / tags[0].width) * xmUIEle(30)
+      const height = xmUIEle(30)
+      return (
+        <View style={styles.tagWrapper}>
+          <FastImage
+            style={[styles.tagCover, { width, height }]}
+            source={{ uri: tags[0].url }}
+            imgWidth={width}
+            imgHeight={height}
+          />
+        </View>
+      )
+    } else {
+      return null
+    }
+  }
   return (
     <View style={styles.coverWrapper}>
-      <FastImage style={styles.cover} source={{ uri: cover }} />
+      <FastImage
+        style={styles.cover}
+        source={{ uri: cover }}
+        imgWidth={xmUIEle(180)}
+        imgHeight={xmUIEle(180)}
+      />
       <Image
         style={[styles.coverMask, { tintColor: theme.cover_mask_color }]}
         source={icon_cover_light}
@@ -30,17 +54,7 @@ const CoverImage = ({ cover, playCount, tags }: Props) => {
           <Text style={styles.label}>{numberToString(playCount)}</Text>
         </View>
       ) : null}
-      {tags && tags.length > 0 ? (
-        <View style={styles.tagWrapper}>
-          <FastImage
-            style={[
-              styles.tagCover,
-              { width: (tags[0].height / tags[0].width) * xmUIEle(30) },
-            ]}
-            source={{ uri: tags[0].url }}
-          />
-        </View>
-      ) : null}
+      {renderTag()}
     </View>
   )
 }
@@ -98,7 +112,6 @@ const styles = StyleSheet.create({
     left: 0,
   },
   tagCover: {
-    height: xmUIEle(30),
     borderTopLeftRadius: xmUIEle(4),
     overflow: 'hidden',
   },

@@ -19,6 +19,8 @@ const IPItem = ({ item, index }: Props) => {
         style={styles.cover}
         source={{ uri: item.hot_ip_icon }}
         resizeMode='contain'
+        imgWidth={xmUIEle(195)}
+        imgHeight={xmUIEle(195)}
       />
       <Text style={[styles.title, { color: theme.item_title_color }]}>
         {item.hot_ip_name}
