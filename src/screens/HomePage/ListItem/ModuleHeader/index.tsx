@@ -1,4 +1,4 @@
-import { Image, View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import React, { memo, useContext } from 'react'
 import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import {
@@ -9,6 +9,7 @@ import {
 } from '../../../../utils/bigScreen'
 import { ThemeContext } from '../../../../context/themeContext'
 import isEqual from 'lodash.isequal'
+import { FastImage } from '@xmly/rn-components'
 
 type Props = {
   label: string
@@ -21,7 +22,7 @@ const ModuleHeader = ({ label }: Props) => {
       <Text style={[styles.label, { color: theme.module_title_color }]}>
         {label}
       </Text>
-      <Image style={styles.arrowIcon} source={icon_header_arrow} />
+      <FastImage style={styles.arrowIcon} source={icon_header_arrow} />
     </View>
   )
 }

@@ -29,8 +29,8 @@
 
 ```tsx
 import icon_back from '../appImages/icon_back'
-// ...
-;<Image source={icon_back} />
+
+return <Image source={icon_back} />
 ```
 
 ## 打包

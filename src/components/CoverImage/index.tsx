@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import React, { memo, useContext } from 'react'
 import icon_cover_light from '../../appImages/icon_cover_light'
 import { xmUIEle, xmUIFont, xmUIHSpace } from '../../utils/bigScreen'
@@ -7,6 +7,7 @@ import { numberToString } from '@xmly/rn-utils'
 import { Tag } from '../../types/tabContent'
 import isEqual from 'lodash.isequal'
 import { ThemeContext } from '../../context/themeContext'
+import { FastImage } from '@xmly/rn-components'
 
 type Props = {
   cover: string
@@ -18,20 +19,20 @@ const CoverImage = ({ cover, playCount, tags }: Props) => {
   const theme = useContext(ThemeContext)
   return (
     <View style={styles.coverWrapper}>
-      <Image style={styles.cover} source={{ uri: cover }} />
-      <Image
+      <FastImage style={styles.cover} source={{ uri: cover }} />
+      <FastImage
         style={[styles.coverMask, { tintColor: theme.cover_mask_color }]}
         source={icon_cover_light}
       />
       {playCount ? (
         <View style={styles.playCountWrapper}>
-          <Image style={styles.playIcon} source={icon_play} />
+          <FastImage style={styles.playIcon} source={icon_play} />
           <Text style={styles.label}>{numberToString(playCount)}</Text>
         </View>
       ) : null}
       {tags && tags.length > 0 ? (
         <View style={styles.tagWrapper}>
-          <Image
+          <FastImage
             style={[
               styles.tagCover,
               { width: (tags[0].height / tags[0].width) * xmUIEle(30) },

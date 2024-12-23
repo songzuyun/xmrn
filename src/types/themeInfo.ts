@@ -9,6 +9,7 @@ export interface ThemeStyle {
   bg_color: string
   tab_active_title_color: string
   tab_title_color: string
+  tab_icon_color: string
   module_title_color: string
   item_title_color: string
   cover_mask_color: string
