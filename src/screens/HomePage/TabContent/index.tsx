@@ -1,4 +1,9 @@
-import { View, Dimensions, NativeModules } from 'react-native'
+import {
+  View,
+  Dimensions,
+  NativeModules,
+  LayoutChangeEvent,
+} from 'react-native'
 import React, { memo, useEffect, useRef, useState } from 'react'
 import { TabItem } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
@@ -26,7 +31,7 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
     if (isCurrent) {
       console.log(tab.tab_name, { isCurrent })
       // 请求第二个接口
-      NativeModules.LoadTime.trace('secondRequest')
+      NativeModules.LoadTime.trace(`secondRequest ${index}`)
       init()
     }
   }, [isCurrent])
@@ -37,7 +42,7 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
       setFetchStatus(FetchStatus.loading)
       const list = await fetchData()
       // 第二个接口请求完成
-      NativeModules.LoadTime.trace('secondResponse')
+      NativeModules.LoadTime.trace(`secondResponse ${index}`)
       console.log('🐶list', list)
       setContentList(list)
       setFetchStatus(FetchStatus.finished)
@@ -63,9 +68,10 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
     }
   }
 
-  const handleContentLayout = () => {
-    if (contentList.length > 0) {
+  const handleContentLayout = (e: LayoutChangeEvent, _index: number) => {
+    if (contentList.length > 0 && _index === 0) {
       // 详情内容绘制完成
+      console.log('🐼🐼🐼🐼🐼🐼', contentList.length)
       NativeModules.LoadTime.trace('contentRendered')
     }
   }
@@ -78,14 +84,14 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
     index: number
   }) => {
     return (
-      <ListItem moduleType={item.module_type} itemData={item} index={index} />
+      <View onLayout={(e: LayoutChangeEvent) => handleContentLayout(e, index)}>
+        <ListItem moduleType={item.module_type} itemData={item} index={index} />
+      </View>
     )
   }
 
   return (
-    <View
-      style={{ height: Dimensions.get('window').height - xmUIEle(208) }}
-      onLayout={handleContentLayout}>
+    <View style={{ height: Dimensions.get('window').height - xmUIEle(208) }}>
       <ScrollAnalyticWapper id={ScrollAnalyticWapperId} viewStyle={{ flex: 1 }}>
         <FlashList
           data={contentList}
