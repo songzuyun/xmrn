@@ -1,5 +1,5 @@
 import { Image, View, Text, StyleSheet } from 'react-native'
-import React from 'react'
+import React, { memo, useContext } from 'react'
 import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import {
   xmUIEle,
@@ -7,15 +7,20 @@ import {
   xmUIHSpace,
   xmUIVSpace,
 } from '../../../../utils/bigScreen'
+import { ThemeContext } from '../../../../context/themeContext'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   label: string
 }
 
 const ModuleHeader = ({ label }: Props) => {
+  const theme = useContext(ThemeContext)
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: theme.module_title_color }]}>
+        {label}
+      </Text>
       <Image style={styles.arrowIcon} source={icon_header_arrow} />
     </View>
   )
@@ -41,4 +46,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default ModuleHeader
+export default memo(ModuleHeader, isEqual)

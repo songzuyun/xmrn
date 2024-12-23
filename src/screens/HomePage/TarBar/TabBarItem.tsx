@@ -6,9 +6,11 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native'
-import React from 'react'
+import React, { memo, useContext } from 'react'
 import { TabItem } from '../../../types/tab'
 import { xmUIEle, xmUIHSpace } from '../../../utils/bigScreen'
+import { ThemeContext } from '../../../context/themeContext'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   isCurrent: boolean
@@ -33,6 +35,7 @@ const TabBarItem = ({
   onShow,
   onItemLayout,
 }: Props) => {
+  const theme = useContext(ThemeContext)
   const handlePress = () => {
     onItemPress(tab, index)
   }
@@ -46,7 +49,11 @@ const TabBarItem = ({
         <Text
           style={[
             styles.label,
-            { color: isCurrent ? '#131313' : 'rgba(68, 68, 68, 0.8)' },
+            {
+              color: isCurrent
+                ? theme.tab_active_title_color
+                : theme.tab_title_color,
+            },
           ]}
           numberOfLines={1}>
           {tab.tab_name}
@@ -67,4 +74,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default TabBarItem
+export default memo(TabBarItem, isEqual)

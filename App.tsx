@@ -1,16 +1,16 @@
 import React, { useEffect } from 'react'
-import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { Platform, StatusBar } from 'react-native'
-// import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
+import { Platform } from 'react-native'
+import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
 import { DarkMode } from '@xmly/rn-sdk'
 import { NativeInfo } from './src/types/nativeInfo'
+import { AppPage } from '@xmly/react-native-app-page'
 
 const AppLazy = React.lazy(() => import('./src/RootView'))
 
 const App = (props: NativeInfo) => {
   useEffect(() => {
     /** 设置安卓端全屏和状态栏 */
-    // Platform.OS === 'android' && setAndroidFullScreen(true)
+    Platform.OS === 'android' && setAndroidFullScreen(true)
 
     /** 安卓设置状态栏 */
     // Platform.OS === 'android' && setAndroidStatusBar(false)
@@ -20,11 +20,11 @@ const App = (props: NativeInfo) => {
   }, [])
 
   return (
-    <SafeAreaProvider>
+    <AppPage nativeInfo={props} withoutStatusBarSetting>
       <React.Suspense fallback={null}>
         <AppLazy {...props} />
       </React.Suspense>
-    </SafeAreaProvider>
+    </AppPage>
   )
 }
 

@@ -1,9 +1,10 @@
 import { View, StyleSheet, Text } from 'react-native'
-import React, { memo } from 'react'
+import React, { memo, useContext } from 'react'
 import { AlbumT } from '../../types/tabContent'
 import CoverImage from '../../components/CoverImage'
 import { xmUIEle, xmUIFont } from '../../utils/bigScreen'
 import isEqual from 'lodash.isequal'
+import { ThemeContext } from '../../context/themeContext'
 
 type Props = {
   album: AlbumT
@@ -11,6 +12,7 @@ type Props = {
 }
 
 const AlbumItem = ({ album, index }: Props) => {
+  const theme = useContext(ThemeContext)
   return (
     <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
       <CoverImage
@@ -18,7 +20,9 @@ const AlbumItem = ({ album, index }: Props) => {
         playCount={album.play_count}
         tags={album.subscript_configs}
       />
-      <Text style={styles.title} numberOfLines={2}>
+      <Text
+        style={[styles.title, { color: theme.item_title_color }]}
+        numberOfLines={2}>
         {album.title}
       </Text>
     </View>

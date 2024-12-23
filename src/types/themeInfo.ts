@@ -1,0 +1,15 @@
+export type Theme = 'light' | 'dark'
+
+export interface ThemeItem {
+  light: ThemeStyle
+  dark: ThemeStyle
+}
+
+export interface ThemeStyle {
+  bg_color: string
+  tab_active_title_color: string
+  tab_title_color: string
+  module_title_color: string
+  item_title_color: string
+  cover_mask_color: string
+}

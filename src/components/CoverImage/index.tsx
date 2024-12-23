@@ -1,11 +1,12 @@
 import { Image, StyleSheet, Text, View } from 'react-native'
-import React, { memo } from 'react'
+import React, { memo, useContext } from 'react'
 import icon_cover_light from '../../appImages/icon_cover_light'
 import { xmUIEle, xmUIFont, xmUIHSpace } from '../../utils/bigScreen'
 import icon_play from '../../appImages/icon_play'
 import { numberToString } from '@xmly/rn-utils'
 import { Tag } from '../../types/tabContent'
 import isEqual from 'lodash.isequal'
+import { ThemeContext } from '../../context/themeContext'
 
 type Props = {
   cover: string
@@ -14,10 +15,14 @@ type Props = {
 }
 
 const CoverImage = ({ cover, playCount, tags }: Props) => {
+  const theme = useContext(ThemeContext)
   return (
     <View style={styles.coverWrapper}>
       <Image style={styles.cover} source={{ uri: cover }} />
-      <Image style={styles.coverMask} source={icon_cover_light} />
+      <Image
+        style={[styles.coverMask, { tintColor: theme.cover_mask_color }]}
+        source={icon_cover_light}
+      />
       {playCount ? (
         <View style={styles.playCountWrapper}>
           <Image style={styles.playIcon} source={icon_play} />
@@ -60,7 +65,7 @@ const styles = StyleSheet.create({
     right: xmUIEle(0),
     top: xmUIEle((180 - 154) / 2),
     zIndex: 1,
-    tintColor: '#d3d7d8',
+    tintColor: 'rgba(141, 141, 145, 0.2)',
   },
   playCountWrapper: {
     flexDirection: 'row',

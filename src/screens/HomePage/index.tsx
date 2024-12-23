@@ -6,7 +6,13 @@ import {
   View,
   ViewStyle,
 } from 'react-native'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
 import TabContent from './TabContent'
@@ -23,6 +29,7 @@ import {
   SearchEntryWidth,
 } from '../../constants'
 import { xmUIEle, xmUIHSpace } from '../../utils/bigScreen'
+import { ThemeContext } from '../../context/themeContext'
 
 const contentProps: any = {
   bounces: false,
@@ -31,6 +38,7 @@ const contentProps: any = {
 const ScrollableTabViewStyle: StyleProp<ViewStyle> = {}
 
 const HomePage = () => {
+  const theme = useContext(ThemeContext)
   const mainTabRef = useRef<any>(null)
   const { tabs, fetchTabsData } = useTabs()
   const [currentPage, setCurrentPage] = useState(0)
@@ -58,7 +66,7 @@ const HomePage = () => {
 
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
         <View style={styles.tabHeader}>
           <MediaSelector />
           <TabBar
@@ -96,7 +104,6 @@ const HomePage = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E5E9EA',
   },
   tabHeader: {
     height: xmUIEle(52),
