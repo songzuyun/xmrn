@@ -1,4 +1,4 @@
-import { rnEnv } from '@xmly/react-native-app-page'
+import rnEnv from './rnEnv'
 
 const getDomainEnvSync = (test: string, uat: string, prod: string) => {
   if (rnEnv.isOnline()) {

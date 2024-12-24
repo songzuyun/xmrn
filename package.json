@@ -12,7 +12,6 @@
     "@react-navigation/native": "5.7.3",
     "@react-navigation/stack": "5.9.0",
     "@shopify/flash-list": "1.4.1",
-    "@xmly/react-native-app-page": "^0.9.2",
     "@xmly/react-native-launch-performance": "^0.1.13",
     "@xmly/react-native-page-analytics": "0.4.4",
     "@xmly/rn-components": "^1.0.23",

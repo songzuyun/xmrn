@@ -1,0 +1,184 @@
+import React, { PropsWithChildren, useEffect, useMemo, useState } from 'react'
+import isEqual from 'lodash.isequal'
+import NativeInfoContext from '../../context/nativeInfoContext'
+import {
+  initialWindowMetrics,
+  SafeAreaProvider,
+} from 'react-native-safe-area-context'
+import {
+  Appearance,
+  NativeEventEmitter,
+  NativeModules,
+  Platform,
+  StatusBar,
+  StatusBarStyle,
+  StyleProp,
+  ViewStyle,
+} from 'react-native'
+import DarkModeContext from '../../context/darkModeContext'
+import rnEnv from '../../utils/rnEnv'
+import { UserInfoContext } from '../../context/userInfoContext'
+import UserLoginStatus from '../../types/userLoginStatus'
+import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
+import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
+import { ThemeContext } from '../../context/themeContext'
+import themes from '../../theme'
+
+type Props = {
+  statusBarStyleReverse?: boolean
+  onSetSafeAreaContainerStyle?: ({
+    isDarkMode,
+  }: {
+    isDarkMode: boolean
+  }) => StyleProp<ViewStyle>
+  nativeInfo: any
+  withoutStatusBarSetting?: boolean
+}
+
+const AccountEventEmitter = new NativeEventEmitter(NativeModules.Account)
+
+const isIOS = Platform.OS === 'ios'
+const isAndroid = Platform.OS === 'android'
+
+const statusBarStyleConfig: StatusBarStyle[] = ['light-content', 'dark-content']
+
+const AppPage: React.FC<PropsWithChildren<Props>> = ({
+  onSetSafeAreaContainerStyle,
+  statusBarStyleReverse,
+  nativeInfo,
+  children,
+  withoutStatusBarSetting,
+}) => {
+  rnEnv.setEnv(nativeInfo.initData.env.envType)
+
+  const [userInfo, setUserInfo] = useState<AccountGetUserInfoData | null>(null)
+
+  const [isDarkMode, setIsDarkMode] = useState(
+    Appearance.getColorScheme() === 'dark',
+  )
+  const [loginStatus, setLoginStatus] = useState<UserLoginStatus>(
+    nativeInfo?.initData?.account?.isLogin
+      ? UserLoginStatus.login
+      : UserLoginStatus.notLogin,
+  )
+  const getUserLoginStatus = async () => {
+    try {
+      const res: AccountGetUserInfoData =
+        await NativeModules.Account.getUserInfo()
+      setLoginStatus(
+        res.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
+      )
+      setUserInfo(res)
+    } catch (err) {
+      console.log(err)
+      setLoginStatus(UserLoginStatus.notLogin)
+    }
+  }
+
+  useEffect(() => {
+    isAndroid && setAndroidFullScreen(true)
+    isAndroid &&
+      !withoutStatusBarSetting &&
+      setAndroidStatusBar(nativeInfo.isDarkMode ? false : true)
+    getUserLoginStatus()
+  }, [])
+
+  const handleUserInfoUpdated = async () => {
+    try {
+      const res: AccountGetUserInfoData =
+        await NativeModules.Account.getUserInfo()
+      setUserInfo(res)
+      setLoginStatus(
+        res.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
+      )
+    } catch (err) {}
+  }
+
+  useEffect(() => {
+    const userInfoUpdatedListener = AccountEventEmitter.addListener(
+      'onUserInfoUpdated',
+      handleUserInfoUpdated,
+    )
+    return () => {
+      userInfoUpdatedListener.remove()
+    }
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      isIOS && NativeModules.XMDarkMode.setDarkModeEnable(true)
+    }, 1000)
+    Appearance.addChangeListener(handleThemeChange)
+    return () => {
+      Appearance.removeChangeListener(handleThemeChange)
+      clearTimeout(timer)
+    }
+  }, [])
+
+  useEffect(() => {
+    // 初始化的时候校验一下暗黑状态
+    handleThemeChange()
+  }, [])
+
+  const handleThemeChange = async () => {
+    let isDarkModeFromNative = Appearance.getColorScheme() === 'dark'
+    try {
+      isDarkModeFromNative = await NativeModules.XMDarkMode.isDarkMode()
+    } catch (err) {
+      console.log(err)
+    }
+    const colorScheme: 'light' | 'dark' = Appearance.getColorScheme() ?? 'light'
+
+    const isDarkModeFromRN = colorScheme === 'dark' ? true : false
+
+    const isDarkModeFinal =
+      isDarkModeFromNative !== isDarkModeFromRN
+        ? isDarkModeFromNative
+        : isDarkModeFromRN
+
+    setIsDarkMode(isDarkModeFinal)
+  }
+
+  const userInfoContextValue = useMemo(
+    () => ({ loginStatus, detailInfo: userInfo }),
+    [loginStatus, userInfo],
+  )
+
+  const [statusBarStyleForDark, statusBarStyleForLight] = statusBarStyleConfig
+
+  return (
+    <NativeInfoContext.Provider value={nativeInfo}>
+      <SafeAreaProvider
+        initialMetrics={initialWindowMetrics}
+        style={
+          typeof onSetSafeAreaContainerStyle === 'function'
+            ? onSetSafeAreaContainerStyle({ isDarkMode })
+            : void 0
+        }>
+        <UserInfoContext.Provider value={userInfoContextValue}>
+          <DarkModeContext.Provider value={isDarkMode}>
+            <ThemeContext.Provider
+              value={isDarkMode ? themes.dark : themes.light}>
+              {isIOS && !withoutStatusBarSetting ? (
+                <StatusBar
+                  barStyle={
+                    statusBarStyleReverse
+                      ? isDarkMode
+                        ? statusBarStyleForLight
+                        : statusBarStyleForDark
+                      : isDarkMode
+                      ? statusBarStyleForDark
+                      : statusBarStyleForLight
+                  }
+                />
+              ) : null}
+              {children}
+            </ThemeContext.Provider>
+          </DarkModeContext.Provider>
+        </UserInfoContext.Provider>
+      </SafeAreaProvider>
+    </NativeInfoContext.Provider>
+  )
+}
+
+export default React.memo(AppPage, isEqual)

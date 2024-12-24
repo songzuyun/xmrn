@@ -9,7 +9,7 @@ import isEqual from 'lodash.isequal'
 import { ThemeContext } from '../../context/themeContext'
 import { FastImage } from '@xmly/rn-components'
 import default_album_cover_light from '../../appImages/default_album_cover_light'
-import { useApp } from '@xmly/react-native-app-page'
+import useApp from '../../hooks/useApp'
 import default_album_cover_dark from '../../appImages/default_album_cover_dark'
 
 type Props = {

@@ -3,7 +3,7 @@ import { Platform } from 'react-native'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
 import { DarkMode } from '@xmly/rn-sdk'
 import { NativeInfo } from './src/types/nativeInfo'
-import { AppPage } from '@xmly/react-native-app-page'
+import AppPage from './src/components/AppPage'
 
 const AppLazy = React.lazy(() => import('./src/RootView'))
 

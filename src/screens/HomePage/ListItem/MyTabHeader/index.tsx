@@ -8,16 +8,16 @@ import {
   xmUIVSpace,
 } from '../../../../utils/bigScreen'
 import icon_vip from '../../../../appImages/icon_vip'
-import icon_kid_vip from '../../../../appImages/icon_kid_vip'
+import icon_child_vip from '../../../../appImages/icon_child_vip'
 import icon_svip from '../../../../appImages/icon_svip'
 import bg_my_tab_info from '../../../../appImages/bg_my_tab_info'
 import icon_my_tab_play from '../../../../appImages/icon_my_tab_play'
 import icon_yigou from '../../../../appImages/icon_yigou'
-import icon_settings from '../../../../appImages/icon_settings'
-import { ThemeContext } from '../../../../context/themeContext'
-import { useApp } from '@xmly/react-native-app-page'
 import icon_yigou_dark from '../../../../appImages/icon_yigou_dark'
+import icon_settings from '../../../../appImages/icon_settings'
 import icon_settings_dark from '../../../../appImages/icon_settings_dark'
+import { ThemeContext } from '../../../../context/themeContext'
+import useApp from '../../../../hooks/useApp'
 
 type Props = {
   data: any
@@ -26,7 +26,7 @@ type Props = {
 const MyTabHeader = (props: Props) => {
   const cover = ''
   const theme = useContext(ThemeContext)
-  const { isDarkMode } = useApp()
+  const { isDarkMode, userInfo } = useApp()
   return (
     <View style={styles.container}>
       <View
@@ -38,12 +38,12 @@ const MyTabHeader = (props: Props) => {
         <FastImage style={styles.cover} source={{ uri: cover }} />
         <View style={styles.infoWrapper}>
           <Text style={[styles.title, { color: theme.module_title_color }]}>
-            {'转角记忆朦胧的那盏灯'}
+            {userInfo.detailInfo?.nickName || '未登录'}
           </Text>
           <View style={styles.tagWrapper}>
             <Image style={styles.vipTagIcon} source={icon_vip} />
             <View style={styles.separator} />
-            <Image style={styles.kidVipTagIcon} source={icon_kid_vip} />
+            <Image style={styles.childVipTagIcon} source={icon_child_vip} />
             <View style={styles.separator} />
             <Image style={styles.sVipTagIcon} source={icon_svip} />
           </View>
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     width: xmUIEle(99),
     height: xmUIEle(23),
   },
-  kidVipTagIcon: {
+  childVipTagIcon: {
     width: xmUIEle(99),
     height: xmUIEle(23),
   },
