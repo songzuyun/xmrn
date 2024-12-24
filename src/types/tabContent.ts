@@ -23,7 +23,9 @@ export type RankItemData = {
 
 // 分类列表
 export type TabContentCategoryList = TabContentListItem<{
-  tab_list: CategoryItemData[]
+  tab_list?: CategoryItemData[]
+  tag_list?: CategoryItemData[]
+  tags?: CategoryItemData[]
 }>
 export type CategoryItemData = {
   name: string
@@ -68,9 +70,10 @@ interface SceneBodyItem {
   track: TrackT | null // `any` 可以根据具体情况更改为更具体的类型
 }
 
-// 专辑列表
-export type TabContentAlbumList = TabContentListItem<{
-  album_list: AlbumT[]
+// 专辑/声音列表
+export type TabContentAlbumOrTrackList = TabContentListItem<{
+  album_list?: AlbumT[]
+  track_list?: TrackT[]
 }>
 
 // IP列表
@@ -161,7 +164,19 @@ export type AlbumT = {
 }
 
 export type TrackT = {
-  // TODO: 待补充
+  play_source: string | null
+  id: number
+  title: string
+  album_id: number
+  intro: string | null
+  image: {
+    height: number
+    width: number
+    url: string
+  }
+  play_count: number
+  duration: number
+  is_authorized: boolean
 }
 
 interface CoverImage {

@@ -1,19 +1,18 @@
 import { View, StyleSheet } from 'react-native'
 import React from 'react'
 import ModuleHeader from '../ModuleHeader'
-import { TabContentAlbumList } from '../../../../types/tabContent'
+import { TabContentAlbumOrTrackList } from '../../../../types/tabContent'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import AlbumItem from '../../../../components/AlbumItem'
+import TrackItem from '../../../../components/TrackItem'
 
 type Props = {
-  data: TabContentAlbumList
+  data: TabContentAlbumOrTrackList
 }
 
-const AlbumList = ({ data }: Props) => {
-  console.log('albumList data', data)
-
-  if (data.module_data.album_list) {
+const AlbumOrTrackList = ({ data }: Props) => {
+  if (data.module_data.album_list || data.module_data.track_list) {
     return (
       <View>
         <ModuleHeader label={data.title} />
@@ -22,6 +21,11 @@ const AlbumList = ({ data }: Props) => {
             ?.slice(0, LIST_MAX_LENGTH)
             .map((item, index) => {
               return <AlbumItem key={index} album={item} index={index} />
+            })}
+          {data.module_data.track_list
+            ?.slice(0, LIST_MAX_LENGTH)
+            .map((item, index) => {
+              return <TrackItem key={index} track={item} index={index} />
             })}
         </View>
       </View>
@@ -42,4 +46,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default AlbumList
+export default AlbumOrTrackList

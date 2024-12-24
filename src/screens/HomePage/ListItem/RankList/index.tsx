@@ -11,7 +11,6 @@ type Props = {
 }
 
 const RankList = ({ data }: Props) => {
-  console.log('🦄rank data', data.module_data)
   return (
     <View style={styles.container}>
       <ModuleHeader label={data.title} />

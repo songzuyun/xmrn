@@ -86,7 +86,7 @@ const HomePage = () => {
           contentProps={contentProps}
           page={currentPage}
           prerenderingSiblingsNumber={1} // 预渲染所有子tab
-          initialPage={1}
+          initialPage={0}
           onChangeTab={handleChangeTab}
           withoutTabBar
           parentAnimationValue={mainTabScrollValue}>

@@ -11,8 +11,6 @@ type Props = {
 }
 
 const GuessLikeList = ({ data }: Props) => {
-  console.log('🦋guess data', data)
-
   return (
     <View style={styles.container}>
       <ModuleHeader label={data.title} />

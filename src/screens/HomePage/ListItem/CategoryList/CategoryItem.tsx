@@ -12,13 +12,12 @@ type Props = {
 const CategoryItem = ({ item, index }: Props) => {
   const renderImageInnerContent = () => (
     <View style={styles.labelWrapper}>
-      <Text style={styles.label}>{item.display_name}</Text>
+      <Text style={styles.label}>{item.display_name || item.name}</Text>
     </View>
   )
   return (
     <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
       <CoverImage
-        cover={''}
         withLineGradient={true}
         colors={[item.color_top, item.color_bottom]}
         renderImageInnerContent={renderImageInnerContent}

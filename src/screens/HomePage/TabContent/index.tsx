@@ -79,7 +79,6 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
   const handleContentLayout = (e: LayoutChangeEvent, _index: number) => {
     if (contentList.length > 0 && _index === 0) {
       // 详情内容绘制完成
-      console.log('🐼🐼🐼🐼🐼🐼', contentList.length)
       NativeModules.LoadTime.trace('contentRendered')
     }
   }

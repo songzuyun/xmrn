@@ -7,7 +7,7 @@ import SubRankList from './SubRankList'
 import IPList from './IPList'
 import CategoryList from './CategoryList'
 import ListenList from './ListenList'
-import AlbumList from './AlbumList'
+import AlbumOrTrackList from './AlbumOrTrackList'
 import MyTabHeader from './MyTabHeader'
 import { TabContentListItem } from '../../../types/tabContent'
 import { CustomModuleType, ModuleType } from '../../../types/moduleType'
@@ -30,15 +30,20 @@ const getListItemType = (type: number) => {
     case ModuleType.MODULE_TYPE_RANK_GROUP:
       return ListItemType.RankList
     case ModuleType.MODULE_TYPE_GUESS_LIKE:
+    case ModuleType.MODULE_TYPE_RECENT_LISTEN:
       return ListItemType.GuessLikeList
     case ModuleType.MODULE_TYPE_SCENE_CARD:
       return ListItemType.ListenList
     case ModuleType.MODULE_TYPE_RANK:
-      // case ModuleType.MODULE_TYPE_PANORAMIC_ALBUMS:
-      return ListItemType.AlbumList
+    case ModuleType.MODULE_TYPE_PANORAMIC_ALBUMS:
+    case ModuleType.MODULE_TYPE_PANORAMIC_TRY_OUT:
+      return ListItemType.AlbumOrTrackList
     case ModuleType.MODULE_TYPE_CHILD_IP:
       return ListItemType.IPList
     case ModuleType.MODULE_TYPE_TOP_PAGE:
+    case ModuleType.MODULE_TYPE_CATEGORY:
+    case ModuleType.MODULE_TYPE_MASTER:
+    case ModuleType.MODULE_TYPE_PANORAMIC_CATEGORY:
       return ListItemType.CategoryList
     case CustomModuleType.MODULE_TYPE_MY_TAB_HEADER:
       return ListItemType.MyTabHeader
@@ -61,7 +66,9 @@ const ListItemStrategies: {
     <GuessLikeList data={props.itemData} />
   ),
   [ListItemType.ListenList]: (props) => <ListenList data={props.itemData} />,
-  [ListItemType.AlbumList]: (props) => <AlbumList data={props.itemData} />,
+  [ListItemType.AlbumOrTrackList]: (props) => (
+    <AlbumOrTrackList data={props.itemData} />
+  ),
   [ListItemType.RankList]: (props) => <RankList data={props.itemData} />,
   [ListItemType.SubRankList]: (props) => <SubRankList data={props.itemData} />,
   [ListItemType.IPList]: (props) => <IPList data={props.itemData} />,

@@ -15,8 +15,12 @@ const CategoryList = ({ data }: Props) => {
     <View style={styles.container}>
       <ModuleHeader label={data.title || '会员分类'} />
       <View style={styles.listWrapper}>
-        {data.module_data.tab_list
-          .slice(0, LIST_MAX_LENGTH)
+        {(
+          data.module_data?.tab_list ||
+          data.module_data?.tag_list ||
+          data.module_data?.tags
+        )
+          ?.slice(0, LIST_MAX_LENGTH)
           ?.map((item, index) => {
             return <CategoryItem key={index} item={item} index={index} />
           })}

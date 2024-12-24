@@ -5,14 +5,13 @@ import { TabContentListenList } from '../../../../types/tabContent'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import AlbumItem from '../../../../components/AlbumItem'
 import { LIST_MAX_LENGTH } from '../../../../constants'
+import TrackItem from '../../../../components/TrackItem'
 
 type Props = {
   data: TabContentListenList
 }
 
 const ListenList = ({ data }: Props) => {
-  console.log('🐵listen data', data)
-
   return (
     <View style={styles.container}>
       <ModuleHeader label={data.title} />
@@ -20,7 +19,13 @@ const ListenList = ({ data }: Props) => {
         {data.module_data.scene.data.body
           ?.slice(0, LIST_MAX_LENGTH)
           ?.map((item, index) => {
-            return <AlbumItem album={item.album} index={index} key={index} />
+            if (item.biz_type === 'Track' && item.track) {
+              return <TrackItem track={item.track} index={index} key={index} />
+            } else if (item.biz_type === 'Album' && item.album) {
+              return <AlbumItem album={item.album} index={index} key={index} />
+            } else {
+              return null
+            }
           })}
       </View>
     </View>
