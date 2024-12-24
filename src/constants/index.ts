@@ -1,3 +1,4 @@
+import { CustomModuleType } from './../types/moduleType'
 import { Dimensions } from 'react-native'
 import { xmUIEle } from '../utils/bigScreen'
 
@@ -21,3 +22,12 @@ export const TabBarWidth =
   )
 
 export const LIST_MAX_LENGTH = 8
+
+// 我的tab头部模块数据
+export const MY_TAB_HEADER_DATA = {
+  id: Number(CustomModuleType.MODULE_TYPE_MY_TAB_HEADER),
+  module_type: CustomModuleType.MODULE_TYPE_MY_TAB_HEADER,
+  title: '',
+  module_icon: '',
+  module_data: [],
+}

@@ -7,6 +7,6 @@ export enum ListItemType {
   SubRankList = 'SubRankList', // 子排行榜
   IPList = 'IPList', // ip列表
   CategoryList = 'CategoryList', // 分类列表
-  MyPageHeader = 'MyPageHeader', // 我的页面头部
+  MyTabHeader = 'MyTabHeader', // 我的tab页面头部
   UnknownType = 'UnknownType', // 未知类型
 }

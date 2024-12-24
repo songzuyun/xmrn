@@ -8,9 +8,9 @@ import IPList from './IPList'
 import CategoryList from './CategoryList'
 import ListenList from './ListenList'
 import AlbumList from './AlbumList'
-import MyPageHeader from './MyPageHeader'
+import MyTabHeader from './MyTabHeader'
 import { TabContentListItem } from '../../../types/tabContent'
-import { ModuleType } from '../../../types/moduleType'
+import { CustomModuleType, ModuleType } from '../../../types/moduleType'
 
 type Props = {
   moduleType: number
@@ -36,6 +36,8 @@ const getListItemType = (type: number) => {
       return ListItemType.AlbumList
     case ModuleType.MODULE_TYPE_CHILD_IP:
       return ListItemType.IPList
+    case CustomModuleType.MODULE_TYPE_MY_TAB_HEADER:
+      return ListItemType.MyTabHeader
     default:
       return ListItemType.UnknownType
   }
@@ -58,9 +60,7 @@ const ListItemStrategies: {
   [ListItemType.CategoryList]: (props) => (
     <CategoryList data={props.itemData} />
   ),
-  [ListItemType.MyPageHeader]: (props) => (
-    <MyPageHeader data={props.itemData} />
-  ),
+  [ListItemType.MyTabHeader]: (props) => <MyTabHeader data={props.itemData} />,
   [ListItemType.UnknownType]: () => <></>,
 }
 

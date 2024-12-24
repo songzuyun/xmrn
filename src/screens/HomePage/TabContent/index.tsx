@@ -10,10 +10,12 @@ import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
 import { xmUIEle } from '../../../utils/bigScreen'
 import { FetchStatus } from '../../../types/fetchStatus'
-import requestTabContent from '../../../services/requestTabContent'
 import { TabContentListItem } from '../../../types/tabContent'
 import ListItem from '../ListItem'
 import isEqual from 'lodash.isequal'
+import MyTabControl from './controls/myTabControl'
+import { TabType } from './controls/baseControl'
+import CommonTabControl from './controls/commonTabControl'
 
 const ScrollAnalyticWapperId = 'ScrollAnalyticWapperId'
 
@@ -57,17 +59,21 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
   }
 
   const fetchData = async () => {
-    try {
-      const res = await requestTabContent({ tabId: tab.id })
-      const resParsed = JSON.parse(res)
-      if (resParsed.module_list) {
-        return resParsed.module_list
-      } else {
-        return []
-      }
-    } catch (error) {
-      return []
+    let controller
+    switch (tab.tab_type) {
+      // 我的tab
+      case 0:
+        controller = new MyTabControl({ tabType: TabType.MyTab })
+        break
+      default:
+        controller = new CommonTabControl({
+          tabType: TabType.CommonTab,
+          tabId: tab.id,
+        })
+        break
     }
+
+    return controller.initData()
   }
 
   const handleContentLayout = (e: LayoutChangeEvent, _index: number) => {
@@ -102,6 +108,7 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
           renderItem={renderItem}
           estimatedItemSize={10}
           getItemType={(_) => _.module_type}
+          contentContainerStyle={{ paddingTop: xmUIEle(36) }}
         />
       </ScrollAnalyticWapper>
     </View>
@@ -109,3 +116,5 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
 }
 
 export default memo(TabContent, isEqual)
+
+console.log('🦆🦆🦆', xmUIEle(208))

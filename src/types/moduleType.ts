@@ -28,3 +28,9 @@ export enum ModuleType {
   MODULE_TYPE_DYNAMIC = 100, // 动态化
   MODULE_TYPE_MODULE_GROUP = 101, // 模块组合
 }
+
+export enum CustomModuleType {
+  MODULE_TYPE_MY_TAB_HEADER = -1, // 我的页头部
+  MODULE_TYPE_MY_TAB_SUBSCRIBE_LIST = -2, // 我的页订阅列表
+  MODULE_TYPE_MY_TAB_HISTORY_LIST = -3, // 我的页历史列表
+}
