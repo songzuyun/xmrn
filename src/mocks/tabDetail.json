@@ -3897,79 +3897,105 @@
             "name": "novel",
             "display_name": "有声书",
             "is_default_display": false,
-            "category_id": 3
+            "category_id": 3,
+            "color_top": "#A1B27F",
+            "color_bottom": "#637341"
           },
           {
             "name": "children",
             "display_name": "儿童",
             "is_default_display": false,
-            "category_id": 6
+            "category_id": 6,
+            "color_top": "#AE8478",
+            "color_bottom": "#492317"
           },
           {
             "name": "humanity",
             "display_name": "人文国学",
             "is_default_display": false,
-            "category_id": 1002
+            "category_id": 1002,
+            "color_top": "#86A0B7",
+            "color_bottom": "#4D5E6D"
           },
           {
             "name": "cross_talk",
             "display_name": "相声评书",
             "is_default_display": false,
-            "category_id": 12
+            "category_id": 12,
+            "color_top": "#85B0A6",
+            "color_bottom": "#4E7069"
           },
           {
             "name": "radio_drama",
             "display_name": "广播剧",
             "is_default_display": false,
-            "category_id": 15
+            "category_id": 15,
+            "color_top": "#696394",
+            "color_bottom": "#4B446F"
           },
           {
             "name": "history",
             "display_name": "历史",
             "is_default_display": false,
-            "category_id": 9
+            "category_id": 9,
+            "color_top": "#97A6B8",
+            "color_bottom": "#607591"
           },
           {
             "name": "entertainment",
             "display_name": "娱乐",
             "is_default_display": false,
-            "category_id": 4
+            "category_id": 4,
+            "color_top": "#E2A109",
+            "color_bottom": "#B68F34"
           },
           {
             "name": "science",
             "display_name": "热点",
             "is_default_display": false,
-            "category_id": 1005
+            "category_id": 1005,
+            "color_top": "#A1B27F",
+            "color_bottom": "#637341"
           },
           {
             "name": "business",
             "display_name": "商业财经",
             "is_default_display": false,
-            "category_id": 8
+            "category_id": 8,
+            "color_top": "#AE8478",
+            "color_bottom": "#492317"
           },
           {
             "name": "emotion",
             "display_name": "生活",
             "is_default_display": false,
-            "category_id": 1006
+            "category_id": 1006,
+            "color_top": "#86A0B7",
+            "color_bottom": "#4D5E6D"
           },
           {
             "name": "music",
             "display_name": "音乐",
             "is_default_display": false,
-            "category_id": 2
+            "category_id": 2,
+            "color_top": "#85B0A6",
+            "color_bottom": "#4E7069"
           },
           {
             "name": "self_promotion",
             "display_name": "个人成长",
             "is_default_display": false,
-            "category_id": 13
+            "category_id": 13,
+            "color_top": "#696394",
+            "color_bottom": "#4B446F"
           },
           {
             "name": "english",
             "display_name": "外语",
             "is_default_display": false,
-            "category_id": 5
+            "category_id": 5,
+            "color_top": "#97A6B8",
+            "color_bottom": "#607591"
           }
         ],
         "selected_tab_content": {
@@ -3981,7 +4007,7 @@
               "title": "一剑独尊（叶玄叶灵 | 有声的紫襟 | 男女双播）|北剑江湖",
               "intro": null,
               "custom_title": "诸天神佛仙，不过一剑间",
-              "play_count": 5263588887,
+              "play_count": 5263657225,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4011,7 +4037,7 @@
               "title": "大奉打更人丨头陀渊领衔多人有声剧|畅听全集|王鹤棣、田曦薇主演影视剧原著|卖报小郎君",
               "intro": null,
               "custom_title": "王鹤棣、田曦薇主演影视剧原著，畅听全集",
-              "play_count": 8012467899,
+              "play_count": 8012693799,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4041,7 +4067,7 @@
               "title": "遮天 | 辰东作品，头陀渊&小桃红精品双播 | 热播动画原著 | 多人有声剧",
               "intro": null,
               "custom_title": "登天路，踏歌行，弹指遮天",
-              "play_count": 3603474523,
+              "play_count": 3603520858,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4071,7 +4097,7 @@
               "title": "灵境行者丨卖报小郎君口碑新作丨紫襟领衔多人有声剧",
               "intro": null,
               "custom_title": "都市异能霸榜神作",
-              "play_count": 2488542357,
+              "play_count": 2488595818,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4101,7 +4127,7 @@
               "title": "第九特区丨头陀渊演播丨搞笑热血都市丨伪戒丨VIP免费多人有声剧",
               "intro": null,
               "custom_title": "今年最值得听的有声书",
-              "play_count": 1395467673,
+              "play_count": 1395673682,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4131,7 +4157,7 @@
               "title": "万古第一神丨有声的紫襟（3D音效玄幻多人有声剧）",
               "intro": null,
               "custom_title": "年度玄幻巨制，环绕3D音效",
-              "play_count": 3306015582,
+              "play_count": 3306057852,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4161,7 +4187,7 @@
               "title": "头狼丨头陀渊工作室丨都市热血爽文丨多人有声剧",
               "intro": null,
               "custom_title": "以吾之名，扬头狼之威！",
-              "play_count": 1552613732,
+              "play_count": 1552692573,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4191,7 +4217,7 @@
               "title": "最强弃少 | 头陀渊&小桃红 | 重生打脸 | 都市修真",
               "intro": null,
               "custom_title": "一觉醒来，我美女师父呢？！",
-              "play_count": 2914460179,
+              "play_count": 2914486825,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4221,7 +4247,7 @@
               "title": "牧神记|动漫原著|宅猪（多人演播）",
               "intro": null,
               "custom_title": "残老村大虚放牛娃的故事/搞笑/权谋/群像/动漫原著",
-              "play_count": 520844378,
+              "play_count": 520967248,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4251,7 +4277,7 @@
               "title": "夜的命名术丨年度都市异能霸榜神作丨紫襟领衔有声剧",
               "intro": null,
               "custom_title": "年度都市异能霸榜神作，高制作水准多人有声剧",
-              "play_count": 1951020602,
+              "play_count": 1951049866,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4281,7 +4307,7 @@
               "title": "仙逆丨边江工作室丨耳根丨徐宇隆丨动漫同名有声剧",
               "intro": null,
               "custom_title": "平庸少年踏仙途，扬名修真界",
-              "play_count": 544706179,
+              "play_count": 544779879,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4311,7 +4337,7 @@
               "title": "【燃番啦】这游戏也太真实了丨爆笑废土霸榜神作丨紫襟剧社制作",
               "intro": null,
               "custom_title": "穿越废土世界，整个世界都不正经了。",
-              "play_count": 1303170539,
+              "play_count": 1303235503,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4341,7 +4367,7 @@
               "title": "我的老千生涯 | 有声的紫襟领衔演播 | 全新演绎多人有声剧 | VIP免费",
               "intro": null,
               "custom_title": "揭露赌局黑暗，警示贪念人心",
-              "play_count": 386239950,
+              "play_count": 386289360,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4371,7 +4397,7 @@
               "title": "完美世界|头陀渊讲故事多人版|辰东三部曲|遮天后传|圣墟前传",
               "intro": null,
               "custom_title": "辰东经典代表作，热播动漫原著",
-              "play_count": 1070633663,
+              "play_count": 1070689299,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4401,7 +4427,7 @@
               "title": "轮回乐园｜全网人气最高的无限流",
               "intro": null,
               "custom_title": "我是猎杀者，今晚，猎个痛快",
-              "play_count": 1034302201,
+              "play_count": 1034342333,
               "cover": {
                 "small": null,
                 "middle": {
@@ -4431,7 +4457,7 @@
               "title": "太荒吞天诀丨热血玄幻丨紫襟领衔有声剧",
               "intro": null,
               "custom_title": "排行榜热血玄幻，有声的紫襟监制",
-              "play_count": 1449716638,
+              "play_count": 1449761628,
               "cover": {
                 "small": null,
                 "middle": {

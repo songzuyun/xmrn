@@ -45,7 +45,8 @@ const RankItem = ({ item, index }: Props) => {
   return (
     <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
       <CoverImage
-        cover={item.cover_path}
+        withLineGradient
+        colors={[item.color_top || '#A1B27F', item.color_bottom || '#637341']}
         renderImageInnerContent={renderImageInnerContent}
       />
     </View>
@@ -71,6 +72,7 @@ const styles = StyleSheet.create({
     fontSize: xmUIFont(30),
     color: '#fff',
     textAlign: 'center',
+    maxWidth: xmUIEle(100),
   },
   labelWithIcon: {
     flexDirection: 'row',

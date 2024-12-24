@@ -17,6 +17,8 @@ export type RankItemData = {
   cover_path: string
   content_type: number
   content_ids: null
+  color_top: string
+  color_bottom: string
 }
 
 // 分类列表
@@ -28,6 +30,8 @@ export type CategoryItemData = {
   display_name: string
   is_default_display: boolean
   category_id: number
+  color_top: string
+  color_bottom: string
 }
 
 // 猜你喜欢列表

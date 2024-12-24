@@ -19,6 +19,8 @@ const CategoryItem = ({ item, index }: Props) => {
     <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
       <CoverImage
         cover={''}
+        withLineGradient={true}
+        colors={[item.color_top, item.color_bottom]}
         renderImageInnerContent={renderImageInnerContent}
       />
     </View>
