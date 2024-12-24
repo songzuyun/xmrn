@@ -1,10 +1,11 @@
-import { View, StyleSheet, Text } from 'react-native'
+import { View, StyleSheet, Text, NativeModules } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { AlbumT } from '../../types/tabContent'
 import CoverImage from '../../components/CoverImage'
 import { xmUIEle, xmUIFont } from '../../utils/bigScreen'
 import isEqual from 'lodash.isequal'
 import { ThemeContext } from '../../context/themeContext'
+import { Touch } from '@xmly/rn-components'
 
 type Props = {
   album: AlbumT
@@ -16,19 +17,27 @@ const AlbumItem = ({ album, index }: Props) => {
   if (!album) {
     return null
   }
+
+  const handleJumpAlbumPage = () => {
+    NativeModules.Page.start(
+      `tingcar://open?msg_type=album&album_id=${album.id}`,
+    )
+  }
   return (
-    <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
-      <CoverImage
-        cover={album.cover.middle?.url}
-        playCount={album.play_count}
-        tags={album.subscript_configs}
-      />
-      <Text
-        style={[styles.title, { color: theme.item_title_color }]}
-        numberOfLines={2}>
-        {album.title}
-      </Text>
-    </View>
+    <Touch activeOpacity={1} onPress={handleJumpAlbumPage}>
+      <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+        <CoverImage
+          cover={album.cover.middle?.url}
+          playCount={album.play_count}
+          tags={album.subscript_configs}
+        />
+        <Text
+          style={[styles.title, { color: theme.item_title_color }]}
+          numberOfLines={2}>
+          {album.title}
+        </Text>
+      </View>
+    </Touch>
   )
 }
 

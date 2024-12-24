@@ -33,6 +33,7 @@ type Props = {
   }) => StyleProp<ViewStyle>
   nativeInfo: any
   withoutStatusBarSetting?: boolean
+  withoutFullScreenSetting?: boolean
 }
 
 const AccountEventEmitter = new NativeEventEmitter(NativeModules.Account)
@@ -48,6 +49,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   nativeInfo,
   children,
   withoutStatusBarSetting,
+  withoutFullScreenSetting,
 }) => {
   rnEnv.setEnv(nativeInfo.initData.env.envType)
 
@@ -76,7 +78,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   }
 
   useEffect(() => {
-    isAndroid && setAndroidFullScreen(true)
+    setAndroidFullScreen(isAndroid && !withoutFullScreenSetting)
     isAndroid &&
       !withoutStatusBarSetting &&
       setAndroidStatusBar(nativeInfo.isDarkMode ? false : true)

@@ -9,20 +9,24 @@ import {
 } from '../../../../utils/bigScreen'
 import { ThemeContext } from '../../../../context/themeContext'
 import isEqual from 'lodash.isequal'
+import { Touch } from '@xmly/rn-components'
 
 type Props = {
   label: string
+  onPress?: () => void
 }
 
-const ModuleHeader = ({ label }: Props) => {
+const ModuleHeader = ({ label, onPress }: Props) => {
   const theme = useContext(ThemeContext)
   return (
-    <View style={styles.container}>
-      <Text style={[styles.label, { color: theme.module_title_color }]}>
-        {label}
-      </Text>
-      <Image style={styles.arrowIcon} source={icon_header_arrow} />
-    </View>
+    <Touch activeOpacity={1} onPress={onPress}>
+      <View style={styles.container}>
+        <Text style={[styles.label, { color: theme.module_title_color }]}>
+          {label}
+        </Text>
+        <Image style={styles.arrowIcon} source={icon_header_arrow} />
+      </View>
+    </Touch>
   )
 }
 

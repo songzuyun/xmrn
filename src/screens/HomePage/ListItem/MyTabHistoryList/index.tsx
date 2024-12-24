@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native'
+import { NativeModules, StyleSheet, View } from 'react-native'
 import React from 'react'
 import { TabContentHistoryList } from '../../../../types/tabContent'
 import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
@@ -10,9 +10,13 @@ type Props = {
 }
 
 const MyTabHistoryList = ({ data }: Props) => {
+  const handleJumpHistoryPage = () => {
+    NativeModules.Page.start('tingcar://open?msg_type=history')
+  }
+
   return (
     <View style={styles.container}>
-      <ModuleHeader label='我的历史' />
+      <ModuleHeader label='我的历史' onPress={handleJumpHistoryPage} />
       <View style={styles.listWrapper}>
         {data?.module_data?.item_list.map((item, index) => {
           return (
