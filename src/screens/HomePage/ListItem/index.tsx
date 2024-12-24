@@ -38,6 +38,8 @@ const getListItemType = (type: number) => {
       return ListItemType.AlbumList
     case ModuleType.MODULE_TYPE_CHILD_IP:
       return ListItemType.IPList
+    case ModuleType.MODULE_TYPE_TOP_PAGE:
+      return ListItemType.CategoryList
     case CustomModuleType.MODULE_TYPE_MY_TAB_HEADER:
       return ListItemType.MyTabHeader
     case CustomModuleType.MODULE_TYPE_MY_TAB_SUBSCRIBE_LIST:

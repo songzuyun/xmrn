@@ -19,6 +19,17 @@ export type RankItemData = {
   content_ids: null
 }
 
+// 分类列表
+export type TabContentCategoryList = TabContentListItem<{
+  tab_list: CategoryItemData[]
+}>
+export type CategoryItemData = {
+  name: string
+  display_name: string
+  is_default_display: boolean
+  category_id: number
+}
+
 // 猜你喜欢列表
 export type TabContentGuessList = TabContentListItem<{
   item_list: GuessItemData[]

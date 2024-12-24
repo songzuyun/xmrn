@@ -1,16 +1,38 @@
-import { View, Text } from 'react-native'
+import { View, StyleSheet } from 'react-native'
 import React from 'react'
+import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { LIST_MAX_LENGTH } from '../../../../constants'
+import { TabContentCategoryList } from '../../../../types/tabContent'
+import ModuleHeader from '../ModuleHeader'
+import CategoryItem from './CategoryItem'
 
 type Props = {
-  data: any
+  data: TabContentCategoryList
 }
 
-const CategoryList = (props: Props) => {
+const CategoryList = ({ data }: Props) => {
   return (
-    <View>
-      <Text>CategoryList</Text>
+    <View style={styles.container}>
+      <ModuleHeader label={data.title || '会员分类'} />
+      <View style={styles.listWrapper}>
+        {data.module_data.tab_list
+          .slice(0, LIST_MAX_LENGTH)
+          ?.map((item, index) => {
+            return <CategoryItem key={index} item={item} index={index} />
+          })}
+      </View>
     </View>
   )
 }
 
 export default CategoryList
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  listWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    marginHorizontal: xmUIHSpace(52),
+    marginBottom: xmUIVSpace(60),
+  },
+})

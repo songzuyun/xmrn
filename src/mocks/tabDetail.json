@@ -3885,6 +3885,580 @@
         ],
         "announcer_list": null
       }
+    },
+    {
+      "id": 0,
+      "module_type": 22,
+      "title": "会员分类",
+      "module_icon": "",
+      "module_data": {
+        "tab_list": [
+          {
+            "name": "novel",
+            "display_name": "有声书",
+            "is_default_display": false,
+            "category_id": 3
+          },
+          {
+            "name": "children",
+            "display_name": "儿童",
+            "is_default_display": false,
+            "category_id": 6
+          },
+          {
+            "name": "humanity",
+            "display_name": "人文国学",
+            "is_default_display": false,
+            "category_id": 1002
+          },
+          {
+            "name": "cross_talk",
+            "display_name": "相声评书",
+            "is_default_display": false,
+            "category_id": 12
+          },
+          {
+            "name": "radio_drama",
+            "display_name": "广播剧",
+            "is_default_display": false,
+            "category_id": 15
+          },
+          {
+            "name": "history",
+            "display_name": "历史",
+            "is_default_display": false,
+            "category_id": 9
+          },
+          {
+            "name": "entertainment",
+            "display_name": "娱乐",
+            "is_default_display": false,
+            "category_id": 4
+          },
+          {
+            "name": "science",
+            "display_name": "热点",
+            "is_default_display": false,
+            "category_id": 1005
+          },
+          {
+            "name": "business",
+            "display_name": "商业财经",
+            "is_default_display": false,
+            "category_id": 8
+          },
+          {
+            "name": "emotion",
+            "display_name": "生活",
+            "is_default_display": false,
+            "category_id": 1006
+          },
+          {
+            "name": "music",
+            "display_name": "音乐",
+            "is_default_display": false,
+            "category_id": 2
+          },
+          {
+            "name": "self_promotion",
+            "display_name": "个人成长",
+            "is_default_display": false,
+            "category_id": 13
+          },
+          {
+            "name": "english",
+            "display_name": "外语",
+            "is_default_display": false,
+            "category_id": 5
+          }
+        ],
+        "selected_tab_content": {
+          "sort_type": ["RECENT", "HOT", "CLASSIC"],
+          "album_list": [
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 32650457,
+              "title": "一剑独尊（叶玄叶灵 | 有声的紫襟 | 男女双播）|北剑江湖",
+              "intro": null,
+              "custom_title": "诸天神佛仙，不过一剑间",
+              "play_count": 5263588887,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/group78/M04/42/67/wKgO1l5KJFKw0tcAAASYY7quejc319.jpg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 47517749,
+              "title": "大奉打更人丨头陀渊领衔多人有声剧|畅听全集|王鹤棣、田曦薇主演影视剧原著|卖报小郎君",
+              "intro": null,
+              "custom_title": "王鹤棣、田曦薇主演影视剧原著，畅听全集",
+              "play_count": 8012467899,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/01d4-audiofreehighqps/CB/9F/GKwRIW4Fm0fRAAWzMgEGTa17.jpg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 34220825,
+              "title": "遮天 | 辰东作品，头陀渊&小桃红精品双播 | 热播动画原著 | 多人有声剧",
+              "intro": null,
+              "custom_title": "登天路，踏歌行，弹指遮天",
+              "play_count": 3603474523,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/8161-audiofreehighqps/40/36/GKwRIaIIqmHyAAW56AJGyB5k.jpeg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 69486129,
+              "title": "灵境行者丨卖报小郎君口碑新作丨紫襟领衔多人有声剧",
+              "intro": null,
+              "custom_title": "都市异能霸榜神作",
+              "play_count": 2488542357,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/f412-audiofreehighqps/7C/DC/GMCoOSAIAYMuABAAAAIKvbZP.jpeg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 77855794,
+              "title": "第九特区丨头陀渊演播丨搞笑热血都市丨伪戒丨VIP免费多人有声剧",
+              "intro": null,
+              "custom_title": "今年最值得听的有声书",
+              "play_count": 1395467673,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/3896-audiofreehighqps/12/3D/GKwRIRwIxztKAAWRMwJTyIC8.jpeg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 44741345,
+              "title": "万古第一神丨有声的紫襟（3D音效玄幻多人有声剧）",
+              "intro": null,
+              "custom_title": "年度玄幻巨制，环绕3D音效",
+              "play_count": 3306015582,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/179b-audiofreehighqps/79/0A/CMCoOR4Drje5AAqVdwBxf7O9.jpg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 68724415,
+              "title": "头狼丨头陀渊工作室丨都市热血爽文丨多人有声剧",
+              "intro": null,
+              "custom_title": "以吾之名，扬头狼之威！",
+              "play_count": 1552613732,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/35ad-audiofreehighqps/48/3D/GKwRIaIGffuoAAPfJwFqxES1.jpeg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 8695127,
+              "title": "最强弃少 | 头陀渊&小桃红 | 重生打脸 | 都市修真",
+              "intro": null,
+              "custom_title": "一觉醒来，我美女师父呢？！",
+              "play_count": 2914460179,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/group34/M04/5C/F1/wKgJYVny-gHiBS6qAAYUu-jUUi0297.jpg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 55072562,
+              "title": "牧神记|动漫原著|宅猪（多人演播）",
+              "intro": null,
+              "custom_title": "残老村大虚放牛娃的故事/搞笑/权谋/群像/动漫原著",
+              "play_count": 520844378,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/3222-audiofreehighqps/CD/B8/GAqhm44K8gW0AAeLfAMk0136.jpg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 55045267,
+              "title": "夜的命名术丨年度都市异能霸榜神作丨紫襟领衔有声剧",
+              "intro": null,
+              "custom_title": "年度都市异能霸榜神作，高制作水准多人有声剧",
+              "play_count": 1951020602,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/3536-audiofreehighqps/49/A6/GMCoOSIFdgmSAAHeCwD7aO2S.jpg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 75885102,
+              "title": "仙逆丨边江工作室丨耳根丨徐宇隆丨动漫同名有声剧",
+              "intro": null,
+              "custom_title": "平庸少年踏仙途，扬名修真界",
+              "play_count": 544706179,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/2d20-audiofreehighqps/8D/C0/GMCoOSUI4dWTAASIJwJeOn91.jpeg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 64773709,
+              "title": "【燃番啦】这游戏也太真实了丨爆笑废土霸榜神作丨紫襟剧社制作",
+              "intro": null,
+              "custom_title": "穿越废土世界，整个世界都不正经了。",
+              "play_count": 1303170539,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/f67d-audiofreehighqps/4F/D1/GKwRIDoGWQDVAAc4dQFVEUMd.jpeg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 81078427,
+              "title": "我的老千生涯 | 有声的紫襟领衔演播 | 全新演绎多人有声剧 | VIP免费",
+              "intro": null,
+              "custom_title": "揭露赌局黑暗，警示贪念人心",
+              "play_count": 386239950,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/2809-audiofreehighqps/E2/58/GMCoOSYJ4ZUHAA9rdQLA16Wb.jpeg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 76163734,
+              "title": "完美世界|头陀渊讲故事多人版|辰东三部曲|遮天后传|圣墟前传",
+              "intro": null,
+              "custom_title": "辰东经典代表作，热播动漫原著",
+              "play_count": 1070633663,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/af8b-audiofreehighqps/B7/96/GKwRIasIaCKUAAOu9wIsuSZk.jpeg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 45413470,
+              "title": "轮回乐园｜全网人气最高的无限流",
+              "intro": null,
+              "custom_title": "我是猎杀者，今晚，猎个痛快",
+              "play_count": 1034302201,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/8a72-audiofreehighqps/51/2E/GMCoOSQFchn6ABLMIwD6U64w.png!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            },
+            {
+              "play_source": "v2bekjOfve1pVeqUot3yHILjlgp3S_5d-HvKdnnvb8o-TqGjXM6tHeGLTTgpgAf4NEZ5knTaJCPNJXYMjTRrBA",
+              "id": 61441347,
+              "title": "太荒吞天诀丨热血玄幻丨紫襟领衔有声剧",
+              "intro": null,
+              "custom_title": "排行榜热血玄幻，有声的紫襟监制",
+              "play_count": 1449716638,
+              "cover": {
+                "small": null,
+                "middle": {
+                  "height": 140,
+                  "width": 140,
+                  "url": "https://imagev2.xmcdn.com/storages/94ed-audiofreehighqps/AE/E2/GKwRIMAGGDCtAANODAExU5iV.jpeg!op_type=3&columns=140&rows=140&magick=png"
+                },
+                "large": null
+              },
+              "description": "",
+              "subscript_configs": [
+                {
+                  "type": "VIP",
+                  "height": 264,
+                  "width": 126,
+                  "url": "https://imagev2.xmcdn.com/storages/fbd8-audiofreehighqps/04/98/GAqhUz8LN_u2AAARxwNCkuJu.png"
+                }
+              ],
+              "extra_info": {
+                "panoramic_sound_album": null,
+                "panoramic_sound_support_types": null
+              }
+            }
+          ],
+          "meta_data_values": []
+        }
+      }
     }
   ]
 }
