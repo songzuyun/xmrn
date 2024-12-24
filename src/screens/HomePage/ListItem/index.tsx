@@ -34,7 +34,7 @@ const getListItemType = (type: number) => {
     case ModuleType.MODULE_TYPE_SCENE_CARD:
       return ListItemType.ListenList
     case ModuleType.MODULE_TYPE_RANK:
-    case ModuleType.MODULE_TYPE_PANORAMIC_ALBUMS:
+      // case ModuleType.MODULE_TYPE_PANORAMIC_ALBUMS:
       return ListItemType.AlbumList
     case ModuleType.MODULE_TYPE_CHILD_IP:
       return ListItemType.IPList

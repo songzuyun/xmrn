@@ -3,16 +3,23 @@ import React from 'react'
 import { TabContentHistoryList } from '../../../../types/tabContent'
 import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import ModuleHeader from '../ModuleHeader'
+import AlbumItem from '../../../../components/AlbumItem'
 
 type Props = {
   data: TabContentHistoryList
 }
 
-const MyTabHistoryList = (props: Props) => {
+const MyTabHistoryList = ({ data }: Props) => {
   return (
     <View style={styles.container}>
       <ModuleHeader label='我的历史' />
-      <View style={styles.listWrapper}></View>
+      <View style={styles.listWrapper}>
+        {data?.module_data?.item_list.map((item, index) => {
+          return (
+            <AlbumItem key={item.album.id} album={item.album} index={index} />
+          )
+        })}
+      </View>
     </View>
   )
 }

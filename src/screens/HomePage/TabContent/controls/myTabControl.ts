@@ -21,10 +21,10 @@ export default class MyTabControl extends BaseControl {
       const subscribeListResParsed = JSON.parse(subscribeListRes)
       const historyListResParsed = JSON.parse(historyListRes)
       console.log('🐸', { subscribeListResParsed, historyListResParsed })
-      if (subscribeListResParsed.code === '200') {
+      if (subscribeListResParsed?.code === '200') {
         subscribeList = subscribeListResParsed.items
       }
-      if (historyListResParsed.status === 200) {
+      if (historyListResParsed?.code === '200') {
         historyList = historyListResParsed.items
       }
     } catch (error) {}
@@ -35,14 +35,14 @@ export default class MyTabControl extends BaseControl {
         module_type: CustomModuleType.MODULE_TYPE_MY_TAB_SUBSCRIBE_LIST,
         title: '我的订阅',
         module_icon: '',
-        module_data: { album_list: subscribeList },
+        module_data: { item_list: subscribeList },
       },
       {
         id: Number(CustomModuleType.MODULE_TYPE_MY_TAB_HISTORY_LIST),
         module_type: CustomModuleType.MODULE_TYPE_MY_TAB_HISTORY_LIST,
         title: '我的历史',
         module_icon: '',
-        module_data: { album_list: historyList },
+        module_data: { item_list: historyList },
       },
     ]
   }

@@ -1,18 +1,24 @@
 import { StyleSheet, View } from 'react-native'
 import React from 'react'
-import { TabContentSubscribeList } from '../../../../types/tabContent'
+import { AlbumT, TabContentSubscribeList } from '../../../../types/tabContent'
 import ModuleHeader from '../ModuleHeader'
 import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import AlbumItem from '../../../../components/AlbumItem'
 
 type Props = {
   data: TabContentSubscribeList
 }
 
-const MyTabSubscribeList = (props: Props) => {
+const MyTabSubscribeList = ({ data }: Props) => {
   return (
     <View style={styles.container}>
       <ModuleHeader label='我的订阅' />
-      <View style={styles.listWrapper}></View>
+      <View style={styles.listWrapper}>
+        {data?.module_data?.item_list.map((item, index) => {
+          const album = item as AlbumT
+          return <AlbumItem key={album.id} album={album} index={index} />
+        })}
+      </View>
     </View>
   )
 }

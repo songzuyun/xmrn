@@ -71,13 +71,65 @@ export type IPItemData = {
 
 // 订阅列表
 export type TabContentSubscribeList = TabContentListItem<{
-  album_list: AlbumT[]
+  item_list: SubscribeItemData[]
 }>
 
 // 历史列表
 export type TabContentHistoryList = TabContentListItem<{
-  album_list: AlbumT[]
+  item_list: HistoryItemData[]
 }>
+
+export type SubscribeItemData = {
+  play_source: string
+  id: number
+  title: string
+  announcer: Announcer
+  category_id: number
+  tags: string
+  intro: string
+  custom_title: string
+  updated_at: number // Unix时间戳
+  created_at: number // Unix时间戳
+  play_count: number
+  include_track_count: number
+  is_finished: number
+  is_records_desc: boolean
+  is_paid: boolean
+  cover: CoverImage
+  description: string
+  last_updated_track_id: number
+  is_subscribed: boolean
+  vip_first_status: number
+  authorized_type_id: number
+  left_time: number
+  is_sample: boolean
+  is_vip_free: boolean
+  is_vip_only: boolean
+  price_infos: string | null // 可能为null
+  is_authorized: boolean
+  is_child_vip_only: boolean
+  is_child_vip_free: boolean
+  is_master_class_vip_only: boolean
+  is_master_class_vip_free: boolean
+  subscript_configs?: Tag[] | null
+  extra_info: ExtraInfo
+  updated_tracks_count: number
+  timeline: string | null // 可能为null
+  track_update_at: number // Unix时间戳
+}
+export type HistoryItemData = {
+  album: AlbumT
+  category_id: number
+  content_type: number
+  device_type: number
+  ended_at: number
+  played_secs: number
+  program: null
+  radio: null
+  started_at: number
+  track: TrackT
+  uid: number
+}
 
 // -----------------
 // 通用子属性
@@ -122,4 +174,30 @@ interface CoverImage {
     url: string
   }
   large: string | null
+}
+
+interface Announcer {
+  id: number
+  nickname: string
+  avatar_url: string
+  is_verified: boolean
+  url: string | null // 可能为null
+  popularity: number
+  tags: string | null // 可能为null
+  verify_type: number
+  ptitle: string
+  follower_count: number
+  verified: boolean
+}
+
+interface ExtraInfo {
+  ximi_album: boolean
+  training_camp_album: boolean
+  free_album_with_paid_track: boolean
+  panoramic_sound_album: string | null
+  panoramic_sound_support_types: string | null
+  master_class_album: string | null
+  activity_free: string | null
+  car_vip_free_listen: string | null
+  car_vip_free_listen_expire_time: string | null
 }

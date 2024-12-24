@@ -1,6 +1,6 @@
-import { Image, View, Text, StyleSheet } from 'react-native'
+import { Image, View, Text, StyleSheet, NativeModules } from 'react-native'
 import React, { useContext } from 'react'
-import { FastImage } from '@xmly/rn-components'
+import { FastImage, Touch } from '@xmly/rn-components'
 import {
   xmUIEle,
   xmUIFont,
@@ -24,61 +24,82 @@ type Props = {
 }
 
 const MyTabHeader = (props: Props) => {
-  const cover = ''
   const theme = useContext(ThemeContext)
   const { isDarkMode, userInfo } = useApp()
+
+  const handlePressUserInfo = () => {
+    if (!userInfo?.detailInfo?.isLogin) {
+      // 登录
+      NativeModules.Page.start('tingcar://open?msg_type=login')
+    }
+  }
+  const handlePressPaid = () => {}
+  const handlePressSettings = () => {}
   return (
     <View style={styles.container}>
-      <View
-        style={[
-          styles.userInfoWrapper,
-          { backgroundColor: theme.my_tab_info_bg_color },
-        ]}>
-        <Image style={styles.bgCover} source={bg_my_tab_info} />
-        <FastImage style={styles.cover} source={{ uri: cover }} />
-        <View style={styles.infoWrapper}>
-          <Text style={[styles.title, { color: theme.module_title_color }]}>
-            {userInfo.detailInfo?.nickName || '未登录'}
-          </Text>
-          <View style={styles.tagWrapper}>
-            <Image style={styles.vipTagIcon} source={icon_vip} />
-            <View style={styles.separator} />
-            <Image style={styles.childVipTagIcon} source={icon_child_vip} />
-            <View style={styles.separator} />
-            <Image style={styles.sVipTagIcon} source={icon_svip} />
+      <Touch activeOpacity={1} onPress={handlePressUserInfo}>
+        <View
+          style={[
+            styles.userInfoWrapper,
+            { backgroundColor: theme.my_tab_info_bg_color },
+          ]}>
+          <Image style={styles.bgCover} source={bg_my_tab_info} />
+          <View style={styles.coverWrapper}>
+            <FastImage
+              style={styles.cover}
+              source={{ uri: userInfo.detailInfo?.imgUrl }}
+            />
+          </View>
+          <View style={styles.infoWrapper}>
+            <Text
+              style={[styles.title, { color: theme.module_title_color }]}
+              numberOfLines={1}>
+              {userInfo.detailInfo?.nickName || '未登录'}
+            </Text>
+            <View style={styles.tagWrapper}>
+              <Image style={styles.vipTagIcon} source={icon_vip} />
+              <View style={styles.separator} />
+              <Image style={styles.childVipTagIcon} source={icon_child_vip} />
+              <View style={styles.separator} />
+              <Image style={styles.sVipTagIcon} source={icon_svip} />
+            </View>
+          </View>
+          <View style={styles.infoButtonWrapper}>
+            <Text style={styles.buttonLabel}>购买会员</Text>
+            <Image style={styles.iconPlay} source={icon_my_tab_play} />
           </View>
         </View>
-        <View style={styles.infoButtonWrapper}>
-          <Text style={styles.buttonLabel}>购买会员</Text>
-          <Image style={styles.iconPlay} source={icon_my_tab_play} />
+      </Touch>
+      <Touch activeOpacity={1} onPress={handlePressPaid}>
+        <View
+          style={[
+            styles.toolButtonWrapper,
+            { backgroundColor: theme.my_tab_tool_bg_color },
+          ]}>
+          <Image
+            style={styles.toolIcon}
+            source={isDarkMode ? icon_yigou_dark : icon_yigou}
+          />
+          <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
+            我的已购
+          </Text>
         </View>
-      </View>
-      <View
-        style={[
-          styles.toolButtonWrapper,
-          { backgroundColor: theme.my_tab_tool_bg_color },
-        ]}>
-        <Image
-          style={styles.toolIcon}
-          source={isDarkMode ? icon_yigou_dark : icon_yigou}
-        />
-        <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
-          我的已购
-        </Text>
-      </View>
-      <View
-        style={[
-          styles.toolButtonWrapper,
-          { backgroundColor: theme.my_tab_tool_bg_color },
-        ]}>
-        <Image
-          style={styles.toolIcon}
-          source={isDarkMode ? icon_settings_dark : icon_settings}
-        />
-        <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
-          设置
-        </Text>
-      </View>
+      </Touch>
+      <Touch activeOpacity={1} onPress={handlePressSettings}>
+        <View
+          style={[
+            styles.toolButtonWrapper,
+            { backgroundColor: theme.my_tab_tool_bg_color },
+          ]}>
+          <Image
+            style={styles.toolIcon}
+            source={isDarkMode ? icon_settings_dark : icon_settings}
+          />
+          <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
+            设置
+          </Text>
+        </View>
+      </Touch>
     </View>
   )
 }
@@ -103,19 +124,27 @@ const styles = StyleSheet.create({
     width: xmUIEle(1155),
     height: xmUIEle(240),
     alignItems: 'center',
-    backgroundColor: '#F1F7F9',
     paddingLeft: xmUIHSpace(32),
   },
+  coverWrapper: {
+    borderWidth: xmUIEle(3.5),
+    borderColor: 'rgb(242, 243, 248)',
+    borderRadius: xmUIEle(100),
+    overflow: 'hidden',
+  },
   cover: {
+    margin: xmUIEle(2),
     width: xmUIEle(139),
     height: xmUIEle(139),
     borderRadius: xmUIEle(100),
     overflow: 'hidden',
-    borderWidth: xmUIEle(3),
-    borderColor: 'white',
+    borderWidth: xmUIEle(2),
+    borderColor: 'transparent',
   },
   infoWrapper: {
     marginLeft: xmUIHSpace(45),
+    width: xmUIEle(380),
+    marginRight: xmUIHSpace(78),
   },
   title: {
     fontSize: xmUIFont(34),
@@ -147,8 +176,6 @@ const styles = StyleSheet.create({
     marginHorizontal: xmUIHSpace(16),
   },
   infoButtonWrapper: {
-    position: 'absolute',
-    right: xmUIHSpace(184),
     width: xmUIEle(287),
     height: xmUIEle(76),
     backgroundColor: '#FF4444',
@@ -170,7 +197,6 @@ const styles = StyleSheet.create({
   toolButtonWrapper: {
     width: xmUIEle(300),
     height: xmUIEle(240),
-    backgroundColor: '#EDF0F1',
     borderRadius: xmUIEle(12),
     overflow: 'hidden',
     justifyContent: 'center',
@@ -184,7 +210,6 @@ const styles = StyleSheet.create({
   toolLabel: {
     fontSize: xmUIFont(28),
     fontWeight: '500',
-    color: '#444444',
   },
 })
 export default MyTabHeader

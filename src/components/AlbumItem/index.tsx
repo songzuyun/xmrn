@@ -13,6 +13,9 @@ type Props = {
 
 const AlbumItem = ({ album, index }: Props) => {
   const theme = useContext(ThemeContext)
+  if (!album) {
+    return null
+  }
   return (
     <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
       <CoverImage
