@@ -8,6 +8,8 @@ const dark: ThemeStyle = {
   module_title_color: '#FFFFFF',
   item_title_color: '#E7E7E7',
   cover_mask_color: 'rgb(30, 30, 31)',
+  my_tab_tool_bg_color: '#212121',
+  my_tab_info_bg_color: '#1B1B1B',
 }
 
 export default dark

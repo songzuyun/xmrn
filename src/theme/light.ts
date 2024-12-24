@@ -8,6 +8,8 @@ const light: ThemeStyle = {
   module_title_color: '#131313',
   item_title_color: '#444444',
   cover_mask_color: 'rgb(212, 214, 216)',
+  my_tab_tool_bg_color: '#ffffff',
+  my_tab_info_bg_color: '#F1F7F9',
 }
 
 export default light

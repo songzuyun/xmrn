@@ -1,5 +1,5 @@
 import { Image, View, Text, StyleSheet } from 'react-native'
-import React from 'react'
+import React, { useContext } from 'react'
 import { FastImage } from '@xmly/rn-components'
 import {
   xmUIEle,
@@ -14,6 +14,10 @@ import bg_my_tab_info from '../../../../appImages/bg_my_tab_info'
 import icon_my_tab_play from '../../../../appImages/icon_my_tab_play'
 import icon_yigou from '../../../../appImages/icon_yigou'
 import icon_settings from '../../../../appImages/icon_settings'
+import { ThemeContext } from '../../../../context/themeContext'
+import { useApp } from '@xmly/react-native-app-page'
+import icon_yigou_dark from '../../../../appImages/icon_yigou_dark'
+import icon_settings_dark from '../../../../appImages/icon_settings_dark'
 
 type Props = {
   data: any
@@ -21,13 +25,21 @@ type Props = {
 
 const MyTabHeader = (props: Props) => {
   const cover = ''
+  const theme = useContext(ThemeContext)
+  const { isDarkMode } = useApp()
   return (
     <View style={styles.container}>
-      <View style={styles.userInfoWrapper}>
+      <View
+        style={[
+          styles.userInfoWrapper,
+          { backgroundColor: theme.my_tab_info_bg_color },
+        ]}>
         <Image style={styles.bgCover} source={bg_my_tab_info} />
         <FastImage style={styles.cover} source={{ uri: cover }} />
         <View style={styles.infoWrapper}>
-          <Text style={styles.title}>{'转角记忆朦胧的那盏灯'}</Text>
+          <Text style={[styles.title, { color: theme.module_title_color }]}>
+            {'转角记忆朦胧的那盏灯'}
+          </Text>
           <View style={styles.tagWrapper}>
             <Image style={styles.vipTagIcon} source={icon_vip} />
             <View style={styles.separator} />
@@ -38,17 +50,34 @@ const MyTabHeader = (props: Props) => {
         </View>
         <View style={styles.infoButtonWrapper}>
           <Text style={styles.buttonLabel}>购买会员</Text>
-
           <Image style={styles.iconPlay} source={icon_my_tab_play} />
         </View>
       </View>
-      <View style={styles.toolButtonWrapper}>
-        <Image style={styles.toolIcon} source={icon_yigou} />
-        <Text style={styles.toolLabel}>我的已购</Text>
+      <View
+        style={[
+          styles.toolButtonWrapper,
+          { backgroundColor: theme.my_tab_tool_bg_color },
+        ]}>
+        <Image
+          style={styles.toolIcon}
+          source={isDarkMode ? icon_yigou_dark : icon_yigou}
+        />
+        <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
+          我的已购
+        </Text>
       </View>
-      <View style={styles.toolButtonWrapper}>
-        <Image style={styles.toolIcon} source={icon_settings} />
-        <Text style={styles.toolLabel}>设置</Text>
+      <View
+        style={[
+          styles.toolButtonWrapper,
+          { backgroundColor: theme.my_tab_tool_bg_color },
+        ]}>
+        <Image
+          style={styles.toolIcon}
+          source={isDarkMode ? icon_settings_dark : icon_settings}
+        />
+        <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
+          设置
+        </Text>
       </View>
     </View>
   )

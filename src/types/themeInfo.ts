@@ -13,4 +13,6 @@ export interface ThemeStyle {
   module_title_color: string
   item_title_color: string
   cover_mask_color: string
+  my_tab_tool_bg_color: string
+  my_tab_info_bg_color: string
 }
