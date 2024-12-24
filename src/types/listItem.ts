@@ -8,5 +8,7 @@ export enum ListItemType {
   IPList = 'IPList', // ip列表
   CategoryList = 'CategoryList', // 分类列表
   MyTabHeader = 'MyTabHeader', // 我的tab页面头部
+  MyTabSubscribeList = 'MyTabSubscribeList', // 我的tab页面订阅列表
+  MyTabHistoryList = 'MyTabHistoryList', // 我的tab页面历史列表
   UnknownType = 'UnknownType', // 未知类型
 }

@@ -35,14 +35,14 @@ export default class MyTabControl extends BaseControl {
         module_type: CustomModuleType.MODULE_TYPE_MY_TAB_SUBSCRIBE_LIST,
         title: '我的订阅',
         module_icon: '',
-        module_data: subscribeList,
+        module_data: { album_list: subscribeList },
       },
       {
         id: Number(CustomModuleType.MODULE_TYPE_MY_TAB_HISTORY_LIST),
         module_type: CustomModuleType.MODULE_TYPE_MY_TAB_HISTORY_LIST,
         title: '我的历史',
         module_icon: '',
-        module_data: historyList,
+        module_data: { album_list: historyList },
       },
     ]
   }

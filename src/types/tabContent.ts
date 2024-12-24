@@ -69,6 +69,16 @@ export type IPItemData = {
   hot_ip_id: number
 }
 
+// 订阅列表
+export type TabContentSubscribeList = TabContentListItem<{
+  album_list: AlbumT[]
+}>
+
+// 历史列表
+export type TabContentHistoryList = TabContentListItem<{
+  album_list: AlbumT[]
+}>
+
 // -----------------
 // 通用子属性
 export type AlbumT = {

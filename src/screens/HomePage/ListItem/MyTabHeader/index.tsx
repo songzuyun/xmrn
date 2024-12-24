@@ -59,6 +59,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: xmUIHSpace(52),
     justifyContent: 'space-between',
+    marginBottom: xmUIVSpace(60),
   },
   bgCover: {
     position: 'absolute',
