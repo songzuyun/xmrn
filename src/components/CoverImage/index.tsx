@@ -8,15 +8,29 @@ import { Tag } from '../../types/tabContent'
 import isEqual from 'lodash.isequal'
 import { ThemeContext } from '../../context/themeContext'
 import { FastImage } from '@xmly/rn-components'
+import default_album_cover_light from '../../appImages/default_album_cover_light'
+import { useApp } from '@xmly/react-native-app-page'
+import default_album_cover_dark from '../../appImages/default_album_cover_dark'
 
 type Props = {
   cover: string
   playCount?: number
   tags?: Tag[] | null | undefined
+  renderImageInnerContent?: () => JSX.Element | null
 }
 
-const CoverImage = ({ cover, playCount, tags }: Props) => {
+const CoverImage = ({
+  cover,
+  playCount,
+  tags,
+  renderImageInnerContent,
+}: Props) => {
   const theme = useContext(ThemeContext)
+  const { isDarkMode } = useApp()
+
+  const defaultSource = isDarkMode
+    ? default_album_cover_dark
+    : default_album_cover_light
 
   const renderTag = () => {
     if (tags && tags.length > 0) {
@@ -37,13 +51,20 @@ const CoverImage = ({ cover, playCount, tags }: Props) => {
     }
   }
   return (
-    <View style={styles.coverWrapper}>
-      <FastImage
-        style={styles.cover}
-        source={{ uri: cover }}
-        imgWidth={xmUIEle(180)}
-        imgHeight={xmUIEle(180)}
-      />
+    <View style={styles.container}>
+      <View style={styles.coverContent}>
+        <FastImage
+          style={styles.cover}
+          source={{ uri: cover }}
+          imgWidth={xmUIEle(180)}
+          imgHeight={xmUIEle(180)}
+        />
+        <View style={styles.innerContent}>
+          {typeof renderImageInnerContent === 'function'
+            ? renderImageInnerContent()
+            : null}
+        </View>
+      </View>
       <Image
         style={[styles.coverMask, { tintColor: theme.cover_mask_color }]}
         source={icon_cover_light}
@@ -62,9 +83,13 @@ const CoverImage = ({ cover, playCount, tags }: Props) => {
 export default memo(CoverImage, isEqual)
 
 const styles = StyleSheet.create({
-  coverWrapper: {
+  container: {
     position: 'relative',
     width: xmUIEle(202.5),
+    height: xmUIEle(180),
+  },
+  coverContent: {
+    width: xmUIEle(180),
     height: xmUIEle(180),
   },
   cover: {
@@ -72,6 +97,11 @@ const styles = StyleSheet.create({
     height: xmUIEle(180),
     borderRadius: xmUIEle(4),
     overflow: 'hidden',
+  },
+  innerContent: {
+    position: 'absolute',
+    width: xmUIEle(180),
+    height: xmUIEle(180),
   },
   coverMask: {
     position: 'absolute',

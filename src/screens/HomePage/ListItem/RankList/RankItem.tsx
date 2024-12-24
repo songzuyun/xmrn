@@ -1,8 +1,10 @@
-import { View, StyleSheet } from 'react-native'
+import { Image, View, StyleSheet, Text } from 'react-native'
 import React from 'react'
 import { RankItemData } from '../../../../types/tabContent'
 import CoverImage from '../../../../components/CoverImage'
-import { xmUIEle } from '../../../../utils/bigScreen'
+import { xmUIEle, xmUIFont, xmUIHSpace } from '../../../../utils/bigScreen'
+import icon_maisui_left from '../../../../appImages/icon_maisui_left'
+import icon_maisui_right from '../../../../appImages/icon_maisui_right'
 
 type Props = {
   item: RankItemData
@@ -10,16 +12,69 @@ type Props = {
 }
 
 const RankItem = ({ item, index }: Props) => {
+  const renderImageInnerContent = () => {
+    return (
+      <View style={styles.labelWrapper}>
+        {item.rank_name.length > 3 ? (
+          <>
+            <Text style={styles.label}>{item.rank_name.slice(0, 2)}</Text>
+            <View style={styles.labelWithIcon}>
+              <Image
+                style={[styles.maisuiIcon, { marginRight: xmUIHSpace(6.5) }]}
+                source={icon_maisui_left}
+              />
+              <Text style={styles.label}>
+                {item.rank_name.slice(3, item.rank_name.length)}
+              </Text>
+              <Image
+                style={[styles.maisuiIcon, { marginLeft: xmUIHSpace(6.5) }]}
+                source={icon_maisui_right}
+              />
+            </View>
+          </>
+        ) : (
+          <View style={styles.labelWithIcon}>
+            <Image style={styles.maisuiIcon} source={icon_maisui_left} />
+            <Text style={styles.label}>{item.rank_name}</Text>
+            <Image style={styles.maisuiIcon} source={icon_maisui_right} />
+          </View>
+        )}
+      </View>
+    )
+  }
   return (
     <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
-      <CoverImage cover={item.cover_path} />
+      <CoverImage
+        cover={item.cover_path}
+        renderImageInnerContent={renderImageInnerContent}
+      />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
+    position: 'relative',
     marginLeft: xmUIEle(28.5),
+  },
+  labelWrapper: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    height: '100%',
+  },
+  maisuiIcon: {
+    width: xmUIEle(13),
+    height: xmUIEle(24),
+  },
+  label: {
+    fontSize: xmUIFont(30),
+    color: '#fff',
+    textAlign: 'center',
+  },
+  labelWithIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 })
 export default RankItem
