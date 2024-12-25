@@ -38,7 +38,10 @@ const AlbumOrTrackList = ({ data }: Props) => {
     }
     NativeModules.Page.start(uri)
   }
-  if (data.module_data.album_list || data.module_data.track_list) {
+  if (
+    data.module_data.album_list
+    // || data.module_data.track_list // TODO: 暂时不展示
+  ) {
     return (
       <View>
         <ModuleHeader label={data.title} onPress={handleJumpListenList} />
@@ -48,11 +51,12 @@ const AlbumOrTrackList = ({ data }: Props) => {
             .map((item, index) => {
               return <AlbumItem key={index} album={item} index={index} />
             })}
-          {data.module_data.track_list
+          {/* // TODO: 暂时不展示 */}
+          {/* {data.module_data.track_list
             ?.slice(0, LIST_MAX_LENGTH)
             .map((item, index) => {
               return <TrackItem key={index} track={item} index={index} />
-            })}
+            })} */}
         </View>
       </View>
     )

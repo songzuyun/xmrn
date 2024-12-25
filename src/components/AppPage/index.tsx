@@ -17,7 +17,9 @@ import {
 } from 'react-native'
 import DarkModeContext from '../../context/darkModeContext'
 import rnEnv from '../../utils/rnEnv'
+import { xmUIEle } from '../../utils/bigScreen'
 import { UserInfoContext } from '../../context/userInfoContext'
+import { PlayBarHeightContext } from '../../context/playBarHeightContext'
 import UserLoginStatus from '../../types/userLoginStatus'
 import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
@@ -58,6 +60,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   const [isDarkMode, setIsDarkMode] = useState(
     Appearance.getColorScheme() === 'dark',
   )
+  const [playBarHeight, setPlayBarHeight] = useState(xmUIEle(0))
   const [loginStatus, setLoginStatus] = useState<UserLoginStatus>(
     nativeInfo?.initData?.account?.isLogin
       ? UserLoginStatus.login
@@ -77,12 +80,23 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     }
   }
 
+  const getPlayBarHeight = async () => {
+    try {
+      const res = await NativeModules.Business.getPlayBarHeight()
+      console.log('🌭🌭🌭', res)
+      setPlayBarHeight(res)
+    } catch (error) {
+      console.log('getPlayBarHeight', error)
+    }
+  }
+
   useEffect(() => {
     setAndroidFullScreen(isAndroid && !withoutFullScreenSetting)
     isAndroid &&
       !withoutStatusBarSetting &&
       setAndroidStatusBar(nativeInfo.isDarkMode ? false : true)
     getUserLoginStatus()
+    getPlayBarHeight()
   }, [])
 
   const handleUserInfoUpdated = async () => {
@@ -157,27 +171,29 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
             ? onSetSafeAreaContainerStyle({ isDarkMode })
             : void 0
         }>
-        <UserInfoContext.Provider value={userInfoContextValue}>
-          <DarkModeContext.Provider value={isDarkMode}>
-            <ThemeContext.Provider
-              value={isDarkMode ? themes.dark : themes.light}>
-              {isIOS && !withoutStatusBarSetting ? (
-                <StatusBar
-                  barStyle={
-                    statusBarStyleReverse
-                      ? isDarkMode
-                        ? statusBarStyleForLight
-                        : statusBarStyleForDark
-                      : isDarkMode
-                      ? statusBarStyleForDark
-                      : statusBarStyleForLight
-                  }
-                />
-              ) : null}
-              {children}
-            </ThemeContext.Provider>
-          </DarkModeContext.Provider>
-        </UserInfoContext.Provider>
+        <PlayBarHeightContext.Provider value={playBarHeight}>
+          <UserInfoContext.Provider value={userInfoContextValue}>
+            <DarkModeContext.Provider value={isDarkMode}>
+              <ThemeContext.Provider
+                value={isDarkMode ? themes.dark : themes.light}>
+                {isIOS && !withoutStatusBarSetting ? (
+                  <StatusBar
+                    barStyle={
+                      statusBarStyleReverse
+                        ? isDarkMode
+                          ? statusBarStyleForLight
+                          : statusBarStyleForDark
+                        : isDarkMode
+                        ? statusBarStyleForDark
+                        : statusBarStyleForLight
+                    }
+                  />
+                ) : null}
+                {children}
+              </ThemeContext.Provider>
+            </DarkModeContext.Provider>
+          </UserInfoContext.Provider>
+        </PlayBarHeightContext.Provider>
       </SafeAreaProvider>
     </NativeInfoContext.Provider>
   )

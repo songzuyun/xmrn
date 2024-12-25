@@ -98,7 +98,11 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
   }
 
   return (
-    <View style={{ height: Dimensions.get('window').height - xmUIEle(208) }}>
+    <View
+      style={{
+        height: Dimensions.get('window').height - 115,
+        // height: Dimensions.get('window').height - playBarHeight,
+      }}>
       <ScrollAnalyticWapper id={ScrollAnalyticWapperId} viewStyle={{ flex: 1 }}>
         <FlashList
           data={contentList}
