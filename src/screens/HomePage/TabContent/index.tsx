@@ -34,7 +34,9 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
       console.log(tab.tab_name, { isCurrent })
       // 请求第二个接口
       NativeModules.LoadTime.trace(`secondRequest ${index}`)
-      init()
+      requestAnimationFrame(() => {
+        init()
+      })
     }
   }, [isCurrent])
 

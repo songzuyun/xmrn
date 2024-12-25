@@ -11,4 +11,5 @@ export enum ListItemType {
   MyTabSubscribeList = 'MyTabSubscribeList', // 我的tab页面订阅列表
   MyTabHistoryList = 'MyTabHistoryList', // 我的tab页面历史列表
   UnknownType = 'UnknownType', // 未知类型
+  AllCategoryList = 'AllCategoryList', //所有分类列表
 }

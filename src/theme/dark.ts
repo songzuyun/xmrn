@@ -10,6 +10,8 @@ const dark: ThemeStyle = {
   cover_mask_color: 'rgb(30, 30, 31)',
   my_tab_tool_bg_color: '#212121',
   my_tab_info_bg_color: '#1B1B1B',
+  all_category_item_bg_color: '#272727',
+  all_category_item_label_color: '#E7E7E7',
 }
 
 export default dark

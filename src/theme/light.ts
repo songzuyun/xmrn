@@ -10,6 +10,8 @@ const light: ThemeStyle = {
   cover_mask_color: 'rgb(212, 214, 216)',
   my_tab_tool_bg_color: '#EDF0F1',
   my_tab_info_bg_color: '#F1F7F9',
+  all_category_item_bg_color: '#EDF0F1',
+  all_category_item_label_color: '#373F45',
 }
 
 export default light

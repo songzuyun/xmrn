@@ -15,4 +15,6 @@ export interface ThemeStyle {
   cover_mask_color: string
   my_tab_tool_bg_color: string
   my_tab_info_bg_color: string
+  all_category_item_bg_color: string
+  all_category_item_label_color: string
 }

@@ -27,6 +27,7 @@ export enum ModuleType {
   MODULE_TYPE_CHILD_CATEGORY = 28, // 儿童分类
   MODULE_TYPE_DYNAMIC = 100, // 动态化
   MODULE_TYPE_MODULE_GROUP = 101, // 模块组合
+  MODULE_TYPE_ALL_CATEGORY = 500, // 全部分类
 }
 
 export enum CustomModuleType {

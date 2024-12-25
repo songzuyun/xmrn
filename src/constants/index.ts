@@ -22,6 +22,7 @@ export const TabBarWidth =
   )
 
 export const LIST_MAX_LENGTH = 8
+export const ALL_CATEGORY_LIST_LENGTH_ONE_LINE = 5
 
 // 我的tab头部模块数据
 export const MY_TAB_HEADER_DATA = {

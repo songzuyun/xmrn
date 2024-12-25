@@ -5474,6 +5474,30 @@
         ],
         "selected_tag_album_list": null
       }
+    },
+    {
+      "id": 1365,
+      "module_type": 500,
+      "title": null,
+      "module_icon": "",
+      "module_data": {
+        "category_list": [
+          {
+            "id": 6,
+            "title": "儿童",
+            "image": "https://imagev2.xmcdn.com/storages/c974-audiofreehighqps/F8/FA/GAqhF9kLQFUoAAA0DwNGZ2cr.jpeg",
+            "type": 1,
+            "enable": true
+          },
+          {
+            "id": 3,
+            "title": "有声书",
+            "image": "https://imagev2.xmcdn.com/storages/269c-audiofreehighqps/38/D2/GAqhF9kLPweqAAA0DwNFxdoV.jpeg",
+            "type": 1,
+            "enable": true
+          }
+        ]
+      }
     }
   ]
 }

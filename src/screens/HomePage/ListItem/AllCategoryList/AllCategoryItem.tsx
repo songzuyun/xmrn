@@ -1,0 +1,58 @@
+import { StyleSheet, Text, View } from 'react-native'
+import React, { useContext } from 'react'
+import { AllCategoryItemData } from '../../../../types/tabContent'
+// import CoverImage from '../../../../components/CoverImage'
+import { xmUIEle, xmUIFont, xmUIVSpace } from '../../../../utils/bigScreen'
+import { ALL_CATEGORY_LIST_LENGTH_ONE_LINE } from '../../../../constants'
+import { FastImage } from '@xmly/rn-components'
+import { ThemeContext } from '../../../../context/themeContext'
+
+type Props = {
+  item: AllCategoryItemData
+  index: number
+}
+
+const AllCategoryItem = ({ item, index }: Props) => {
+  const theme = useContext(ThemeContext)
+  return (
+    <View
+      style={[
+        styles.container,
+        index % ALL_CATEGORY_LIST_LENGTH_ONE_LINE === 0
+          ? { marginLeft: 0 }
+          : { marginLeft: xmUIEle(32) },
+        { backgroundColor: theme.all_category_item_bg_color },
+      ]}>
+      <FastImage style={styles.icon} source={{ uri: item.image }} />
+      <Text
+        style={[styles.label, { color: theme.all_category_item_label_color }]}>
+        {item.title}
+      </Text>
+    </View>
+  )
+}
+
+export default AllCategoryItem
+
+const styles = StyleSheet.create({
+  container: {
+    width: xmUIEle(337),
+    height: xmUIEle(160),
+    borderRadius: xmUIEle(17),
+    overflow: 'hidden',
+    backgroundColor: '#EDF0F1',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  icon: {
+    width: xmUIEle(75),
+    height: xmUIEle(75),
+    marginBottom: xmUIVSpace(15),
+  },
+  label: {
+    fontSize: xmUIFont(22.6),
+    fontWeight: '500',
+    color: '#373F45',
+    textAlign: 'center',
+  },
+})

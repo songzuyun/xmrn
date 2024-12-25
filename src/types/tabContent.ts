@@ -36,6 +36,18 @@ export type CategoryItemData = {
   color_bottom: string
 }
 
+// 全部分类列表
+export type TabContentAllCategoryList = TabContentListItem<{
+  category_list: AllCategoryItemData[]
+}>
+export type AllCategoryItemData = {
+  id: number
+  title: string
+  image: string
+  type: number
+  enable: boolean
+}
+
 // 猜你喜欢列表
 export type TabContentGuessList = TabContentListItem<{
   item_list: GuessItemData[]

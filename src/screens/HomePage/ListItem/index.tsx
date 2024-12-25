@@ -13,6 +13,7 @@ import { TabContentListItem } from '../../../types/tabContent'
 import { CustomModuleType, ModuleType } from '../../../types/moduleType'
 import MyTabSubscribeList from './MyTabSubscribeList'
 import MyTabHistoryList from './MyTabHistoryList'
+import AllCategoryList from './AllCategoryList'
 
 type Props = {
   moduleType: number
@@ -52,6 +53,8 @@ const getListItemType = (type: number) => {
       return ListItemType.MyTabSubscribeList
     case CustomModuleType.MODULE_TYPE_MY_TAB_HISTORY_LIST:
       return ListItemType.MyTabHistoryList
+    case ModuleType.MODULE_TYPE_ALL_CATEGORY:
+      return ListItemType.AllCategoryList
     default:
       return ListItemType.UnknownType
   }
@@ -82,6 +85,9 @@ const ListItemStrategies: {
   ),
   [ListItemType.MyTabHistoryList]: (props) => (
     <MyTabHistoryList data={props.itemData} />
+  ),
+  [ListItemType.AllCategoryList]: (props) => (
+    <AllCategoryList data={props.itemData} />
   ),
   [ListItemType.UnknownType]: () => <></>,
 }
