@@ -13,6 +13,7 @@ import React, {
   useRef,
   useState,
 } from 'react'
+import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
 import TabContent from './TabContent'
@@ -64,6 +65,10 @@ const HomePage = () => {
     }
   }
 
+  const handleJumpSearch = () => {
+    NativeModules.Page.start('tingcar://open?msg_type=search')
+  }
+
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
@@ -73,12 +78,14 @@ const HomePage = () => {
             currentPage={currentPage}
             onTabBarItemPress={handleTabItemPress}
           />
-          <View style={styles.searchWrapper}>
-            <Image
-              style={[styles.searchIcon, { tintColor: theme.tab_icon_color }]}
-              source={icon_search}
-            />
-          </View>
+          <Touch activeOpacity={1} onPress={handleJumpSearch}>
+            <View style={styles.searchWrapper}>
+              <Image
+                style={[styles.searchIcon, { tintColor: theme.tab_icon_color }]}
+                source={icon_search}
+              />
+            </View>
+          </Touch>
         </View>
         <ScrollableTabView
           style={ScrollableTabViewStyle}

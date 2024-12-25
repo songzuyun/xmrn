@@ -16,6 +16,7 @@ import icon_yigou from '../../../../appImages/icon_yigou'
 import icon_yigou_dark from '../../../../appImages/icon_yigou_dark'
 import icon_settings from '../../../../appImages/icon_settings'
 import icon_settings_dark from '../../../../appImages/icon_settings_dark'
+import img_user_cover from '../../../../appImages/img_user_cover'
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
 
@@ -33,8 +34,12 @@ const MyTabHeader = (props: Props) => {
       NativeModules.Page.start('tingcar://open?msg_type=login')
     }
   }
-  const handlePressPaid = () => {}
-  const handlePressSettings = () => {}
+  const handlePressPaid = () => {
+    NativeModules.Page.start('tingcar://open?msg_type=my_purchase')
+  }
+  const handlePressSettings = () => {
+    NativeModules.Page.start('tingcar://open?msg_type=setting')
+  }
   return (
     <View style={styles.container}>
       <Touch activeOpacity={1} onPress={handlePressUserInfo}>
@@ -47,27 +52,69 @@ const MyTabHeader = (props: Props) => {
           <View style={styles.coverWrapper}>
             <FastImage
               style={styles.cover}
-              source={{ uri: userInfo.detailInfo?.imgUrl }}
+              source={
+                userInfo.detailInfo?.imgUrl
+                  ? { uri: userInfo.detailInfo?.imgUrl }
+                  : img_user_cover
+              }
             />
           </View>
           <View style={styles.infoWrapper}>
             <Text
               style={[styles.title, { color: theme.module_title_color }]}
               numberOfLines={1}>
-              {userInfo.detailInfo?.nickName || '未登录'}
+              {userInfo.detailInfo?.nickName || '登录即可同步历史和订阅记录'}
             </Text>
-            <View style={styles.tagWrapper}>
-              <Image style={styles.vipTagIcon} source={icon_vip} />
-              <View style={styles.separator} />
-              <Image style={styles.childVipTagIcon} source={icon_child_vip} />
-              <View style={styles.separator} />
-              <Image style={styles.sVipTagIcon} source={icon_svip} />
+            {userInfo.detailInfo?.isLogin ? (
+              <View style={styles.tagWrapper}>
+                <Image
+                  style={[
+                    styles.vipTagIcon,
+                    {
+                      tintColor: userInfo.detailInfo?.isVip
+                        ? undefined
+                        : '#AAB2B7',
+                    },
+                  ]}
+                  source={icon_vip}
+                />
+                <View style={styles.separator} />
+                <Image
+                  style={[
+                    styles.childVipTagIcon,
+                    {
+                      tintColor: userInfo.detailInfo?.isChildVip
+                        ? undefined
+                        : '#AAB2B7',
+                    },
+                  ]}
+                  source={icon_child_vip}
+                />
+                <View style={styles.separator} />
+                <Image
+                  style={[
+                    styles.sVipTagIcon,
+                    {
+                      tintColor: userInfo.detailInfo?.isMasterClassVip
+                        ? undefined
+                        : '#AAB2B7',
+                    },
+                  ]}
+                  source={icon_svip}
+                />
+              </View>
+            ) : null}
+          </View>
+          {userInfo.detailInfo?.isLogin ? (
+            <View style={styles.infoButtonWrapper}>
+              <Text style={styles.buttonLabel}>购买会员</Text>
+              <Image style={styles.iconPlay} source={icon_my_tab_play} />
             </View>
-          </View>
-          <View style={styles.infoButtonWrapper}>
-            <Text style={styles.buttonLabel}>购买会员</Text>
-            <Image style={styles.iconPlay} source={icon_my_tab_play} />
-          </View>
+          ) : (
+            <View style={styles.infoButtonWrapper}>
+              <Text style={styles.buttonLabel}>去登录</Text>
+            </View>
+          )}
         </View>
       </Touch>
       <Touch activeOpacity={1} onPress={handlePressPaid}>
@@ -150,12 +197,12 @@ const styles = StyleSheet.create({
     fontSize: xmUIFont(34),
     fontWeight: '500',
     color: '#131313',
-    marginBottom: xmUIVSpace(20),
   },
   tagWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
+    marginTop: xmUIVSpace(20),
   },
   vipTagIcon: {
     width: xmUIEle(99),
@@ -188,11 +235,11 @@ const styles = StyleSheet.create({
     fontSize: xmUIFont(28),
     fontWeight: '500',
     color: '#FFFFFF',
-    marginRight: xmUIHSpace(13),
   },
   iconPlay: {
     width: xmUIEle(19),
     height: xmUIEle(21),
+    marginLeft: xmUIHSpace(13),
   },
   toolButtonWrapper: {
     width: xmUIEle(300),
