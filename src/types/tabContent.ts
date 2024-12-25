@@ -70,10 +70,14 @@ interface SceneBodyItem {
   track: TrackT | null // `any` 可以根据具体情况更改为更具体的类型
 }
 
-// 专辑/声音列表
+// 专辑/声音/榜单列表
 export type TabContentAlbumOrTrackList = TabContentListItem<{
   album_list?: AlbumT[]
   track_list?: TrackT[]
+  column_id?: number
+  announcer_list?: null
+  content_type?: number
+  rank_id?: number
 }>
 
 // IP列表

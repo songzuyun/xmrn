@@ -42,7 +42,7 @@ const HomePage = () => {
   const theme = useContext(ThemeContext)
   const mainTabRef = useRef<any>(null)
   const { tabs, fetchTabsData } = useTabs()
-  const [currentPage, setCurrentPage] = useState(1)
+  const [currentPage, setCurrentPage] = useState(0)
   const mainTabScrollValue = useValue(0)
 
   useEffect(() => {

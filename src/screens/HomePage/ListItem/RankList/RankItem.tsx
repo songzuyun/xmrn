@@ -1,10 +1,11 @@
-import { Image, View, StyleSheet, Text } from 'react-native'
+import { Image, View, StyleSheet, Text, NativeModules } from 'react-native'
 import React from 'react'
 import { RankItemData } from '../../../../types/tabContent'
 import CoverImage from '../../../../components/CoverImage'
 import { xmUIEle, xmUIFont, xmUIHSpace } from '../../../../utils/bigScreen'
 import icon_maisui_left from '../../../../appImages/icon_maisui_left'
 import icon_maisui_right from '../../../../appImages/icon_maisui_right'
+import { Touch } from '@xmly/rn-components'
 
 type Props = {
   item: RankItemData
@@ -12,6 +13,17 @@ type Props = {
 }
 
 const RankItem = ({ item, index }: Props) => {
+  const handleJumpRankPage = () => {
+    NativeModules.Page.start(
+      `tingcar://open?msg_type=rank&rank_id=${item.rank_id}&content_type=${
+        item.content_type === 1
+          ? 'TRACK'
+          : item.content_type === 2
+          ? 'ALBUM'
+          : ''
+      }`,
+    )
+  }
   const renderImageInnerContent = () => {
     return (
       <View style={styles.labelWrapper}>
@@ -43,13 +55,15 @@ const RankItem = ({ item, index }: Props) => {
     )
   }
   return (
-    <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
-      <CoverImage
-        withLineGradient
-        colors={[item.color_top || '#A1B27F', item.color_bottom || '#637341']}
-        renderImageInnerContent={renderImageInnerContent}
-      />
-    </View>
+    <Touch activeOpacity={1} onPress={handleJumpRankPage}>
+      <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+        <CoverImage
+          withLineGradient
+          colors={[item.color_top || '#A1B27F', item.color_bottom || '#637341']}
+          renderImageInnerContent={renderImageInnerContent}
+        />
+      </View>
+    </Touch>
   )
 }
 

@@ -105,7 +105,7 @@ const TabContent = ({ tab, isCurrent, index }: Props) => {
           bounces={false}
           keyExtractor={(_) => `${_.id}`}
           renderItem={renderItem}
-          estimatedItemSize={10}
+          estimatedItemSize={xmUIEle(387)}
           getItemType={(_) => _.module_type}
           contentContainerStyle={{ paddingTop: xmUIEle(36) }}
         />

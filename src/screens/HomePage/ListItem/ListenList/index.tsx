@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native'
+import { NativeModules, StyleSheet, View } from 'react-native'
 import React from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { TabContentListenList } from '../../../../types/tabContent'
@@ -12,9 +12,14 @@ type Props = {
 }
 
 const ListenList = ({ data }: Props) => {
+  const handleJumpScenePage = () => {
+    NativeModules.Page.start(
+      `tingcar://open?msg_type=scene&scene_title=${data.module_data.name}&scene_id=${data.module_data.scene.id}&scene_namespace=${data.module_data.namespace}`,
+    )
+  }
   return (
     <View style={styles.container}>
-      <ModuleHeader label={data.title} />
+      <ModuleHeader label={data.title} onPress={handleJumpScenePage} />
       <View style={styles.listWrapper}>
         {data.module_data.scene.data.body
           ?.slice(0, LIST_MAX_LENGTH)
