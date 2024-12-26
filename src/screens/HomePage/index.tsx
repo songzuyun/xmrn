@@ -102,6 +102,7 @@ const HomePage = () => {
               key={tab.id}
               index={index}
               tab={tab}
+              currentPage={currentPage}
               isCurrent={currentPage === index}
             />
           ))}

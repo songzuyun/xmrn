@@ -1,10 +1,11 @@
-import { StyleSheet, View } from 'react-native'
+import { Image, StyleSheet, View, NativeModules } from 'react-native'
 import React from 'react'
 import { AlbumT, TabContentSubscribeList } from '../../../../types/tabContent'
 import ModuleHeader from '../ModuleHeader'
 import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import AlbumItem from '../../../../components/AlbumItem'
-import { NativeModules } from 'react-native'
+import EmptyView from '../../../../components/EmptyView'
+import no_subscribe from '../../../../appImages/no_subscribe'
 
 type Props = {
   data: TabContentSubscribeList
@@ -19,10 +20,28 @@ const MyTabSubscribeList = ({ data }: Props) => {
     <View style={styles.container}>
       <ModuleHeader label='我的订阅' onPress={handleJumpSubscribePage} />
       <View style={styles.listWrapper}>
-        {data?.module_data?.item_list.map((item, index) => {
-          const album = item as AlbumT
-          return <AlbumItem key={album.id} album={album} index={index} />
-        })}
+        {data?.module_data?.item_list.length > 0 ? (
+          data?.module_data?.item_list.map((item, index) => {
+            const album = item as AlbumT
+            return <AlbumItem key={album.id} album={album} index={index} />
+          })
+        ) : (
+          <EmptyView
+            label='暂无订阅数据'
+            renderImage={() => {
+              return (
+                <Image
+                  style={{
+                    width: xmUIEle(88),
+                    height: xmUIEle(65),
+                    marginBottom: xmUIEle(17),
+                  }}
+                  source={no_subscribe}
+                />
+              )
+            }}
+          />
+        )}
       </View>
     </View>
   )
