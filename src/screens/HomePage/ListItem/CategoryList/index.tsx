@@ -5,15 +5,20 @@ import { LIST_MAX_LENGTH } from '../../../../constants'
 import { TabContentCategoryList } from '../../../../types/tabContent'
 import ModuleHeader from '../ModuleHeader'
 import CategoryItem from './CategoryItem'
+import { Toast } from '@xmly/rn-sdk'
 
 type Props = {
   data: TabContentCategoryList
 }
 
 const CategoryList = ({ data }: Props) => {
+  const handlePressHeader = () => {
+    Toast.info('跳转到分类页')
+  }
+
   return (
     <View style={styles.container}>
-      <ModuleHeader label={data.title || '会员分类'} />
+      <ModuleHeader label={data.title} onPress={handlePressHeader} />
       <View style={styles.listWrapper}>
         {(
           data.module_data?.tab_list ||

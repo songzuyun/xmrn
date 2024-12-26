@@ -41,12 +41,11 @@ const getListItemType = (type: number) => {
       return ListItemType.AlbumOrTrackList
     case ModuleType.MODULE_TYPE_CHILD_IP:
       return ListItemType.IPList
-    // TODO: 二期做
-    // case ModuleType.MODULE_TYPE_TOP_PAGE:
-    // case ModuleType.MODULE_TYPE_CATEGORY:
-    // case ModuleType.MODULE_TYPE_MASTER:
-    // case ModuleType.MODULE_TYPE_PANORAMIC_CATEGORY:
-    //   return ListItemType.CategoryList
+    case ModuleType.MODULE_TYPE_TOP_PAGE:
+    case ModuleType.MODULE_TYPE_CATEGORY:
+    case ModuleType.MODULE_TYPE_MASTER:
+    case ModuleType.MODULE_TYPE_PANORAMIC_CATEGORY:
+      return ListItemType.CategoryList
     case CustomModuleType.MODULE_TYPE_MY_TAB_HEADER:
       return ListItemType.MyTabHeader
     case CustomModuleType.MODULE_TYPE_MY_TAB_SUBSCRIBE_LIST:

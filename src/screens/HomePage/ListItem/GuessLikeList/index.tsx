@@ -5,15 +5,20 @@ import { TabContentGuessList } from '../../../../types/tabContent'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import AlbumItem from '../../../../components/AlbumItem'
+import { Toast } from '@xmly/rn-sdk'
 
 type Props = {
   data: TabContentGuessList
 }
 
 const GuessLikeList = ({ data }: Props) => {
+  const handleJumpGuessLikeList = () => {
+    Toast.info('跳转到猜你喜欢列表页')
+  }
+
   return (
     <View style={styles.container}>
-      <ModuleHeader label={data.title} />
+      <ModuleHeader label={data.title} onPress={handleJumpGuessLikeList} />
       <View style={styles.listWrapper}>
         {data.module_data.item_list
           ?.slice(0, LIST_MAX_LENGTH)

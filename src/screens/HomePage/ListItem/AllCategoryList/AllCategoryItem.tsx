@@ -4,8 +4,9 @@ import { AllCategoryItemData } from '../../../../types/tabContent'
 // import CoverImage from '../../../../components/CoverImage'
 import { xmUIEle, xmUIFont, xmUIVSpace } from '../../../../utils/bigScreen'
 import { ALL_CATEGORY_LIST_LENGTH_ONE_LINE } from '../../../../constants'
-import { FastImage } from '@xmly/rn-components'
+import { FastImage, Touch } from '@xmly/rn-components'
 import { ThemeContext } from '../../../../context/themeContext'
+import { Toast } from '@xmly/rn-sdk'
 
 type Props = {
   item: AllCategoryItemData
@@ -14,21 +15,31 @@ type Props = {
 
 const AllCategoryItem = ({ item, index }: Props) => {
   const theme = useContext(ThemeContext)
+
+  const handleJumpCategoryPage = () => {
+    Toast.info('跳转分类页')
+  }
+
   return (
-    <View
-      style={[
-        styles.container,
-        index % ALL_CATEGORY_LIST_LENGTH_ONE_LINE === 0
-          ? { marginLeft: 0 }
-          : { marginLeft: xmUIEle(32) },
-        { backgroundColor: theme.all_category_item_bg_color },
-      ]}>
-      <FastImage style={styles.icon} source={{ uri: item.image }} />
-      <Text
-        style={[styles.label, { color: theme.all_category_item_label_color }]}>
-        {item.title}
-      </Text>
-    </View>
+    <Touch activeOpacity={1} onPress={handleJumpCategoryPage}>
+      <View
+        style={[
+          styles.container,
+          index % ALL_CATEGORY_LIST_LENGTH_ONE_LINE === 0
+            ? { marginLeft: 0 }
+            : { marginLeft: xmUIEle(32) },
+          { backgroundColor: theme.all_category_item_bg_color },
+        ]}>
+        <FastImage style={styles.icon} source={{ uri: item.image }} />
+        <Text
+          style={[
+            styles.label,
+            { color: theme.all_category_item_label_color },
+          ]}>
+          {item.title}
+        </Text>
+      </View>
+    </Touch>
   )
 }
 
