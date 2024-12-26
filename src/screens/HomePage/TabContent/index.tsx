@@ -46,9 +46,7 @@ const TabContent = ({ tab, isCurrent, index, currentPage }: Props) => {
       console.log(tab.tab_name, { isCurrent })
       // 请求第二个接口
       NativeModules.LoadTime.trace(`secondRequest ${index}`)
-      requestAnimationFrame(() => {
-        init()
-      })
+      init()
     }
   }, [isCurrent, currentPage])
 
@@ -115,7 +113,9 @@ const TabContent = ({ tab, isCurrent, index, currentPage }: Props) => {
     if (fetchStatus === FetchStatus.loading) {
       return (
         <View style={styles.content}>
-          <Text>加载中...</Text>
+          <Text style={{ textAlign: 'center', textAlignVertical: 'center' }}>
+            加载中...
+          </Text>
         </View>
       )
     }
@@ -136,9 +136,8 @@ const TabContent = ({ tab, isCurrent, index, currentPage }: Props) => {
               return (
                 <Image
                   style={{
-                    width: xmUIEle(120),
-                    height: xmUIEle(120),
-                    marginBottom: xmUIEle(17),
+                    width: xmUIEle(240),
+                    height: xmUIEle(240),
                   }}
                   source={default_none_tower}
                 />
@@ -153,7 +152,7 @@ const TabContent = ({ tab, isCurrent, index, currentPage }: Props) => {
       return (
         <ScrollAnalyticWapper
           id={ScrollAnalyticWapperId}
-          viewStyle={{ flex: 1, borderColor: 'blue', borderWidth: 1 }}>
+          viewStyle={{ flex: 1 }}>
           <FlashList
             data={contentList}
             bounces={false}
@@ -188,7 +187,5 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    borderColor: 'red',
-    borderWidth: 1,
   },
 })

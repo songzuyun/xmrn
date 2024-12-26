@@ -25,8 +25,8 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    fontSize: xmUIEle(13),
-    lineHeight: xmUIEle(28),
+    fontSize: xmUIEle(26),
+    lineHeight: xmUIEle(56),
     color: '#aaa',
   },
 })

@@ -55,7 +55,10 @@ const HomePage = () => {
     await fetchTabsData()
   }
 
+  console.log({ currentPage })
+
   const handleChangeTab = useCallback(({ i }: { i: number }) => {
+    console.log('handleChangeTab', i)
     setCurrentPage(i)
   }, [])
 
@@ -92,12 +95,15 @@ const HomePage = () => {
           ref={mainTabRef}
           contentProps={contentProps}
           page={currentPage}
-          prerenderingSiblingsNumber={1} // 预渲染所有子tab
+          prerenderingSiblingsNumber={Infinity} // 预渲染所有子tab
           initialPage={0}
           onChangeTab={handleChangeTab}
           withoutTabBar
           parentAnimationValue={mainTabScrollValue}>
           {tabs.map((tab, index) => (
+            // <View
+            //   key={tab.id}
+            //   style={{ flex: 1, borderWidth: 1, borderColor: 'red' }}></View>
             <TabContent
               key={tab.id}
               index={index}
