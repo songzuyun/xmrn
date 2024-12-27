@@ -46,16 +46,15 @@ const HomePage = () => {
   const mainTabScrollValue = useValue(0)
 
   useEffect(() => {
-    // 请求第一个接口
-    NativeModules.LoadTime.trace('firstRequest')
-    init()
+    NativeModules.LoadTime.trace('HomePage init')
+    // init()
   }, [])
 
-  const init = async () => {
-    await fetchTabsData()
-  }
+  // const init = async () => {
+  //   await fetchTabsData()
+  // }
 
-  console.log({ currentPage })
+  // console.log({ currentPage })
 
   const handleChangeTab = useCallback(({ i }: { i: number }) => {
     console.log('handleChangeTab', i)
