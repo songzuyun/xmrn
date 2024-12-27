@@ -1,13 +1,12 @@
 import requestTabContent from '../../../../services/requestTabContent'
 import { TabContentListItem } from '../../../../types/tabContent'
-import { BaseControl, BaseControlOptions, TabType } from './baseControl'
+import { BaseControl, BaseControlOptions } from './baseControl'
 
 export default class CommonTabControl extends BaseControl {
   tabId: number
 
   constructor(options: BaseControlOptions & { tabId: number }) {
     super(options)
-    this.tabType = TabType.CommonTab
     this.tabId = options.tabId
   }
 

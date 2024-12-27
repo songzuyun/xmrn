@@ -1,9 +1,5 @@
+import { TabType } from '../../../../types/tab'
 import { TabContentListItem } from '../../../../types/tabContent'
-
-export enum TabType {
-  CommonTab,
-  MyTab,
-}
 
 export type BaseControlOptions = {
   tabType: TabType

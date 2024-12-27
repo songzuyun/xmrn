@@ -41,20 +41,13 @@ const ScrollableTabViewStyle: StyleProp<ViewStyle> = {}
 const HomePage = () => {
   const theme = useContext(ThemeContext)
   const mainTabRef = useRef<any>(null)
-  const { tabs, fetchTabsData } = useTabs()
+  const { tabs } = useTabs()
   const [currentPage, setCurrentPage] = useState(0)
   const mainTabScrollValue = useValue(0)
 
   useEffect(() => {
     NativeModules.LoadTime.trace('HomePage init')
-    // init()
   }, [])
-
-  // const init = async () => {
-  //   await fetchTabsData()
-  // }
-
-  // console.log({ currentPage })
 
   const handleChangeTab = useCallback(({ i }: { i: number }) => {
     console.log('handleChangeTab', i)
@@ -100,9 +93,6 @@ const HomePage = () => {
           withoutTabBar
           parentAnimationValue={mainTabScrollValue}>
           {tabs.map((tab, index) => (
-            // <View
-            //   key={tab.id}
-            //   style={{ flex: 1, borderWidth: 1, borderColor: 'red' }}></View>
             <TabContent
               key={tab.id}
               index={index}

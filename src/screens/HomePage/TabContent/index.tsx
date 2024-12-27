@@ -7,7 +7,7 @@ import {
   LayoutChangeEvent,
   StyleSheet,
 } from 'react-native'
-import React, { memo, useEffect, useRef, useState } from 'react'
+import React, { memo } from 'react'
 import { TabItem } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
@@ -16,11 +16,9 @@ import { FetchStatus } from '../../../types/fetchStatus'
 import { TabContentListItem } from '../../../types/tabContent'
 import ListItem from '../ListItem'
 import isEqual from 'lodash.isequal'
-import MyTabControl from './controls/myTabControl'
-import { TabType } from './controls/baseControl'
-import CommonTabControl from './controls/commonTabControl'
 import default_none_tower from '../../../appImages/default_none_tower'
 import EmptyView from '../../../components/EmptyView'
+import useTabs from '../../../models/tabs'
 
 const ScrollAnalyticWapperId = 'ScrollAnalyticWapperId'
 
@@ -32,61 +30,63 @@ type Props = {
 }
 
 const TabContent = ({ tab, isCurrent, index, currentPage }: Props) => {
-  const isInit = useRef(false)
-  const [fetchStatus, setFetchStatus] = useState(FetchStatus.loading)
-  const [contentList, setContentList] = useState<TabContentListItem<any>[]>([])
-  useEffect(() => {
-    if (
-      // !isInit.current &&
-      // 请求当前tab两边的数据
-      isCurrent ||
-      currentPage - index === 1 ||
-      currentPage - index === -1
-    ) {
-      console.log(tab.tab_name, { isCurrent })
-      // 请求第二个接口
-      NativeModules.LoadTime.trace(`secondRequest ${index}`)
-      init()
-    }
-  }, [isCurrent, currentPage])
+  const { tabDetails, fetchTabDetail } = useTabs()
+  const tabDetail = tabDetails[tab.id] || {}
+  const {
+    isInit = false,
+    fetchStatus = FetchStatus.loading,
+    contentList = [],
+  } = tabDetail
 
-  const init = async () => {
-    if (isInit.current) {
-      return
-    }
-    try {
-      setFetchStatus(FetchStatus.loading)
-      const list = await fetchData()
-      // 第二个接口请求完成
-      NativeModules.LoadTime.trace(`secondResponse ${index}`)
-      console.log('🐶list', list)
-      setContentList(list)
-      setFetchStatus(FetchStatus.finished)
-    } catch (err) {
-      setFetchStatus(FetchStatus.error)
-      console.log(err)
-    } finally {
-      isInit.current = true
-    }
-  }
+  // useEffect(() => {
+  //   if (
+  //     (!isInit &&
+  //       // 请求当前tab两边的数据
+  //       isCurrent) ||
+  //     currentPage - index === 1 ||
+  //     currentPage - index === -1
+  //   ) {
+  //     fetchTabDetail(tab.id, tab.tab_type)
+  //   }
+  // }, [isCurrent, currentPage])
 
-  const fetchData = async () => {
-    let controller
-    switch (tab.tab_type) {
-      // 我的tab
-      case 0:
-        controller = new MyTabControl({ tabType: TabType.MyTab })
-        break
-      default:
-        controller = new CommonTabControl({
-          tabType: TabType.CommonTab,
-          tabId: tab.id,
-        })
-        break
-    }
+  // const init = async () => {
+  //   if (isInit) {
+  //     return
+  //   }
+  //   try {
+  //     setFetchStatus(FetchStatus.loading)
+  //     const list = await fetchData()
+  //     // 第二个接口请求完成
+  //     NativeModules.LoadTime.trace(`secondResponse ${index}`)
+  //     console.log('🐶list', list)
+  //     setContentList(list)
+  //     setFetchStatus(FetchStatus.finished)
+  //   } catch (err) {
+  //     setFetchStatus(FetchStatus.error)
+  //     console.log(err)
+  //   } finally {
+  //     isInit.current = true
+  //   }
+  // }
 
-    return controller.initData()
-  }
+  // const fetchData = async () => {
+  //   let controller
+  //   switch (tab.tab_type) {
+  //     // 我的tab
+  //     case 0:
+  //       controller = new MyTabControl({ tabType: TabType.MyTab })
+  //       break
+  //     default:
+  //       controller = new CommonTabControl({
+  //         tabType: TabType.CommonTab,
+  //         tabId: tab.id,
+  //       })
+  //       break
+  //   }
+
+  //   return controller.initData()
+  // }
 
   const handleContentLayout = (e: LayoutChangeEvent, _index: number) => {
     if (contentList.length > 0 && _index === 0) {
@@ -110,6 +110,7 @@ const TabContent = ({ tab, isCurrent, index, currentPage }: Props) => {
   }
 
   const renderContent = () => {
+    // if (!isInit) return null
     if (fetchStatus === FetchStatus.loading) {
       return (
         <View style={styles.content}>
