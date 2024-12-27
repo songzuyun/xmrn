@@ -6,6 +6,7 @@ import { FetchStatus } from '../types/fetchStatus'
 import MyTabControl from '../screens/HomePage/TabContent/controls/myTabControl'
 import CommonTabControl from '../screens/HomePage/TabContent/controls/commonTabControl'
 import { TabContentListItem } from '../types/tabContent'
+import { MY_TAB_DATA, RECOMMEND_TAB_DATA } from '../constants'
 
 interface TabDetailItem {
   contentList: TabContentListItem<any>[]
@@ -39,7 +40,7 @@ const fetchData = async (tabId: number, tabType: TabType) => {
 }
 
 const useTabs = create<TabsState>((set, get) => ({
-  tabs: [],
+  tabs: [RECOMMEND_TAB_DATA, MY_TAB_DATA], //初始值：要么0个，要么至少两个
   tabDetails: {},
   fetchTabsData: async () => {
     try {

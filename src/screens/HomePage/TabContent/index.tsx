@@ -42,7 +42,9 @@ const TabContent = ({ tab, isCurrent, index, currentPage }: Props) => {
     if (
       (!isInit &&
         // 请求当前tab两边的数据
-        isCurrent) ||
+        isCurrent &&
+        tab?.id &&
+        tab?.tab_type) ||
       currentPage - index === 1 ||
       currentPage - index === -1
     ) {

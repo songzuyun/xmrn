@@ -1,6 +1,131 @@
 {
   "module_list": [
     {
+      "id": 373,
+      "module_type": 30,
+      "title": null,
+      "module_icon": "",
+      "module_data": {
+        "card_list": [
+          {
+            "type": 1,
+            "card": {
+              "id": 123,
+              "card_title": "    ",
+              "card_sub_title": " ",
+              "card_type": 2,
+              "card_style": null,
+              "day": null,
+              "week": null,
+              "card_segment_list": [
+                {
+                  "id": 185,
+                  "card_id": 123,
+                  "duration_type": 1,
+                  "duration_begin": 1735228800000,
+                  "duration_end": 1735315199000,
+                  "small_cover": "https://imagev2.xmcdn.com/storages/ae32-audiofreehighqps/0A/B1/GArMPQoKdohIACAdhQL1ry0p.png!op_type=3&columns=86&rows=86&magick=png",
+                  "middle_cover": "https://imagev2.xmcdn.com/storages/ae32-audiofreehighqps/0A/B1/GArMPQoKdohIACAdhQL1ry0p.png!op_type=3&columns=140&rows=140&magick=png",
+                  "large_cover": "https://imagev2.xmcdn.com/storages/ae32-audiofreehighqps/0A/B1/GArMPQoKdohIACAdhQL1ry0p.png",
+                  "vertical_cover": "https://imagev2.xmcdn.com/storages/ae32-audiofreehighqps/0A/B1/GArMPQoKdohIACAdhQL1ry0p.png",
+                  "horizontal_cover": "",
+                  "card_title": "卡片标题测试",
+                  "card_sub_title": " ",
+                  "is_one_key_play": 0,
+                  "is_secondary_page": 0,
+                  "city_code": null,
+                  "router_type": 1,
+                  "people_package_id": null,
+                  "left_topic": null,
+                  "room_id": null,
+                  "router": "tingcar://ximalaya/open-albumlistfragment?title=卡片标题测试&url=%2Fcustomized%2Fcards%2Falbums%3Fcard_id%3D123%26card_segment_id%3D185%26limit%3D50",
+                  "play_source": "cwh35KWz-YIU5ZK3AXmVm8v96d0_yEtkEk9YOnTEmdqpFNPScOWOS9PrWdRVseXzvcZz0Y5q6ywYYRO6-9kfd7qSV66BJjDf4Wb-ztmCFjI",
+                  "output_content_type": null,
+                  "color_value": null,
+                  "content_type": 1,
+                  "algorithm_type": null,
+                  "content_id": 760,
+                  "content": null,
+                  "card_additional_pic_list": null
+                }
+              ],
+              "is_customized": 2,
+              "age_group_id": null
+            },
+            "image": null,
+            "item_id": null,
+            "link": null,
+            "tab_id": null,
+            "tab_type": null,
+            "vip_info": null
+          },
+          {
+            "type": 1,
+            "card": {
+              "id": 2,
+              "card_title": "开车全知晓",
+              "card_sub_title": "",
+              "card_type": 2,
+              "card_style": null,
+              "day": null,
+              "week": null,
+              "card_segment_list": [
+                {
+                  "id": 39,
+                  "card_id": 2,
+                  "duration_type": 1,
+                  "duration_begin": 1735228800000,
+                  "duration_end": 1735315199000,
+                  "small_cover": "https://imagev2.xmcdn.com/group70/M0A/58/01/wKgO2F4X7MXCF8AOAAFmkEKHzUc500.jpg!op_type=3&columns=86&rows=86&magick=png",
+                  "middle_cover": "https://imagev2.xmcdn.com/group70/M0A/58/01/wKgO2F4X7MXCF8AOAAFmkEKHzUc500.jpg!op_type=3&columns=140&rows=140&magick=png",
+                  "large_cover": "https://imagev2.xmcdn.com/group70/M0A/58/01/wKgO2F4X7MXCF8AOAAFmkEKHzUc500.jpg",
+                  "vertical_cover": "https://imagev2.xmcdn.com/group70/M0A/58/01/wKgO2F4X7MXCF8AOAAFmkEKHzUc500.jpg",
+                  "horizontal_cover": "",
+                  "card_title": "三体",
+                  "card_sub_title": "喜马独播",
+                  "is_one_key_play": 1,
+                  "is_secondary_page": 1,
+                  "city_code": null,
+                  "router_type": 1,
+                  "people_package_id": null,
+                  "left_topic": null,
+                  "room_id": null,
+                  "router": "tingcar://ximalaya/open-albumlistfragment?title=三体&url=%2Fcustomized%2Fcards%2Falbums%3Fcard_id%3D2%26card_segment_id%3D39%26limit%3D50",
+                  "play_source": "S6kRurZqBJxaCobJrAJsTUQypwoazFMOHOccG13VJ-xPYfsXeUdfzNODwLEEi4Uiv81BmJ89x-lV1Ln_Se7R9QtHogFo6xP7qw5HEVG9u0k",
+                  "output_content_type": 3,
+                  "color_value": null,
+                  "content_type": 1,
+                  "algorithm_type": 1,
+                  "content_id": 99,
+                  "content": null,
+                  "card_additional_pic_list": null
+                }
+              ],
+              "is_customized": 2,
+              "age_group_id": null
+            },
+            "image": null,
+            "item_id": null,
+            "link": null,
+            "tab_id": null,
+            "tab_type": null,
+            "vip_info": null
+          },
+          {
+            "type": 5,
+            "card": null,
+            "image": null,
+            "item_id": null,
+            "link": null,
+            "tab_id": 565,
+            "tab_type": 2,
+            "vip_info": null
+          }
+        ],
+        "operation_position_id": 82
+      }
+    },
+    {
       "id": 259,
       "module_type": 3,
       "title": "随行畅听111",
