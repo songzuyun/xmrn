@@ -7,7 +7,7 @@ import {
   LayoutChangeEvent,
   StyleSheet,
 } from 'react-native'
-import React, { memo } from 'react'
+import React, { memo, useEffect } from 'react'
 import { TabItem } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
@@ -38,17 +38,17 @@ const TabContent = ({ tab, isCurrent, index, currentPage }: Props) => {
     contentList = [],
   } = tabDetail
 
-  // useEffect(() => {
-  //   if (
-  //     (!isInit &&
-  //       // 请求当前tab两边的数据
-  //       isCurrent) ||
-  //     currentPage - index === 1 ||
-  //     currentPage - index === -1
-  //   ) {
-  //     fetchTabDetail(tab.id, tab.tab_type)
-  //   }
-  // }, [isCurrent, currentPage])
+  useEffect(() => {
+    if (
+      (!isInit &&
+        // 请求当前tab两边的数据
+        isCurrent) ||
+      currentPage - index === 1 ||
+      currentPage - index === -1
+    ) {
+      fetchTabDetail(tab.id, tab.tab_type)
+    }
+  }, [isCurrent, currentPage])
 
   // const init = async () => {
   //   if (isInit) {
