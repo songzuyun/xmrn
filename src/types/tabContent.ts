@@ -6,6 +6,66 @@ export type TabContentListItem<T> = {
   module_data: T
 }
 
+// Banner列表
+export type TabContentBannerList = TabContentListItem<{
+  card_list: BannerItemData[]
+}>
+
+export type BannerItemData = {
+  type: number
+  card?: CardItemData
+  image: string | null
+  item_id: string | null
+  link: string | null
+  tab_id: string | null
+  tab_type: string | null
+  vip_info: string | null
+}
+
+export interface CardItemData {
+  id: number
+  card_title: string
+  card_sub_title: string
+  card_type: number
+  card_style: string | null
+  day: string | null
+  week: string | null
+  card_segment_list: CardSegment[]
+  is_customized: number
+  age_group_id: string | null
+}
+
+interface CardSegment {
+  id: number
+  card_id: number
+  duration_type: number
+  duration_begin: number
+  duration_end: number
+  small_cover: string
+  middle_cover: string
+  large_cover: string
+  vertical_cover: string
+  horizontal_cover: string
+  card_title: string
+  card_sub_title: string
+  is_one_key_play: number
+  is_secondary_page: number
+  city_code: string | null
+  router_type: number
+  people_package_id: string | null
+  left_topic: string | null
+  room_id: string | null
+  router: string
+  play_source: string
+  output_content_type: string | null
+  color_value: string | null
+  content_type: number
+  algorithm_type: string | null
+  content_id: number
+  content: string | null
+  card_additional_pic_list: string | null
+}
+
 // 排行榜列表
 export type TabContentRankList = TabContentListItem<{
   group_type: number

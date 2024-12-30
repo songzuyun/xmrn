@@ -28,6 +28,8 @@ type ItemStrategiesProps<T> = {
 
 const getListItemType = (type: number) => {
   switch (type) {
+    case ModuleType.MODULE_TYPE_HOME_BANNER:
+      return ListItemType.BannerList
     case ModuleType.MODULE_TYPE_RANK_GROUP:
       return ListItemType.RankList
     case ModuleType.MODULE_TYPE_GUESS_LIKE:

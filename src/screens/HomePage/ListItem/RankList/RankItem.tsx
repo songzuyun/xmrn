@@ -36,7 +36,7 @@ const RankItem = ({ item, index }: Props) => {
                 source={icon_maisui_left}
               />
               <Text style={styles.label}>
-                {item.rank_name.slice(3, item.rank_name.length)}
+                {item.rank_name.slice(2, item.rank_name.length)}
               </Text>
               <Image
                 style={[styles.maisuiIcon, { marginLeft: xmUIHSpace(6.5) }]}

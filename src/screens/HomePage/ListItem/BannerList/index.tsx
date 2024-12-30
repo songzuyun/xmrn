@@ -1,16 +1,35 @@
-import { View, Text } from 'react-native'
+import { View, StyleSheet } from 'react-native'
 import React from 'react'
+import { TabContentBannerList } from '../../../../types/tabContent'
+import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import BannerItem from './BannerItem'
 
 type Props = {
-  data: any
+  data: TabContentBannerList
 }
 
-const BannerList = (props: Props) => {
+const BannerList = ({ data }: Props) => {
   return (
-    <View>
-      <Text>BannerList</Text>
+    <View style={styles.container}>
+      <View style={styles.listWrapper}>
+        {data.module_data.card_list.map((item, index) => {
+          return <BannerItem key={index} item={item} index={index} />
+        })}
+      </View>
     </View>
   )
 }
 
 export default BannerList
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  listWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    marginHorizontal: xmUIHSpace(52),
+    marginBottom: xmUIVSpace(60),
+  },
+})
