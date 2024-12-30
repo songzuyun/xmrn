@@ -26,21 +26,23 @@ const MyTabSubscribeList = ({ data }: Props) => {
             return <AlbumItem key={album.id} album={album} index={index} />
           })
         ) : (
-          <EmptyView
-            label='暂无订阅数据'
-            renderImage={() => {
-              return (
-                <Image
-                  style={{
-                    width: xmUIEle(88),
-                    height: xmUIEle(65),
-                    marginBottom: xmUIEle(17),
-                  }}
-                  source={no_subscribe}
-                />
-              )
-            }}
-          />
+          <View style={{ flex: 1 }}>
+            <EmptyView
+              label='暂无订阅数据'
+              renderImage={() => {
+                return (
+                  <Image
+                    style={{
+                      width: xmUIEle(164),
+                      height: xmUIEle(121),
+                      marginBottom: xmUIEle(12),
+                    }}
+                    source={no_subscribe}
+                  />
+                )
+              }}
+            />
+          </View>
         )}
       </View>
     </View>

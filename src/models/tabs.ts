@@ -84,7 +84,7 @@ const useTabs = create<TabsState>((set, get) => ({
     console.log(tabId, tabDetail)
     // 请求第二个接口
     NativeModules.LoadTime.trace(`secondRequest ${tabId}`)
-    if (tabDetail.isInit) {
+    if (tabDetail?.isInit) {
       return
     }
     try {
