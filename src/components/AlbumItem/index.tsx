@@ -51,6 +51,7 @@ const styles = StyleSheet.create({
     fontSize: xmUIFont(29),
     lineHeight: xmUIEle(39.5),
     fontWeight: '500',
+    fontFamily: 'HarmonyOS_Sans_SC',
     color: '#444444',
   },
 })

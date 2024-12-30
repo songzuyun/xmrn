@@ -196,6 +196,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: xmUIFont(34),
     fontWeight: '500',
+    fontFamily: 'HarmonyOS_Sans_SC',
     color: '#131313',
   },
   tagWrapper: {
@@ -234,6 +235,7 @@ const styles = StyleSheet.create({
   buttonLabel: {
     fontSize: xmUIFont(28),
     fontWeight: '500',
+    fontFamily: 'HarmonyOS_Sans_SC',
     color: '#FFFFFF',
   },
   iconPlay: {
@@ -257,6 +259,7 @@ const styles = StyleSheet.create({
   toolLabel: {
     fontSize: xmUIFont(28),
     fontWeight: '500',
+    fontFamily: 'HarmonyOS_Sans_SC',
   },
 })
 export default MyTabHeader

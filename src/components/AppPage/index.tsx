@@ -25,6 +25,7 @@ import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
 import { ThemeContext } from '../../context/themeContext'
 import themes from '../../theme'
+import useTabs from '../../models/tabs'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -66,6 +67,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       ? UserLoginStatus.login
       : UserLoginStatus.notLogin,
   )
+  const { updateUserTabDetail } = useTabs()
   const getUserLoginStatus = async () => {
     try {
       const res: AccountGetUserInfoData =
@@ -103,10 +105,12 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     try {
       const res: AccountGetUserInfoData =
         await NativeModules.Account.getUserInfo()
+      console.log('🍒🍒🍒🍒handleUserInfoUpdated', res)
       setUserInfo(res)
       setLoginStatus(
         res.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
       )
+      updateUserTabDetail()
     } catch (err) {}
   }
 

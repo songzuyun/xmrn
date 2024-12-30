@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
     marginBottom: xmUIVSpace(20),
   },
   label: {
+    fontFamily: 'HarmonyOS_Sans_SC',
     fontSize: xmUIFont(30),
     fontWeight: '500',
     lineHeight: xmUIFont(36),

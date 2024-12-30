@@ -19,6 +19,7 @@ interface TabsState {
   tabDetails: { [key: string]: TabDetailItem }
   fetchTabsData: () => Promise<void>
   fetchTabDetail: (tabId: number, tabType: TabType) => Promise<void>
+  updateUserTabDetail: () => Promise<void>
 }
 
 const fetchData = async (tabId: number, tabType: TabType) => {
@@ -136,6 +137,52 @@ const useTabs = create<TabsState>((set, get) => ({
         },
       }))
     }
+  },
+
+  updateUserTabDetail: async () => {
+    try {
+      const tabs = get().tabs
+      const myTab = tabs.find((tab) => tab.tab_type === TabType.Mine)
+      if (myTab) {
+        const { id: tabId, tab_type: tabType } = myTab
+        try {
+          const list = await fetchData(tabId, tabType)
+          set((state) => ({
+            ...state,
+            tabDetails: {
+              ...state.tabDetails,
+              [tabId]: {
+                contentList: list,
+                fetchStatus: FetchStatus.finished,
+              },
+            },
+          }))
+        } catch (err) {
+          console.log('error', err)
+          set((state) => ({
+            ...state,
+            tabDetails: {
+              ...state.tabDetails,
+              [tabId]: {
+                ...state.tabDetails[tabId],
+                fetchStatus: FetchStatus.error,
+              },
+            },
+          }))
+        } finally {
+          // set((state) => ({
+          //   ...state,
+          //   tabDetails: {
+          //     ...state.tabDetails,
+          //     [tabId]: {
+          //       ...state.tabDetails[tabId],
+          //       isInit: true,
+          //     },
+          //   },
+          // }))
+        }
+      }
+    } catch (error) {}
   },
 }))
 

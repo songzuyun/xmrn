@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: xmUIFont(22.6),
     fontWeight: '500',
+    fontFamily: 'HarmonyOS_Sans_SC',
     color: '#373F45',
     textAlign: 'center',
   },

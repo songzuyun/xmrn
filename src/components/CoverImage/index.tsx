@@ -142,6 +142,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: xmUIFont(20.78),
     fontWeight: '500',
+    fontFamily: 'HarmonyOS_Sans_SC',
     lineHeight: xmUIEle(27),
     color: '#FFFFFF',
   },
