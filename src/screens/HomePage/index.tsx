@@ -87,7 +87,7 @@ const HomePage = () => {
           ref={mainTabRef}
           contentProps={contentProps}
           page={currentPage}
-          prerenderingSiblingsNumber={0} // 预渲染所有子tab
+          prerenderingSiblingsNumber={Infinity} // 预渲染所有子tab
           initialPage={0}
           onChangeTab={handleChangeTab}
           withoutTabBar
