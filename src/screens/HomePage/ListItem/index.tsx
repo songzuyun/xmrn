@@ -3,7 +3,6 @@ import { ListItemType } from '../../../types/listItem'
 import BannerList from './BannerList'
 import GuessLikeList from './GuessLikeList'
 import RankList from './RankList'
-import SubRankList from './SubRankList'
 import IPList from './IPList'
 import CategoryList from './CategoryList'
 import ListenList from './ListenList'
@@ -75,7 +74,6 @@ const ListItemStrategies: {
     <AlbumOrTrackList data={props.itemData} />
   ),
   [ListItemType.RankList]: (props) => <RankList data={props.itemData} />,
-  [ListItemType.SubRankList]: (props) => <SubRankList data={props.itemData} />,
   [ListItemType.IPList]: (props) => <IPList data={props.itemData} />,
   [ListItemType.CategoryList]: (props) => (
     <CategoryList data={props.itemData} />
