@@ -8,7 +8,7 @@ import CommonTabControl from '../screens/HomePage/TabContent/controls/commonTabC
 import { TabContentListItem } from '../types/tabContent'
 import { MY_TAB_DATA, RECOMMEND_TAB_DATA } from '../constants'
 
-interface TabDetailItem {
+export interface TabDetailItem {
   contentList: TabContentListItem<any>[]
   isInit: boolean
   fetchStatus: FetchStatus
@@ -23,6 +23,8 @@ interface TabsState {
 }
 
 const fetchData = async (tabId: number, tabType: TabType) => {
+  console.log('发起请求', tabId, tabType)
+
   let controller
   switch (tabType) {
     // 我的tab
@@ -82,60 +84,39 @@ const useTabs = create<TabsState>((set, get) => ({
   },
   fetchTabDetail: async (tabId: number, tabType: TabType) => {
     const tabDetail = get().tabDetails[`${tabId}`]
-    console.log(tabId, tabDetail)
     // 请求第二个接口
     NativeModules.LoadTime.trace(`secondRequest ${tabId}`)
-    if (tabDetail?.isInit) {
-      return
-    }
-    try {
-      set((state) => ({
-        ...state,
-        tabDetails: {
-          ...state.tabDetails,
-          [tabId]: {
-            ...state.tabDetails[tabId],
-            fetchStatus: FetchStatus.loading,
+    if (!tabDetail?.isInit) {
+      try {
+        const list = await fetchData(tabId, tabType)
+        // 第二个接口请求完成
+        NativeModules.LoadTime.trace(`secondResponse tabId:${tabId}`)
+        console.log('🐶list', list)
+        set((state) => ({
+          ...state,
+          tabDetails: {
+            ...state.tabDetails,
+            [tabId]: {
+              contentList: list,
+              fetchStatus: FetchStatus.finished,
+              isInit: true,
+            },
           },
-        },
-      }))
-      const list = await fetchData(tabId, tabType)
-      // 第二个接口请求完成
-      NativeModules.LoadTime.trace(`secondResponse tabId:${tabId}`)
-      console.log('🐶list', list)
-      set((state) => ({
-        ...state,
-        tabDetails: {
-          ...state.tabDetails,
-          [tabId]: {
-            contentList: list,
-            fetchStatus: FetchStatus.finished,
+        }))
+      } catch (err) {
+        console.log('error', err)
+        set((state) => ({
+          ...state,
+          tabDetails: {
+            ...state.tabDetails,
+            [tabId]: {
+              ...state.tabDetails[tabId],
+              fetchStatus: FetchStatus.error,
+              isInit: true,
+            },
           },
-        },
-      }))
-    } catch (err) {
-      console.log('error', err)
-      set((state) => ({
-        ...state,
-        tabDetails: {
-          ...state.tabDetails,
-          [tabId]: {
-            ...state.tabDetails[tabId],
-            fetchStatus: FetchStatus.error,
-          },
-        },
-      }))
-    } finally {
-      set((state) => ({
-        ...state,
-        tabDetails: {
-          ...state.tabDetails,
-          [tabId]: {
-            ...state.tabDetails[tabId],
-            isInit: true,
-          },
-        },
-      }))
+        }))
+      }
     }
   },
 
@@ -154,6 +135,7 @@ const useTabs = create<TabsState>((set, get) => ({
               [tabId]: {
                 contentList: list,
                 fetchStatus: FetchStatus.finished,
+                isInit: true,
               },
             },
           }))
@@ -166,20 +148,10 @@ const useTabs = create<TabsState>((set, get) => ({
               [tabId]: {
                 ...state.tabDetails[tabId],
                 fetchStatus: FetchStatus.error,
+                isInit: true,
               },
             },
           }))
-        } finally {
-          // set((state) => ({
-          //   ...state,
-          //   tabDetails: {
-          //     ...state.tabDetails,
-          //     [tabId]: {
-          //       ...state.tabDetails[tabId],
-          //       isInit: true,
-          //     },
-          //   },
-          // }))
         }
       }
     } catch (error) {}

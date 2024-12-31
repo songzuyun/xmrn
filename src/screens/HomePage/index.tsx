@@ -16,7 +16,7 @@ import React, {
 import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
-import TabContent from './TabContent'
+import TabContent from './TabContent/index'
 import ContentTabContextNoEffect from '../../context/contentTabContextNoEffect'
 import { useValue } from 'react-native-reanimated'
 import ScrollableTabView from '../../lib/rn-scrollable-tab-view'
@@ -41,7 +41,7 @@ const ScrollableTabViewStyle: StyleProp<ViewStyle> = {}
 const HomePage = () => {
   const theme = useContext(ThemeContext)
   const mainTabRef = useRef<any>(null)
-  const { tabs } = useTabs()
+  const { tabs, tabDetails } = useTabs()
   const [currentPage, setCurrentPage] = useState(0)
   const mainTabScrollValue = useValue(0)
 
@@ -92,15 +92,18 @@ const HomePage = () => {
           onChangeTab={handleChangeTab}
           withoutTabBar
           parentAnimationValue={mainTabScrollValue}>
-          {tabs.map((tab, index) => (
-            <TabContent
-              key={tab.id}
-              index={index}
-              tab={tab}
-              currentPage={currentPage}
-              isCurrent={currentPage === index}
-            />
-          ))}
+          {tabs.map((tab, index) => {
+            const tabDetail = tabDetails[tab.id]
+            return (
+              <TabContent
+                key={tab.id}
+                index={index}
+                tab={tab}
+                tabDetail={tabDetail}
+                currentPage={currentPage}
+              />
+            )
+          })}
         </ScrollableTabView>
       </View>
     </ContentTabContextNoEffect.Provider>

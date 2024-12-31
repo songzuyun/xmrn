@@ -8,7 +8,7 @@ import {
   StyleSheet,
 } from 'react-native'
 import React, { memo, useEffect } from 'react'
-import { TabItem } from '../../../types/tab'
+import { TabItem, TabType } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
 import { xmUIEle } from '../../../utils/bigScreen'
@@ -18,77 +18,62 @@ import ListItem from '../ListItem'
 import isEqual from 'lodash.isequal'
 import default_none_tower from '../../../appImages/default_none_tower'
 import EmptyView from '../../../components/EmptyView'
-import useTabs from '../../../models/tabs'
+import useTabs, { TabDetailItem } from '../../../models/tabs'
 
 const ScrollAnalyticWapperId = 'ScrollAnalyticWapperId'
 
 type Props = {
   index: number
   tab: TabItem
-  isCurrent: boolean
+  tabDetail: TabDetailItem
   currentPage: number
 }
 
-const TabContent = ({ tab, isCurrent, index, currentPage }: Props) => {
-  const { tabDetails, fetchTabDetail } = useTabs()
-  const tabDetail = tabDetails[tab.id] || {}
-  const {
-    isInit = false,
-    fetchStatus = FetchStatus.loading,
-    contentList = [],
-  } = tabDetail
+const TabContent = (props: Props) => {
+  const { tab, tabDetail, index, currentPage } = props
+  const isCurrent = currentPage === index
+  const { fetchTabDetail } = useTabs()
+  const isInit = tabDetail?.isInit || false
+  const fetchStatus = tabDetail?.fetchStatus || FetchStatus.loading
+  const contentList = tabDetail?.contentList || []
+
+  useEffect(() => {
+    if (index === 0) {
+      console.log('🍏Previous props:', {
+        isInit,
+        index,
+        tab,
+        currentPage,
+        tabDetail,
+      })
+    }
+
+    // 清理函数用于打印旧的 props
+    return () => {
+      if (index === 0) {
+        console.log('🍎Cleanup - Previous props:', {
+          isInit,
+          index,
+          tab,
+          currentPage,
+          tabDetail,
+        })
+      }
+    }
+  }, [isInit, index, tab, currentPage, tabDetail]) // 将需要监测的 props 作为依赖
 
   useEffect(() => {
     if (
-      (!isInit &&
-        // 请求当前tab两边的数据
-        isCurrent &&
-        tab?.id &&
-        tab?.tab_type) ||
-      currentPage - index === 1 ||
-      currentPage - index === -1
+      !isInit &&
+      // 请求当前tab两边的数据
+      isCurrent &&
+      tab?.id &&
+      tab?.tab_type &&
+      tab?.tab_type !== TabType.Recommend
     ) {
       fetchTabDetail(tab.id, tab.tab_type)
     }
-  }, [isCurrent, currentPage])
-
-  // const init = async () => {
-  //   if (isInit) {
-  //     return
-  //   }
-  //   try {
-  //     setFetchStatus(FetchStatus.loading)
-  //     const list = await fetchData()
-  //     // 第二个接口请求完成
-  //     NativeModules.LoadTime.trace(`secondResponse ${index}`)
-  //     console.log('🐶list', list)
-  //     setContentList(list)
-  //     setFetchStatus(FetchStatus.finished)
-  //   } catch (err) {
-  //     setFetchStatus(FetchStatus.error)
-  //     console.log(err)
-  //   } finally {
-  //     isInit.current = true
-  //   }
-  // }
-
-  // const fetchData = async () => {
-  //   let controller
-  //   switch (tab.tab_type) {
-  //     // 我的tab
-  //     case 0:
-  //       controller = new MyTabControl({ tabType: TabType.MyTab })
-  //       break
-  //     default:
-  //       controller = new CommonTabControl({
-  //         tabType: TabType.CommonTab,
-  //         tabId: tab.id,
-  //       })
-  //       break
-  //   }
-
-  //   return controller.initData()
-  // }
+  }, [currentPage])
 
   const handleContentLayout = (e: LayoutChangeEvent, _index: number) => {
     if (contentList.length > 0 && _index === 0) {
@@ -112,7 +97,9 @@ const TabContent = ({ tab, isCurrent, index, currentPage }: Props) => {
   }
 
   const renderContent = () => {
-    // if (!isInit) return null
+    if (!tabDetail) {
+      return null
+    }
     if (fetchStatus === FetchStatus.loading) {
       return (
         <View style={styles.content}>
