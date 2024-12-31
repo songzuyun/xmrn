@@ -39,37 +39,11 @@ const TabContent = (props: Props) => {
   const contentList = tabDetail?.contentList || []
 
   useEffect(() => {
-    if (index === 0) {
-      console.log('🍏Previous props:', {
-        isInit,
-        index,
-        tab,
-        currentPage,
-        tabDetail,
-      })
-    }
-
-    // 清理函数用于打印旧的 props
-    return () => {
-      if (index === 0) {
-        console.log('🍎Cleanup - Previous props:', {
-          isInit,
-          index,
-          tab,
-          currentPage,
-          tabDetail,
-        })
-      }
-    }
-  }, [isInit, index, tab, currentPage, tabDetail]) // 将需要监测的 props 作为依赖
-
-  useEffect(() => {
     if (
       !isInit &&
       // 请求当前tab两边的数据
       isCurrent &&
       tab?.id &&
-      tab?.tab_type &&
       tab?.tab_type !== TabType.Recommend
     ) {
       fetchTabDetail(tab.id, tab.tab_type)
