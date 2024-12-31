@@ -103,46 +103,55 @@ const TabContent = (props: Props) => {
     }
 
     return (
+      <ScrollAnalyticWapper id={ScrollAnalyticWapperId} viewStyle={{ flex: 1 }}>
+        {fetchStatus === FetchStatus.loading && (
+          <View style={styles.content}>
+            <Text style={{ textAlign: 'center', textAlignVertical: 'center' }}>
+              加载中...
+            </Text>
+          </View>
+        )}
 
-      <ScrollAnalyticWapper
-      id={ScrollAnalyticWapperId}
-      viewStyle={{ flex: 1 }}>
+        {fetchStatus === FetchStatus.error && (
+          <View style={styles.content}>
+            <EmptyView
+              label='噢，你的网络出国旅游了'
+              renderImage={() => {
+                return (
+                  <Image
+                    style={{
+                      width: xmUIEle(240),
+                      height: xmUIEle(240),
+                    }}
+                    source={default_none_wifi}
+                  />
+                )
+              }}
+            />
+          </View>
+        )}
 
-          {fetchStatus === FetchStatus.loading && (
-            <View style={styles.content}>
-              <Text style={{ textAlign: 'center', textAlignVertical: 'center' }}>
-                加载中...
-              </Text>
-            </View>
-          )}
+        {fetchStatus === FetchStatus.finished && contentList.length === 0 && (
+          <View style={styles.content}>
+            <EmptyView
+              label='这里什么都没有，要不咱们看看别的'
+              renderImage={() => {
+                return (
+                  <Image
+                    style={{
+                      width: xmUIEle(240),
+                      height: xmUIEle(240),
+                    }}
+                    source={default_none_tower}
+                  />
+                )
+              }}
+            />
+          </View>
+        )}
 
-          {fetchStatus === FetchStatus.error && (
-            <View style={styles.content}>
-              <Text>请求失败，请稍后重试</Text>
-            </View>
-          )}
-
-          {fetchStatus === FetchStatus.finished && contentList.length === 0 && (
-            <View style={styles.content}>
-              <EmptyView
-                          label='噢，你的网络出国旅游了'
-                          renderImage={() => {
-                            return (
-                              <Image
-                                style={{
-                                  width: xmUIEle(240),
-                                  height: xmUIEle(240),
-                                }}
-                                source={default_none_wifi}
-                              />
-                            )
-                          }}
-                        />
-            </View>
-          )}
-        
-          {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
-            <FlashList
+        {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
+          <FlashList
             data={contentList}
             bounces={false}
             keyExtractor={(_) => `${_.id}`}
@@ -150,12 +159,10 @@ const TabContent = (props: Props) => {
             estimatedItemSize={xmUIEle(387)}
             getItemType={(_) => _.module_type}
             contentContainerStyle={{ paddingTop: xmUIEle(36) }}
-            />
-          )}
-        
-    </ScrollAnalyticWapper>
+          />
+        )}
+      </ScrollAnalyticWapper>
     )
-
   }
 
   return (
@@ -164,7 +171,7 @@ const TabContent = (props: Props) => {
         height: Dimensions.get('window').height - 115,
         // height: Dimensions.get('window').height - playBarHeight,
       }}>
-        {renderContent()}
+      {renderContent()}
     </View>
   )
 }
