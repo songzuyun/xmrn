@@ -17,6 +17,7 @@ import { TabContentListItem } from '../../../types/tabContent'
 import ListItem from '../ListItem'
 import isEqual from 'lodash.isequal'
 import default_none_tower from '../../../appImages/default_none_tower'
+import default_none_wifi from '../../../appImages/default_none_wifi'
 import EmptyView from '../../../components/EmptyView'
 import useTabs, { TabDetailItem } from '../../../models/tabs'
 
@@ -124,19 +125,19 @@ const TabContent = (props: Props) => {
           {fetchStatus === FetchStatus.finished && contentList.length === 0 && (
             <View style={styles.content}>
               <EmptyView
-                label='这里什么都没有，要不咱们看看别的'
-                renderImage={() => {
-                  return (
-                    <Image
-                      style={{
-                        width: xmUIEle(240),
-                        height: xmUIEle(240),
-                      }}
-                      source={default_none_tower}
-                    />
-                  )
-                }}
-              />
+                          label='噢，你的网络出国旅游了'
+                          renderImage={() => {
+                            return (
+                              <Image
+                                style={{
+                                  width: xmUIEle(240),
+                                  height: xmUIEle(240),
+                                }}
+                                source={default_none_wifi}
+                              />
+                            )
+                          }}
+                        />
             </View>
           )}
         

@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React, { useContext } from 'react'
 import { AllCategoryItemData } from '../../../../types/tabContent'
-// import CoverImage from '../../../../components/CoverImage'
 import { xmUIEle, xmUIFont, xmUIVSpace } from '../../../../utils/bigScreen'
 import { ALL_CATEGORY_LIST_LENGTH_ONE_LINE } from '../../../../constants'
 import { FastImage, Touch } from '@xmly/rn-components'

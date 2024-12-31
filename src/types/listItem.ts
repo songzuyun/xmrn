@@ -4,7 +4,6 @@ export enum ListItemType {
   AlbumOrTrackList = 'AlbumOrTrackList', // 专辑、声音列表
   ListenList = 'ListenList', // 听单列表
   RankList = 'RankList', // 排行榜
-  SubRankList = 'SubRankList', // 子排行榜
   IPList = 'IPList', // ip列表
   CategoryList = 'CategoryList', // 分类列表
   MyTabHeader = 'MyTabHeader', // 我的tab页面头部

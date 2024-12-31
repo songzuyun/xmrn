@@ -52,5 +52,6 @@ const styles = StyleSheet.create({
     fontSize: xmUIFont(30),
     color: '#fff',
     textAlign: 'center',
+    fontFamily: 'HarmonyOS_Sans_SC',
   },
 })
