@@ -41,7 +41,6 @@ const TabContent = (props: Props) => {
   useEffect(() => {
     if (
       !isInit &&
-      // 请求当前tab两边的数据
       isCurrent &&
       tab?.id &&
       tab?.tab_type !== TabType.Recommend
@@ -49,6 +48,10 @@ const TabContent = (props: Props) => {
       fetchTabDetail(tab.id, tab.tab_type)
     }
   }, [currentPage])
+
+  const handleRetry = () => {
+    fetchTabDetail(tab.id, tab.tab_type)
+  }
 
   const handleContentLayout = (e: LayoutChangeEvent, _index: number) => {
     if (contentList.length > 0 && _index === 0) {
@@ -101,6 +104,7 @@ const TabContent = (props: Props) => {
                   />
                 )
               }}
+              handleRetry={handleRetry}
             />
           </View>
         )}
