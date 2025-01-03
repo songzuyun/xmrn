@@ -66,4 +66,29 @@ export default {
       currPage: 'commendPage',
     })
   },
+  // 推荐页-猜你喜欢	控件曝光
+  guessLikeExpo: (data: {
+    ubtTraceId: string
+    rec_trace: string
+    rec_src: string
+    albumId: string
+  }) => {
+    event(60698, 'slipPage', {
+      ...data,
+      currPage: 'commendPage',
+      exploreType: 'commendPage',
+    })
+  },
+  // 推荐页-猜你喜欢	点击事件
+  guessLikeClick: (data: {
+    ubtTraceId: string
+    rec_trace: string
+    rec_src: string
+    albumId: string
+  }) => {
+    click(60697, undefined, {
+      ...data,
+      currPage: 'commendPage',
+    })
+  },
 }

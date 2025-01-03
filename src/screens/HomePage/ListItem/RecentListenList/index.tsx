@@ -24,7 +24,7 @@ const RecentListenList = ({ data }: Props) => {
     eventReport.recentlyListenExpo()
   }
 
-  const handleEventReport = (albumId: number) => {
+  const handleClickEventReport = (albumId: number) => {
     eventReport.recentlyListenClick({ albumId: safetyToString(albumId) })
   }
 
@@ -43,7 +43,9 @@ const RecentListenList = ({ data }: Props) => {
                   key={index}
                   album={item.album}
                   index={index}
-                  handleEventReport={() => handleEventReport(item.album.id)}
+                  handleClickEventReport={() =>
+                    handleClickEventReport(item.album.id)
+                  }
                 />
               )
             })}
