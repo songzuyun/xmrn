@@ -5,6 +5,7 @@ import { TabContentRankList } from '../../../../types/tabContent'
 import RankItem from './RankItem'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
+import eventReport from '../../../../eventReport'
 
 type Props = {
   data: TabContentRankList
@@ -13,6 +14,10 @@ type Props = {
 const RankList = ({ data }: Props) => {
   const handleJumpRankList = () => {
     NativeModules.Page.start('tingcar://open?msg_type=rank_group')
+    eventReport.recommendRankAllClick({
+      rankId: '',
+      rankName: '',
+    })
   }
   return (
     <View style={styles.container}>

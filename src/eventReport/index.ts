@@ -91,4 +91,18 @@ export default {
       currPage: 'commendPage',
     })
   },
+  // 推荐页-排行榜-查看全部	点击事件
+  recommendRankAllClick: (data: { rankId: string; rankName: string }) => {
+    click(60702, undefined, {
+      ...data,
+      currPage: 'commendPage',
+    })
+  },
+  // 推荐页-排行榜-分类	点击事件
+  recommendRankItemClick: (data: { categoryTitle: string }) => {
+    click(60703, undefined, {
+      ...data,
+      currPage: 'commendPage',
+    })
+  },
 }

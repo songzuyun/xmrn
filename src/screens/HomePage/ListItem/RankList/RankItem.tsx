@@ -6,6 +6,7 @@ import { xmUIEle, xmUIFont, xmUIHSpace } from '../../../../utils/bigScreen'
 import icon_maisui_left from '../../../../appImages/icon_maisui_left'
 import icon_maisui_right from '../../../../appImages/icon_maisui_right'
 import { Touch } from '@xmly/rn-components'
+import eventReport from '../../../../eventReport'
 
 type Props = {
   item: RankItemData
@@ -23,6 +24,7 @@ const RankItem = ({ item, index }: Props) => {
           : ''
       }`,
     )
+    eventReport.recommendRankItemClick({ categoryTitle: item.rank_name })
   }
   const renderImageInnerContent = () => {
     return (
