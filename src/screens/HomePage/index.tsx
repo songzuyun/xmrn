@@ -51,6 +51,7 @@ const HomePage = () => {
     eventReport.pageViewExpo({
       tabType: safetyToString(TabType.Recommend),
     })
+    eventReport.recommendPageViewExpo()
     NativeModules.LoadTime.trace('HomePage init')
   }, [])
 
@@ -62,6 +63,9 @@ const HomePage = () => {
       eventReport.contentTabScroll({
         slip: safetyToString(i - from > 0 ? 2 : 1),
       })
+      if (i === tabs.findIndex((tab) => tab.tab_type === TabType.Recommend)) {
+        eventReport.recommendPageViewExpo()
+      }
     },
     [],
   )

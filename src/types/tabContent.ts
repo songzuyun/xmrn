@@ -1,6 +1,8 @@
+import { ModuleType } from './moduleType'
+
 export type TabContentListItem<T> = {
   id: number
-  module_type: number
+  module_type: ModuleType
   title: string
   module_icon: string
   module_data: T
@@ -119,6 +121,47 @@ export type GuessItemData = {
   rec_reason: string
   category_id: number
   category_name: string
+}
+
+// 最近常听列表
+export type TabContentRecentListenList = TabContentListItem<{
+  item_list: RecentListenItemData[]
+}>
+
+export type RecentListenItemData = {
+  tag_icon_url: string //	标签图标
+  bottom_tag: string //	底部按钮文案
+  item_type: number // 1-专辑，2-电台,电台6.0.10及以上版本生效
+  album: AlbumT //专辑
+  radio: RadioT //	广播
+  recent_update_tag: string //	订阅专辑的更新提醒，展示条件：近 7 天有更新的专辑打上该标签
+  recent_subscribe_tag: string //	最近订阅标签：最近 7 天内订阅
+}
+
+// 定义 Radio 类型
+interface RadioT {
+  id: number // 电台ID
+  kind: 'radio' // 类别，固定值 "radio"
+  name: string // 电台名称
+  intro: string // 电台简介
+  area: string // 所处区域
+  playing_program_id: number // 正在广播的节目id
+  playing_program_name: string // 正在广播的节目名称
+  support_bitrates: number[] // 支持的码率列表，如 [24, 64]
+  play_count: number // 电台累计收听次数
+  small_cover_url: string // 电台封面小图url地址
+  large_cover_url: string // 电台封面大图url地址
+  updated_at: number // 更新时间，Unix毫秒时间戳
+  fm: string // 电台频点
+  play_url: PlayUrl // 电台播放地址
+}
+
+// 定义 PlayUrl 类型
+interface PlayUrl {
+  aac24: string // 24码率aac格式播放地址
+  aac64: string // 64码率aac格式播放地址
+  ts24: string // 24码率ts格式播放地址
+  ts64: string // 64码率ts格式播放地址
 }
 
 // 听单列表

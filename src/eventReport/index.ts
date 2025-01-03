@@ -38,8 +38,10 @@ export default {
       currPage: 'homePage',
     })
   },
+
   // 推荐页	页面展示
   recommendPageViewExpo: () => {
+    console.log('推荐页上报曝光事件')
     pageView(60679, 'commendPage')
   },
 }

@@ -13,6 +13,7 @@ import { CustomModuleType, ModuleType } from '../../../types/moduleType'
 import MyTabSubscribeList from './MyTabSubscribeList'
 import MyTabHistoryList from './MyTabHistoryList'
 import AllCategoryList from './AllCategoryList'
+import RecentListenList from './RecentListenList'
 
 type Props = {
   moduleType: number
@@ -32,8 +33,9 @@ const getListItemType = (type: number) => {
     case ModuleType.MODULE_TYPE_RANK_GROUP:
       return ListItemType.RankList
     case ModuleType.MODULE_TYPE_GUESS_LIKE:
-    case ModuleType.MODULE_TYPE_RECENT_LISTEN:
       return ListItemType.GuessLikeList
+    case ModuleType.MODULE_TYPE_RECENT_LISTEN:
+      return ListItemType.RecentListenList
     case ModuleType.MODULE_TYPE_SCENE_CARD:
       return ListItemType.ListenList
     case ModuleType.MODULE_TYPE_RANK:
@@ -68,6 +70,9 @@ const ListItemStrategies: {
   [ListItemType.BannerList]: (props) => <BannerList data={props.itemData} />,
   [ListItemType.GuessLikeList]: (props) => (
     <GuessLikeList data={props.itemData} />
+  ),
+  [ListItemType.RecentListenList]: (props) => (
+    <RecentListenList data={props.itemData} />
   ),
   [ListItemType.ListenList]: (props) => <ListenList data={props.itemData} />,
   [ListItemType.AlbumOrTrackList]: (props) => (
