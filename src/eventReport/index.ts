@@ -1,7 +1,4 @@
 import { click, event, pageView } from '@xmly/xmlog-rn'
-import useTabs from '../models/tabs'
-import { TabType } from '../types/tab'
-import { safetyToString } from '@xmly/rn-utils'
 
 export default {
   // 首页 页面展示
@@ -35,12 +32,9 @@ export default {
     })
   },
   // 首页-全部分类页 点击事件
-  allCategoryClick: () => {
-    const tabs = useTabs.getState().tabs
-    const tab = tabs.find((_tab) => _tab.tab_type === TabType.AllCategory)
+  allCategoryClick: (data: { tabType: string; tabname: string }) => {
     click(60673, undefined, {
-      tabType: safetyToString(tab?.tab_type),
-      tabname: safetyToString(tab?.tab_name),
+      ...data,
       currPage: 'homePage',
     })
   },

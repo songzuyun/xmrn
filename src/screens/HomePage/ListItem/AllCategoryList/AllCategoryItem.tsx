@@ -7,6 +7,7 @@ import { FastImage, Touch } from '@xmly/rn-components'
 import { ThemeContext } from '../../../../context/themeContext'
 import { Toast } from '@xmly/rn-sdk'
 import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
 
 type Props = {
   item: AllCategoryItemData
@@ -18,7 +19,10 @@ const AllCategoryItem = ({ item, index }: Props) => {
 
   const handleJumpCategoryPage = () => {
     Toast.info('跳转分类页')
-    eventReport.allCategoryClick()
+    eventReport.allCategoryClick({
+      tabType: safetyToString(item.id),
+      tabname: item.title,
+    })
   }
 
   return (
