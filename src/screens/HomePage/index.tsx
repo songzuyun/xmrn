@@ -21,7 +21,7 @@ import ContentTabContextNoEffect from '../../context/contentTabContextNoEffect'
 import { useValue } from 'react-native-reanimated'
 import ScrollableTabView from '../../lib/rn-scrollable-tab-view'
 import useTabs from '../../models/tabs'
-import { TabItem } from '../../types/tab'
+import { TabItem, TabType } from '../../types/tab'
 import MediaSelector from './MediaSelector'
 import icon_search from '../../appImages/icon_search'
 import {
@@ -31,6 +31,8 @@ import {
 } from '../../constants'
 import { xmUIEle, xmUIHSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
+import eventReport from '../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
 
 const contentProps: any = {
   bounces: false,
@@ -46,22 +48,41 @@ const HomePage = () => {
   const mainTabScrollValue = useValue(0)
 
   useEffect(() => {
+    eventReport.pageViewExpo({
+      tabType: safetyToString(TabType.Recommend),
+    })
     NativeModules.LoadTime.trace('HomePage init')
   }, [])
 
-  const handleChangeTab = useCallback(({ i }: { i: number }) => {
-    console.log('handleChangeTab', i)
-    setCurrentPage(i)
-  }, [])
+  const handleChangeTab = useCallback(
+    ({ i, from }: { i: number; from: number }) => {
+      console.log('handleChangeTab', { i, from })
+      setCurrentPage(i)
+      // 第二个滑第一个是1，第一个滑第二个是2
+      eventReport.contentTabScroll({
+        slip: safetyToString(i - from > 0 ? 2 : 1),
+      })
+    },
+    [],
+  )
 
   const handleTabItemPress = (tab: TabItem, index: number) => {
     if (mainTabRef.current) {
       mainTabRef.current.goToPage(index)
+      eventReport.contentTabClick({
+        tabType: safetyToString(tab.tab_type),
+        tabname: tab.tab_name,
+      })
+
+      if (tab.tab_type === TabType.AllCategory) {
+        eventReport.allCategoryEntryClick()
+      }
     }
   }
 
   const handleJumpSearch = () => {
     NativeModules.Page.start('tingcar://open?msg_type=search')
+    eventReport.searchEntryClick()
   }
 
   return (

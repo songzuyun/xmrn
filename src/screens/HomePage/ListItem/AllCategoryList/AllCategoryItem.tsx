@@ -6,6 +6,7 @@ import { ALL_CATEGORY_LIST_LENGTH_ONE_LINE } from '../../../../constants'
 import { FastImage, Touch } from '@xmly/rn-components'
 import { ThemeContext } from '../../../../context/themeContext'
 import { Toast } from '@xmly/rn-sdk'
+import eventReport from '../../../../eventReport'
 
 type Props = {
   item: AllCategoryItemData
@@ -17,6 +18,7 @@ const AllCategoryItem = ({ item, index }: Props) => {
 
   const handleJumpCategoryPage = () => {
     Toast.info('跳转分类页')
+    eventReport.allCategoryClick()
   }
 
   return (
