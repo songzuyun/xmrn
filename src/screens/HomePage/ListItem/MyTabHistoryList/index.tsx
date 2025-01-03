@@ -1,12 +1,19 @@
 import { NativeModules, StyleSheet, View } from 'react-native'
 import React from 'react'
-import { TabContentHistoryList } from '../../../../types/tabContent'
+import {
+  AlbumT,
+  TabContentHistoryList,
+  TrackT,
+} from '../../../../types/tabContent'
 import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import ModuleHeader from '../ModuleHeader'
 import AlbumItem from '../../../../components/AlbumItem'
 import EmptyView from '../../../../components/EmptyView'
 import { Image } from 'react-native'
 import no_subscribe from '../../../../appImages/no_subscribe'
+import { ViewExpoChecker } from '@xmly/rn-components'
+import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
 
 type Props = {
   data: TabContentHistoryList
@@ -15,39 +22,57 @@ type Props = {
 const MyTabHistoryList = ({ data }: Props) => {
   const handleJumpHistoryPage = () => {
     NativeModules.Page.start('tingcar://open?msg_type=history')
+    eventReport.myPageHistoryAllClick()
+  }
+
+  const handleExpo = () => {
+    eventReport.myPageHistoryListExpo()
+  }
+
+  const handleTrackClick = (track: TrackT) => {
+    eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
   }
 
   return (
-    <View style={styles.container}>
-      <ModuleHeader label='我的历史' onPress={handleJumpHistoryPage} />
-      <View style={styles.listWrapper}>
-        {data?.module_data?.item_list.length > 0 ? (
-          data?.module_data?.item_list.map((item, index) => {
-            return (
-              <AlbumItem key={item.album.id} album={item.album} index={index} />
-            )
-          })
-        ) : (
-          <View style={{ flex: 1 }}>
-            <EmptyView
-              label='暂无听书数据'
-              renderImage={() => {
-                return (
-                  <Image
-                    style={{
-                      width: xmUIEle(164),
-                      height: xmUIEle(121),
-                      marginBottom: xmUIEle(12),
-                    }}
-                    source={no_subscribe}
-                  />
-                )
-              }}
-            />
-          </View>
-        )}
+    <ViewExpoChecker
+      checkId={`${data.module_type}_${data.id}`}
+      onShow={handleExpo}>
+      <View style={styles.container}>
+        <ModuleHeader label='我的历史' onPress={handleJumpHistoryPage} />
+        <View style={styles.listWrapper}>
+          {data?.module_data?.item_list.length > 0 ? (
+            data?.module_data?.item_list.map((item, index) => {
+              return (
+                <AlbumItem
+                  key={item.album.id}
+                  album={item.album}
+                  index={index}
+                  handleClickEventReport={() => handleTrackClick(item.track)}
+                />
+              )
+            })
+          ) : (
+            <View style={{ flex: 1 }}>
+              <EmptyView
+                label='暂无听书数据'
+                renderImage={() => {
+                  return (
+                    <Image
+                      style={{
+                        width: xmUIEle(164),
+                        height: xmUIEle(121),
+                        marginBottom: xmUIEle(12),
+                      }}
+                      source={no_subscribe}
+                    />
+                  )
+                }}
+              />
+            </View>
+          )}
+        </View>
       </View>
-    </View>
+    </ViewExpoChecker>
   )
 }
 

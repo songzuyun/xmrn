@@ -150,4 +150,75 @@ export default {
       currPage: 'commendPage',
     })
   },
+
+  // 我的页	页面展示
+  myPageViewExpo: () => {
+    pageView(61666, 'myPage')
+  },
+  // 我的页-头像昵称	点击事件
+  myPageAvatarClick: () => {
+    click(61668, undefined, {
+      currPage: 'myPage',
+    })
+  },
+  // 我的页-购买会员入口	点击事件
+  // payStatus: 1：开通、2：续费
+  myPageBuyVipClick: (data: { payStatus: string }) => {
+    click(61669, undefined, {
+      ...data,
+      currPage: 'myPage',
+    })
+  },
+  // 我的页-已购内容	点击事件
+  myPagePaidContentClick: () => {
+    click(61673, undefined, {
+      currPage: 'myPage',
+    })
+  },
+  // 我的页-设置	点击事件
+  myPageSettingsClick: () => {
+    click(61675, undefined, {
+      currPage: 'myPage',
+    })
+  },
+  // 我的页-订阅列表	控件曝光
+  myPageSubscriptionListExpo: () => {
+    event(61677, 'slipPage', {
+      currPage: 'myPage',
+      exploreType: 'myPage',
+    })
+  },
+  // 我的页-订阅列表	点击事件
+  myPageSubscriptionItemClick: (data: { albumId: string }) => {
+    click(61676, undefined, {
+      ...data,
+      currPage: 'myPage',
+    })
+  },
+  // 我的页-订阅列表-查看全部	点击事件
+  myPageSubscriptionAllClick: () => {
+    click(61678, undefined, {
+      currPage: 'myPage',
+    })
+  },
+  // 我的页-历史记录列表-查看全部	点击事件
+  myPageHistoryAllClick: () => {
+    click(61680, undefined, {
+      currPage: 'myPage',
+    })
+  },
+  // 我的页-历史记录列表 控件曝光
+  myPageHistoryListExpo: () => {
+    event(61681, 'slipPage', {
+      currPage: 'myPage',
+      exploreType: 'myPage',
+    })
+  },
+  // 我的页-历史记录列表	点击事件
+  myPageHistoryItemClick: (data: { trackId: string }) => {
+    click(61679, undefined, {
+      ...data,
+      currPage: 'myPage',
+    })
+  },
 }

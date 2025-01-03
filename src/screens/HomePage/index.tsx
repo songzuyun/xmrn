@@ -65,6 +65,8 @@ const HomePage = () => {
       })
       if (i === tabs.findIndex((tab) => tab.tab_type === TabType.Recommend)) {
         eventReport.recommendPageViewExpo()
+      } else if (i === tabs.findIndex((tab) => tab.tab_type === TabType.Mine)) {
+        eventReport.myPageViewExpo()
       }
     },
     [],

@@ -19,6 +19,8 @@ import icon_settings_dark from '../../../../appImages/icon_settings_dark'
 import img_user_cover from '../../../../appImages/img_user_cover'
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
+import eventReport from '../../../../eventReport'
+import { Toast } from '@xmly/rn-sdk'
 
 type Props = {
   data: any
@@ -33,12 +35,23 @@ const MyTabHeader = (props: Props) => {
       // 登录
       NativeModules.Page.start('tingcar://open?msg_type=login')
     }
+    eventReport.myPageAvatarClick()
   }
+
+  const handlePressBuyVipButton = () => {
+    Toast.info('暂不支持购买会员')
+    eventReport.myPageBuyVipClick({
+      payStatus: !userInfo.detailInfo?.isVip ? '1' : '2',
+    })
+  }
+
   const handlePressPaid = () => {
     NativeModules.Page.start('tingcar://open?msg_type=my_purchase')
+    eventReport.myPagePaidContentClick()
   }
   const handlePressSettings = () => {
     NativeModules.Page.start('tingcar://open?msg_type=setting')
+    eventReport.myPageSettingsClick()
   }
   return (
     <View style={styles.container}>
@@ -106,10 +119,12 @@ const MyTabHeader = (props: Props) => {
             ) : null}
           </View>
           {userInfo.detailInfo?.isLogin ? (
-            <View style={styles.infoButtonWrapper}>
-              <Text style={styles.buttonLabel}>购买会员</Text>
-              <Image style={styles.iconPlay} source={icon_my_tab_play} />
-            </View>
+            <Touch activeOpacity={1} onPress={handlePressBuyVipButton}>
+              <View style={styles.infoButtonWrapper}>
+                <Text style={styles.buttonLabel}>购买会员</Text>
+                <Image style={styles.iconPlay} source={icon_my_tab_play} />
+              </View>
+            </Touch>
           ) : (
             <View style={styles.infoButtonWrapper}>
               <Text style={styles.buttonLabel}>去登录</Text>
