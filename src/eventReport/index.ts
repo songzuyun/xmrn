@@ -44,4 +44,20 @@ export default {
     console.log('推荐页上报曝光事件')
     pageView(60679, 'commendPage')
   },
+
+  // 推荐页-最近常听	控件曝光
+  recentlyListenExpo: () => {
+    console.log('最近常听上报曝光事件')
+    event(60687, 'slipPage', {
+      exploreType: 'commendPage',
+      currPage: 'commendPage',
+    })
+  },
+  // 推荐页-最近常听	点击事件
+  recentlyListenClick: (data: { albumId: string }) => {
+    click(60686, undefined, {
+      ...data,
+      currPage: 'commendPage',
+    })
+  },
 }

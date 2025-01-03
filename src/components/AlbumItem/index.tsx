@@ -10,9 +10,10 @@ import { Touch } from '@xmly/rn-components'
 type Props = {
   album: AlbumT
   index: number
+  handleEventReport?: () => void
 }
 
-const AlbumItem = ({ album, index }: Props) => {
+const AlbumItem = ({ album, index, handleEventReport }: Props) => {
   const theme = useContext(ThemeContext)
   if (!album) {
     return null
@@ -22,6 +23,9 @@ const AlbumItem = ({ album, index }: Props) => {
     NativeModules.Page.start(
       `tingcar://open?msg_type=album&album_id=${album.id}`,
     )
+    if (handleEventReport && typeof handleEventReport === 'function') {
+      handleEventReport()
+    }
   }
   return (
     <Touch activeOpacity={1} onPress={handleJumpAlbumPage}>

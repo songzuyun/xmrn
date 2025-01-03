@@ -6,6 +6,9 @@ import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import AlbumItem from '../../../../components/AlbumItem'
 import { Toast } from '@xmly/rn-sdk'
+import { ViewExpoChecker } from '@xmly/rn-components'
+import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
 
 type Props = {
   data: TabContentRecentListenList
@@ -16,17 +19,36 @@ const RecentListenList = ({ data }: Props) => {
     Toast.info('跳转到最近常听列表页')
   }
 
+  const handleExpo = () => {
+    eventReport.recentlyListenExpo()
+  }
+
+  const handleEventReport = (albumId: number) => {
+    eventReport.recentlyListenClick({ albumId: safetyToString(albumId) })
+  }
+
   return (
-    <View style={styles.container}>
-      <ModuleHeader label={data.title} onPress={handleJumpRecentListenList} />
-      <View style={styles.listWrapper}>
-        {data.module_data.item_list
-          ?.slice(0, LIST_MAX_LENGTH)
-          .map((item, index) => {
-            return <AlbumItem key={index} album={item.album} index={index} />
-          })}
+    <ViewExpoChecker
+      checkId={`${data.module_type}_${data.id}`}
+      onShow={handleExpo}>
+      <View style={styles.container}>
+        <ModuleHeader label={data.title} onPress={handleJumpRecentListenList} />
+        <View style={styles.listWrapper}>
+          {data.module_data.item_list
+            ?.slice(0, LIST_MAX_LENGTH)
+            .map((item, index) => {
+              return (
+                <AlbumItem
+                  key={index}
+                  album={item.album}
+                  index={index}
+                  handleEventReport={() => handleEventReport(item.album.id)}
+                />
+              )
+            })}
+        </View>
       </View>
-    </View>
+    </ViewExpoChecker>
   )
 }
 const styles = StyleSheet.create({
