@@ -69,7 +69,12 @@ const TabContent = (props: Props) => {
   }) => {
     return (
       <View onLayout={(e: LayoutChangeEvent) => handleContentLayout(e, index)}>
-        <ListItem moduleType={item.module_type} itemData={item} index={index} />
+        <ListItem
+          moduleType={item.module_type}
+          itemData={item}
+          index={index}
+          tabData={tab}
+        />
       </View>
     )
   }

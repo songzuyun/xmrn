@@ -105,4 +105,43 @@ export default {
       currPage: 'commendPage',
     })
   },
+  // 推荐页-听单	控件曝光
+  recommendListenListExpo: (data: {
+    listeningListId: string
+    listening_List_data: string
+    listeningTitle: string
+    xmRequestId: string
+    exploreType: string
+    isDuplicateView: string
+  }) => {
+    event(60706, 'slipPage', {
+      ...data,
+      currPage: 'commendPage',
+    })
+  },
+  // 推荐页-听单 点击事件
+  recommendListenListClick: (data: {
+    contentId: string
+    listeningListId: string
+    listening_List_data: string
+    listeningTitle: string
+    xmRequestId: string
+  }) => {
+    click(60705, undefined, {
+      ...data,
+      currPage: 'commendPage',
+    })
+  },
+  // 推荐页-听单-查看全部	点击事件
+  recommendListenListAllClick: (data: {
+    listeningListId: string
+    listening_List_data: string
+    listeningTitle: string
+    xmRequestId: string
+  }) => {
+    click(60707, undefined, {
+      ...data,
+      currPage: 'commendPage',
+    })
+  },
 }

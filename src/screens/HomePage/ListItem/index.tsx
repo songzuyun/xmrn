@@ -14,16 +14,19 @@ import MyTabSubscribeList from './MyTabSubscribeList'
 import MyTabHistoryList from './MyTabHistoryList'
 import AllCategoryList from './AllCategoryList'
 import RecentListenList from './RecentListenList'
+import { TabItem } from '../../../types/tab'
 
 type Props = {
   moduleType: number
   index: number
   itemData: TabContentListItem<any>
+  tabData: TabItem
 }
 
 type ItemStrategiesProps<T> = {
   type: ListItemType
   itemData: T
+  tabData: TabItem
 }
 
 const getListItemType = (type: number) => {
@@ -74,7 +77,9 @@ const ListItemStrategies: {
   [ListItemType.RecentListenList]: (props) => (
     <RecentListenList data={props.itemData} />
   ),
-  [ListItemType.ListenList]: (props) => <ListenList data={props.itemData} />,
+  [ListItemType.ListenList]: (props) => (
+    <ListenList data={props.itemData} tabData={props.tabData} />
+  ),
   [ListItemType.AlbumOrTrackList]: (props) => (
     <AlbumOrTrackList data={props.itemData} />
   ),
@@ -102,6 +107,7 @@ const ListItem = (props: Props) => {
     return ListItemStrategy({
       type: getListItemType(props.moduleType),
       itemData: props.itemData,
+      tabData: props.tabData,
     })
   }
   return null

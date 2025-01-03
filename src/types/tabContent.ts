@@ -171,8 +171,11 @@ export type TabContentListenList = TabContentListItem<{
   namespace: string
   scene: Scene
 }>
+// 内容
 interface Scene {
-  id: number
+  id: number // 场景id
+  ds_config_id?: number // 数据源配置id
+  name?: string //	卡片名称
   data: {
     body: SceneBodyItem[]
     has_more: boolean
