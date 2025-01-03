@@ -60,4 +60,10 @@ export default {
       currPage: 'commendPage',
     })
   },
+  // 推荐-最近常听-查看全部
+  recentlyListenAllClick: () => {
+    click(60688, undefined, {
+      currPage: 'commendPage',
+    })
+  },
 }

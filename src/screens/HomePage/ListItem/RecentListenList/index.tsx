@@ -17,6 +17,7 @@ type Props = {
 const RecentListenList = ({ data }: Props) => {
   const handleJumpRecentListenList = () => {
     Toast.info('跳转到最近常听列表页')
+    eventReport.recentlyListenAllClick()
   }
 
   const handleExpo = () => {
