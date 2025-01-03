@@ -6,6 +6,7 @@ import RankItem from './RankItem'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import eventReport from '../../../../eventReport'
+import { ViewExpoChecker } from '@xmly/rn-components'
 
 type Props = {
   data: TabContentRankList
@@ -19,17 +20,26 @@ const RankList = ({ data }: Props) => {
       rankName: '',
     })
   }
+
+  const handleExpo = () => {
+    eventReport.recommendRankListExpo()
+  }
+
   return (
-    <View style={styles.container}>
-      <ModuleHeader label={data.title} onPress={handleJumpRankList} />
-      <View style={styles.listWrapper}>
-        {data.module_data.rank_list
-          .slice(0, LIST_MAX_LENGTH)
-          ?.map((item, index) => {
-            return <RankItem key={index} item={item} index={index} />
-          })}
+    <ViewExpoChecker
+      checkId={`${data.module_type}_${data.id}`}
+      onShow={handleExpo}>
+      <View style={styles.container}>
+        <ModuleHeader label={data.title} onPress={handleJumpRankList} />
+        <View style={styles.listWrapper}>
+          {data.module_data.rank_list
+            .slice(0, LIST_MAX_LENGTH)
+            ?.map((item, index) => {
+              return <RankItem key={index} item={item} index={index} />
+            })}
+        </View>
       </View>
-    </View>
+    </ViewExpoChecker>
   )
 }
 

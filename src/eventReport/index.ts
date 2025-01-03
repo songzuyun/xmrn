@@ -91,18 +91,24 @@ export default {
       currPage: 'commendPage',
     })
   },
-  // 推荐页-排行榜-查看全部	点击事件
+  // 推荐页-排行榜（入口样式）-查看全部	点击事件
   recommendRankAllClick: (data: { rankId: string; rankName: string }) => {
-    click(60702, undefined, {
+    click(61838, undefined, {
       ...data,
       currPage: 'commendPage',
     })
   },
-  // 推荐页-排行榜-分类	点击事件
-  recommendRankItemClick: (data: { categoryTitle: string }) => {
-    click(60703, undefined, {
+  // 推荐页-排行榜（入口样式）	点击事件
+  recommendRankItemClick: (data: { rankId: string; rankName: string }) => {
+    click(61836, undefined, {
       ...data,
       currPage: 'commendPage',
+    })
+  },
+  recommendRankListExpo: () => {
+    event(61837, 'slipPage', {
+      currPage: 'commendPage',
+      exploreType: 'commendPage',
     })
   },
   // 推荐页-听单	控件曝光
