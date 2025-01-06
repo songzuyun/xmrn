@@ -11,31 +11,49 @@ import AlbumItem from '../../../../components/AlbumItem'
 import { Toast } from '@xmly/rn-sdk'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
+import { TabItem, TabType } from '../../../../types/tab'
 
 type Props = {
   data: TabContentGuessList
+  tabData: TabItem
 }
 
-const GuessLikeList = ({ data }: Props) => {
+const GuessLikeList = ({ data, tabData }: Props) => {
   const handleJumpGuessLikeList = () => {
     Toast.info('跳转到猜你喜欢列表页')
   }
 
   const handleAlbumExpo = (item: GuessItemData) => {
-    eventReport.guessLikeExpo({
-      ubtTraceId: '',
-      rec_trace: safetyToString(item.rec_track),
-      rec_src: item.rec_src,
-      albumId: safetyToString(item.album.id),
-    })
+    if (tabData.tab_type === TabType.Recommend) {
+      eventReport.guessLikeExpo({
+        ubtTraceId: '',
+        rec_trace: safetyToString(item.rec_track),
+        rec_src: item.rec_src,
+        albumId: safetyToString(item.album.id),
+      })
+    } else if (tabData.tab_type === TabType.Common) {
+      eventReport.channelPageGuessLikeExpo({
+        channelId: safetyToString(item.category_id),
+        channelName: item.category_name,
+        albumId: safetyToString(item.album.id),
+      })
+    }
   }
   const handleAlbumClick = (item: GuessItemData) => {
-    eventReport.guessLikeClick({
-      ubtTraceId: '',
-      rec_trace: safetyToString(item.rec_track),
-      rec_src: item.rec_src,
-      albumId: safetyToString(item.album.id),
-    })
+    if (tabData.tab_type === TabType.Recommend) {
+      eventReport.guessLikeClick({
+        ubtTraceId: '',
+        rec_trace: safetyToString(item.rec_track),
+        rec_src: item.rec_src,
+        albumId: safetyToString(item.album.id),
+      })
+    } else if (tabData.tab_type === TabType.Common) {
+      eventReport.channelPageGuessLikeClick({
+        channelId: safetyToString(item.category_id),
+        channelName: item.category_name,
+        albumId: safetyToString(item.album.id),
+      })
+    }
   }
 
   return (

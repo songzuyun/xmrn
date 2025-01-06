@@ -5,15 +5,18 @@ import CoverImage from '../../../../components/CoverImage'
 import { xmUIEle, xmUIFont, xmUIHSpace } from '../../../../utils/bigScreen'
 import icon_maisui_left from '../../../../appImages/icon_maisui_left'
 import icon_maisui_right from '../../../../appImages/icon_maisui_right'
-import { Touch } from '@xmly/rn-components'
+import { Touch, ViewExpoChecker } from '@xmly/rn-components'
 import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
+import { TabItem, TabType } from '../../../../types/tab'
 
 type Props = {
   item: RankItemData
   index: number
+  tabData: TabItem
 }
 
-const RankItem = ({ item, index }: Props) => {
+const RankItem = ({ item, index, tabData }: Props) => {
   const handleJumpRankPage = () => {
     NativeModules.Page.start(
       `tingcar://open?msg_type=rank&rank_id=${item.rank_id}&content_type=${
@@ -24,7 +27,24 @@ const RankItem = ({ item, index }: Props) => {
           : ''
       }`,
     )
-    eventReport.recommendRankItemClick({ categoryTitle: item.rank_name })
+    if (tabData.tab_type === TabType.Recommend) {
+      eventReport.recommendRankItemClick({
+        rankId: safetyToString(item.rank_id),
+        rankName: item.rank_name,
+      })
+    } else if (tabData.tab_type === TabType.Common) {
+    }
+  }
+
+  const handleRankItemExpo = () => {
+    // if (tabData.tab_type === TabType.Common) {
+    //   eventReport.channelPageRankListExpo({
+    //     channelId: safetyToString(tabData.id),
+    //     channelName: tabData.tab_name,
+    //     rankId: safetyToString(item.rank_id),
+    //     rankName: item.rank_name,
+    //   })
+    // }
   }
   const renderImageInnerContent = () => {
     return (
@@ -57,15 +77,22 @@ const RankItem = ({ item, index }: Props) => {
     )
   }
   return (
-    <Touch activeOpacity={1} onPress={handleJumpRankPage}>
-      <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
-        <CoverImage
-          withLineGradient
-          colors={[item.color_top || '#A1B27F', item.color_bottom || '#637341']}
-          renderImageInnerContent={renderImageInnerContent}
-        />
-      </View>
-    </Touch>
+    <ViewExpoChecker
+      checkId={`${item.rank_name}_${item.rank_id}`}
+      onShow={handleRankItemExpo}>
+      <Touch activeOpacity={1} onPress={handleJumpRankPage}>
+        <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+          <CoverImage
+            withLineGradient
+            colors={[
+              item.color_top || '#A1B27F',
+              item.color_bottom || '#637341',
+            ]}
+            renderImageInnerContent={renderImageInnerContent}
+          />
+        </View>
+      </Touch>
+    </ViewExpoChecker>
   )
 }
 

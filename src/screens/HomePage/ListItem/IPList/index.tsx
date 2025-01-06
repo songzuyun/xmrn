@@ -6,23 +6,45 @@ import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import ModuleHeader from '../ModuleHeader'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import IPItem from './IPItem'
+import { TabItem } from '../../../../types/tab'
+import { ViewExpoChecker } from '@xmly/rn-components'
+import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
 
 type Props = {
   data: TabContentIPList
+  tabData: TabItem
 }
 
-const IPList = ({ data }: Props) => {
+const IPList = ({ data, tabData }: Props) => {
+  const handleExpo = () => {
+    eventReport.channelPageIpExpo({
+      channelId: safetyToString(tabData.id),
+      channelName: tabData.tab_name,
+    })
+  }
   return (
-    <View style={styles.container}>
-      <ModuleHeader label={data.title} />
-      <View style={styles.listWrapper}>
-        {data.module_data.ip_list
-          ?.slice(0, LIST_MAX_LENGTH)
-          .map((item, index) => {
-            return <IPItem key={index} item={item} index={index} />
-          })}
+    <ViewExpoChecker
+      checkId={`${data.module_type}_${data.id}`}
+      onShow={handleExpo}>
+      <View style={styles.container}>
+        <ModuleHeader label={data.title} />
+        <View style={styles.listWrapper}>
+          {data.module_data.ip_list
+            ?.slice(0, LIST_MAX_LENGTH)
+            .map((item, index) => {
+              return (
+                <IPItem
+                  key={index}
+                  item={item}
+                  index={index}
+                  tabData={tabData}
+                />
+              )
+            })}
+        </View>
       </View>
-    </View>
+    </ViewExpoChecker>
   )
 }
 

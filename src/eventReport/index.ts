@@ -116,12 +116,12 @@ export default {
     listeningListId: string
     listening_List_data: string
     listeningTitle: string
-    xmRequestId: string
     exploreType: string
     isDuplicateView: string
   }) => {
     event(60706, 'slipPage', {
       ...data,
+      xmRequestId: '',
       currPage: 'commendPage',
     })
   },
@@ -131,10 +131,10 @@ export default {
     listeningListId: string
     listening_List_data: string
     listeningTitle: string
-    xmRequestId: string
   }) => {
     click(60705, undefined, {
       ...data,
+      xmRequestId: '',
       currPage: 'commendPage',
     })
   },
@@ -143,10 +143,10 @@ export default {
     listeningListId: string
     listening_List_data: string
     listeningTitle: string
-    xmRequestId: string
   }) => {
     click(60707, undefined, {
       ...data,
+      xmRequestId: '',
       currPage: 'commendPage',
     })
   },
@@ -219,6 +219,159 @@ export default {
     click(61679, undefined, {
       ...data,
       currPage: 'myPage',
+    })
+  },
+  // 频道页 页面展示
+  channelPageViewExpo: (data: { channelId: string; channelName: string }) => {
+    pageView(61725, '频道页', {
+      ...data,
+    })
+  },
+  // 频道页-猜你喜欢 控件曝光
+  channelPageGuessLikeExpo: (data: {
+    channelId: string
+    channelName: string
+    albumId: string
+  }) => {
+    event(61728, 'slipPage', {
+      ...data,
+      currPage: '频道页',
+      exploreType: '频道页',
+    })
+  },
+  // 频道页-猜你喜欢	点击事件
+  channelPageGuessLikeClick: (data: {
+    albumId: string
+    channelId: string
+    channelName: string
+  }) => {
+    click(61727, undefined, {
+      ...data,
+      currPage: '频道页',
+    })
+  },
+  // 频道页-排行榜	控件曝光
+  channelPageRankListExpo: (data: {
+    channelId: string
+    channelName: string
+    rankId: string
+    rankName: string
+  }) => {
+    event(61731, 'slipPage', {
+      ...data,
+      currPage: '频道页',
+      exploreType: '频道页',
+    })
+  },
+  // 频道页-排行榜	点击事件
+  channelPageRankListItemClick: (data: {
+    channelId: string
+    channelName: string
+    rankId: string
+    rankName: string
+    contentId: string
+  }) => {
+    click(61730, undefined, {
+      ...data,
+      currPage: '频道页',
+    })
+  },
+  // 频道页-IP	控件曝光
+  channelPageIpExpo: (data: { channelId: string; channelName: string }) => {
+    event(61739, 'slipPage', {
+      ...data,
+      currPage: '频道页',
+      exploreType: '频道页',
+    })
+  },
+  // 频道页-IP	点击事件
+  channelPageIpClick: (data: {
+    channelId: string
+    channelName: string
+    contentId: string
+    contentName: string
+  }) => {
+    click(61738, undefined, {
+      ...data,
+      currPage: '频道页',
+    })
+  },
+  // 频道页-分类筛选	控件曝光
+  channelPageSubCategoryExpo: (data: {
+    channelId: string
+    channelName: string
+    album_sec_Classification: string
+  }) => {
+    event(61742, 'slipPage', {
+      ...data,
+      currPage: '频道页',
+      exploreType: '频道页',
+    })
+  },
+  // 	频道页-分类筛选-二级分类筛选	点击事件
+  channelPageSubCategoryClick: (data: {
+    channelId: string
+    channelName: string
+    album_sec_Classification: string
+  }) => {
+    click(61743, undefined, {
+      ...data,
+      currPage: '频道页',
+    })
+  },
+  // 	频道页-分类筛选-查看全部 点击事件
+  channelPageSubCategoryAllClick: (data: {
+    channelId: string
+    channelName: string
+    album_sec_Classification: string
+  }) => {
+    click(61745, undefined, {
+      ...data,
+      currPage: '频道页',
+    })
+  },
+  // // 	频道页-开通提示条	点击事件
+  // channelPagePayVipTipClick: (data: {
+  //   channelId: string
+  //   channelName: string
+  //   payStatus: string // 1：开通、2：续费
+  //   activity_id: string
+  //   sku_id: string
+  // }) => {
+  //   click(62033, undefined, {
+  //     ...data,
+  //     currPage: '频道页',
+  //     xmRequestId: '',
+  //   })
+  // },
+  // // 	频道页-开通提示条 控件曝光
+  // channelPagePayVipTipExpo: (data: {
+  //   channelId: string
+  //   channelName: string
+  //   activity_id: string
+  // }) => {
+  //   event(62034, 'slipPage', {
+  //     ...data,
+  //     currPage: '频道页',
+  //     exploreType: '频道页',
+  //   })
+  // },
+  // 	全景声页-专辑	点击事件
+  panoramicSoundPageAlbumClick: (data: {
+    albumId: string
+    label_tab_id: string
+  }) => {
+    click(64329, undefined, {
+      ...data,
+      xmRequestId: '',
+      currPage: 'panoramicSoundPage',
+    })
+  },
+  // 	全景声页-专辑-查看更多	点击事件
+  panoramicSoundPageAlbumAllClick: () => {
+    click(64330, undefined, {
+      xmRequestId: '',
+      currPage: 'panoramicSoundPage',
     })
   },
 }

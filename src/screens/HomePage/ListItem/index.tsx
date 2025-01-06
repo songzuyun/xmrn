@@ -72,7 +72,7 @@ const ListItemStrategies: {
 } = {
   [ListItemType.BannerList]: (props) => <BannerList data={props.itemData} />,
   [ListItemType.GuessLikeList]: (props) => (
-    <GuessLikeList data={props.itemData} />
+    <GuessLikeList data={props.itemData} tabData={props.tabData} />
   ),
   [ListItemType.RecentListenList]: (props) => (
     <RecentListenList data={props.itemData} />
@@ -81,12 +81,16 @@ const ListItemStrategies: {
     <ListenList data={props.itemData} tabData={props.tabData} />
   ),
   [ListItemType.AlbumOrTrackList]: (props) => (
-    <AlbumOrTrackList data={props.itemData} />
+    <AlbumOrTrackList data={props.itemData} tabData={props.tabData} />
   ),
-  [ListItemType.RankList]: (props) => <RankList data={props.itemData} />,
-  [ListItemType.IPList]: (props) => <IPList data={props.itemData} />,
+  [ListItemType.RankList]: (props) => (
+    <RankList data={props.itemData} tabData={props.tabData} />
+  ),
+  [ListItemType.IPList]: (props) => (
+    <IPList data={props.itemData} tabData={props.tabData} />
+  ),
   [ListItemType.CategoryList]: (props) => (
-    <CategoryList data={props.itemData} />
+    <CategoryList data={props.itemData} tabData={props.tabData} />
   ),
   [ListItemType.MyTabHeader]: (props) => <MyTabHeader data={props.itemData} />,
   [ListItemType.MyTabSubscribeList]: (props) => (

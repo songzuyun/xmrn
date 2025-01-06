@@ -6,15 +6,22 @@ import { xmUIEle, xmUIFont } from '../../utils/bigScreen'
 import isEqual from 'lodash.isequal'
 import { ThemeContext } from '../../context/themeContext'
 import { Touch } from '@xmly/rn-components'
+import { TabItem } from '../../types/tab'
 
 type Props = {
   album: AlbumT
   index: number
+  tabData: TabItem
   handleClickEventReport?: () => void
   handleExpoEventReport?: () => void
 }
 
-const AlbumItem = ({ album, index, handleClickEventReport }: Props) => {
+const AlbumItem = ({
+  album,
+  index,
+  handleClickEventReport,
+  tabData,
+}: Props) => {
   const theme = useContext(ThemeContext)
   if (!album) {
     return null

@@ -6,13 +6,15 @@ import { xmUIEle, xmUIFont } from '../../utils/bigScreen'
 import isEqual from 'lodash.isequal'
 import { ThemeContext } from '../../context/themeContext'
 import { Touch } from '@xmly/rn-components'
+import { TabItem } from '../../types/tab'
 
 type Props = {
   track: TrackT
   index: number
+  tabData: TabItem
 }
 
-const TrackItem = ({ track, index }: Props) => {
+const TrackItem = ({ track, index, tabData }: Props) => {
   const theme = useContext(ThemeContext)
   if (!track) {
     return null

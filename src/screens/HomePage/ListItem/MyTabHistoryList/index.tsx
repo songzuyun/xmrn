@@ -1,15 +1,10 @@
-import { NativeModules, StyleSheet, View } from 'react-native'
+import { Image, NativeModules, StyleSheet, View } from 'react-native'
 import React from 'react'
-import {
-  AlbumT,
-  TabContentHistoryList,
-  TrackT,
-} from '../../../../types/tabContent'
+import { TabContentHistoryList, TrackT } from '../../../../types/tabContent'
 import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import ModuleHeader from '../ModuleHeader'
 import AlbumItem from '../../../../components/AlbumItem'
 import EmptyView from '../../../../components/EmptyView'
-import { Image } from 'react-native'
 import no_subscribe from '../../../../appImages/no_subscribe'
 import { ViewExpoChecker } from '@xmly/rn-components'
 import eventReport from '../../../../eventReport'

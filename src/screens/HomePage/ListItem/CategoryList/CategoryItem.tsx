@@ -1,19 +1,30 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
-import { Touch } from '@xmly/rn-components'
+import { Touch, ViewExpoChecker } from '@xmly/rn-components'
 import { Toast } from '@xmly/rn-sdk'
 import { CategoryItemData } from '../../../../types/tabContent'
 import CoverImage from '../../../../components/CoverImage'
 import { xmUIEle, xmUIFont } from '../../../../utils/bigScreen'
+import { TabItem, TabType } from '../../../../types/tab'
+import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
 
 type Props = {
   item: CategoryItemData
   index: number
+  tabData: TabItem
 }
 
-const CategoryItem = ({ item, index }: Props) => {
+const CategoryItem = ({ item, index, tabData }: Props) => {
   const handleJumpCategoryPage = () => {
     Toast.info('跳转到分类详情页')
+    if (tabData.tab_type === TabType.Common) {
+      eventReport.channelPageSubCategoryClick({
+        channelId: safetyToString(tabData.id),
+        channelName: safetyToString(tabData.tab_name),
+        album_sec_Classification: item.name,
+      })
+    }
   }
 
   const renderImageInnerContent = () => (
@@ -22,16 +33,30 @@ const CategoryItem = ({ item, index }: Props) => {
     </View>
   )
 
+  const handleExpo = () => {
+    if (tabData.tab_type === TabType.Common) {
+      eventReport.channelPageSubCategoryExpo({
+        channelId: safetyToString(tabData.id),
+        channelName: safetyToString(tabData.tab_name),
+        album_sec_Classification: item.name,
+      })
+    }
+  }
+
   return (
-    <Touch activeOpacity={1} onPress={handleJumpCategoryPage}>
-      <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
-        <CoverImage
-          withLineGradient={true}
-          colors={[item.color_top, item.color_bottom]}
-          renderImageInnerContent={renderImageInnerContent}
-        />
-      </View>
-    </Touch>
+    <ViewExpoChecker
+      checkId={`${item.name}_${item.category_id}`}
+      onShow={handleExpo}>
+      <Touch activeOpacity={1} onPress={handleJumpCategoryPage}>
+        <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+          <CoverImage
+            withLineGradient={true}
+            colors={[item.color_top, item.color_bottom]}
+            renderImageInnerContent={renderImageInnerContent}
+          />
+        </View>
+      </Touch>
+    </ViewExpoChecker>
   )
 }
 

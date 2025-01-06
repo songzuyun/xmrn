@@ -67,6 +67,13 @@ const HomePage = () => {
         eventReport.recommendPageViewExpo()
       } else if (i === tabs.findIndex((tab) => tab.tab_type === TabType.Mine)) {
         eventReport.myPageViewExpo()
+      } else if (
+        i === tabs.findIndex((tab) => tab.tab_type === TabType.Common)
+      ) {
+        eventReport.channelPageViewExpo({
+          channelId: safetyToString(tabs[i].id),
+          channelName: tabs[i].tab_name,
+        })
       }
     },
     [],

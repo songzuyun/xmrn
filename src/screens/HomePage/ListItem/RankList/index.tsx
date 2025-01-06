@@ -7,12 +7,15 @@ import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import eventReport from '../../../../eventReport'
 import { ViewExpoChecker } from '@xmly/rn-components'
+import { TabItem, TabType } from '../../../../types/tab'
+import { safetyToString } from '@xmly/rn-utils'
 
 type Props = {
   data: TabContentRankList
+  tabData: TabItem
 }
 
-const RankList = ({ data }: Props) => {
+const RankList = ({ data, tabData }: Props) => {
   const handleJumpRankList = () => {
     NativeModules.Page.start('tingcar://open?msg_type=rank_group')
     eventReport.recommendRankAllClick({
@@ -22,7 +25,10 @@ const RankList = ({ data }: Props) => {
   }
 
   const handleExpo = () => {
-    eventReport.recommendRankListExpo()
+    if (tabData.tab_type === TabType.Recommend) {
+      eventReport.recommendRankListExpo()
+    } else if (tabData.tab_type === TabType.Common) {
+    }
   }
 
   return (
@@ -35,7 +41,14 @@ const RankList = ({ data }: Props) => {
           {data.module_data.rank_list
             .slice(0, LIST_MAX_LENGTH)
             ?.map((item, index) => {
-              return <RankItem key={index} item={item} index={index} />
+              return (
+                <RankItem
+                  key={index}
+                  item={item}
+                  index={index}
+                  tabData={tabData}
+                />
+              )
             })}
         </View>
       </View>
