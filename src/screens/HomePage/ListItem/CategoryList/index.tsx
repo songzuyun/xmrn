@@ -42,6 +42,7 @@ const CategoryList = ({ data, tabData }: Props) => {
                 item={item}
                 index={index}
                 tabData={tabData}
+                parentData={data}
               />
             )
           })}

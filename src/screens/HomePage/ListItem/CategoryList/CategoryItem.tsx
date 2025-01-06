@@ -2,27 +2,35 @@ import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { Touch, ViewExpoChecker } from '@xmly/rn-components'
 import { Toast } from '@xmly/rn-sdk'
-import { CategoryItemData } from '../../../../types/tabContent'
+import {
+  CategoryItemData,
+  TabContentCategoryList,
+} from '../../../../types/tabContent'
 import CoverImage from '../../../../components/CoverImage'
 import { xmUIEle, xmUIFont } from '../../../../utils/bigScreen'
 import { TabItem, TabType } from '../../../../types/tab'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
+import { ModuleType } from '../../../../types/moduleType'
 
 type Props = {
   item: CategoryItemData
   index: number
   tabData: TabItem
+  parentData: TabContentCategoryList
 }
 
-const CategoryItem = ({ item, index, tabData }: Props) => {
+const CategoryItem = ({ item, index, tabData, parentData }: Props) => {
   const handleJumpCategoryPage = () => {
     Toast.info('跳转到分类详情页')
     if (tabData.tab_type === TabType.Common) {
       eventReport.channelPageSubCategoryClick({
         channelId: safetyToString(tabData.id),
         channelName: safetyToString(tabData.tab_name),
-        album_sec_Classification: item.name,
+        album_sec_Classification:
+          parentData.module_type === ModuleType.MODULE_TYPE_TOP_PAGE
+            ? item.display_name
+            : item.name,
       })
     }
   }
@@ -38,7 +46,10 @@ const CategoryItem = ({ item, index, tabData }: Props) => {
       eventReport.channelPageSubCategoryExpo({
         channelId: safetyToString(tabData.id),
         channelName: safetyToString(tabData.tab_name),
-        album_sec_Classification: item.name,
+        album_sec_Classification:
+          parentData.module_type === ModuleType.MODULE_TYPE_TOP_PAGE
+            ? item.display_name
+            : item.name,
       })
     }
   }

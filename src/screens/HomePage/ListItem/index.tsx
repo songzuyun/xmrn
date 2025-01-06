@@ -35,8 +35,8 @@ const getListItemType = (type: number) => {
       return ListItemType.BannerList
     case ModuleType.MODULE_TYPE_RANK_GROUP:
       return ListItemType.RankList
-    case ModuleType.MODULE_TYPE_GUESS_LIKE:
-      return ListItemType.GuessLikeList
+    // case ModuleType.MODULE_TYPE_GUESS_LIKE:
+    //   return ListItemType.GuessLikeList
     case ModuleType.MODULE_TYPE_RECENT_LISTEN:
       return ListItemType.RecentListenList
     case ModuleType.MODULE_TYPE_SCENE_CARD:
@@ -71,9 +71,9 @@ const ListItemStrategies: {
   ) => JSX.Element
 } = {
   [ListItemType.BannerList]: (props) => <BannerList data={props.itemData} />,
-  [ListItemType.GuessLikeList]: (props) => (
-    <GuessLikeList data={props.itemData} tabData={props.tabData} />
-  ),
+  // [ListItemType.GuessLikeList]: (props) => (
+  //   <GuessLikeList data={props.itemData} tabData={props.tabData} />
+  // ),
   [ListItemType.RecentListenList]: (props) => (
     <RecentListenList data={props.itemData} />
   ),

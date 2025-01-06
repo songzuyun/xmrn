@@ -59,6 +59,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EDF0F1',
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: xmUIVSpace(46),
   },
   icon: {
     width: xmUIEle(75),

@@ -36,16 +36,7 @@ const RankItem = ({ item, index, tabData }: Props) => {
     }
   }
 
-  const handleRankItemExpo = () => {
-    // if (tabData.tab_type === TabType.Common) {
-    //   eventReport.channelPageRankListExpo({
-    //     channelId: safetyToString(tabData.id),
-    //     channelName: tabData.tab_name,
-    //     rankId: safetyToString(item.rank_id),
-    //     rankName: item.rank_name,
-    //   })
-    // }
-  }
+  const handleRankItemExpo = () => {}
   const renderImageInnerContent = () => {
     return (
       <View style={styles.labelWrapper}>

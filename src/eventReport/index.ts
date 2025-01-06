@@ -41,13 +41,11 @@ export default {
 
   // 推荐页	页面展示
   recommendPageViewExpo: () => {
-    console.log('推荐页上报曝光事件')
     pageView(60679, 'commendPage')
   },
 
   // 推荐页-最近常听	控件曝光
   recentlyListenExpo: () => {
-    console.log('最近常听上报曝光事件')
     event(60687, 'slipPage', {
       exploreType: 'commendPage',
       currPage: 'commendPage',
@@ -66,35 +64,36 @@ export default {
       currPage: 'commendPage',
     })
   },
-  // 推荐页-猜你喜欢	控件曝光
+  // 推荐页-猜你喜欢	控件曝光 // TODO: 猜你喜欢返回的是常规听单module_type：11，所以这里不会单独上报
   guessLikeExpo: (data: {
     ubtTraceId: string
     rec_trace: string
     rec_src: string
     albumId: string
   }) => {
+    console.log('🍅🍅', 60698, data)
     event(60698, 'slipPage', {
       ...data,
       currPage: 'commendPage',
       exploreType: 'commendPage',
     })
   },
-  // 推荐页-猜你喜欢	点击事件
+  // 推荐页-猜你喜欢	点击事件 // TODO: 猜你喜欢返回的是常规听单module_type：11，所以这里不会单独上报
   guessLikeClick: (data: {
     ubtTraceId: string
     rec_trace: string
     rec_src: string
     albumId: string
   }) => {
+    console.log('🍅🍅', 60697, data)
     click(60697, undefined, {
       ...data,
       currPage: 'commendPage',
     })
   },
   // 推荐页-排行榜（入口样式）-查看全部	点击事件
-  recommendRankAllClick: (data: { rankId: string; rankName: string }) => {
+  recommendRankAllClick: () => {
     click(61838, undefined, {
-      ...data,
       currPage: 'commendPage',
     })
   },
@@ -227,43 +226,46 @@ export default {
       ...data,
     })
   },
-  // 频道页-猜你喜欢 控件曝光
+  // 频道页-猜你喜欢 控件曝光 // TODO: 猜你喜欢返回的是常规听单module_type：11，所以这里不会单独上报
   channelPageGuessLikeExpo: (data: {
     channelId: string
     channelName: string
     albumId: string
   }) => {
+    console.log('🍅🍅', 61728, data)
     event(61728, 'slipPage', {
       ...data,
       currPage: '频道页',
       exploreType: '频道页',
     })
   },
-  // 频道页-猜你喜欢	点击事件
+  // 频道页-猜你喜欢	点击事件 // TODO: 猜你喜欢返回的是常规听单module_type：11，所以这里不会单独上报
   channelPageGuessLikeClick: (data: {
     albumId: string
     channelId: string
     channelName: string
   }) => {
+    console.log('🍅🍅', 61727, data)
     click(61727, undefined, {
       ...data,
       currPage: '频道页',
     })
   },
-  // 频道页-排行榜	控件曝光
+  // 频道页-排行榜	控件曝光 // TODO:暂无数据
   channelPageRankListExpo: (data: {
     channelId: string
     channelName: string
     rankId: string
     rankName: string
   }) => {
+    console.log('🍅🍅', 61731, data)
     event(61731, 'slipPage', {
       ...data,
       currPage: '频道页',
       exploreType: '频道页',
     })
   },
-  // 频道页-排行榜	点击事件
+  // 频道页-排行榜	点击事件  // TODO: 暂无数据
   channelPageRankListItemClick: (data: {
     channelId: string
     channelName: string
@@ -271,6 +273,7 @@ export default {
     rankName: string
     contentId: string
   }) => {
+    console.log('🍅🍅', 61730, data)
     click(61730, undefined, {
       ...data,
       currPage: '频道页',
@@ -361,6 +364,8 @@ export default {
     albumId: string
     label_tab_id: string
   }) => {
+    console.log('🍅🍅', 64329, data) // TODO: 暂无数据
+
     click(64329, undefined, {
       ...data,
       xmRequestId: '',
@@ -369,6 +374,7 @@ export default {
   },
   // 	全景声页-专辑-查看更多	点击事件
   panoramicSoundPageAlbumAllClick: () => {
+    console.log('🍅🍅', 64330) // TODO: 暂无数据
     click(64330, undefined, {
       xmRequestId: '',
       currPage: 'panoramicSoundPage',

@@ -24,11 +24,8 @@ const ListenList = ({ data, tabData }: Props) => {
     if (tabData.tab_type === TabType.Recommend) {
       eventReport.recommendListenListAllClick({
         listeningListId: safetyToString(data.module_data.scene.id),
-        listening_List_data: safetyToString(
-          data.module_data.scene?.ds_config_id,
-        ),
-        listeningTitle: safetyToString(data.module_data.scene?.name),
-        xmRequestId: '',
+        listening_List_data: safetyToString(data.module_data.namespace),
+        listeningTitle: safetyToString(data.module_data.name),
       })
     }
   }
@@ -36,11 +33,8 @@ const ListenList = ({ data, tabData }: Props) => {
     if (tabData.tab_type === TabType.Recommend) {
       eventReport.recommendListenListExpo({
         listeningListId: safetyToString(data.module_data.scene.id),
-        listening_List_data: safetyToString(
-          data.module_data.scene?.ds_config_id,
-        ),
-        listeningTitle: safetyToString(data.module_data.scene?.name),
-        xmRequestId: '',
+        listening_List_data: safetyToString(data.module_data.namespace),
+        listeningTitle: safetyToString(data.module_data.name),
         exploreType: 'commendPage',
         isDuplicateView: 'false',
       })
@@ -52,11 +46,8 @@ const ListenList = ({ data, tabData }: Props) => {
       eventReport.recommendListenListClick({
         contentId: safetyToString(album.id),
         listeningListId: safetyToString(data.module_data.scene.id),
-        listening_List_data: safetyToString(
-          data.module_data.scene?.ds_config_id,
-        ),
-        listeningTitle: safetyToString(data.module_data.scene?.name),
-        xmRequestId: '',
+        listening_List_data: safetyToString(data.module_data.namespace),
+        listeningTitle: safetyToString(data.module_data.name),
       })
     }
   }
@@ -72,7 +63,12 @@ const ListenList = ({ data, tabData }: Props) => {
             ?.map((item, index) => {
               if (item.biz_type === 'Track' && item.track) {
                 return (
-                  <TrackItem track={item.track} index={index} key={index} />
+                  <TrackItem
+                    track={item.track}
+                    index={index}
+                    key={index}
+                    tabData={tabData}
+                  />
                 )
               } else if (item.biz_type === 'Album' && item.album) {
                 return (

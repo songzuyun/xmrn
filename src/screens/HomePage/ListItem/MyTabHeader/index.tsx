@@ -34,6 +34,8 @@ const MyTabHeader = (props: Props) => {
     if (!userInfo?.detailInfo?.isLogin) {
       // 登录
       NativeModules.Page.start('tingcar://open?msg_type=login')
+    } else {
+      Toast.info('暂不支持查看用户信息')
     }
     eventReport.myPageAvatarClick()
   }

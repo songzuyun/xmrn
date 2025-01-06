@@ -84,7 +84,6 @@ const AlbumOrTrackList = ({ data, tabData }: Props) => {
                   key={index}
                   album={item}
                   index={index}
-                  tabData={tabData}
                   handleClickEventReport={() => handleAlbumClick(item)}
                 />
               )

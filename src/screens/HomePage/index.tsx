@@ -6,13 +6,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native'
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
@@ -32,7 +26,7 @@ import {
 import { xmUIEle, xmUIHSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
-import { safetyToString } from '@xmly/rn-utils'
+import { hitSlop, safetyToString } from '@xmly/rn-utils'
 
 const contentProps: any = {
   bounces: false,
@@ -55,29 +49,26 @@ const HomePage = () => {
     NativeModules.LoadTime.trace('HomePage init')
   }, [])
 
-  const handleChangeTab = useCallback(
-    ({ i, from }: { i: number; from: number }) => {
-      console.log('handleChangeTab', { i, from })
-      setCurrentPage(i)
-      // 第二个滑第一个是1，第一个滑第二个是2
-      eventReport.contentTabScroll({
-        slip: safetyToString(i - from > 0 ? 2 : 1),
+  const handleChangeTab = ({ i, from }: { i: number; from: number }) => {
+    setCurrentPage(i)
+    // 第二个滑第一个是1，第一个滑第二个是2
+    eventReport.contentTabScroll({
+      slip: safetyToString(i - from > 0 ? 2 : 1),
+    })
+    if (tabs[i].tab_type === TabType.Recommend) {
+      eventReport.recommendPageViewExpo()
+    } else if (tabs[i].tab_type === TabType.Mine) {
+      eventReport.myPageViewExpo()
+    } else if (
+      tabs[i].tab_type === TabType.Common ||
+      tabs[i].tab_type === TabType.AllCategory
+    ) {
+      eventReport.channelPageViewExpo({
+        channelId: safetyToString(tabs[i].id),
+        channelName: tabs[i].tab_name,
       })
-      if (i === tabs.findIndex((tab) => tab.tab_type === TabType.Recommend)) {
-        eventReport.recommendPageViewExpo()
-      } else if (i === tabs.findIndex((tab) => tab.tab_type === TabType.Mine)) {
-        eventReport.myPageViewExpo()
-      } else if (
-        i === tabs.findIndex((tab) => tab.tab_type === TabType.Common)
-      ) {
-        eventReport.channelPageViewExpo({
-          channelId: safetyToString(tabs[i].id),
-          channelName: tabs[i].tab_name,
-        })
-      }
-    },
-    [],
-  )
+    }
+  }
 
   const handleTabItemPress = (tab: TabItem, index: number) => {
     if (mainTabRef.current) {
@@ -107,7 +98,10 @@ const HomePage = () => {
             currentPage={currentPage}
             onTabBarItemPress={handleTabItemPress}
           />
-          <Touch activeOpacity={1} onPress={handleJumpSearch}>
+          <Touch
+            activeOpacity={1}
+            hitSlop={hitSlop(5)}
+            onPress={handleJumpSearch}>
             <View style={styles.searchWrapper}>
               <Image
                 style={[styles.searchIcon, { tintColor: theme.tab_icon_color }]}
