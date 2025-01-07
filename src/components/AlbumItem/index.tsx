@@ -10,11 +10,17 @@ import { Touch } from '@xmly/rn-components'
 type Props = {
   album: AlbumT
   index: number
+  withRankNumber?: boolean
   handleClickEventReport?: () => void
   handleExpoEventReport?: () => void
 }
 
-const AlbumItem = ({ album, index, handleClickEventReport }: Props) => {
+const AlbumItem = ({
+  album,
+  index,
+  withRankNumber,
+  handleClickEventReport,
+}: Props) => {
   const theme = useContext(ThemeContext)
   if (!album) {
     return null
@@ -38,6 +44,8 @@ const AlbumItem = ({ album, index, handleClickEventReport }: Props) => {
           cover={album.cover.middle?.url}
           playCount={album.play_count}
           tags={album.subscript_configs}
+          withRankNumber={withRankNumber}
+          rankNumber={index + 1}
         />
         <Text
           style={[styles.title, { color: theme.item_title_color }]}

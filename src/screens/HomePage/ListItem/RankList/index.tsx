@@ -1,0 +1,94 @@
+import { View, StyleSheet, NativeModules } from 'react-native'
+import React from 'react'
+import ModuleHeader from '../ModuleHeader'
+import { AlbumT, TabContentRankList } from '../../../../types/tabContent'
+import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { LIST_MAX_LENGTH } from '../../../../constants'
+import AlbumItem from '../../../../components/AlbumItem'
+import TrackItem from '../../../../components/TrackItem'
+import { TabItem, TabType } from '../../../../types/tab'
+import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
+
+type Props = {
+  data: TabContentRankList
+  tabData: TabItem
+}
+
+const RankList = ({ data, tabData }: Props) => {
+  const handleJumpRankList = () => {
+    let uri
+    uri = `tingcar://open?msg_type=rank&rank_id=${
+      data.module_data.rank_id
+    }&content_type=${
+      data.module_data.content_type === 1
+        ? 'TRACK'
+        : data.module_data.content_type === 2
+        ? 'ALBUM'
+        : ''
+    }`
+
+    NativeModules.Page.start(uri)
+  }
+
+  const handleAlbumClick = (item: AlbumT) => {
+    if (tabData.tab_type === TabType.Common) {
+      eventReport.channelPageRankListItemClick({
+        channelId: safetyToString(tabData.id),
+        channelName: tabData.tab_name,
+        rankId: safetyToString(data.module_data.rank_id),
+        rankName: data.title,
+        contentId: safetyToString(item.id),
+      })
+    }
+  }
+  if (data.module_data.album_list || data.module_data.track_list) {
+    return (
+      <View>
+        <ModuleHeader label={data.title} onPress={handleJumpRankList} />
+        <View style={styles.listWrapper}>
+          {data.module_data.album_list
+            ?.slice(0, LIST_MAX_LENGTH)
+            .map((item, index) => {
+              return (
+                <AlbumItem
+                  key={index}
+                  album={item}
+                  index={index}
+                  withRankNumber
+                  handleClickEventReport={() => handleAlbumClick(item)}
+                />
+              )
+            })}
+          {data.module_data.track_list
+            ?.slice(0, LIST_MAX_LENGTH)
+            .map((item, index) => {
+              return (
+                <TrackItem
+                  key={index}
+                  track={item}
+                  index={index}
+                  tabData={tabData}
+                />
+              )
+            })}
+        </View>
+      </View>
+    )
+  } else {
+    return null
+  }
+}
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  listWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    marginHorizontal: xmUIHSpace(52),
+    marginBottom: xmUIVSpace(60),
+  },
+})
+
+export default RankList

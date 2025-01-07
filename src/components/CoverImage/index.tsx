@@ -12,11 +12,17 @@ import icon_cover_light from '../../appImages/icon_cover_light'
 import icon_play from '../../appImages/icon_play'
 import default_album_cover_light from '../../appImages/default_album_cover_light'
 import default_album_cover_dark from '../../appImages/default_album_cover_dark'
+import img_rank_number_bg from '../../appImages/img_rank_number_bg'
+import num_1 from '../../appImages/num_1'
+import num_2 from '../../appImages/num_2'
+import num_3 from '../../appImages/num_3'
 
 type Props = {
   cover?: string
   playCount?: number
   tags?: Tag[] | null | undefined
+  withRankNumber?: boolean
+  rankNumber?: number
   withLineGradient?: boolean
   colors?: string[]
   renderImageInnerContent?: () => JSX.Element | null
@@ -26,6 +32,8 @@ const CoverImage = ({
   cover,
   playCount,
   tags,
+  withRankNumber,
+  rankNumber,
   withLineGradient,
   colors,
   renderImageInnerContent,
@@ -55,6 +63,52 @@ const CoverImage = ({
       return null
     }
   }
+
+  const renderRankNumber = () => {
+    if (withRankNumber && rankNumber !== undefined && rankNumber <= 3) {
+      return (
+        <View style={styles.rankNumberWrapper}>
+          <Image style={styles.rankNumberBg} source={img_rank_number_bg} />
+          <Image
+            style={[
+              styles.rankNumberIcon,
+              {
+                width: xmUIEle(
+                  rankNumber === 1
+                    ? 17
+                    : rankNumber === 2
+                    ? 23
+                    : rankNumber === 3
+                    ? 25
+                    : 0,
+                ),
+                height: xmUIEle(
+                  rankNumber === 1
+                    ? 36
+                    : rankNumber === 2
+                    ? 36
+                    : rankNumber === 3
+                    ? 37
+                    : 0,
+                ),
+              },
+            ]}
+            source={
+              rankNumber === 1
+                ? num_1
+                : rankNumber === 2
+                ? num_2
+                : rankNumber === 3
+                ? num_3
+                : ''
+            }
+          />
+        </View>
+      )
+    } else {
+      return null
+    }
+  }
   return (
     <View style={styles.container}>
       <View style={styles.coverContent}>
@@ -72,6 +126,7 @@ const CoverImage = ({
           {typeof renderImageInnerContent === 'function'
             ? renderImageInnerContent()
             : null}
+          {renderRankNumber()}
         </View>
       </View>
       <Image
@@ -96,6 +151,8 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: xmUIEle(202.5),
     height: xmUIEle(180),
+    borderRadius: xmUIEle(4),
+    overflow: 'hidden',
   },
   coverContent: {
     width: xmUIEle(180),
@@ -111,6 +168,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: xmUIEle(180),
     height: xmUIEle(180),
+    overflow: 'hidden',
   },
   coverMask: {
     position: 'absolute',
@@ -154,5 +212,25 @@ const styles = StyleSheet.create({
   tagCover: {
     borderTopLeftRadius: xmUIEle(4),
     overflow: 'hidden',
+  },
+  rankNumberWrapper: {
+    position: 'absolute',
+    top: xmUIEle(-14),
+    right: xmUIEle(-14),
+    zIndex: 1,
+    width: xmUIEle(88),
+    height: xmUIEle(88),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  rankNumberBg: {
+    position: 'absolute',
+    width: xmUIEle(88),
+    height: xmUIEle(88),
+  },
+  rankNumberIcon: {
+    zIndex: 10,
+    marginTop: xmUIEle(-5),
+    marginLeft: xmUIEle(10),
   },
 })

@@ -241,6 +241,15 @@ export type TabContentAlbumOrTrackList = TabContentListItem<{
   rank_id?: number
 }>
 
+// 榜单列表
+export type TabContentRankList = TabContentListItem<{
+  rank_id: number //	榜单ID
+  content_type: number //	内容类型 1-声音;2-专辑；3-主播
+  album_list: AlbumT[] //专辑列表
+  track_list: TrackT[] //声音列表
+  announcer_list: Announcer[] //主播列表
+}>
+
 // IP列表
 export type TabContentIPList = TabContentListItem<{
   ip_list: IPItemData[]

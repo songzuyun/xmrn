@@ -6,7 +6,7 @@ import RankGroupList from './RankGroupList'
 import IPList from './IPList'
 import CategoryList from './CategoryList'
 import ListenList from './ListenList'
-import AlbumOrTrackList from './AlbumOrTrackList'
+// import AlbumOrTrackList from './AlbumOrTrackList'
 import MyTabHeader from './MyTabHeader'
 import { TabContentListItem } from '../../../types/tabContent'
 import { CustomModuleType, ModuleType } from '../../../types/moduleType'
@@ -18,6 +18,7 @@ import { TabItem } from '../../../types/tab'
 import PanoramicList from './PanoramicList'
 import TopPageList from './TopPageList'
 import ChildCategoryList from './ChildCategoryList'
+import RankList from './RankList'
 
 type Props = {
   moduleType: number
@@ -42,6 +43,8 @@ const getListItemType = (type: number) => {
       return ListItemType.MyTabHistoryList
     case ModuleType.MODULE_TYPE_RECENT_LISTEN:
       return ListItemType.RecentListenList
+    case ModuleType.MODULE_TYPE_RANK:
+      return ListItemType.RankList
     case ModuleType.MODULE_TYPE_CATEGORY:
       return ListItemType.CategoryList
     case ModuleType.MODULE_TYPE_SCENE_CARD:
@@ -58,9 +61,6 @@ const getListItemType = (type: number) => {
       return ListItemType.ChildCategoryList
     case ModuleType.MODULE_TYPE_HOME_BANNER:
       return ListItemType.BannerList
-
-    case ModuleType.MODULE_TYPE_RANK:
-      return ListItemType.AlbumOrTrackList
 
     case ModuleType.MODULE_TYPE_ALL_CATEGORY:
       return ListItemType.AllCategoryList
@@ -82,8 +82,8 @@ const ListItemStrategies: {
   [ListItemType.ListenList]: (props) => (
     <ListenList data={props.itemData} tabData={props.tabData} />
   ),
-  [ListItemType.AlbumOrTrackList]: (props) => (
-    <AlbumOrTrackList data={props.itemData} tabData={props.tabData} />
+  [ListItemType.RankList]: (props) => (
+    <RankList data={props.itemData} tabData={props.tabData} />
   ),
   [ListItemType.RankGroupList]: (props) => (
     <RankGroupList data={props.itemData} tabData={props.tabData} />
