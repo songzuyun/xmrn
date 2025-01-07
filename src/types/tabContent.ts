@@ -124,6 +124,8 @@ export type ChildCategoryItemData = {
   id: number //	分类ID
   category_name: string //	分类名称
   icon_url: string //	图标（可能为空）
+  color_top: string
+  color_bottom: string
 }
 // 分类列表
 export type TabContentCategoryList = TabContentListItem<{

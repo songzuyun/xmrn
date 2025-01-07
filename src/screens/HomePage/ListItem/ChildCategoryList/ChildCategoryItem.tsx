@@ -52,7 +52,7 @@ const ChildCategoryItem = ({ item, index, tabData }: Props) => {
         <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
           <CoverImage
             withLineGradient={true}
-            colors={['#A1B27F', '#637341']}
+            colors={[item.color_top, item.color_bottom]}
             renderImageInnerContent={renderImageInnerContent}
           />
         </View>
