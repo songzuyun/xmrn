@@ -69,18 +69,17 @@ interface CardSegment {
 }
 
 // 排行榜列表
-export type TabContentRankList = TabContentListItem<{
+export type TabContentRankGroupList = TabContentListItem<{
   group_type: number
-  rank_list: RankItemData[]
+  rank_list: RankGroupItemData[]
 }>
-export type RankItemData = {
+
+export type RankGroupItemData = {
   rank_id: number
   rank_name: string
   cover_path: string
   content_type: number
   content_ids: null
-  color_top: string
-  color_bottom: string
 }
 
 // 分类列表

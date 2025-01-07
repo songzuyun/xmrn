@@ -1,22 +1,21 @@
 import { NativeModules, StyleSheet, View } from 'react-native'
 import React from 'react'
 import ModuleHeader from '../ModuleHeader'
-import { TabContentRankList } from '../../../../types/tabContent'
-import RankItem from './RankItem'
+import { TabContentRankGroupList } from '../../../../types/tabContent'
+import RankGroupItem from './RankGroupItem'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import eventReport from '../../../../eventReport'
 import { ViewExpoChecker } from '@xmly/rn-components'
 import { TabItem, TabType } from '../../../../types/tab'
-import { safetyToString } from '@xmly/rn-utils'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 
 type Props = {
-  data: TabContentRankList
+  data: TabContentRankGroupList
   tabData: TabItem
 }
 
-const RankList = ({ data, tabData }: Props) => {
+const RankGroupList = ({ data, tabData }: Props) => {
   const handleJumpRankList = () => {
     NativeModules.Page.start('tingcar://open?msg_type=rank_group')
     eventReport.recommendRankAllClick()
@@ -31,7 +30,7 @@ const RankList = ({ data, tabData }: Props) => {
 
   return (
     <ScrollAnalyticComp
-      itemKey={`RankList_${data.title}_${data.id}`}
+      itemKey={`RankGroupList_${data.title}_${data.id}`}
       onShow={handleExpo}>
       <View style={styles.container}>
         <ModuleHeader label={data.title} onPress={handleJumpRankList} />
@@ -40,7 +39,7 @@ const RankList = ({ data, tabData }: Props) => {
             .slice(0, LIST_MAX_LENGTH)
             ?.map((item, index) => {
               return (
-                <RankItem
+                <RankGroupItem
                   key={index}
                   item={item}
                   index={index}
@@ -66,4 +65,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default RankList
+export default RankGroupList

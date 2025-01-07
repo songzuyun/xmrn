@@ -2,7 +2,7 @@ import React from 'react'
 import { ListItemType } from '../../../types/listItem'
 import BannerList from './BannerList'
 import GuessLikeList from './GuessLikeList'
-import RankList from './RankList'
+import RankGroupList from './RankGroupList'
 import IPList from './IPList'
 import CategoryList from './CategoryList'
 import ListenList from './ListenList'
@@ -46,7 +46,7 @@ const getListItemType = (type: number) => {
     case ModuleType.MODULE_TYPE_CHILD_IP:
       return ListItemType.IPList
     case ModuleType.MODULE_TYPE_RANK_GROUP:
-      return ListItemType.RankList
+      return ListItemType.RankGroupList
     case ModuleType.MODULE_TYPE_HOME_BANNER:
       return ListItemType.BannerList
 
@@ -83,8 +83,8 @@ const ListItemStrategies: {
   [ListItemType.AlbumOrTrackList]: (props) => (
     <AlbumOrTrackList data={props.itemData} tabData={props.tabData} />
   ),
-  [ListItemType.RankList]: (props) => (
-    <RankList data={props.itemData} tabData={props.tabData} />
+  [ListItemType.RankGroupList]: (props) => (
+    <RankGroupList data={props.itemData} tabData={props.tabData} />
   ),
   [ListItemType.IPList]: (props) => (
     <IPList data={props.itemData} tabData={props.tabData} />

@@ -1,0 +1,80 @@
+import { View, StyleSheet, NativeModules } from 'react-native'
+import React from 'react'
+import { RankGroupItemData } from '../../../../types/tabContent'
+import CoverImage from '../../../../components/CoverImage'
+import { xmUIEle, xmUIFont } from '../../../../utils/bigScreen'
+import { Touch, ViewExpoChecker } from '@xmly/rn-components'
+import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
+import { TabItem, TabType } from '../../../../types/tab'
+import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
+
+type Props = {
+  item: RankGroupItemData
+  index: number
+  tabData: TabItem
+}
+
+const RankGroupItem = ({ item, index, tabData }: Props) => {
+  const handleJumpRankPage = () => {
+    NativeModules.Page.start(
+      `tingcar://open?msg_type=rank&rank_id=${item.rank_id}&content_type=${
+        item.content_type === 1
+          ? 'TRACK'
+          : item.content_type === 2
+          ? 'ALBUM'
+          : ''
+      }`,
+    )
+    if (tabData.tab_type === TabType.Recommend) {
+      eventReport.recommendRankItemClick({
+        rankId: safetyToString(item.rank_id),
+        rankName: item.rank_name,
+      })
+    } else if (tabData.tab_type === TabType.Common) {
+    }
+  }
+
+  const handleRankGroupItemExpo = () => {}
+
+  return (
+    <ScrollAnalyticComp
+      itemKey={`RankGroupItem_${item.rank_name}_${item.rank_id}`}
+      onShow={handleRankGroupItemExpo}>
+      <Touch activeOpacity={1} onPress={handleJumpRankPage}>
+        <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+          <CoverImage cover={item.cover_path} />
+        </View>
+      </Touch>
+    </ScrollAnalyticComp>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: {
+    position: 'relative',
+    marginLeft: xmUIEle(28.5),
+  },
+  labelWrapper: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    height: '100%',
+  },
+  maisuiIcon: {
+    width: xmUIEle(13),
+    height: xmUIEle(24),
+  },
+  label: {
+    fontSize: xmUIFont(30),
+    color: '#fff',
+    textAlign: 'center',
+    maxWidth: xmUIEle(100),
+    fontFamily: 'HarmonyOS_Sans_SC',
+  },
+  labelWithIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+})
+export default RankGroupItem

@@ -4,7 +4,7 @@ export enum ListItemType {
   RecentListenList = 'RecentListenList', // 最近常听列表
   AlbumOrTrackList = 'AlbumOrTrackList', // 专辑、声音列表
   ListenList = 'ListenList', // 听单列表
-  RankList = 'RankList', // 排行榜
+  RankGroupList = 'RankGroupList', // 排行榜
   IPList = 'IPList', // ip列表
   CategoryList = 'CategoryList', // 分类列表
   MyTabHeader = 'MyTabHeader', // 我的tab页面头部
