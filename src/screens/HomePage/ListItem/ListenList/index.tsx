@@ -20,7 +20,7 @@ type Props = {
 const ListenList = ({ data, tabData }: Props) => {
   const handleJumpScenePage = () => {
     NativeModules.Page.start(
-      `tingcar://open?msg_type=scene&scene_title=${data.module_data.name}&scene_id=${data.module_data.scene.id}&scene_namespace=${data.module_data.namespace}`,
+      `tingcar://open?msg_type=scene&scene_title=${data.module_data.name}&scene_id=${data.module_data.id}&scene_namespace=${data.module_data.namespace}`,
     )
     if (tabData.tab_type === TabType.Recommend) {
       eventReport.recommendListenListAllClick({
