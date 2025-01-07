@@ -13,8 +13,17 @@ export type TabContentBannerList = TabContentListItem<{
   card_list: BannerItemData[]
 }>
 
+export enum BannerCardType {
+  CARD = 1, // 1 - 卡片
+  PAID_GUIDE = 2, // 2 - 付费引导
+  LOGIN_GUIDE = 3, // 3 - 登录引导
+  H5 = 4, // 4 - H5
+  CHANNEL_PAGE = 5, // 5 - 频道页
+  VIP_SVIP = 6, // 6 - VIP/SVIP
+  CHILD_VIP = 7, // 7 - 儿童VIP
+}
 export type BannerItemData = {
-  type: number
+  type: BannerCardType
   card?: CardItemData
   image: string | null
   item_id: string | null
