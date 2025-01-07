@@ -1,0 +1,86 @@
+import { StyleSheet, Text, View } from 'react-native'
+import React from 'react'
+import { Touch, ViewExpoChecker } from '@xmly/rn-components'
+import { Toast } from '@xmly/rn-sdk'
+import {
+  PanoramicModuleTag,
+  TabContentPanoramicList,
+} from '../../../../types/tabContent'
+import CoverImage from '../../../../components/CoverImage'
+import { xmUIEle, xmUIFont } from '../../../../utils/bigScreen'
+import { TabItem, TabType } from '../../../../types/tab'
+import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
+import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
+
+type Props = {
+  item: PanoramicModuleTag
+  index: number
+  tabData: TabItem
+}
+
+const CategoryItem = ({ item, index, tabData }: Props) => {
+  const handleJumpCategoryPage = () => {
+    Toast.info('跳转到分类详情页')
+    if (tabData.tab_type === TabType.Common) {
+      eventReport.channelPageSubCategoryClick({
+        channelId: safetyToString(tabData.id),
+        channelName: safetyToString(tabData.tab_name),
+        album_sec_Classification: item.name,
+      })
+    }
+  }
+
+  const renderImageInnerContent = () => (
+    <View style={styles.labelWrapper}>
+      <Text style={styles.label}>{item.name}</Text>
+    </View>
+  )
+
+  const handleExpo = () => {
+    if (tabData.tab_type === TabType.Common) {
+      eventReport.channelPageSubCategoryExpo({
+        channelId: safetyToString(tabData.id),
+        channelName: safetyToString(tabData.tab_name),
+        album_sec_Classification: item.name,
+      })
+    }
+  }
+
+  return (
+    <ScrollAnalyticComp
+      itemKey={`PanoramicItem_${item.name}_${item.id}`}
+      onShow={handleExpo}>
+      <Touch activeOpacity={1} onPress={handleJumpCategoryPage}>
+        <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+          <CoverImage
+            withLineGradient={true}
+            colors={[item.color_top, item.color_bottom]}
+            renderImageInnerContent={renderImageInnerContent}
+          />
+        </View>
+      </Touch>
+    </ScrollAnalyticComp>
+  )
+}
+
+export default CategoryItem
+
+const styles = StyleSheet.create({
+  container: {
+    position: 'relative',
+    marginLeft: xmUIEle(28.5),
+  },
+  labelWrapper: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    height: '100%',
+  },
+  label: {
+    fontSize: xmUIFont(30),
+    color: '#fff',
+    textAlign: 'center',
+    fontFamily: 'HarmonyOS_Sans_SC',
+  },
+})

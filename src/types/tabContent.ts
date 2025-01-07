@@ -82,20 +82,52 @@ export type RankGroupItemData = {
   content_ids: null
 }
 
+// 全景声列表
+export type TabContentPanoramicList = TabContentListItem<{
+  selected_tag_album_list: AlbumT[]
+  tags: PanoramicModuleTag[]
+}>
+
+export type PanoramicModuleTag = {
+  id: number //	tagId
+  name: string //	tag名称
+  color_top: string //	渐变顶部
+  color_bottom: string //	渐变底部
+}
+
+export type TabContentTopPageList = TabContentListItem<{
+  tab_list: TopPageItemData[]
+  selected_tab_content: {}
+}>
+
+export type TopPageItemData = {
+  name: string // tab标识
+  display_name: string //	tab展示名称
+  category_id: number //	分类id，部分tab可能不存在
+  color_top: string // 渐变顶部
+  color_bottom: string //渐变底部
+}
+
+export type TabContentChildCategoryList = TabContentListItem<{
+  category_list: ChildCategoryItemData[]
+}>
+export type ChildCategoryItemData = {
+  id: number //	分类ID
+  category_name: string //	分类名称
+  icon_url: string //	图标（可能为空）
+}
 // 分类列表
 export type TabContentCategoryList = TabContentListItem<{
-  tab_list?: CategoryItemData[]
-  tag_list?: CategoryItemData[]
-  tags?: CategoryItemData[]
+  category_id: number //	分类id
+  tag_list: CategoryItemData[] // tag列表信息
 }>
 export type CategoryItemData = {
-  name: string
-  display_name: string
-  is_default_display: boolean
-  category_id?: number
-  id?: number
-  color_top: string
-  color_bottom: string
+  name: string //	标签名称
+  id_str: string //	标签内容
+  kind: string //	标签分类固定值“kind”
+  selected: boolean //	是否选中
+  color_top: string //	渐变顶部
+  color_bottom: string //	渐变底部
 }
 
 // 全部分类列表

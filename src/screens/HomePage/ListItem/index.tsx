@@ -1,7 +1,7 @@
 import React from 'react'
 import { ListItemType } from '../../../types/listItem'
 import BannerList from './BannerList'
-import GuessLikeList from './GuessLikeList'
+// import GuessLikeList from './GuessLikeList'
 import RankGroupList from './RankGroupList'
 import IPList from './IPList'
 import CategoryList from './CategoryList'
@@ -15,6 +15,9 @@ import MyTabHistoryList from './MyTabHistoryList'
 import AllCategoryList from './AllCategoryList'
 import RecentListenList from './RecentListenList'
 import { TabItem } from '../../../types/tab'
+import PanoramicList from './PanoramicList'
+import TopPageList from './TopPageList'
+import ChildCategoryList from './ChildCategoryList'
 
 type Props = {
   moduleType: number
@@ -45,19 +48,18 @@ const getListItemType = (type: number) => {
       return ListItemType.ListenList
     case ModuleType.MODULE_TYPE_CHILD_IP:
       return ListItemType.IPList
+    case ModuleType.MODULE_TYPE_TOP_PAGE:
+      return ListItemType.TopPageList
     case ModuleType.MODULE_TYPE_RANK_GROUP:
       return ListItemType.RankGroupList
+    case ModuleType.MODULE_TYPE_PANORAMIC_CATEGORY:
+      return ListItemType.PanoramicList
+    case ModuleType.MODULE_TYPE_CHILD_CATEGORY:
+      return ListItemType.ChildCategoryList
     case ModuleType.MODULE_TYPE_HOME_BANNER:
       return ListItemType.BannerList
 
-    case ModuleType.MODULE_TYPE_CATEGORY:
-    case ModuleType.MODULE_TYPE_MASTER:
-    case ModuleType.MODULE_TYPE_TOP_PAGE:
-    case ModuleType.MODULE_TYPE_PANORAMIC_CATEGORY:
-      return ListItemType.CategoryList
     case ModuleType.MODULE_TYPE_RANK:
-    case ModuleType.MODULE_TYPE_PANORAMIC_TRY_OUT:
-    case ModuleType.MODULE_TYPE_PANORAMIC_ALBUMS:
       return ListItemType.AlbumOrTrackList
 
     case ModuleType.MODULE_TYPE_ALL_CATEGORY:
@@ -91,6 +93,15 @@ const ListItemStrategies: {
   ),
   [ListItemType.CategoryList]: (props) => (
     <CategoryList data={props.itemData} tabData={props.tabData} />
+  ),
+  [ListItemType.ChildCategoryList]: (props) => (
+    <ChildCategoryList data={props.itemData} tabData={props.tabData} />
+  ),
+  [ListItemType.PanoramicList]: (props) => (
+    <PanoramicList data={props.itemData} tabData={props.tabData} />
+  ),
+  [ListItemType.TopPageList]: (props) => (
+    <TopPageList data={props.itemData} tabData={props.tabData} />
   ),
   [ListItemType.MyTabHeader]: (props) => <MyTabHeader data={props.itemData} />,
   [ListItemType.MyTabSubscribeList]: (props) => (

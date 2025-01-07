@@ -29,11 +29,7 @@ const CategoryList = ({ data, tabData }: Props) => {
     <View style={styles.container}>
       <ModuleHeader label={data.title} onPress={handlePressHeader} />
       <View style={styles.listWrapper}>
-        {(
-          data.module_data?.tab_list ||
-          data.module_data?.tag_list ||
-          data.module_data?.tags
-        )
+        {data.module_data?.tag_list
           ?.slice(0, LIST_MAX_LENGTH)
           ?.map((item, index) => {
             return (
@@ -42,7 +38,6 @@ const CategoryList = ({ data, tabData }: Props) => {
                 item={item}
                 index={index}
                 tabData={tabData}
-                parentData={data}
               />
             )
           })}
