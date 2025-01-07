@@ -93,7 +93,8 @@ export type CategoryItemData = {
   name: string
   display_name: string
   is_default_display: boolean
-  category_id: number
+  category_id?: number
+  id?: number
   color_top: string
   color_bottom: string
 }

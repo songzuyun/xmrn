@@ -9,6 +9,7 @@ import { Touch, ViewExpoChecker } from '@xmly/rn-components'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { TabItem, TabType } from '../../../../types/tab'
+import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 
 type Props = {
   item: RankItemData
@@ -68,8 +69,8 @@ const RankItem = ({ item, index, tabData }: Props) => {
     )
   }
   return (
-    <ViewExpoChecker
-      checkId={`${item.rank_name}_${item.rank_id}`}
+    <ScrollAnalyticComp
+      itemKey={`RankItem_${item.rank_name}_${item.rank_id}`}
       onShow={handleRankItemExpo}>
       <Touch activeOpacity={1} onPress={handleJumpRankPage}>
         <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
@@ -83,7 +84,7 @@ const RankItem = ({ item, index, tabData }: Props) => {
           />
         </View>
       </Touch>
-    </ViewExpoChecker>
+    </ScrollAnalyticComp>
   )
 }
 

@@ -41,6 +41,7 @@ export default {
 
   // 推荐页	页面展示
   recommendPageViewExpo: () => {
+    console.log('🍗', 60679, '推荐页')
     pageView(60679, 'commendPage')
   },
 
@@ -64,33 +65,33 @@ export default {
       currPage: 'commendPage',
     })
   },
-  // 推荐页-猜你喜欢	控件曝光 // TODO: 猜你喜欢返回的是常规听单module_type：11，所以这里不会单独上报
-  guessLikeExpo: (data: {
-    ubtTraceId: string
-    rec_trace: string
-    rec_src: string
-    albumId: string
-  }) => {
-    console.log('🍅🍅', 60698, data)
-    event(60698, 'slipPage', {
-      ...data,
-      currPage: 'commendPage',
-      exploreType: 'commendPage',
-    })
-  },
-  // 推荐页-猜你喜欢	点击事件 // TODO: 猜你喜欢返回的是常规听单module_type：11，所以这里不会单独上报
-  guessLikeClick: (data: {
-    ubtTraceId: string
-    rec_trace: string
-    rec_src: string
-    albumId: string
-  }) => {
-    console.log('🍅🍅', 60697, data)
-    click(60697, undefined, {
-      ...data,
-      currPage: 'commendPage',
-    })
-  },
+  // // 推荐页-猜你喜欢	控件曝光 // TODO: 猜你喜欢返回的是常规听单module_type：11，所以这里不会单独上报
+  // guessLikeExpo: (data: {
+  //   ubtTraceId: string
+  //   rec_trace: string
+  //   rec_src: string
+  //   albumId: string
+  // }) => {
+  //   console.log('🍅🍅', 60698, data)
+  //   event(60698, 'slipPage', {
+  //     ...data,
+  //     currPage: 'commendPage',
+  //     exploreType: 'commendPage',
+  //   })
+  // },
+  // // 推荐页-猜你喜欢	点击事件 // TODO: 猜你喜欢返回的是常规听单module_type：11，所以这里不会单独上报
+  // guessLikeClick: (data: {
+  //   ubtTraceId: string
+  //   rec_trace: string
+  //   rec_src: string
+  //   albumId: string
+  // }) => {
+  //   console.log('🍅🍅', 60697, data)
+  //   click(60697, undefined, {
+  //     ...data,
+  //     currPage: 'commendPage',
+  //   })
+  // },
   // 推荐页-排行榜（入口样式）-查看全部	点击事件
   recommendRankAllClick: () => {
     click(61838, undefined, {
@@ -104,6 +105,7 @@ export default {
       currPage: 'commendPage',
     })
   },
+  // 推荐页-排行榜（入口样式）	控件曝光
   recommendRankListExpo: () => {
     event(61837, 'slipPage', {
       currPage: 'commendPage',
@@ -152,6 +154,7 @@ export default {
 
   // 我的页	页面展示
   myPageViewExpo: () => {
+    console.log('🍗', 61666, '我的页')
     pageView(61666, 'myPage')
   },
   // 我的页-头像昵称	点击事件
@@ -222,6 +225,7 @@ export default {
   },
   // 频道页 页面展示
   channelPageViewExpo: (data: { channelId: string; channelName: string }) => {
+    console.log('🍗', 61725, data)
     pageView(61725, '频道页', {
       ...data,
     })

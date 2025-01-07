@@ -9,6 +9,7 @@ import eventReport from '../../../../eventReport'
 import { ViewExpoChecker } from '@xmly/rn-components'
 import { TabItem, TabType } from '../../../../types/tab'
 import { safetyToString } from '@xmly/rn-utils'
+import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 
 type Props = {
   data: TabContentRankList
@@ -18,10 +19,7 @@ type Props = {
 const RankList = ({ data, tabData }: Props) => {
   const handleJumpRankList = () => {
     NativeModules.Page.start('tingcar://open?msg_type=rank_group')
-    eventReport.recommendRankAllClick({
-      rankId: '',
-      rankName: '',
-    })
+    eventReport.recommendRankAllClick()
   }
 
   const handleExpo = () => {
@@ -32,8 +30,8 @@ const RankList = ({ data, tabData }: Props) => {
   }
 
   return (
-    <ViewExpoChecker
-      checkId={`${data.module_type}_${data.id}`}
+    <ScrollAnalyticComp
+      itemKey={`RankList_${data.title}_${data.id}`}
       onShow={handleExpo}>
       <View style={styles.container}>
         <ModuleHeader label={data.title} onPress={handleJumpRankList} />
@@ -52,7 +50,7 @@ const RankList = ({ data, tabData }: Props) => {
             })}
         </View>
       </View>
-    </ViewExpoChecker>
+    </ScrollAnalyticComp>
   )
 }
 

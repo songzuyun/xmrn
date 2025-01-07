@@ -9,6 +9,7 @@ import { Toast } from '@xmly/rn-sdk'
 import { ViewExpoChecker } from '@xmly/rn-components'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
+import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 
 type Props = {
   data: TabContentRecentListenList
@@ -29,8 +30,8 @@ const RecentListenList = ({ data }: Props) => {
   }
 
   return (
-    <ViewExpoChecker
-      checkId={`${data.module_type}_${data.id}`}
+    <ScrollAnalyticComp
+      itemKey={`RecentListenList_${data.title}_${data.id}`}
       onShow={handleExpo}>
       <View style={styles.container}>
         <ModuleHeader label={data.title} onPress={handleJumpRecentListenList} />
@@ -51,7 +52,7 @@ const RecentListenList = ({ data }: Props) => {
             })}
         </View>
       </View>
-    </ViewExpoChecker>
+    </ScrollAnalyticComp>
   )
 }
 const styles = StyleSheet.create({

@@ -20,6 +20,7 @@ import default_none_tower from '../../../appImages/default_none_tower'
 import default_none_wifi from '../../../appImages/default_none_wifi'
 import EmptyView from '../../../components/EmptyView'
 import useTabs, { TabDetailItem } from '../../../models/tabs'
+import { GlobalEventEmitter } from '@xmly/rn-sdk'
 
 const ScrollAnalyticWapperId = 'ScrollAnalyticWapperId'
 
@@ -28,15 +29,33 @@ type Props = {
   tab: TabItem
   tabDetail: TabDetailItem
   currentPage: number
+  handleTabContentExpo: (tab: TabItem) => void
 }
 
 const TabContent = (props: Props) => {
-  const { tab, tabDetail, index, currentPage } = props
+  const { tab, tabDetail, index, currentPage, handleTabContentExpo } = props
   const isCurrent = currentPage === index
   const { fetchTabDetail } = useTabs()
   const isInit = tabDetail?.isInit || false
   const fetchStatus = tabDetail?.fetchStatus || FetchStatus.loading
   const contentList = tabDetail?.contentList || []
+
+  useEffect(() => {
+    const listener = GlobalEventEmitter.addListener(
+      'appStateDidChange',
+      handleAppStateDidChange,
+    )
+
+    return () => {
+      listener.remove()
+    }
+  }, [currentPage])
+
+  const handleAppStateDidChange = (e: any) => {
+    if (e.app_state === 'active' && isCurrent) {
+      handleTabContentExpo(tab)
+    }
+  }
 
   useEffect(() => {
     if (
@@ -85,7 +104,9 @@ const TabContent = (props: Props) => {
     }
 
     return (
-      <ScrollAnalyticWapper id={ScrollAnalyticWapperId} viewStyle={{ flex: 1 }}>
+      <ScrollAnalyticWapper
+        id={`${ScrollAnalyticWapperId}_${props.tab.id}`}
+        viewStyle={{ flex: 1 }}>
         {fetchStatus === FetchStatus.loading && (
           <View style={styles.content}>
             <Text style={{ textAlign: 'center', textAlignVertical: 'center' }}>

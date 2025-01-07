@@ -12,6 +12,7 @@ import { TabItem, TabType } from '../../../../types/tab'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { ModuleType } from '../../../../types/moduleType'
+import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 
 type Props = {
   item: CategoryItemData
@@ -55,8 +56,8 @@ const CategoryItem = ({ item, index, tabData, parentData }: Props) => {
   }
 
   return (
-    <ViewExpoChecker
-      checkId={`${item.name}_${item.category_id}`}
+    <ScrollAnalyticComp
+      itemKey={`CategoryItem_${item.name}_${item.id ?? item.category_id}`}
       onShow={handleExpo}>
       <Touch activeOpacity={1} onPress={handleJumpCategoryPage}>
         <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
@@ -67,7 +68,7 @@ const CategoryItem = ({ item, index, tabData, parentData }: Props) => {
           />
         </View>
       </Touch>
-    </ViewExpoChecker>
+    </ScrollAnalyticComp>
   )
 }
 

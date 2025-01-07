@@ -7,7 +7,7 @@ import {
   ViewStyle,
 } from 'react-native'
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { Touch } from '@xmly/rn-components'
+import { Touch, ViewExpoChecker } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
 import TabContent from './TabContent/index'
@@ -45,9 +45,24 @@ const HomePage = () => {
     eventReport.pageViewExpo({
       tabType: safetyToString(TabType.Recommend),
     })
-    eventReport.recommendPageViewExpo()
     NativeModules.LoadTime.trace('HomePage init')
   }, [])
+
+  const handleTabContentExpo = (tab: TabItem) => {
+    if (tab.tab_type === TabType.Recommend) {
+      eventReport.recommendPageViewExpo()
+    } else if (tab.tab_type === TabType.Mine) {
+      eventReport.myPageViewExpo()
+    } else if (
+      tab.tab_type === TabType.Common ||
+      tab.tab_type === TabType.AllCategory
+    ) {
+      eventReport.channelPageViewExpo({
+        channelId: safetyToString(tab.id),
+        channelName: tab.tab_name,
+      })
+    }
+  }
 
   const handleChangeTab = ({ i, from }: { i: number; from: number }) => {
     setCurrentPage(i)
@@ -129,6 +144,7 @@ const HomePage = () => {
                 tab={tab}
                 tabDetail={tabDetail}
                 currentPage={currentPage}
+                handleTabContentExpo={handleTabContentExpo}
               />
             )
           })}

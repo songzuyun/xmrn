@@ -10,6 +10,7 @@ import { TabItem } from '../../../../types/tab'
 import { ViewExpoChecker } from '@xmly/rn-components'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
+import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 
 type Props = {
   data: TabContentIPList
@@ -24,8 +25,8 @@ const IPList = ({ data, tabData }: Props) => {
     })
   }
   return (
-    <ViewExpoChecker
-      checkId={`${data.module_type}_${data.id}`}
+    <ScrollAnalyticComp
+      itemKey={`IpList_${data.title}_${data.id}`}
       onShow={handleExpo}>
       <View style={styles.container}>
         <ModuleHeader label={data.title} />
@@ -44,7 +45,7 @@ const IPList = ({ data, tabData }: Props) => {
             })}
         </View>
       </View>
-    </ViewExpoChecker>
+    </ScrollAnalyticComp>
   )
 }
 

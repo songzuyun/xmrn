@@ -9,6 +9,7 @@ import no_subscribe from '../../../../appImages/no_subscribe'
 import { ViewExpoChecker } from '@xmly/rn-components'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
+import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 
 type Props = {
   data: TabContentSubscribeList
@@ -31,8 +32,8 @@ const MyTabSubscribeList = ({ data }: Props) => {
   }
 
   return (
-    <ViewExpoChecker
-      checkId={`${data.module_type}_${data.id}`}
+    <ScrollAnalyticComp
+      itemKey={`MyTabSubscribeList_${data.title}_${data.id}`}
       onShow={handleExpo}>
       <View style={styles.container}>
         <ModuleHeader label='我的订阅' onPress={handleJumpSubscribePage} />
@@ -70,7 +71,7 @@ const MyTabSubscribeList = ({ data }: Props) => {
           )}
         </View>
       </View>
-    </ViewExpoChecker>
+    </ScrollAnalyticComp>
   )
 }
 
