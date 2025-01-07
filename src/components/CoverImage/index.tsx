@@ -169,6 +169,7 @@ const styles = StyleSheet.create({
     width: xmUIEle(180),
     height: xmUIEle(180),
     overflow: 'hidden',
+    borderRadius: xmUIEle(4),
   },
   coverMask: {
     position: 'absolute',
