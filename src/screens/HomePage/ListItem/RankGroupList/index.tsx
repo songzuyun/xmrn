@@ -17,7 +17,9 @@ type Props = {
 
 const RankGroupList = ({ data, tabData }: Props) => {
   const handleJumpRankList = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=rank_group')
+    NativeModules.Page.start(
+      `tingcar://open?msg_type=rank_group&title=${data.title}&group_type=${data.module_data.group_type}`,
+    )
     eventReport.recommendRankAllClick()
   }
 
