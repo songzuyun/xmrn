@@ -123,37 +123,45 @@ const useTabs = create<TabsState>((set, get) => ({
   updateUserTabDetail: async () => {
     try {
       const tabs = get().tabs
-      const myTab = tabs.find((tab) => tab.tab_type === TabType.Mine)
-      if (myTab) {
-        const { id: tabId, tab_type: tabType } = myTab
-        try {
-          const list = await fetchData(tabId, tabType)
-          set((state) => ({
-            ...state,
-            tabDetails: {
-              ...state.tabDetails,
-              [tabId]: {
-                contentList: list,
-                fetchStatus: FetchStatus.finished,
-                isInit: true,
-              },
-            },
-          }))
-        } catch (err) {
-          console.log('error', err)
-          set((state) => ({
-            ...state,
-            tabDetails: {
-              ...state.tabDetails,
-              [tabId]: {
-                ...state.tabDetails[tabId],
-                fetchStatus: FetchStatus.error,
-                isInit: true,
-              },
-            },
-          }))
+      const tabDetails = get().tabDetails
+      const tabsNeedFetch: TabItem[] = []
+
+      tabs.forEach(async (tab) => {
+        const tabDetail = tabDetails[`${tab.id}`]
+        console.log(
+          '🥝🥝🥝',
+          tab.tab_name,
+          tabDetail.isInit,
+          tabDetail.fetchStatus,
+        )
+
+        if (tabDetail?.isInit) {
+          tabsNeedFetch.push(tab)
         }
-      }
+      })
+
+      const resArray = await Promise.all(
+        tabsNeedFetch.map((tab) => fetchData(tab.id, tab.tab_type)),
+      )
+      console.log({ resArray })
+      const newTabDetails: { [key: string]: TabDetailItem } = {}
+      tabsNeedFetch.map((_tab, _index) => {
+        newTabDetails[`${_tab.id}`] = {
+          contentList: resArray[_index],
+          fetchStatus: FetchStatus.finished,
+          isInit: true,
+        } as TabDetailItem
+      })
+
+      console.log(newTabDetails)
+
+      set((state) => ({
+        ...state,
+        tabDetails: {
+          ...state.tabDetails,
+          ...newTabDetails,
+        },
+      }))
     } catch (error) {}
   },
 }))
