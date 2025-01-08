@@ -128,12 +128,6 @@ const useTabs = create<TabsState>((set, get) => ({
 
       tabs.forEach(async (tab) => {
         const tabDetail = tabDetails[`${tab.id}`]
-        console.log(
-          '🥝🥝🥝',
-          tab.tab_name,
-          tabDetail.isInit,
-          tabDetail.fetchStatus,
-        )
 
         if (tabDetail?.isInit) {
           tabsNeedFetch.push(tab)
@@ -143,7 +137,6 @@ const useTabs = create<TabsState>((set, get) => ({
       const resArray = await Promise.all(
         tabsNeedFetch.map((tab) => fetchData(tab.id, tab.tab_type)),
       )
-      console.log({ resArray })
       const newTabDetails: { [key: string]: TabDetailItem } = {}
       tabsNeedFetch.map((_tab, _index) => {
         newTabDetails[`${_tab.id}`] = {
@@ -152,8 +145,6 @@ const useTabs = create<TabsState>((set, get) => ({
           isInit: true,
         } as TabDetailItem
       })
-
-      console.log(newTabDetails)
 
       set((state) => ({
         ...state,
