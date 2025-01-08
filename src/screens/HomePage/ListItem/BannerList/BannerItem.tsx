@@ -54,7 +54,7 @@ const BannerItem = ({ item, index }: Props) => {
               userInfo.detailInfo?.isVip ||
               userInfo.detailInfo?.isMasterClassVip
                 ? ['#FDF3EC', '#FEE6E2']
-                : ['#FFFFFF', '#FFFFFF']
+                : ['rgba(255, 255, 255, 0.7)', 'rgba(255, 255, 255, 0.7)']
             }
             style={styles.innerContent}>
             {userInfo.detailInfo?.isVip ||
@@ -133,24 +133,60 @@ const BannerItem = ({ item, index }: Props) => {
       <Touch activeOpacity={1} onPress={handlePressJump}>
         <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
           <LinearGradient
-            colors={['#FFFAE1', '#FFF1AB']}
+            colors={
+              userInfo.detailInfo?.isChildVip
+                ? ['#FFFAE1', '#FFF1AB']
+                : ['rgba(255, 255, 255, 0.7)', 'rgba(255, 255, 255, 0.7)']
+            }
             style={styles.innerContent}>
-            <View style={styles.userCoverWrapper}>
-              <Image
-                style={styles.userCover}
-                source={{ uri: userInfo.detailInfo?.imgUrl ?? '' }}
-              />
+            <View
+              style={[
+                styles.userCoverWrapper,
+                userInfo.detailInfo?.imgUrl ? {} : { borderWidth: 0 },
+              ]}>
+              {userInfo.detailInfo?.imgUrl ? (
+                <Image
+                  style={styles.userCover}
+                  source={{ uri: userInfo.detailInfo?.imgUrl ?? '' }}
+                />
+              ) : (
+                <Image
+                  style={styles.defaultUserCover}
+                  source={img_default_user_cover}
+                />
+              )}
             </View>
             <View style={styles.userInfoWrapper}>
-              <Text style={styles.title} numberOfLines={1}>
-                {userInfo.detailInfo?.nickName ?? '请登录'}
-              </Text>
+              {userInfo.detailInfo?.isLogin ? (
+                <Text style={styles.title} numberOfLines={1}>
+                  {userInfo.detailInfo?.nickName}
+                </Text>
+              ) : null}
               <Text style={styles.subTitle} numberOfLines={1}>
-                抢先畅听海量专辑
+                {userInfo.detailInfo?.isLogin
+                  ? !userInfo.detailInfo.isVip &&
+                    !userInfo.detailInfo.isMasterClassVip
+                    ? '开通儿童会员畅听IP好书'
+                    : '抢先畅听海量专辑'
+                  : '登录即可同步历史和订阅记录'}
               </Text>
-              <View style={styles.childButton}>
-                <Text style={styles.childButtonLabel}>续费会员</Text>
-              </View>
+              {userInfo.detailInfo?.isLogin ? (
+                !userInfo.detailInfo.isChildVip ? (
+                  <View style={[styles.button, { backgroundColor: '#444444' }]}>
+                    <Text style={styles.buttonLabel}>开通会员</Text>
+                  </View>
+                ) : (
+                  <View style={[styles.button, { backgroundColor: '#FFC354' }]}>
+                    <Text style={[styles.buttonLabel, { color: '#523400' }]}>
+                      续费会员
+                    </Text>
+                  </View>
+                )
+              ) : (
+                <View style={[styles.button, { backgroundColor: '#FF4444' }]}>
+                  <Text style={styles.buttonLabel}>去登录</Text>
+                </View>
+              )}
             </View>
             <Image
               style={styles.childVipTagIcon}
@@ -277,18 +313,6 @@ const styles = StyleSheet.create({
     fontFamily: 'HarmonyOS_Sans_SC',
     fontSize: xmUIEle(22),
     color: '#FFFFFF',
-  },
-  childButton: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: xmUIHSpace(19),
-    paddingVertical: xmUIVSpace(12),
-    backgroundColor: '#FFC354',
-    borderRadius: xmUIEle(40),
-  },
-  childButtonLabel: {
-    fontFamily: 'HarmonyOS_Sans_SC',
-    fontSize: xmUIEle(22),
-    color: '#523400',
   },
   vipTagIcon: {
     width: xmUIEle(82),
