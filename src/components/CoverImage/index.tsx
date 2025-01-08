@@ -52,6 +52,7 @@ const CoverImage = ({
       return (
         <View style={styles.tagWrapper}>
           <FastImage
+            key={tags[0].url}
             style={[styles.tagCover, { width, height }]}
             source={{ uri: tags[0].url }}
             imgWidth={width}

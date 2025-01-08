@@ -69,7 +69,7 @@ const BannerItem = ({ item, index }: Props) => {
               {userInfo.detailInfo?.imgUrl ? (
                 <Image
                   style={styles.userCover}
-                  source={{ uri: userInfo.detailInfo?.imgUrl ?? '' }}
+                  source={{ uri: userInfo.detailInfo?.imgUrl }}
                 />
               ) : (
                 <Image
@@ -147,7 +147,7 @@ const BannerItem = ({ item, index }: Props) => {
               {userInfo.detailInfo?.imgUrl ? (
                 <Image
                   style={styles.userCover}
-                  source={{ uri: userInfo.detailInfo?.imgUrl ?? '' }}
+                  source={{ uri: userInfo.detailInfo?.imgUrl }}
                 />
               ) : (
                 <Image
