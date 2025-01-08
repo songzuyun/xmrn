@@ -1,11 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
-import { Touch, ViewExpoChecker } from '@xmly/rn-components'
+import { Touch } from '@xmly/rn-components'
 import { Toast } from '@xmly/rn-sdk'
-import {
-  PanoramicModuleTag,
-  TabContentPanoramicList,
-} from '../../../../types/tabContent'
+import { PanoramicModuleTag } from '../../../../types/tabContent'
 import CoverImage from '../../../../components/CoverImage'
 import { xmUIEle, xmUIFont } from '../../../../utils/bigScreen'
 import { TabItem, TabType } from '../../../../types/tab'

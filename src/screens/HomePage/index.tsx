@@ -7,7 +7,7 @@ import {
   ViewStyle,
 } from 'react-native'
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { Touch, ViewExpoChecker } from '@xmly/rn-components'
+import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
 import TabContent from './TabContent/index'

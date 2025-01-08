@@ -6,7 +6,6 @@ import RankGroupItem from './RankGroupItem'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import eventReport from '../../../../eventReport'
-import { ViewExpoChecker } from '@xmly/rn-components'
 import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 

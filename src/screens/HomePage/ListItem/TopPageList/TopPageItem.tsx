@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
-import { Touch, ViewExpoChecker } from '@xmly/rn-components'
+import { Touch } from '@xmly/rn-components'
 import { Toast } from '@xmly/rn-sdk'
 import { TopPageItemData } from '../../../../types/tabContent'
 import CoverImage from '../../../../components/CoverImage'
@@ -46,7 +46,7 @@ const TopPageItem = ({ item, index, tabData }: Props) => {
 
   return (
     <ScrollAnalyticComp
-      itemKey={`TopPageItem_${item.name}_${item.category_id}`}
+      itemKey={`TopPageItem_${item.display_name}_${item.category_id}`}
       onShow={handleExpo}>
       <Touch activeOpacity={1} onPress={handleJumpCategoryPage}>
         <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>

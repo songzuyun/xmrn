@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
-import { Touch, ViewExpoChecker } from '@xmly/rn-components'
+import { Touch } from '@xmly/rn-components'
 import { Toast } from '@xmly/rn-sdk'
 import { ChildCategoryItemData } from '../../../../types/tabContent'
 import CoverImage from '../../../../components/CoverImage'
