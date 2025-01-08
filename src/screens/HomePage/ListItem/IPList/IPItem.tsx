@@ -31,6 +31,7 @@ const IPItem = ({ item, index, tabData }: Props) => {
     <Touch activeOpacity={1} onPress={handleIpItemPress}>
       <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
         <FastImage
+          key={item.hot_ip_icon}
           style={styles.cover}
           source={{ uri: item.hot_ip_icon }}
           resizeMode='contain'

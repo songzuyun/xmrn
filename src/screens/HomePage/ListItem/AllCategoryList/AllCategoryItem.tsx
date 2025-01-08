@@ -35,7 +35,11 @@ const AllCategoryItem = ({ item, index }: Props) => {
             : { marginLeft: xmUIEle(32) },
           { backgroundColor: theme.all_category_item_bg_color },
         ]}>
-        <FastImage style={styles.icon} source={{ uri: item.image }} />
+        <FastImage
+          key={item.image}
+          style={styles.icon}
+          source={{ uri: item.image }}
+        />
         <Text
           style={[
             styles.label,

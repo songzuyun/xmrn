@@ -116,6 +116,7 @@ const CoverImage = ({
           <LinearGradient style={styles.cover} colors={colors} />
         ) : (
           <FastImage
+            key={cover}
             style={styles.cover}
             source={{ uri: cover }}
             imgWidth={xmUIEle(180)}
