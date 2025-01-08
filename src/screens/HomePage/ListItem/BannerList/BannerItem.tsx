@@ -4,10 +4,15 @@ import LinearGradient from 'react-native-linear-gradient'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
 import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { FastImage, Touch } from '@xmly/rn-components'
-import banner_tag_vip from '../../../../appImages/banner_tag_vip'
-import banner_tag_svip from '../../../../appImages/banner_tag_svip'
-import banner_tag_child_vip from '../../../../appImages/banner_tag_child_vip'
 import useApp from '../../../../hooks/useApp'
+import banner_tag_vip from '../../../../appImages/banner_tag_vip'
+import banner_tag_vip_no from '../../../../appImages/banner_tag_vip_no'
+import banner_tag_svip from '../../../../appImages/banner_tag_svip'
+import banner_tag_svip_no from '../../../../appImages/banner_tag_svip_no'
+import banner_tag_child_vip from '../../../../appImages/banner_tag_child_vip'
+import banner_tag_child_vip_no from '../../../../appImages/banner_tag_child_vip_no'
+import banner_vip_bg from '../../../../appImages/banner_vip_bg'
+import img_default_user_cover from '../../../../appImages/img_default_user_cover'
 
 type Props = {
   item: BannerItemData
@@ -40,34 +45,84 @@ const BannerItem = ({ item, index }: Props) => {
       ? item.image
       : null
 
-  console.log({ imgCover })
-
   const renderBannerVipItem = () => {
     return (
       <Touch activeOpacity={1} onPress={handlePressJump}>
         <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
           <LinearGradient
-            colors={['#FDF3EC', '#FEE6E2']}
+            colors={
+              userInfo.detailInfo?.isVip ||
+              userInfo.detailInfo?.isMasterClassVip
+                ? ['#FDF3EC', '#FEE6E2']
+                : ['#FFFFFF', '#FFFFFF']
+            }
             style={styles.innerContent}>
-            <View style={styles.userCoverWrapper}>
-              <Image
-                style={styles.userCover}
-                source={{ uri: userInfo.detailInfo?.imgUrl ?? '' }}
-              />
+            {userInfo.detailInfo?.isVip ||
+            userInfo.detailInfo?.isMasterClassVip ? (
+              <Image style={styles.innerBg} source={banner_vip_bg} />
+            ) : null}
+            <View
+              style={[
+                styles.userCoverWrapper,
+                userInfo.detailInfo?.imgUrl ? {} : { borderWidth: 0 },
+              ]}>
+              {userInfo.detailInfo?.imgUrl ? (
+                <Image
+                  style={styles.userCover}
+                  source={{ uri: userInfo.detailInfo?.imgUrl ?? '' }}
+                />
+              ) : (
+                <Image
+                  style={styles.defaultUserCover}
+                  source={img_default_user_cover}
+                />
+              )}
             </View>
             <View style={styles.userInfoWrapper}>
-              <Text style={styles.title} numberOfLines={1}>
-                {userInfo.detailInfo?.nickName ?? '请登录'}
-              </Text>
+              {userInfo.detailInfo?.isLogin ? (
+                <Text style={styles.title} numberOfLines={1}>
+                  {userInfo.detailInfo?.nickName}
+                </Text>
+              ) : null}
               <Text style={styles.subTitle} numberOfLines={1}>
-                抢先畅听海量专辑
+                {userInfo.detailInfo?.isLogin
+                  ? !userInfo.detailInfo.isVip &&
+                    !userInfo.detailInfo.isMasterClassVip
+                    ? '开通会员畅听IP好书'
+                    : '抢先畅听海量专辑'
+                  : '登录即可同步历史和订阅记录'}
               </Text>
-              <View style={styles.button}>
-                <Text style={styles.buttonLabel}>续费会员</Text>
-              </View>
+              {userInfo.detailInfo?.isLogin ? (
+                !userInfo.detailInfo.isVip &&
+                !userInfo.detailInfo.isMasterClassVip ? (
+                  <View style={[styles.button, { backgroundColor: '#444444' }]}>
+                    <Text style={styles.buttonLabel}>开通会员</Text>
+                  </View>
+                ) : (
+                  <View style={styles.button}>
+                    <Text style={styles.buttonLabel}>续费会员</Text>
+                  </View>
+                )
+              ) : (
+                <View style={[styles.button, { backgroundColor: '#FF4444' }]}>
+                  <Text style={styles.buttonLabel}>去登录</Text>
+                </View>
+              )}
             </View>
-            <Image style={styles.svipTagIcon} source={banner_tag_svip} />
-            <Image style={styles.vipTagIcon} source={banner_tag_vip} />
+            <Image
+              style={styles.svipTagIcon}
+              source={
+                userInfo.detailInfo?.isMasterClassVip
+                  ? banner_tag_svip
+                  : banner_tag_svip_no
+              }
+            />
+            <Image
+              style={styles.vipTagIcon}
+              source={
+                userInfo.detailInfo?.isVip ? banner_tag_vip : banner_tag_vip_no
+              }
+            />
           </LinearGradient>
         </View>
       </Touch>
@@ -99,7 +154,11 @@ const BannerItem = ({ item, index }: Props) => {
             </View>
             <Image
               style={styles.childVipTagIcon}
-              source={banner_tag_child_vip}
+              source={
+                userInfo.detailInfo?.isChildVip
+                  ? banner_tag_child_vip
+                  : banner_tag_child_vip_no
+              }
             />
           </LinearGradient>
         </View>
@@ -160,24 +219,35 @@ const styles = StyleSheet.create({
   innerContent: {
     width: xmUIEle(587),
     height: xmUIEle(249),
-    paddingHorizontal: xmUIHSpace(42),
-
+    paddingHorizontal: xmUIHSpace(40),
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
+  },
+  innerBg: {
+    width: xmUIEle(237),
+    height: xmUIEle(229),
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
   },
   userCoverWrapper: {
     borderRadius: xmUIEle(100),
     borderWidth: xmUIEle(6),
     borderColor: '#F09068',
     overflow: 'hidden',
-    marginRight: xmUIHSpace(31.5),
+    marginRight: xmUIHSpace(31),
   },
   userCover: {
     width: xmUIEle(123),
     height: xmUIEle(123),
     borderRadius: xmUIEle(100),
-    backgroundColor: 'red',
+  },
+  defaultUserCover: {
+    width: xmUIEle(135),
+    height: xmUIEle(135),
+    borderRadius: xmUIEle(100),
   },
   userInfoWrapper: { flex: 1, paddingTop: xmUIVSpace(19) },
   title: {
@@ -196,8 +266,10 @@ const styles = StyleSheet.create({
   },
   button: {
     alignSelf: 'flex-start',
-    paddingHorizontal: xmUIHSpace(19),
-    paddingVertical: xmUIVSpace(12),
+    width: xmUIEle(126),
+    height: xmUIEle(41),
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#FF977B',
     borderRadius: xmUIEle(40),
   },

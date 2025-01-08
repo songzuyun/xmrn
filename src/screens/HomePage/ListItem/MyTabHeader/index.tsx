@@ -55,6 +55,8 @@ const MyTabHeader = (props: Props) => {
     NativeModules.Page.start('tingcar://open?msg_type=setting')
     eventReport.myPageSettingsClick()
   }
+  console.log({ userInfo })
+
   return (
     <View style={styles.container}>
       <Touch activeOpacity={1} onPress={handlePressUserInfo}>
@@ -65,7 +67,7 @@ const MyTabHeader = (props: Props) => {
           ]}>
           <Image style={styles.bgCover} source={bg_my_tab_info} />
           <View style={styles.coverWrapper}>
-            <FastImage
+            <Image
               style={styles.cover}
               source={
                 userInfo.detailInfo?.imgUrl
