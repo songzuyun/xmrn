@@ -162,7 +162,6 @@ const TabContent = (props: Props) => {
             renderItem={renderItem}
             estimatedItemSize={xmUIEle(387)}
             getItemType={(_) => _.module_type}
-            contentContainerStyle={{ paddingTop: xmUIEle(36) }}
           />
         )}
       </ScrollAnalyticWapper>
@@ -172,7 +171,7 @@ const TabContent = (props: Props) => {
   return (
     <View
       style={{
-        height: Dimensions.get('window').height - 115,
+        height: Dimensions.get('window').height - 115 - xmUIEle(36),
         // height: Dimensions.get('window').height - playBarHeight,
       }}>
       {renderContent()}

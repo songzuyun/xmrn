@@ -23,7 +23,7 @@ import {
   SearchEntryMarginR,
   SearchEntryWidth,
 } from '../../constants'
-import { xmUIEle, xmUIHSpace } from '../../utils/bigScreen'
+import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
 import { hitSlop, safetyToString } from '@xmly/rn-utils'
@@ -159,9 +159,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tabHeader: {
-    height: xmUIEle(52),
+    height: xmUIEle(52 + 36),
     flexDirection: 'row',
     alignItems: 'center',
+    paddingBottom: xmUIVSpace(36),
   },
   searchWrapper: {
     width: xmUIEle(SearchEntryWidth),
