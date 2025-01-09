@@ -40,8 +40,10 @@ const MyTabHeader = (props: Props) => {
     eventReport.myPageAvatarClick()
   }
 
-  const handlePressBuyVipButton = () => {
-    Toast.info('暂不支持购买会员')
+  const handleButton = () => {
+    NativeModules.Page.start(
+      `tingcar://open?msg_type=purchase_dialog&extra=${''}`,
+    )
     eventReport.myPageBuyVipClick({
       payStatus: !userInfo.detailInfo?.isVip ? '1' : '2',
     })
@@ -122,18 +124,21 @@ const MyTabHeader = (props: Props) => {
               </View>
             ) : null}
           </View>
-          {userInfo.detailInfo?.isLogin ? (
-            <Touch activeOpacity={1} onPress={handlePressBuyVipButton}>
-              <View style={styles.infoButtonWrapper}>
+          <Touch
+            style={styles.infoButtonWrapper}
+            activeOpacity={1}
+            onPress={handleButton}>
+            {userInfo.detailInfo?.isLogin ? (
+              <View style={styles.infoButtonView}>
                 <Text style={styles.buttonLabel}>购买会员</Text>
                 <Image style={styles.iconPlay} source={icon_my_tab_play} />
               </View>
-            </Touch>
-          ) : (
-            <View style={styles.infoButtonWrapper}>
-              <Text style={styles.buttonLabel}>去登录</Text>
-            </View>
-          )}
+            ) : (
+              <View style={styles.infoButtonView}>
+                <Text style={styles.buttonLabel}>去登录</Text>
+              </View>
+            )}
+          </Touch>
         </View>
       </Touch>
       <Touch activeOpacity={1} onPress={handlePressPaid}>
@@ -242,8 +247,10 @@ const styles = StyleSheet.create({
   },
   infoButtonWrapper: {
     position: 'absolute',
-    top: xmUIVSpace(86),
     right: xmUIHSpace(164),
+    top: xmUIVSpace(87),
+  },
+  infoButtonView: {
     width: xmUIEle(287),
     height: xmUIEle(76),
     backgroundColor: '#FF4444',
