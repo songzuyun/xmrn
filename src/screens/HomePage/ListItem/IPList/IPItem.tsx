@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { NativeModules, StyleSheet, Text, View } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { IPItemData } from '../../../../types/tabContent'
 import { xmUIEle, xmUIFont, xmUIHSpace } from '../../../../utils/bigScreen'
@@ -18,6 +18,9 @@ type Props = {
 const IPItem = ({ item, index, tabData }: Props) => {
   const theme = useContext(ThemeContext)
   const handleIpItemPress = () => {
+    NativeModules.Page.start(
+      `tingcar://open?msg_type=hot_ip_album&title=${item.hot_ip_name}&id=${item.hot_ip_id}`,
+    )
     if (tabData.tab_type === TabType.Common) {
       eventReport.channelPageIpClick({
         channelId: safetyToString(tabData.id),

@@ -1,4 +1,4 @@
-import { View } from 'react-native'
+import { NativeModules, View } from 'react-native'
 import React from 'react'
 import { TabContentIPList } from '../../../../types/tabContent'
 import { StyleSheet } from 'react-native'
@@ -23,12 +23,20 @@ const IPList = ({ data, tabData }: Props) => {
       channelName: tabData.tab_name,
     })
   }
+  const handleJumpMore = () => {
+    //跳转到热门IP更多
+    NativeModules.Page.start(
+      `tingcar://open?msg_type=hot_ip_more&title=${
+        data.title
+      }&data=${JSON.stringify(data.module_data)}`,
+    )
+  }
   return (
     <ScrollAnalyticComp
       itemKey={`IpList_${data.title}_${data.id}`}
       onShow={handleExpo}>
       <View style={styles.container}>
-        <ModuleHeader label={data.title} />
+        <ModuleHeader label={data.title} onPress={handleJumpMore} />
         <View style={styles.listWrapper}>
           {data.module_data.ip_list
             ?.slice(0, LIST_MAX_LENGTH)
