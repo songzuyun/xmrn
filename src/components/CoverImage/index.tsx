@@ -119,7 +119,7 @@ const CoverImage = ({
           <FastImage
             key={cover}
             style={styles.cover}
-            source={{ uri: cover }}
+            source={cover ? { uri: cover } : defaultSource}
             imgWidth={xmUIEle(180)}
             imgHeight={xmUIEle(180)}
           />
