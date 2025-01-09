@@ -135,7 +135,7 @@ const CoverImage = ({
         style={[styles.coverMask, { tintColor: theme.cover_mask_color }]}
         source={icon_cover_light}
       />
-      {playCount ? (
+      {typeof playCount === 'number' ? (
         <View style={styles.playCountWrapper}>
           <Image style={styles.playIcon} source={icon_play} />
           <Text style={styles.label}>{numberToString(playCount)}</Text>
