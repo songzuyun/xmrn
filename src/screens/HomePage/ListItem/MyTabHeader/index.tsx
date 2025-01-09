@@ -209,8 +209,6 @@ const styles = StyleSheet.create({
   },
   infoWrapper: {
     marginLeft: xmUIHSpace(45),
-    width: xmUIEle(380),
-    marginRight: xmUIHSpace(78),
   },
   title: {
     fontSize: xmUIFont(34),
@@ -243,6 +241,9 @@ const styles = StyleSheet.create({
     marginHorizontal: xmUIHSpace(16),
   },
   infoButtonWrapper: {
+    position: 'absolute',
+    top: xmUIVSpace(86),
+    right: xmUIHSpace(164),
     width: xmUIEle(287),
     height: xmUIEle(76),
     backgroundColor: '#FF4444',
