@@ -36,16 +36,18 @@ const MyTabHistoryList = ({ data }: Props) => {
         <ModuleHeader label='我的历史' onPress={handleJumpHistoryPage} />
         <View style={styles.listWrapper}>
           {data?.module_data?.item_list.length > 0 ? (
-            data?.module_data?.item_list.map((item, index) => {
-              return (
-                <AlbumItem
-                  key={item.album.id}
-                  album={item.album}
-                  index={index}
-                  handleClickEventReport={() => handleTrackClick(item.track)}
-                />
-              )
-            })
+            data?.module_data?.item_list
+              .filter((item) => item.album)
+              .map((item, index) => {
+                return (
+                  <AlbumItem
+                    key={item.album.id}
+                    album={item.album}
+                    index={index}
+                    handleClickEventReport={() => handleTrackClick(item.track)}
+                  />
+                )
+              })
           ) : (
             <View style={{ flex: 1 }}>
               <EmptyView
