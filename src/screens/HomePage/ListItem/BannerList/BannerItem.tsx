@@ -132,7 +132,7 @@ const BannerItem = ({ item, index }: Props) => {
             <View style={styles.leftInfoWrapper}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Image style={styles.bannerPlayIcon} source={img_banner_play} />
-                <Text style={styles.bannerInfoTitle}>
+                <Text style={styles.bannerInfoTitle} numberOfLines={1}>
                   {card_segment_list && card_segment_list[0].card_title}
                 </Text>
               </View>
@@ -156,9 +156,11 @@ const BannerItem = ({ item, index }: Props) => {
 
   const renderBannerImageItem = () => {
     const imgCover =
-      item.type === BannerCardType.PAID_GUIDE ||
-      item.type === BannerCardType.LOGIN_GUIDE ||
-      item.type === BannerCardType.H5
+      item.type === BannerCardType.CARD
+        ? card_segment_list && card_segment_list[0].middle_cover
+        : item.type === BannerCardType.PAID_GUIDE ||
+          item.type === BannerCardType.LOGIN_GUIDE ||
+          item.type === BannerCardType.H5
         ? item.image
         : null
     if (!imgCover) return null
@@ -332,9 +334,19 @@ const BannerItem = ({ item, index }: Props) => {
     )
   }
 
-  if (item.type === BannerCardType.CARD) {
+  if (
+    item.type === BannerCardType.CARD &&
+    card_segment_list &&
+    card_segment_list[0]?.is_secondary_page !== 1 &&
+    card_segment_list[0]?.is_one_key_play === 1
+  ) {
+    console.log(
+      '========',
+      card_segment_list ? card_segment_list[0]?.content_type : '',
+    )
     return renderBannerCardItem()
   } else if (
+    item.type === BannerCardType.CARD ||
     item.type === BannerCardType.PAID_GUIDE ||
     item.type === BannerCardType.LOGIN_GUIDE ||
     item.type === BannerCardType.H5
@@ -471,6 +483,7 @@ const styles = StyleSheet.create({
     fontSize: xmUIFont(36),
     lineHeight: xmUIFont(46),
     color: '#FFFFFF',
+    flex: 1,
   },
   bannerInfoSubTitle: {
     fontSize: xmUIFont(26),
