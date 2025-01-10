@@ -45,7 +45,13 @@ const TabBarItem = ({
   }
   return (
     <View style={styles.container} onLayout={handleLayout}>
-      <TouchableOpacity activeOpacity={1} onPress={handlePress}>
+      <TouchableOpacity
+        hitSlop={{
+          left: xmUIHSpace(58),
+          right: xmUIHSpace(58),
+        }}
+        activeOpacity={1}
+        onPress={handlePress}>
         <Text
           style={[
             styles.label,
