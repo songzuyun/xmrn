@@ -6,17 +6,17 @@ import { Touch } from '@xmly/rn-components'
 type Props = {
   label: string
   renderImage: () => React.ReactNode
-  handleRetry?: () => void
+  handlePress?: () => void
 }
 
-const EmptyView = ({ label, renderImage, handleRetry }: Props) => {
-  const handlePress = () => {
-    if (handleRetry && typeof handleRetry === 'function') {
-      handleRetry()
+const CommonView = ({ label, renderImage, handlePress }: Props) => {
+  const _handlePress = () => {
+    if (handlePress && typeof handlePress === 'function') {
+      handlePress()
     }
   }
   return (
-    <Touch activeOpacity={1} onPress={handlePress}>
+    <Touch activeOpacity={1} onPress={_handlePress}>
       <View style={styles.container}>
         {renderImage()}
         <Text style={styles.label}>{label}</Text>
@@ -25,7 +25,7 @@ const EmptyView = ({ label, renderImage, handleRetry }: Props) => {
   )
 }
 
-export default EmptyView
+export default CommonView
 
 const styles = StyleSheet.create({
   container: {

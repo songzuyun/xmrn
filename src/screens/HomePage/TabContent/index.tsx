@@ -18,7 +18,7 @@ import ListItem from '../ListItem'
 import isEqual from 'lodash.isequal'
 import default_none_tower from '../../../appImages/default_none_tower'
 import default_none_wifi from '../../../appImages/default_none_wifi'
-import EmptyView from '../../../components/EmptyView'
+import CommonView from '../../../components/CommonView'
 import useTabs, { TabDetailItem } from '../../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 
@@ -117,7 +117,7 @@ const TabContent = (props: Props) => {
 
         {fetchStatus === FetchStatus.error && (
           <View style={styles.content}>
-            <EmptyView
+            <CommonView
               label='噢，你的网络出国旅游了'
               renderImage={() => {
                 return (
@@ -130,14 +130,14 @@ const TabContent = (props: Props) => {
                   />
                 )
               }}
-              handleRetry={handleRetry}
+              handlePress={handleRetry}
             />
           </View>
         )}
 
         {fetchStatus === FetchStatus.finished && contentList.length === 0 && (
           <View style={styles.content}>
-            <EmptyView
+            <CommonView
               label='这里什么都没有，要不咱们看看别的'
               renderImage={() => {
                 return (

@@ -4,7 +4,7 @@ import { TabContentHistoryList, TrackT } from '../../../../types/tabContent'
 import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import ModuleHeader from '../ModuleHeader'
 import AlbumItem from '../../../../components/AlbumItem'
-import EmptyView from '../../../../components/EmptyView'
+import CommonView from '../../../../components/CommonView'
 import no_subscribe from '../../../../appImages/no_subscribe'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
@@ -50,7 +50,7 @@ const MyTabHistoryList = ({ data }: Props) => {
               })
           ) : (
             <View style={{ flex: 1 }}>
-              <EmptyView
+              <CommonView
                 label='暂无听书数据'
                 renderImage={() => {
                   return (

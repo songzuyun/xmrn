@@ -4,7 +4,7 @@ import { AlbumT, TabContentSubscribeList } from '../../../../types/tabContent'
 import ModuleHeader from '../ModuleHeader'
 import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import AlbumItem from '../../../../components/AlbumItem'
-import EmptyView from '../../../../components/EmptyView'
+import CommonView from '../../../../components/CommonView'
 import no_subscribe from '../../../../appImages/no_subscribe'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
@@ -51,7 +51,7 @@ const MyTabSubscribeList = ({ data }: Props) => {
             })
           ) : (
             <View style={{ flex: 1 }}>
-              <EmptyView
+              <CommonView
                 label='暂无订阅数据'
                 renderImage={() => {
                   return (
