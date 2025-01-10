@@ -1,9 +1,14 @@
 import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
-import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
-import { FastImage, Touch } from '@xmly/rn-components'
+import {
+  xmUIEle,
+  xmUIFont,
+  xmUIHSpace,
+  xmUIVSpace,
+} from '../../../../utils/bigScreen'
+import { Touch } from '@xmly/rn-components'
 import useApp from '../../../../hooks/useApp'
 import banner_tag_vip from '../../../../appImages/banner_tag_vip'
 import banner_tag_vip_no from '../../../../appImages/banner_tag_vip_no'
@@ -13,6 +18,9 @@ import banner_tag_child_vip from '../../../../appImages/banner_tag_child_vip'
 import banner_tag_child_vip_no from '../../../../appImages/banner_tag_child_vip_no'
 import banner_vip_bg from '../../../../appImages/banner_vip_bg'
 import img_default_user_cover from '../../../../appImages/img_default_user_cover'
+import img_banner_play from '../../../../appImages/img_banner_play'
+import cd from '../../../../appImages/cd'
+import getImageMainColor from '../../../../utils/getImageMainColor'
 
 type Props = {
   item: BannerItemData
@@ -22,39 +30,60 @@ type Props = {
 const BannerItem = ({ item, index }: Props) => {
   const { userInfo } = useApp()
 
+  const [cardMainColor, setCardMainColor] = useState('')
+
+  let card_segment_list =
+    item.type === BannerCardType.CARD
+      ? item.card?.card_segment_list.filter((segment) => {
+          const currentTime = Date.now()
+          const durationBegin = segment.duration_begin ?? 0
+          const durationEnd = segment.duration_end ?? 0
+
+          return durationBegin < currentTime && currentTime < durationEnd
+        })
+      : item.card?.card_segment_list
+
+  const albumCover =
+    card_segment_list && card_segment_list?.length > 0
+      ? card_segment_list[0]?.middle_cover
+      : null
+
+  useEffect(() => {
+    getCardMainColor()
+  }, [])
+
+  const getCardMainColor = async () => {
+    if (item.type === BannerCardType.CARD && albumCover) {
+      try {
+        const res = await getImageMainColor(albumCover)
+        setCardMainColor(`rgb(${res.r}, ${res.g}, ${res.b})`)
+      } catch (error) {}
+    }
+  }
+
   const handlePressJump = () => {
     let link
-    let card_segment_list =
-      item.type === BannerCardType.CARD
-        ? item.card?.card_segment_list.filter((segment) => {
-            const currentTime = Date.now()
-            const durationBegin = segment.duration_begin ?? 0
-            const durationEnd = segment.duration_end ?? 0
-
-            return durationBegin < currentTime && currentTime < durationEnd
-          })
-        : item.card?.card_segment_list
 
     if (item.type === BannerCardType.CARD) {
       if (card_segment_list) {
+        // 特殊逻辑
+        if (card_segment_list[0]?.is_secondary_page !== 1) {
+          // 没有二级页，后续不跳转
+          if (card_segment_list[0]?.is_one_key_play === 1) {
+            // 没有二级页，可点播，那么有播放按钮，点击可播放
+            NativeModules.RNAudioPlayer.play(item?.card?.id)
+          }
+          return
+        }
+
         const title = card_segment_list[0].card_title
         const id = card_segment_list[0].id
         const cardid = card_segment_list[0].card_id ?? 0
         if (card_segment_list[0].content_type === 6) {
           // 单个专辑
-          const albumId = item.card?.card_segment_list[0].content_id
-          const play_source = item.card?.card_segment_list[0].play_source
+          const albumId = card_segment_list[0].content_id
+          const play_source = card_segment_list[0].play_source
           link = `tingcar://open?msg_type=album&album_id=${albumId}&play_source=${play_source}`
-
-          // TODO:特殊逻辑待处理
-          // if (item.card?.card_segment_list[0]?.is_secondary_page != 1) {
-          //   // 没有二级页，后续不跳转
-          //   if (item.card?.card_segment_list[0]?.is_one_key_play == 1) {
-          //     // 没有二级页，可点播，那么有播放按钮，点击可播放
-          //     // playPause(item)
-          //   }
-          //   return
-          // }
         } else {
           // 卡片
           link = `tingcar://open?msg_type=card&title=${title}&cardid=${cardid}&cardSegmentId=${id}`
@@ -79,21 +108,72 @@ const BannerItem = ({ item, index }: Props) => {
       link = `tingcar://open?msg_type=purchase_dialog&extra=${encodeURIComponent(
         data,
       )}`
+    } else if (item.type === BannerCardType.LOGIN_GUIDE) {
+      if (userInfo.detailInfo?.isLogin) {
+        link = 'tingcar://open?msg_type=login'
+      }
     }
     if (link) {
       NativeModules.Page.start(link)
     }
   }
 
-  const imgCover =
-    item.type === BannerCardType.CARD
-      ? item.card?.card_segment_list[0]?.middle_cover
-      : item.type === BannerCardType.PAID_GUIDE ||
-        item.type === BannerCardType.LOGIN_GUIDE ||
-        item.type === BannerCardType.H5 ||
-        item.type === BannerCardType.CHANNEL_PAGE
-      ? item.image
-      : null
+  const renderBannerCardItem = () => {
+    if (albumCover) {
+      return (
+        <Touch activeOpacity={1} onPress={handlePressJump}>
+          <View
+            style={[
+              styles.container,
+              styles.cardContainer,
+              index === 0 ? { marginLeft: 0 } : {},
+              cardMainColor ? { backgroundColor: cardMainColor } : {},
+            ]}>
+            <View style={styles.leftInfoWrapper}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Image style={styles.bannerPlayIcon} source={img_banner_play} />
+                <Text style={styles.bannerInfoTitle}>
+                  {card_segment_list && card_segment_list[0].card_title}
+                </Text>
+              </View>
+              {card_segment_list && card_segment_list[0].card_sub_title ? (
+                <Text style={styles.bannerInfoSubTitle} numberOfLines={1}>
+                  {card_segment_list && card_segment_list[0].card_sub_title}
+                </Text>
+              ) : null}
+            </View>
+            <View style={styles.albumCoverWrapper}>
+              <Image style={styles.albumCoverBg} source={cd} />
+              <Image style={styles.albumCover} source={{ uri: albumCover }} />
+            </View>
+          </View>
+        </Touch>
+      )
+    } else {
+      return null
+    }
+  }
+
+  const renderBannerImageItem = () => {
+    const imgCover =
+      item.type === BannerCardType.PAID_GUIDE ||
+      item.type === BannerCardType.LOGIN_GUIDE ||
+      item.type === BannerCardType.H5
+        ? item.image
+        : null
+    if (!imgCover) return null
+    return (
+      <Touch activeOpacity={1} onPress={handlePressJump}>
+        <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+          <Image
+            resizeMode={'stretch'}
+            style={styles.cardCover}
+            source={{ uri: imgCover }}
+          />
+        </View>
+      </Touch>
+    )
+  }
 
   const renderBannerVipItem = () => {
     return (
@@ -252,33 +332,14 @@ const BannerItem = ({ item, index }: Props) => {
     )
   }
 
-  if (
-    item.type === BannerCardType.CARD ||
+  if (item.type === BannerCardType.CARD) {
+    return renderBannerCardItem()
+  } else if (
     item.type === BannerCardType.PAID_GUIDE ||
-    // item.type === BannerCardType.LOGIN_GUIDE ||
+    item.type === BannerCardType.LOGIN_GUIDE ||
     item.type === BannerCardType.H5
-    // ||
-    // item.type === BannerCardType.CHANNEL_PAGE
   ) {
-    if (!imgCover) return null
-    return (
-      <Touch activeOpacity={1} onPress={handlePressJump}>
-        <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
-          <Image
-            resizeMode={'stretch'}
-            style={styles.cardCover}
-            source={{ uri: imgCover }}
-          />
-          {/* <FastImage
-            resizeMode={'stretch'}
-            style={styles.cardCover}
-            source={{ uri: imgCover }}
-            imgWidth={xmUIEle(587)}
-            imgHeight={xmUIEle(249)}
-          /> */}
-        </View>
-      </Touch>
-    )
+    return renderBannerImageItem()
   } else if (item.type === BannerCardType.VIP_SVIP) {
     return renderBannerVipItem()
   } else if (item.type === BannerCardType.CHILD_VIP) {
@@ -389,5 +450,49 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     zIndex: 10,
+  },
+  // 专辑卡片
+  cardContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: xmUIHSpace(32),
+    alignItems: 'center',
+  },
+  leftInfoWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    marginRight: xmUIHSpace(15),
+  },
+  bannerPlayIcon: {
+    width: xmUIEle(58),
+    height: xmUIEle(58),
+    marginRight: xmUIHSpace(10),
+  },
+  bannerInfoTitle: {
+    fontSize: xmUIFont(36),
+    lineHeight: xmUIFont(46),
+    color: '#FFFFFF',
+  },
+  bannerInfoSubTitle: {
+    fontSize: xmUIFont(26),
+    lineHeight: xmUIFont(46),
+    color: '#FFFFFF',
+    marginTop: xmUIVSpace(14),
+  },
+  albumCoverWrapper: {
+    width: xmUIEle(182),
+    height: xmUIEle(152),
+    position: 'relative',
+  },
+  albumCover: {
+    width: xmUIEle(152),
+    height: xmUIEle(152),
+    borderRadius: xmUIEle(16),
+  },
+  albumCoverBg: {
+    width: xmUIEle(150),
+    height: xmUIEle(150),
+    position: 'absolute',
+    right: xmUIHSpace(0),
+    top: xmUIVSpace(1),
   },
 })
