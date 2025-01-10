@@ -23,13 +23,63 @@ const BannerItem = ({ item, index }: Props) => {
   const { userInfo } = useApp()
 
   const handlePressJump = () => {
-    console.log(111, item.card?.card_segment_list[0]?.router)
+    let link
+    let card_segment_list =
+      item.type === BannerCardType.CARD
+        ? item.card?.card_segment_list.filter((segment) => {
+            const currentTime = Date.now()
+            const durationBegin = segment.duration_begin ?? 0
+            const durationEnd = segment.duration_end ?? 0
 
-    const link =
-      item.type === BannerCardType.H5 ||
-      item.type === BannerCardType.CHANNEL_PAGE
-        ? item.link
-        : null
+            return durationBegin < currentTime && currentTime < durationEnd
+          })
+        : item.card?.card_segment_list
+
+    if (item.type === BannerCardType.CARD) {
+      if (card_segment_list) {
+        const title = card_segment_list[0].card_title
+        const id = card_segment_list[0].id
+        const cardid = card_segment_list[0].card_id ?? 0
+        if (card_segment_list[0].content_type === 6) {
+          // 单个专辑
+          const albumId = item.card?.card_segment_list[0].content_id
+          const play_source = item.card?.card_segment_list[0].play_source
+          link = `tingcar://open?msg_type=album&album_id=${albumId}&play_source=${play_source}`
+
+          // TODO:特殊逻辑待处理
+          // if (item.card?.card_segment_list[0]?.is_secondary_page != 1) {
+          //   // 没有二级页，后续不跳转
+          //   if (item.card?.card_segment_list[0]?.is_one_key_play == 1) {
+          //     // 没有二级页，可点播，那么有播放按钮，点击可播放
+          //     // playPause(item)
+          //   }
+          //   return
+          // }
+        } else {
+          // 卡片
+          link = `tingcar://open?msg_type=card&title=${title}&cardid=${cardid}&cardSegmentId=${id}`
+        }
+      }
+    } else if (item.type === BannerCardType.H5) {
+      link = `tingcar://open?msg_type=h5&url=${item.link}`
+    } else if (item.type === BannerCardType.PAID_GUIDE) {
+      link = `tingcar://open?msg_type=sku&product_id=${
+        item.item_id
+      }&source=${'banner'}`
+    } else if (
+      item.type === BannerCardType.VIP_SVIP ||
+      item.type === BannerCardType.CHILD_VIP
+    ) {
+      const data =
+        item.type === BannerCardType.VIP_SVIP
+          ? 'type=main'
+          : item.type === BannerCardType.CHILD_VIP
+          ? 'type=child'
+          : ''
+      link = `tingcar://open?msg_type=purchase_dialog&extra=${encodeURIComponent(
+        data,
+      )}`
+    }
     if (link) {
       NativeModules.Page.start(link)
     }
@@ -205,9 +255,10 @@ const BannerItem = ({ item, index }: Props) => {
   if (
     item.type === BannerCardType.CARD ||
     item.type === BannerCardType.PAID_GUIDE ||
-    item.type === BannerCardType.LOGIN_GUIDE ||
-    item.type === BannerCardType.H5 ||
-    item.type === BannerCardType.CHANNEL_PAGE
+    // item.type === BannerCardType.LOGIN_GUIDE ||
+    item.type === BannerCardType.H5
+    // ||
+    // item.type === BannerCardType.CHANNEL_PAGE
   ) {
     if (!imgCover) return null
     return (
