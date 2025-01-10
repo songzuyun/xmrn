@@ -158,7 +158,7 @@ const TabContent = (props: Props) => {
           <FlashList
             data={contentList}
             bounces={false}
-            keyExtractor={(_) => `${_.id}`}
+            keyExtractor={(_) => `${_.title}_${_.id}`}
             renderItem={renderItem}
             estimatedItemSize={xmUIEle(387)}
             getItemType={(_) => _.module_type}
