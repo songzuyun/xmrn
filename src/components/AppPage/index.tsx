@@ -26,6 +26,7 @@ import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
 import { ThemeContext } from '../../context/themeContext'
 import themes from '../../theme'
 import useTabs from '../../models/tabs'
+import { GlobalEventEmitter } from '@xmly/rn-sdk'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -129,11 +130,24 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       isIOS && NativeModules.XMDarkMode.setDarkModeEnable(true)
     }, 1000)
     Appearance.addChangeListener(handleThemeChange)
+
+    const darkModeChangeListener = GlobalEventEmitter.addListener(
+      'onDarkModeChange',
+      handleDarkModeChange,
+    )
+
     return () => {
       Appearance.removeChangeListener(handleThemeChange)
+      darkModeChangeListener.remove()
       clearTimeout(timer)
     }
   }, [])
+
+  const handleDarkModeChange = (isDark: boolean) => {
+    console.log('((((((((', isDark)
+
+    setIsDarkMode(isDark)
+  }
 
   useEffect(() => {
     // 初始化的时候校验一下暗黑状态
