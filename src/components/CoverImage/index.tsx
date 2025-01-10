@@ -1,5 +1,5 @@
-import React, { memo, useContext } from 'react'
-import { Image, StyleSheet, Text, View } from 'react-native'
+import React, { memo, useContext, useEffect, useState } from 'react'
+import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
 import { FastImage } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
 import isEqual from 'lodash.isequal'
@@ -16,6 +16,7 @@ import img_rank_number_bg from '../../appImages/img_rank_number_bg'
 import num_1 from '../../appImages/num_1'
 import num_2 from '../../appImages/num_2'
 import num_3 from '../../appImages/num_3'
+import getImageMainColor from '../../utils/getImageMainColor'
 
 type Props = {
   cover?: string
@@ -45,6 +46,26 @@ const CoverImage = ({
     ? default_album_cover_dark
     : default_album_cover_light
 
+  const [mainColor, setMainColor] = useState<string>('')
+
+  useEffect(() => {
+    getMainColor()
+  }, [])
+
+  const getMainColor = async () => {
+    if (
+      withRankNumber &&
+      rankNumber !== undefined &&
+      rankNumber <= 3 &&
+      cover
+    ) {
+      try {
+        const res = await getImageMainColor(cover)
+        setMainColor(`rgb(${res.r}, ${res.g}, ${res.b})`)
+      } catch (error) {}
+    }
+  }
+
   const renderTag = () => {
     if (tags && tags.length > 0) {
       const width = (tags[0].height / tags[0].width) * xmUIEle(30)
@@ -69,7 +90,13 @@ const CoverImage = ({
     if (withRankNumber && rankNumber !== undefined && rankNumber <= 3) {
       return (
         <View style={styles.rankNumberWrapper}>
-          <Image style={styles.rankNumberBg} source={img_rank_number_bg} />
+          <Image
+            style={[
+              styles.rankNumberBg,
+              mainColor ? { tintColor: mainColor } : {},
+            ]}
+            source={img_rank_number_bg}
+          />
           <Image
             style={[
               styles.rankNumberIcon,
