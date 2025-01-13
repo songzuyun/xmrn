@@ -20,7 +20,6 @@ import img_user_cover from '../../../../appImages/img_user_cover'
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
-import { Toast } from '@xmly/rn-sdk'
 
 type Props = {
   data: any
@@ -35,7 +34,7 @@ const MyTabHeader = (props: Props) => {
       // 登录
       NativeModules.Page.start('tingcar://open?msg_type=login')
     } else {
-      Toast.info('暂不支持查看用户信息')
+      NativeModules.Page.start('tingcar://open?msg_type=vip_info_dialog')
     }
     eventReport.myPageAvatarClick()
   }
