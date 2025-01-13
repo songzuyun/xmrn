@@ -1,4 +1,11 @@
-import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
+import {
+  Image,
+  ImageBackground,
+  NativeModules,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import React, { useEffect, useState } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
@@ -58,6 +65,15 @@ const BannerItem = ({ item, index }: Props) => {
         const res = await getImageMainColor(albumCover)
         setCardMainColor(`rgb(${res.r}, ${res.g}, ${res.b})`)
       } catch (error) {}
+    }
+  }
+
+  const handlePressPlay = () => {
+    if (item.type === BannerCardType.CARD && card_segment_list) {
+      if (card_segment_list[0]?.is_one_key_play === 1) {
+        NativeModules.RNAudioPlayer.play(item?.card?.id)
+      }
+      return
     }
   }
 
@@ -123,29 +139,36 @@ const BannerItem = ({ item, index }: Props) => {
       return (
         <Touch activeOpacity={1} onPress={handlePressJump}>
           <View
-            style={[
-              styles.container,
-              styles.cardContainer,
-              index === 0 ? { marginLeft: 0 } : {},
-              cardMainColor ? { backgroundColor: cardMainColor } : {},
-            ]}>
-            <View style={styles.leftInfoWrapper}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Image style={styles.bannerPlayIcon} source={img_banner_play} />
-                <Text style={styles.bannerInfoTitle} numberOfLines={1}>
-                  {card_segment_list && card_segment_list[0].card_title}
-                </Text>
-              </View>
-              {card_segment_list && card_segment_list[0].card_sub_title ? (
-                <Text style={styles.bannerInfoSubTitle} numberOfLines={1}>
-                  {card_segment_list && card_segment_list[0].card_sub_title}
-                </Text>
-              ) : null}
-            </View>
-            <View style={styles.albumCoverWrapper}>
-              <Image style={styles.albumCoverBg} source={cd} />
-              <Image style={styles.albumCover} source={{ uri: albumCover }} />
-            </View>
+            style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+            <ImageBackground
+              resizeMode={'stretch'}
+              style={[
+                styles.cardCover,
+                { paddingLeft: xmUIHSpace(32), paddingRight: xmUIHSpace(229) },
+              ]}
+              source={{ uri: albumCover }}>
+              <Touch
+                style={styles.leftInfoWrapper}
+                activeOpacity={1}
+                onPress={handlePressPlay}>
+                <View style={styles.leftInfoWrapper}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Image
+                      style={styles.bannerPlayIcon}
+                      source={img_banner_play}
+                    />
+                    <Text style={styles.bannerInfoTitle} numberOfLines={1}>
+                      {card_segment_list && card_segment_list[0].card_title}
+                    </Text>
+                  </View>
+                  {card_segment_list && card_segment_list[0].card_sub_title ? (
+                    <Text style={styles.bannerInfoSubTitle} numberOfLines={1}>
+                      {card_segment_list && card_segment_list[0].card_sub_title}
+                    </Text>
+                  ) : null}
+                </View>
+              </Touch>
+            </ImageBackground>
           </View>
         </Touch>
       )
@@ -337,13 +360,8 @@ const BannerItem = ({ item, index }: Props) => {
   if (
     item.type === BannerCardType.CARD &&
     card_segment_list &&
-    card_segment_list[0]?.is_secondary_page !== 1 &&
     card_segment_list[0]?.is_one_key_play === 1
   ) {
-    console.log(
-      '========',
-      card_segment_list ? card_segment_list[0]?.content_type : '',
-    )
     return renderBannerCardItem()
   } else if (
     item.type === BannerCardType.CARD ||
@@ -464,11 +482,6 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   // 专辑卡片
-  cardContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: xmUIHSpace(32),
-    alignItems: 'center',
-  },
   leftInfoWrapper: {
     flex: 1,
     justifyContent: 'center',
@@ -483,29 +496,11 @@ const styles = StyleSheet.create({
     fontSize: xmUIFont(36),
     lineHeight: xmUIFont(46),
     color: '#FFFFFF',
-    flex: 1,
   },
   bannerInfoSubTitle: {
     fontSize: xmUIFont(26),
     lineHeight: xmUIFont(46),
     color: '#FFFFFF',
     marginTop: xmUIVSpace(14),
-  },
-  albumCoverWrapper: {
-    width: xmUIEle(182),
-    height: xmUIEle(152),
-    position: 'relative',
-  },
-  albumCover: {
-    width: xmUIEle(152),
-    height: xmUIEle(152),
-    borderRadius: xmUIEle(16),
-  },
-  albumCoverBg: {
-    width: xmUIEle(150),
-    height: xmUIEle(150),
-    position: 'absolute',
-    right: xmUIHSpace(0),
-    top: xmUIVSpace(1),
   },
 })
