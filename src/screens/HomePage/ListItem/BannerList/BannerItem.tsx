@@ -6,7 +6,7 @@ import {
   Text,
   View,
 } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
 import {
@@ -26,8 +26,6 @@ import banner_tag_child_vip_no from '../../../../appImages/banner_tag_child_vip_
 import banner_vip_bg from '../../../../appImages/banner_vip_bg'
 import img_default_user_cover from '../../../../appImages/img_default_user_cover'
 import img_banner_play from '../../../../appImages/img_banner_play'
-import cd from '../../../../appImages/cd'
-import getImageMainColor from '../../../../utils/getImageMainColor'
 
 type Props = {
   item: BannerItemData
@@ -36,8 +34,6 @@ type Props = {
 
 const BannerItem = ({ item, index }: Props) => {
   const { userInfo } = useApp()
-
-  const [cardMainColor, setCardMainColor] = useState('')
 
   let card_segment_list =
     item.type === BannerCardType.CARD
@@ -54,19 +50,6 @@ const BannerItem = ({ item, index }: Props) => {
     card_segment_list && card_segment_list?.length > 0
       ? card_segment_list[0]?.middle_cover
       : null
-
-  useEffect(() => {
-    getCardMainColor()
-  }, [])
-
-  const getCardMainColor = async () => {
-    if (item.type === BannerCardType.CARD && albumCover) {
-      try {
-        const res = await getImageMainColor(albumCover)
-        setCardMainColor(`rgb(${res.r}, ${res.g}, ${res.b})`)
-      } catch (error) {}
-    }
-  }
 
   const handlePressPlay = () => {
     if (item.type === BannerCardType.CARD && card_segment_list) {
@@ -128,6 +111,9 @@ const BannerItem = ({ item, index }: Props) => {
       if (userInfo.detailInfo?.isLogin) {
         link = 'tingcar://open?msg_type=login'
       }
+    } else if (item.type === BannerCardType.CHANNEL_PAGE) {
+      // 定位到该tab下
+      // TODO:
     }
     if (link) {
       NativeModules.Page.start(link)
@@ -183,7 +169,8 @@ const BannerItem = ({ item, index }: Props) => {
         ? card_segment_list && card_segment_list[0].middle_cover
         : item.type === BannerCardType.PAID_GUIDE ||
           item.type === BannerCardType.LOGIN_GUIDE ||
-          item.type === BannerCardType.H5
+          item.type === BannerCardType.H5 ||
+          item.type === BannerCardType.CHANNEL_PAGE
         ? item.image
         : null
     if (!imgCover) return null
@@ -367,7 +354,8 @@ const BannerItem = ({ item, index }: Props) => {
     item.type === BannerCardType.CARD ||
     item.type === BannerCardType.PAID_GUIDE ||
     item.type === BannerCardType.LOGIN_GUIDE ||
-    item.type === BannerCardType.H5
+    item.type === BannerCardType.H5 ||
+    item.type === BannerCardType.CHANNEL_PAGE
   ) {
     return renderBannerImageItem()
   } else if (item.type === BannerCardType.VIP_SVIP) {
