@@ -1,10 +1,10 @@
-import { NativeModules, StyleSheet, Text, View } from 'react-native'
+import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { IPItemData } from '../../../../types/tabContent'
 import { xmUIEle, xmUIFont, xmUIHSpace } from '../../../../utils/bigScreen'
 import { ThemeContext } from '../../../../context/themeContext'
 import isEqual from 'lodash.isequal'
-import { FastImage, Touch } from '@xmly/rn-components'
+import { Touch } from '@xmly/rn-components'
 import eventReport from '../../../../eventReport'
 import { TabItem, TabType } from '../../../../types/tab'
 import { safetyToString } from '@xmly/rn-utils'
@@ -33,13 +33,11 @@ const IPItem = ({ item, index, tabData }: Props) => {
   return (
     <Touch activeOpacity={1} onPress={handleIpItemPress}>
       <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
-        <FastImage
+        <Image
           key={item.hot_ip_icon}
           style={styles.cover}
           source={{ uri: item.hot_ip_icon }}
-          resizeMode='contain'
-          imgWidth={xmUIEle(195)}
-          imgHeight={xmUIEle(195)}
+          resizeMode='stretch'
         />
         <Text style={[styles.title, { color: theme.item_title_color }]}>
           {item.hot_ip_name}

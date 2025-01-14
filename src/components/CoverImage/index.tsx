@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: xmUIEle(34),
     height: xmUIEle(154),
-    right: xmUIEle(0),
+    right: xmUIEle(-0.5),
     top: xmUIEle((180 - 154) / 2),
     zIndex: 1,
     tintColor: 'rgba(141, 141, 145, 0.2)',

@@ -222,11 +222,29 @@ const BannerItem = ({ item, index }: Props) => {
             </View>
             <View style={styles.userInfoWrapper}>
               {userInfo.detailInfo?.isLogin ? (
-                <Text style={styles.title} numberOfLines={1}>
+                <Text
+                  style={[
+                    styles.title,
+                    userInfo.detailInfo.isVip ||
+                    userInfo.detailInfo.isMasterClassVip
+                      ? {}
+                      : {
+                          color: '#131313',
+                        },
+                  ]}
+                  numberOfLines={1}>
                   {userInfo.detailInfo?.nickName}
                 </Text>
               ) : null}
-              <Text style={styles.subTitle} numberOfLines={1}>
+              <Text
+                style={[
+                  styles.subTitle,
+                  userInfo.detailInfo?.isVip ||
+                  userInfo.detailInfo?.isMasterClassVip
+                    ? {}
+                    : { color: 'rgba(19, 19, 19, 0.8)' },
+                ]}
+                numberOfLines={1}>
                 {userInfo.detailInfo?.isLogin
                   ? !userInfo.detailInfo.isVip &&
                     !userInfo.detailInfo.isMasterClassVip
@@ -300,11 +318,29 @@ const BannerItem = ({ item, index }: Props) => {
             </View>
             <View style={styles.userInfoWrapper}>
               {userInfo.detailInfo?.isLogin ? (
-                <Text style={styles.title} numberOfLines={1}>
+                <Text
+                  style={[
+                    styles.title,
+                    userInfo.detailInfo.isVip ||
+                    userInfo.detailInfo.isMasterClassVip
+                      ? {}
+                      : {
+                          color: '#131313',
+                        },
+                  ]}
+                  numberOfLines={1}>
                   {userInfo.detailInfo?.nickName}
                 </Text>
               ) : null}
-              <Text style={styles.subTitle} numberOfLines={1}>
+              <Text
+                style={[
+                  styles.subTitle,
+                  userInfo.detailInfo?.isVip ||
+                  userInfo.detailInfo?.isMasterClassVip
+                    ? {}
+                    : { color: 'rgba(19, 19, 19, 0.8)' },
+                ]}
+                numberOfLines={1}>
                 {userInfo.detailInfo?.isLogin
                   ? !userInfo.detailInfo.isVip &&
                     !userInfo.detailInfo.isMasterClassVip

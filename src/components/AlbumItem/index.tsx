@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
     marginLeft: xmUIEle(28.5),
   },
   title: {
+    width: xmUIEle(180),
     marginTop: xmUIEle(10.7),
     fontSize: xmUIFont(29),
     lineHeight: xmUIEle(39.5),
