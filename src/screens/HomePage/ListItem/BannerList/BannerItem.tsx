@@ -6,7 +6,7 @@ import {
   Text,
   View,
 } from 'react-native'
-import React from 'react'
+import React, { useContext } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
 import {
@@ -26,6 +26,7 @@ import banner_tag_child_vip_no from '../../../../appImages/banner_tag_child_vip_
 import banner_vip_bg from '../../../../appImages/banner_vip_bg'
 import img_default_user_cover from '../../../../appImages/img_default_user_cover'
 import img_banner_play from '../../../../appImages/img_banner_play'
+import { ThemeContext } from '../../../../context/themeContext'
 
 type Props = {
   item: BannerItemData
@@ -34,7 +35,7 @@ type Props = {
 
 const BannerItem = ({ item, index }: Props) => {
   const { userInfo } = useApp()
-
+  const theme = useContext(ThemeContext)
   let card_segment_list =
     item.type === BannerCardType.CARD
       ? item.card?.card_segment_list.filter((segment) => {
@@ -196,7 +197,7 @@ const BannerItem = ({ item, index }: Props) => {
               userInfo.detailInfo?.isVip ||
               userInfo.detailInfo?.isMasterClassVip
                 ? ['#FDF3EC', '#FEE6E2']
-                : ['rgba(255, 255, 255, 0.7)', 'rgba(255, 255, 255, 0.7)']
+                : [theme.banner_card_bg_color, theme.banner_card_bg_color]
             }
             style={styles.innerContent}>
             {userInfo.detailInfo?.isVip ||
@@ -225,12 +226,13 @@ const BannerItem = ({ item, index }: Props) => {
                 <Text
                   style={[
                     styles.title,
-                    userInfo.detailInfo.isVip ||
-                    userInfo.detailInfo.isMasterClassVip
-                      ? {}
-                      : {
-                          color: '#131313',
-                        },
+                    {
+                      color:
+                        userInfo.detailInfo.isVip ||
+                        userInfo.detailInfo.isMasterClassVip
+                          ? theme.banner_card_vip_title_color
+                          : theme.banner_card_common_title_color,
+                    },
                   ]}
                   numberOfLines={1}>
                   {userInfo.detailInfo?.nickName}
@@ -239,10 +241,13 @@ const BannerItem = ({ item, index }: Props) => {
               <Text
                 style={[
                   styles.subTitle,
-                  userInfo.detailInfo?.isVip ||
-                  userInfo.detailInfo?.isMasterClassVip
-                    ? {}
-                    : { color: 'rgba(19, 19, 19, 0.8)' },
+                  {
+                    color:
+                      userInfo.detailInfo?.isVip ||
+                      userInfo.detailInfo?.isMasterClassVip
+                        ? theme.banner_card_vip_sub_title_color
+                        : theme.banner_card_common_sub_title_color,
+                  },
                 ]}
                 numberOfLines={1}>
                 {userInfo.detailInfo?.isLogin
@@ -296,7 +301,7 @@ const BannerItem = ({ item, index }: Props) => {
             colors={
               userInfo.detailInfo?.isChildVip
                 ? ['#FFFAE1', '#FFF1AB']
-                : ['rgba(255, 255, 255, 0.7)', 'rgba(255, 255, 255, 0.7)']
+                : [theme.banner_card_bg_color, theme.banner_card_bg_color]
             }
             style={styles.innerContent}>
             <View
@@ -321,12 +326,11 @@ const BannerItem = ({ item, index }: Props) => {
                 <Text
                   style={[
                     styles.title,
-                    userInfo.detailInfo.isVip ||
-                    userInfo.detailInfo.isMasterClassVip
-                      ? {}
-                      : {
-                          color: '#131313',
-                        },
+                    {
+                      color: userInfo.detailInfo.isChildVip
+                        ? theme.banner_card_vip_title_color
+                        : theme.banner_card_common_title_color,
+                    },
                   ]}
                   numberOfLines={1}>
                   {userInfo.detailInfo?.nickName}
@@ -335,10 +339,11 @@ const BannerItem = ({ item, index }: Props) => {
               <Text
                 style={[
                   styles.subTitle,
-                  userInfo.detailInfo?.isVip ||
-                  userInfo.detailInfo?.isMasterClassVip
-                    ? {}
-                    : { color: 'rgba(19, 19, 19, 0.8)' },
+                  {
+                    color: userInfo.detailInfo?.isChildVip
+                      ? theme.banner_card_vip_sub_title_color
+                      : theme.banner_card_common_sub_title_color,
+                  },
                 ]}
                 numberOfLines={1}>
                 {userInfo.detailInfo?.isLogin

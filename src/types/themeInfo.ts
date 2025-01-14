@@ -17,4 +17,9 @@ export interface ThemeStyle {
   my_tab_info_bg_color: string
   all_category_item_bg_color: string
   all_category_item_label_color: string
+  banner_card_bg_color: string
+  banner_card_vip_title_color: string
+  banner_card_common_title_color: string
+  banner_card_vip_sub_title_color: string
+  banner_card_common_sub_title_color: string
 }

@@ -41,7 +41,6 @@ const CoverImage = ({
   renderImageInnerContent,
 }: Props) => {
   const imageRef = useRef<any>(null)
-  // const viewNode =
   const [viewNode, setViewNode] = useState<any>(null)
   const theme = useContext(ThemeContext)
   const { isDarkMode } = useApp()
@@ -52,12 +51,21 @@ const CoverImage = ({
 
   const [mainColor, setMainColor] = useState<string>('')
 
+  let timer: any = null
+
   useEffect(() => {
     getMainColor()
+    return () => {
+      if (timer) {
+        clearTimeout(timer)
+      }
+    }
   }, [])
 
   const handleLoadEnd = () => {
-    setViewNode(findNodeHandle(imageRef.current))
+    timer = setTimeout(() => {
+      setViewNode(findNodeHandle(imageRef.current))
+    }, 50)
   }
 
   const getMainColor = async () => {

@@ -12,6 +12,11 @@ const dark: ThemeStyle = {
   my_tab_info_bg_color: '#1B1B1B',
   all_category_item_bg_color: '#272727',
   all_category_item_label_color: '#E7E7E7',
+  banner_card_bg_color: 'rgba(31, 31, 31, 0.9)',
+  banner_card_vip_title_color: '#E7E7E7',
+  banner_card_common_title_color: 'rgba(231, 231, 231, 0.8)',
+  banner_card_vip_sub_title_color: 'rgba(231, 231, 231, 0.8)',
+  banner_card_common_sub_title_color: 'rgba(231, 231, 231, 0.8)',
 }
 
 export default dark
