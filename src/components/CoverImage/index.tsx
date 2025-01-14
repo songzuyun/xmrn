@@ -1,5 +1,5 @@
-import React, { memo, useContext, useEffect, useState } from 'react'
-import { Image, StyleSheet, Text, View } from 'react-native'
+import React, { memo, useContext, useEffect, useRef, useState } from 'react'
+import { findNodeHandle, Image, StyleSheet, Text, View } from 'react-native'
 import { FastImage } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
 import isEqual from 'lodash.isequal'
@@ -40,6 +40,9 @@ const CoverImage = ({
   colors,
   renderImageInnerContent,
 }: Props) => {
+  const imageRef = useRef<any>(null)
+  // const viewNode =
+  const [viewNode, setViewNode] = useState<any>(null)
   const theme = useContext(ThemeContext)
   const { isDarkMode } = useApp()
 
@@ -52,6 +55,10 @@ const CoverImage = ({
   useEffect(() => {
     getMainColor()
   }, [])
+
+  const handleLoadEnd = () => {
+    setViewNode(findNodeHandle(imageRef.current))
+  }
 
   const getMainColor = async () => {
     if (
@@ -145,11 +152,14 @@ const CoverImage = ({
           <LinearGradient style={styles.cover} colors={colors} />
         ) : (
           <FastImage
+            // @ts-ignore-next-line
+            ref={imageRef}
             key={cover}
             style={styles.cover}
             source={cover ? { uri: cover } : defaultSource}
             imgWidth={xmUIEle(180)}
             imgHeight={xmUIEle(180)}
+            onLoadEnd={handleLoadEnd}
           />
         )}
         <View style={styles.innerContent}>
@@ -165,9 +175,15 @@ const CoverImage = ({
       />
       {typeof playCount === 'number' ? (
         <View style={styles.playCountWrapper}>
-          <View style={{ position: 'absolute' }}>
-            <BlurView width={xmUIEle(130)} height={xmUIEle(36)} />
-          </View>
+          {viewNode && (
+            <View style={{ position: 'absolute' }}>
+              <BlurView
+                width={xmUIEle(130)}
+                height={xmUIEle(36)}
+                viewRef={viewNode}
+              />
+            </View>
+          )}
           <Image style={styles.playIcon} source={icon_play} />
           <Text style={styles.label}>{numberToString(playCount)}</Text>
         </View>

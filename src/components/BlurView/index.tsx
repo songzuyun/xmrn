@@ -4,10 +4,11 @@ import ShapeBlurView from './ShapeBlurView'
 type Props = {
   width: number
   height: number
+  viewRef: any
 }
 
-const BlurView = ({ width, height }: Props) => {
-  return <ShapeBlurView width={width} height={height} />
+const BlurView = (props: Props) => {
+  return <ShapeBlurView {...props} />
 }
 
 export default BlurView
