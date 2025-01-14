@@ -1,5 +1,5 @@
 import React, { memo, useContext, useEffect, useState } from 'react'
-import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, Text, View } from 'react-native'
 import { FastImage } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
 import isEqual from 'lodash.isequal'
@@ -17,6 +17,7 @@ import num_1 from '../../appImages/num_1'
 import num_2 from '../../appImages/num_2'
 import num_3 from '../../appImages/num_3'
 import getImageMainColor from '../../utils/getImageMainColor'
+import BlurView from '../BlurView'
 
 type Props = {
   cover?: string
@@ -164,6 +165,9 @@ const CoverImage = ({
       />
       {typeof playCount === 'number' ? (
         <View style={styles.playCountWrapper}>
+          <View style={{ position: 'absolute' }}>
+            <BlurView width={xmUIEle(130)} height={xmUIEle(36)} />
+          </View>
           <Image style={styles.playIcon} source={icon_play} />
           <Text style={styles.label}>{numberToString(playCount)}</Text>
         </View>
