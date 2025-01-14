@@ -2,12 +2,13 @@ import React from 'react'
 import ErrorBoundary from './components/ErrorBoundary'
 import { NativeInfo } from './types/nativeInfo'
 import SentryUtils from './utils/sentryUtils'
-import HomePage from './screens/HomePage'
+// import HomePage from './screens/HomePage'
 import CommonView from './components/CommonView'
 import { Image, View } from 'react-native'
 import { xmUIEle } from './utils/bigScreen'
 import default_none_wifi from './appImages/default_none_wifi'
 import useTabs from './models/tabs'
+import Router from './routes'
 
 type RootViewProps = NativeInfo
 
@@ -43,7 +44,7 @@ const RootView: React.FC<RootViewProps> = () => {
           source: 'ErrorBoundary',
         })
       }}>
-      <HomePage />
+      <Router />
     </ErrorBoundary>
   )
 }
