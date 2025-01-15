@@ -5,8 +5,6 @@ import { NativeModules } from 'react-native'
 import useTabs from './src/models/tabs'
 import RootView from './src/RootView'
 
-// const AppLazy = React.lazy(() => import('./src/RootView'))
-
 const App = (props: NativeInfo) => {
   const { fetchTabsData } = useTabs()
 
@@ -25,9 +23,7 @@ const App = (props: NativeInfo) => {
       nativeInfo={props}
       withoutStatusBarSetting
       withoutFullScreenSetting>
-      {/* <React.Suspense fallback={null}> */}
       <RootView {...props} />
-      {/* </React.Suspense> */}
     </AppPage>
   )
 }

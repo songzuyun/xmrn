@@ -17,6 +17,8 @@ const light: ThemeStyle = {
   banner_card_common_title_color: '#131313',
   banner_card_vip_sub_title_color: 'rgba(70, 23, 23, 0.8)',
   banner_card_common_sub_title_color: 'rgba(19, 19, 19, 0.8)',
+  album_page_title_color: '#444444',
+  album_page_sub_title_color: '#8D8D91',
 }
 
 export default light

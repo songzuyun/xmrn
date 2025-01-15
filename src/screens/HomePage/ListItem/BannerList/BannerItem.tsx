@@ -8,6 +8,7 @@ import {
 } from 'react-native'
 import React, { useContext } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
+import { useNavigation } from '@react-navigation/native'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
 import {
   xmUIEle,
@@ -36,6 +37,7 @@ type Props = {
 const BannerItem = ({ item, index }: Props) => {
   const { userInfo } = useApp()
   const theme = useContext(ThemeContext)
+  const navigation = useNavigation()
   let card_segment_list =
     item.type === BannerCardType.CARD
       ? item.card?.card_segment_list.filter((segment) => {
@@ -86,7 +88,15 @@ const BannerItem = ({ item, index }: Props) => {
           link = `tingcar://open?msg_type=album&album_id=${albumId}&play_source=${play_source}`
         } else {
           // 卡片
-          link = `tingcar://open?msg_type=card&title=${title}&cardid=${cardid}&cardSegmentId=${id}`
+          // link = `tingcar://open?msg_type=card&title=${title}&cardid=${cardid}&cardSegmentId=${id}`
+          // TODO:跳到rn二级页
+          console.log('跳到rn二级页')
+          navigation.navigate('AlbumListPage', {
+            title,
+            cardId: cardid,
+            cardSegmentId: id,
+          })
+          return
         }
       }
     } else if (item.type === BannerCardType.H5) {

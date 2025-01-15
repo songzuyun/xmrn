@@ -32,8 +32,6 @@ const contentProps: any = {
   bounces: false,
 }
 
-const ScrollableTabViewStyle: StyleProp<ViewStyle> = {}
-
 const HomePage = () => {
   const theme = useContext(ThemeContext)
   const mainTabRef = useRef<any>(null)
@@ -126,7 +124,6 @@ const HomePage = () => {
           </Touch>
         </View>
         <ScrollableTabView
-          style={ScrollableTabViewStyle}
           ref={mainTabRef}
           contentProps={contentProps}
           page={currentPage}

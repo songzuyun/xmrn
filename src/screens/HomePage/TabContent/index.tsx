@@ -22,7 +22,7 @@ import CommonView from '../../../components/CommonView'
 import useTabs, { TabDetailItem } from '../../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 
-const ScrollAnalyticWapperId = 'ScrollAnalyticWapperId'
+const ScrollAnalyticWapperId = 'TabContentWapper'
 
 type Props = {
   index: number

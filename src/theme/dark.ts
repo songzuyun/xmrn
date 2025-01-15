@@ -17,6 +17,8 @@ const dark: ThemeStyle = {
   banner_card_common_title_color: 'rgba(231, 231, 231, 0.8)',
   banner_card_vip_sub_title_color: 'rgba(231, 231, 231, 0.8)',
   banner_card_common_sub_title_color: 'rgba(231, 231, 231, 0.8)',
+  album_page_title_color: '#DCDCDC',
+  album_page_sub_title_color: '#8D8D91',
 }
 
 export default dark

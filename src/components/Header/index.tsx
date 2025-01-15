@@ -1,0 +1,55 @@
+import { Image, StyleSheet, Text, View } from 'react-native'
+import React, { useContext } from 'react'
+import { xmUIEle, xmUIHSpace } from '../../utils/bigScreen'
+import icon_arrow_right from '../../appImages/icon_arrow_right'
+import { Touch } from '@xmly/rn-components'
+import { ThemeContext } from '../../context/themeContext'
+import { useNavigation } from '@react-navigation/native'
+
+type Props = {
+  title: string
+}
+
+const Header = ({ title }: Props) => {
+  const theme = useContext(ThemeContext)
+  const navigation = useNavigation()
+  const handlePress = () => {
+    navigation.goBack()
+  }
+  return (
+    <Touch onPress={handlePress}>
+      <View style={styles.container}>
+        <Touch>
+          <Image
+            source={icon_arrow_right}
+            style={[styles.iconArrow, { tintColor: theme.module_title_color }]}
+          />
+        </Touch>
+        <Text style={[styles.title, { color: theme.module_title_color }]}>
+          {title}
+        </Text>
+      </View>
+    </Touch>
+  )
+}
+
+export default Header
+
+const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+    height: xmUIEle(146),
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconArrow: {
+    width: xmUIEle(48),
+    height: xmUIEle(48),
+    marginRight: xmUIHSpace(12),
+    marginLeft: xmUIHSpace(60),
+  },
+  title: {
+    fontSize: xmUIEle(36),
+    fontWeight: '600',
+  },
+})

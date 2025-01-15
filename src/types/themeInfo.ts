@@ -22,4 +22,6 @@ export interface ThemeStyle {
   banner_card_common_title_color: string
   banner_card_vip_sub_title_color: string
   banner_card_common_sub_title_color: string
+  album_page_title_color: string
+  album_page_sub_title_color: string
 }

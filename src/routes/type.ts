@@ -3,9 +3,23 @@ import { StackNavigationProp, StackScreenProps } from '@react-navigation/stack'
 // 页面跳转参数
 export type RootStackParamList = {
   HomePage: undefined
-  AlbumListPage: undefined
+  AlbumListPage: {
+    title: string
+    cardId: number
+    cardSegmentId: number
+  }
 }
 
 export type RootNavigationProps = StackNavigationProp<RootStackParamList>
 
 export type RootScreenProps<T> = StackScreenProps<RootStackParamList, T>
+
+export type HomePageNavigationProp = StackScreenProps<
+  RootStackParamList,
+  'HomePage'
+>
+
+export type AlbumListPageNavigationProp = StackScreenProps<
+  RootStackParamList,
+  'AlbumListPage'
+>

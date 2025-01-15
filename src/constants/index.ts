@@ -54,3 +54,5 @@ export const MY_TAB_HEADER_DATA = {
   module_icon: '',
   module_data: [],
 }
+
+export const ListFooterInViewPortGroupName = 'AlbumListFooter'
