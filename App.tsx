@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { memo, useEffect } from 'react'
 import { Image, View, NativeModules } from 'react-native'
 import { NativeInfo } from './src/types/nativeInfo'
 import AppPage from './src/components/AppPage'
@@ -9,6 +9,7 @@ import SentryUtils from './src/utils/sentryUtils'
 import CommonView from './src/components/CommonView'
 import { xmUIEle } from './src/utils/bigScreen'
 import default_none_wifi from './src/appImages/default_none_wifi'
+import isEqual from 'lodash.isequal'
 
 type RootViewProps = NativeInfo
 
@@ -81,4 +82,4 @@ const App = (props: NativeInfo) => {
   )
 }
 
-export default App
+export default memo(App, isEqual)

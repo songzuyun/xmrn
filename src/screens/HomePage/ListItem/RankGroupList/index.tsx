@@ -1,5 +1,5 @@
 import { NativeModules, StyleSheet, View } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { TabContentRankGroupList } from '../../../../types/tabContent'
 import RankGroupItem from './RankGroupItem'
@@ -8,6 +8,7 @@ import { LIST_MAX_LENGTH } from '../../../../constants'
 import eventReport from '../../../../eventReport'
 import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   data: TabContentRankGroupList
@@ -66,4 +67,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default RankGroupList
+export default memo(RankGroupList, isEqual)

@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import { TabContentTopPageList } from '../../../../types/tabContent'
@@ -9,6 +9,7 @@ import { Toast } from '@xmly/rn-sdk'
 import { TabItem } from '../../../../types/tab'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   data: TabContentTopPageList
@@ -46,8 +47,6 @@ const TopPageList = ({ data, tabData }: Props) => {
   )
 }
 
-export default TopPageList
-
 const styles = StyleSheet.create({
   container: { flex: 1 },
   listWrapper: {
@@ -57,3 +56,5 @@ const styles = StyleSheet.create({
     marginBottom: xmUIVSpace(60),
   },
 })
+
+export default memo(TopPageList, isEqual)

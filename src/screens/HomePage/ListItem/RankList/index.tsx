@@ -1,5 +1,5 @@
 import { View, StyleSheet, NativeModules } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { AlbumT, TabContentRankList } from '../../../../types/tabContent'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
@@ -9,6 +9,7 @@ import TrackItem from '../../../../components/TrackItem'
 import { TabItem, TabType } from '../../../../types/tab'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   data: TabContentRankList
@@ -91,4 +92,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default RankList
+export default memo(RankList, isEqual)

@@ -201,8 +201,6 @@ const CoverImage = ({
   )
 }
 
-export default memo(CoverImage, isEqual)
-
 const styles = StyleSheet.create({
   container: {
     position: 'relative',
@@ -292,3 +290,5 @@ const styles = StyleSheet.create({
     marginLeft: xmUIEle(10),
   },
 })
+
+export default memo(CoverImage, isEqual)

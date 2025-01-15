@@ -47,8 +47,6 @@ const IPItem = ({ item, index, tabData }: Props) => {
   )
 }
 
-export default memo(IPItem, isEqual)
-
 const styles = StyleSheet.create({
   container: {
     width: xmUIEle(195),
@@ -67,3 +65,5 @@ const styles = StyleSheet.create({
     color: '#444444',
   },
 })
+
+export default memo(IPItem, isEqual)

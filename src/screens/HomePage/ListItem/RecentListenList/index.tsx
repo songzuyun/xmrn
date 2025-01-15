@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { TabContentRecentListenList } from '../../../../types/tabContent'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
@@ -9,6 +9,7 @@ import { Toast } from '@xmly/rn-sdk'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   data: TabContentRecentListenList
@@ -66,4 +67,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default RecentListenList
+export default memo(RecentListenList, isEqual)

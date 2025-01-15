@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import { xmUIEle } from '../../utils/bigScreen'
 import { Touch } from '@xmly/rn-components'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   label: string
@@ -25,7 +26,7 @@ const CommonView = ({ label, renderImage, handlePress }: Props) => {
   )
 }
 
-export default CommonView
+export default memo(CommonView, isEqual)
 
 const styles = StyleSheet.create({
   container: {

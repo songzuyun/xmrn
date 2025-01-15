@@ -1,5 +1,5 @@
 import { Image, StyleSheet, View, NativeModules } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import { AlbumT, TabContentSubscribeList } from '../../../../types/tabContent'
 import ModuleHeader from '../ModuleHeader'
 import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
@@ -9,6 +9,7 @@ import no_subscribe from '../../../../appImages/no_subscribe'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   data: TabContentSubscribeList
@@ -74,8 +75,6 @@ const MyTabSubscribeList = ({ data }: Props) => {
   )
 }
 
-export default MyTabSubscribeList
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -88,3 +87,5 @@ const styles = StyleSheet.create({
     minHeight: xmUIEle(268),
   },
 })
+
+export default memo(MyTabSubscribeList, isEqual)

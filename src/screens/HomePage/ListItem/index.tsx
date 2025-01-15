@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { memo } from 'react'
 import { ListItemType } from '../../../types/listItem'
 import BannerList from './BannerList'
 import RankGroupList from './RankGroupList'
@@ -17,6 +17,7 @@ import PanoramicList from './PanoramicList'
 import TopPageList from './TopPageList'
 import ChildCategoryList from './ChildCategoryList'
 import RankList from './RankList'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   moduleType: number
@@ -126,4 +127,4 @@ const ListItem = (props: Props) => {
   return null
 }
 
-export default ListItem
+export default memo(ListItem, isEqual)

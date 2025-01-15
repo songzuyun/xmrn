@@ -1,5 +1,5 @@
 import { NativeModules, StyleSheet, View } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { AlbumT, TabContentListenList } from '../../../../types/tabContent'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
@@ -10,6 +10,7 @@ import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   data: TabContentListenList
@@ -91,8 +92,6 @@ const ListenList = ({ data, tabData }: Props) => {
   )
 }
 
-export default ListenList
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -104,3 +103,5 @@ const styles = StyleSheet.create({
     marginBottom: xmUIVSpace(60),
   },
 })
+
+export default memo(ListenList, isEqual)

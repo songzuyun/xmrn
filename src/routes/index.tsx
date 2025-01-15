@@ -1,10 +1,11 @@
-import React from 'react'
+import React, { memo } from 'react'
 import LazyScreen from 'react-navigation-lazy-screen'
 import { NavigationContainer } from '@react-navigation/native'
 import { createStackNavigator } from '@react-navigation/stack'
 import { RootStackParamList } from './type'
 import Theme from '../constants/theme'
 import useApp from '../hooks/useApp'
+import isEqual from 'lodash.isequal'
 
 let RootStack = createStackNavigator<RootStackParamList>()
 
@@ -63,4 +64,4 @@ const Router = ({
   )
 }
 
-export default Router
+export default memo(Router, isEqual)

@@ -5,7 +5,7 @@ import {
   LayoutChangeEvent,
   NativeModules,
 } from 'react-native'
-import React, { useCallback, useContext } from 'react'
+import React, { memo, useCallback, useContext } from 'react'
 import {
   ScrollAnalyticWapper,
   ScrollEventSender,
@@ -17,6 +17,7 @@ import { TabItem } from '../../../types/tab'
 import { TabBarWidth, TabBatPaddingL } from '../../../constants'
 import { xmUIHSpace } from '../../../utils/bigScreen'
 import useTabs from '../../../models/tabs'
+import isEqual from 'lodash.isequal'
 
 const tabBarId = 'tab_bar'
 
@@ -79,7 +80,7 @@ const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
   )
 }
 
-export default TabBar
+export default memo(TabBar, isEqual)
 
 const styles = StyleSheet.create({
   container: {

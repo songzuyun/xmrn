@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import { Touch } from '@xmly/rn-components'
 import { Toast } from '@xmly/rn-sdk'
 import { ChildCategoryItemData } from '../../../../types/tabContent'
@@ -9,6 +9,7 @@ import { TabItem, TabType } from '../../../../types/tab'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   item: ChildCategoryItemData
@@ -61,8 +62,6 @@ const ChildCategoryItem = ({ item, index, tabData }: Props) => {
   )
 }
 
-export default ChildCategoryItem
-
 const styles = StyleSheet.create({
   container: {
     position: 'relative',
@@ -81,3 +80,5 @@ const styles = StyleSheet.create({
     fontFamily: 'HarmonyOS_Sans_SC',
   },
 })
+
+export default memo(ChildCategoryItem, isEqual)

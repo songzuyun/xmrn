@@ -1,5 +1,5 @@
 import { Image, View, Text, StyleSheet, NativeModules } from 'react-native'
-import React, { useContext } from 'react'
+import React, { memo, useContext } from 'react'
 import { FastImage, Touch } from '@xmly/rn-components'
 import {
   xmUIEle,
@@ -20,6 +20,7 @@ import img_user_cover from '../../../../appImages/img_user_cover'
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   data: any
@@ -288,4 +289,5 @@ const styles = StyleSheet.create({
     fontFamily: 'HarmonyOS_Sans_SC',
   },
 })
-export default MyTabHeader
+
+export default memo(MyTabHeader, isEqual)

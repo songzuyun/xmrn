@@ -6,7 +6,7 @@ import {
   Text,
   View,
 } from 'react-native'
-import React, { useContext } from 'react'
+import React, { memo, useContext } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
@@ -28,6 +28,7 @@ import banner_vip_bg from '../../../../appImages/banner_vip_bg'
 import img_default_user_cover from '../../../../appImages/img_default_user_cover'
 import img_banner_play from '../../../../appImages/img_banner_play'
 import { ThemeContext } from '../../../../context/themeContext'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   item: BannerItemData
@@ -422,8 +423,6 @@ const BannerItem = ({ item, index }: Props) => {
   }
 }
 
-export default BannerItem
-
 const styles = StyleSheet.create({
   container: {
     width: xmUIEle(587),
@@ -547,3 +546,5 @@ const styles = StyleSheet.create({
     marginTop: xmUIVSpace(14),
   },
 })
+
+export default memo(BannerItem, isEqual)

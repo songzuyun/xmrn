@@ -1,5 +1,5 @@
 import { NativeModules, View } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import { TabContentIPList } from '../../../../types/tabContent'
 import { StyleSheet } from 'react-native'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
@@ -10,6 +10,7 @@ import { TabItem } from '../../../../types/tab'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   data: TabContentIPList
@@ -68,4 +69,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default IPList
+export default memo(IPList, isEqual)

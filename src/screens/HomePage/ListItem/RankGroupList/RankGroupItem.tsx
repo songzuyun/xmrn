@@ -1,5 +1,5 @@
 import { View, StyleSheet, NativeModules } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import { RankGroupItemData } from '../../../../types/tabContent'
 import CoverImage from '../../../../components/CoverImage'
 import { xmUIEle, xmUIFont } from '../../../../utils/bigScreen'
@@ -8,6 +8,7 @@ import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   item: RankGroupItemData
@@ -77,4 +78,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 })
-export default RankGroupItem
+export default memo(RankGroupItem, isEqual)

@@ -1,9 +1,10 @@
 import { View, StyleSheet } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import { TabContentBannerList } from '../../../../types/tabContent'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import BannerItem from './BannerItem'
 import { BANNER_MAX_LENGTH } from '../../../../constants'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   data: TabContentBannerList
@@ -23,8 +24,6 @@ const BannerList = ({ data }: Props) => {
   )
 }
 
-export default BannerList
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -36,3 +35,5 @@ const styles = StyleSheet.create({
     marginBottom: xmUIVSpace(60),
   },
 })
+
+export default memo(BannerList, isEqual)

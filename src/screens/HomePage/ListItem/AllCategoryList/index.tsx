@@ -1,8 +1,9 @@
 import { View, StyleSheet } from 'react-native'
-import React from 'react'
+import React, { memo } from 'react'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import { TabContentAllCategoryList } from '../../../../types/tabContent'
 import AllCategoryItem from './AllCategoryItem'
+import isEqual from 'lodash.isequal'
 
 type Props = {
   data: TabContentAllCategoryList
@@ -20,8 +21,6 @@ const AllCategoryList = ({ data }: Props) => {
   )
 }
 
-export default AllCategoryList
-
 const styles = StyleSheet.create({
   container: { flex: 1 },
   listWrapper: {
@@ -33,3 +32,5 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
 })
+
+export default memo(AllCategoryList, isEqual)
