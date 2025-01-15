@@ -4,33 +4,63 @@ import { NavigationContainer } from '@react-navigation/native'
 import { createStackNavigator } from '@react-navigation/stack'
 import { RootStackParamList } from './type'
 import Theme from '../constants/theme'
+import useApp from '../hooks/useApp'
 
 let RootStack = createStackNavigator<RootStackParamList>()
 
-const Router = () => (
-  <NavigationContainer theme={Theme}>
-    <RootStack.Navigator headerMode='none' mode='card'>
-      <RootStack.Screen name='HomePage'>
-        {(props) => (
-          <LazyScreen
-            {...props}
-            fallback={null}
-            factory={() => import('../screens/HomePage')}
-          />
-        )}
-      </RootStack.Screen>
+const Router = ({
+  initialRouteNameIsHomePage,
+}: {
+  initialRouteNameIsHomePage: boolean
+}) => {
+  const { nativeInfo } = useApp()
 
-      <RootStack.Screen name='AlbumListPage'>
-        {(props) => (
-          <LazyScreen
-            {...props}
-            fallback={null}
-            factory={() => import('../screens/AlbumListPage')}
-          />
-        )}
-      </RootStack.Screen>
-    </RootStack.Navigator>
-  </NavigationContainer>
-)
+  const initialRouteName = initialRouteNameIsHomePage
+    ? 'HomePage'
+    : 'AlbumListPage'
+
+  return (
+    <NavigationContainer theme={Theme}>
+      <RootStack.Navigator
+        headerMode='none'
+        mode='card'
+        screenOptions={{ animationEnabled: initialRouteNameIsHomePage }}
+        initialRouteName={initialRouteName}>
+        {initialRouteNameIsHomePage ? (
+          <RootStack.Screen name='HomePage'>
+            {(props) => (
+              <LazyScreen
+                {...props}
+                fallback={null}
+                factory={() => import('../screens/HomePage')}
+              />
+            )}
+          </RootStack.Screen>
+        ) : null}
+
+        <RootStack.Screen
+          name='AlbumListPage'
+          options={{ animationEnabled: initialRouteNameIsHomePage }}
+          initialParams={
+            initialRouteNameIsHomePage
+              ? {
+                  title: nativeInfo.initData?.title,
+                  cardId: Number(nativeInfo.initData?.cardid),
+                  cardSegmentId: Number(nativeInfo.initData?.cardSegmentId),
+                }
+              : {}
+          }>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/AlbumListPage')}
+            />
+          )}
+        </RootStack.Screen>
+      </RootStack.Navigator>
+    </NavigationContainer>
+  )
+}
 
 export default Router

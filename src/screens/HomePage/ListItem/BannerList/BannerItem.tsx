@@ -90,7 +90,11 @@ const BannerItem = ({ item, index }: Props) => {
           // 卡片
           // link = `tingcar://open?msg_type=card&title=${title}&cardid=${cardid}&cardSegmentId=${id}`
           // TODO:跳到rn二级页
-          console.log('跳到rn二级页')
+          console.log('跳到rn二级页', {
+            title,
+            cardId: cardid,
+            cardSegmentId: id,
+          })
           navigation.navigate('AlbumListPage', {
             title,
             cardId: cardid,

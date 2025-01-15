@@ -1,7 +1,6 @@
 import React from 'react'
 import { ListItemType } from '../../../types/listItem'
 import BannerList from './BannerList'
-// import GuessLikeList from './GuessLikeList'
 import RankGroupList from './RankGroupList'
 import IPList from './IPList'
 import CategoryList from './CategoryList'

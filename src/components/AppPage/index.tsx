@@ -86,7 +86,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   const getPlayBarHeight = async () => {
     try {
       const res = await NativeModules.Business.getPlayBarHeight()
-      console.log('🌭🌭🌭', res)
+      console.log('🌭🌭🌭getPlayBarHeight', res)
       setPlayBarHeight(res)
     } catch (error) {
       console.log('getPlayBarHeight', error)

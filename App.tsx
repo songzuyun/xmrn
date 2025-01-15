@@ -1,21 +1,74 @@
 import React, { useEffect } from 'react'
+import { Image, View, NativeModules } from 'react-native'
 import { NativeInfo } from './src/types/nativeInfo'
 import AppPage from './src/components/AppPage'
-import { NativeModules } from 'react-native'
 import useTabs from './src/models/tabs'
-import RootView from './src/RootView'
+import Router from './src/routes'
+import ErrorBoundary from './src/components/ErrorBoundary'
+import SentryUtils from './src/utils/sentryUtils'
+import CommonView from './src/components/CommonView'
+import { xmUIEle } from './src/utils/bigScreen'
+import default_none_wifi from './src/appImages/default_none_wifi'
+
+type RootViewProps = NativeInfo
 
 const App = (props: NativeInfo) => {
   const { fetchTabsData } = useTabs()
 
+  const initialRouteNameIsHomePage = !(
+    props.initData?.title &&
+    props.initData?.cardid &&
+    props.initData?.cardSegmentId
+  )
+
   useEffect(() => {
-    // 请求第一个接口
-    NativeModules.LoadTime.trace('firstRequest')
     init()
   }, [])
 
   const init = async () => {
-    await fetchTabsData()
+    if (initialRouteNameIsHomePage) {
+      // 请求第一个接口
+      NativeModules.LoadTime.trace('firstRequest')
+      await fetchTabsData()
+    } else {
+    }
+  }
+
+  const handleRetry = () => {
+    init()
+  }
+
+  const renderRootView = () => {
+    return (
+      <ErrorBoundary
+        ErrorViewComponent={() => (
+          <View
+            style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <CommonView
+              label='噢，你的网络出国旅游了'
+              renderImage={() => {
+                return (
+                  <Image
+                    style={{
+                      width: xmUIEle(240),
+                      height: xmUIEle(240),
+                    }}
+                    source={default_none_wifi}
+                  />
+                )
+              }}
+              handlePress={handleRetry}
+            />
+          </View>
+        )}
+        catchCallback={({ error }) => {
+          SentryUtils.captureException(error, {
+            source: 'ErrorBoundary',
+          })
+        }}>
+        <Router initialRouteNameIsHomePage={initialRouteNameIsHomePage} />
+      </ErrorBoundary>
+    )
   }
 
   return (
@@ -23,7 +76,7 @@ const App = (props: NativeInfo) => {
       nativeInfo={props}
       withoutStatusBarSetting
       withoutFullScreenSetting>
-      <RootView {...props} />
+      {renderRootView()}
     </AppPage>
   )
 }

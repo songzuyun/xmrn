@@ -1,11 +1,4 @@
-import {
-  Image,
-  NativeModules,
-  StyleProp,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from 'react-native'
+import { Image, NativeModules, StyleSheet, View } from 'react-native'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'

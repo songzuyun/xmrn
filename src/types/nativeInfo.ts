@@ -16,6 +16,11 @@ export type NativeInfoInitData = {
   isDarkMode?: boolean
   isNewInstall?: boolean
   isNewVersion?: boolean
+
+  // 跳转到二级页的参数
+  title?: string
+  cardid?: string
+  cardSegmentId?: string
 }
 
 export type NativeInfoInitDataEnv = {
