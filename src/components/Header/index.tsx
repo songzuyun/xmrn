@@ -1,10 +1,11 @@
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
 import React, { useContext } from 'react'
 import { xmUIEle, xmUIHSpace } from '../../utils/bigScreen'
 import icon_arrow_right from '../../appImages/icon_arrow_right'
 import { Touch } from '@xmly/rn-components'
 import { ThemeContext } from '../../context/themeContext'
 import { useNavigation } from '@react-navigation/native'
+import useApp from '../../hooks/useApp'
 
 type Props = {
   title: string
@@ -13,8 +14,17 @@ type Props = {
 const Header = ({ title }: Props) => {
   const theme = useContext(ThemeContext)
   const navigation = useNavigation()
+  const { nativeInfo } = useApp()
   const handlePress = () => {
     navigation.goBack()
+    if (
+      nativeInfo.initData?.title &&
+      nativeInfo.initData?.cardid &&
+      nativeInfo.initData?.cardSegmentId
+    ) {
+      // 直接打开二级页，需销毁RN容器
+      NativeModules.Page.finish(1, null)
+    }
   }
   return (
     <Touch onPress={handlePress}>
