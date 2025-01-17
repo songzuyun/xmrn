@@ -1,6 +1,6 @@
 import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
 import React, { useContext } from 'react'
-import { xmUIEle, xmUIHSpace } from '../../utils/bigScreen'
+import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../utils/bigScreen'
 import icon_arrow_right from '../../appImages/icon_arrow_right'
 import { Touch } from '@xmly/rn-components'
 import { ThemeContext } from '../../context/themeContext'
@@ -27,19 +27,24 @@ const Header = ({ title }: Props) => {
     }
   }
   return (
-    <Touch onPress={handlePress}>
-      <View style={styles.container}>
-        <Touch>
-          <Image
-            source={icon_arrow_right}
-            style={[styles.iconArrow, { tintColor: theme.module_title_color }]}
-          />
-        </Touch>
-        <Text style={[styles.title, { color: theme.module_title_color }]}>
-          {title}
-        </Text>
-      </View>
-    </Touch>
+    <View style={styles.container}>
+      <Touch
+        onPress={handlePress}
+        hitSlop={{
+          top: xmUIVSpace(10),
+          bottom: xmUIVSpace(10),
+          left: xmUIHSpace(5),
+          right: xmUIHSpace(5),
+        }}>
+        <Image
+          source={icon_arrow_right}
+          style={[styles.iconArrow, { tintColor: theme.module_title_color }]}
+        />
+      </Touch>
+      <Text style={[styles.title, { color: theme.module_title_color }]}>
+        {title}
+      </Text>
+    </View>
   )
 }
 
@@ -61,5 +66,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: xmUIEle(36),
     fontWeight: '600',
+    fontFamily: 'HarmonyOS_Sans_SC',
   },
 })
