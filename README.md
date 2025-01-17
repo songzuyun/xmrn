@@ -4,6 +4,11 @@
 
 车载 rn 项目
 
+## 路由
+
+- 首页：tingcar://open?msg_type=rn_page&bundle=rn_car
+- 二级页：tingcar://open?msg_type=rn_page&bundle=rn_car&title=${title}&cardid=${cardid}&cardSegmentId=${id}
+
 ## 安装
 
 `yarn` 或 `npm install`

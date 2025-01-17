@@ -44,12 +44,12 @@ const Router = ({
           options={{ animationEnabled: initialRouteNameIsHomePage }}
           initialParams={
             initialRouteNameIsHomePage
-              ? {
+              ? {}
+              : {
                   title: nativeInfo.initData?.title,
                   cardId: Number(nativeInfo.initData?.cardid),
                   cardSegmentId: Number(nativeInfo.initData?.cardSegmentId),
                 }
-              : {}
           }>
           {(props) => (
             <LazyScreen
