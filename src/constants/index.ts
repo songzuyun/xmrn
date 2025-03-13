@@ -1,11 +1,13 @@
 import { CustomModuleType } from './../types/moduleType'
 import { Dimensions } from 'react-native'
-import { xmUIEle } from '../utils/bigScreen'
+import { xmUIEle, xmUIVSpace } from '../utils/bigScreen'
 
 export const ScreenWidth = Dimensions.get('screen').width
 
-export const MediaSelectorWidth = 184
-export const MediaSelectorMarginL = 52
+// TabHeader相关常量
+export const TAB_HEADER_HEIGHT = xmUIEle(240) // TabHeader组件高度
+export const TAB_HEADER_MARGIN_BOTTOM = xmUIVSpace(60) // TabHeader下边距
+
 export const TabBatPaddingL = 126
 export const TabBatPaddingR = 30
 export const SearchEntryWidth = 33
@@ -14,14 +16,12 @@ export const SearchEntryMarginR = 61
 export const TabBarWidth =
   ScreenWidth -
   xmUIEle(
-    MediaSelectorMarginL +
-      MediaSelectorWidth +
-      SearchEntryWidth +
+    SearchEntryWidth +
       SearchEntryMarginL +
       SearchEntryMarginR,
   )
 
-export const LIST_MAX_LENGTH = 8
+export const LIST_MAX_LENGTH = 5
 export const BANNER_MAX_LENGTH = 3
 export const ALL_CATEGORY_LIST_LENGTH_ONE_LINE = 5
 
@@ -53,6 +53,36 @@ export const MY_TAB_HEADER_DATA = {
   title: '',
   module_icon: '',
   module_data: [],
+}
+
+// 我的tab用户信息模块数据
+export const MY_TAB_USER_DATA = {
+  id: Number(CustomModuleType.MODULE_TYPE_MY_TAB_USER_DATA),
+  module_type: CustomModuleType.MODULE_TYPE_MY_TAB_USER_DATA,
+  title: '',
+  module_icon: '',
+  module_data: [],
+}
+
+// 我的tab控制区域模块数据
+export const MY_TAB_CONTROL_DATA = {
+  id: Number(CustomModuleType.MODULE_TYPE_MY_TAB_CONTROL_DATA),
+  module_type: CustomModuleType.MODULE_TYPE_MY_TAB_CONTROL_DATA,
+  title: '',
+  module_icon: '',
+  module_data: [],
+}
+
+// 我的tab订阅和历史组合模块数据
+export const SUBSCRIBE_AND_HISTORY_DATA = {
+  id: Number(CustomModuleType.MODULE_TYPE_SUBSCRIBE_AND_HISTORY),
+  module_type: CustomModuleType.MODULE_TYPE_SUBSCRIBE_AND_HISTORY,
+  title: '',
+  module_icon: '',
+  module_data: {
+    subscribe: { title: '我的订阅', item_list: [] },
+    history: { title: '我的历史', item_list: [] }
+  },
 }
 
 export const ListFooterInViewPortGroupName = 'AlbumListFooter'

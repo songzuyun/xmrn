@@ -9,7 +9,6 @@ import { useValue } from 'react-native-reanimated'
 import ScrollableTabView from '../../lib/rn-scrollable-tab-view'
 import useTabs from '../../models/tabs'
 import { TabItem, TabType } from '../../types/tab'
-import MediaSelector from './MediaSelector'
 import icon_search from '../../appImages/icon_search'
 import {
   SearchEntryMarginL,
@@ -29,7 +28,7 @@ const HomePage = () => {
   const theme = useContext(ThemeContext)
   const mainTabRef = useRef<any>(null)
   const { tabs, tabDetails } = useTabs()
-  const [currentPage, setCurrentPage] = useState(0)
+  const [currentPage, setCurrentPage] = useState(1)
   const mainTabScrollValue = useValue(0)
 
   useEffect(() => {
@@ -99,11 +98,11 @@ const HomePage = () => {
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
         <View style={styles.tabHeader}>
-          <MediaSelector />
           <TabBar
             currentPage={currentPage}
             onTabBarItemPress={handleTabItemPress}
           />
+          {/* 搜索按钮暂时注释掉
           <Touch
             activeOpacity={1}
             hitSlop={hitSlop(5)}
@@ -115,6 +114,7 @@ const HomePage = () => {
               />
             </View>
           </Touch>
+          */}
         </View>
         <ScrollableTabView
           ref={mainTabRef}
@@ -147,6 +147,8 @@ const HomePage = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    paddingTop: xmUIVSpace(56),
+    // paddingBottom: xmUIVSpace(44),
   },
   tabHeader: {
     height: xmUIEle(52 + 36),
@@ -154,15 +156,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: xmUIVSpace(36),
   },
-  searchWrapper: {
-    width: xmUIEle(SearchEntryWidth),
-    marginLeft: xmUIHSpace(SearchEntryMarginL),
-    marginRight: xmUIHSpace(SearchEntryMarginR),
-  },
-  searchIcon: {
-    width: xmUIEle(33),
-    height: xmUIEle(33),
-  },
+  // searchWrapper: {
+  //   width: xmUIEle(SearchEntryWidth),
+  //   marginLeft: xmUIHSpace(SearchEntryMarginL),
+  //   marginRight: xmUIHSpace(SearchEntryMarginR),
+  // },
+  // searchIcon: {
+  //   width: xmUIEle(33),
+  //   height: xmUIEle(33),
+  // },
 })
 
 export default React.memo(HomePage, isEqual)

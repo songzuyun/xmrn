@@ -7,11 +7,11 @@ import {
   LayoutChangeEvent,
   StyleSheet,
 } from 'react-native'
-import React, { memo, useEffect } from 'react'
+import React, { memo, useEffect, useState } from 'react'
 import { TabItem, TabType } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
-import { xmUIEle } from '../../../utils/bigScreen'
+import { xmUIEle, xmUIVSpace } from '../../../utils/bigScreen'
 import { FetchStatus } from '../../../types/fetchStatus'
 import { TabContentListItem } from '../../../types/tabContent'
 import ListItem from '../ListItem'
@@ -21,6 +21,8 @@ import default_none_wifi from '../../../appImages/default_none_wifi'
 import CommonView from '../../../components/CommonView'
 import useTabs, { TabDetailItem } from '../../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
+import { getContainerHeight, getContainerWidth } from '../../../utils/containerSize'
+import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../constants'
 
 const ScrollAnalyticWapperId = 'TabContentWapper'
 
@@ -39,6 +41,8 @@ const TabContent = (props: Props) => {
   const isInit = tabDetail?.isInit || false
   const fetchStatus = tabDetail?.fetchStatus || FetchStatus.loading
   const contentList = tabDetail?.contentList || []
+  const [containerHeight, setContainerHeight] = useState(0)
+  const [containerWidth, setContainerWidth] = useState(0)
 
   useEffect(() => {
     const listener = GlobalEventEmitter.addListener(
@@ -50,6 +54,18 @@ const TabContent = (props: Props) => {
       listener.remove()
     }
   }, [currentPage])
+
+  useEffect(() => {
+    const fetchContainerSizes = async () => {
+      const height = await getContainerHeight()
+      const width = await getContainerWidth()
+      console.log('width', width)
+      setContainerHeight(height)
+      setContainerWidth(width)
+    }
+    
+    fetchContainerSizes()
+  }, [])
 
   const handleAppStateDidChange = (e: any) => {
     if (e.app_state === 'active' && isCurrent) {
@@ -162,6 +178,10 @@ const TabContent = (props: Props) => {
             renderItem={renderItem}
             estimatedItemSize={xmUIEle(387)}
             getItemType={(_) => _.module_type}
+            estimatedListSize={{
+              width: containerWidth || 200,
+              height: containerHeight || 200,
+            }}
           />
         )}
       </ScrollAnalyticWapper>
@@ -171,8 +191,8 @@ const TabContent = (props: Props) => {
   return (
     <View
       style={{
-        height: Dimensions.get('window').height - 115 - xmUIEle(36),
-        // height: Dimensions.get('window').height - playBarHeight,
+        height: containerHeight ? containerHeight - TAB_HEADER_MARGIN_BOTTOM : 0,
+        width: containerWidth,
       }}>
       {renderContent()}
     </View>

@@ -7,4 +7,7 @@ export type AccountGetUserInfoData = {
   isVip: boolean
   isChildVip: boolean
   isMasterClassVip: boolean
+  vipExpireTime: number
+  childVipExpireTime: number
+  masterClassVipExpireTime: number
 }

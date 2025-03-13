@@ -9,7 +9,7 @@ const light: ThemeStyle = {
   item_title_color: '#444444',
   cover_mask_color: 'rgb(212, 214, 216)',
   my_tab_tool_bg_color: '#EDF0F1',
-  my_tab_info_bg_color: '#F1F7F9',
+  my_tab_info_bg_color: '#FFFFFF',
   all_category_item_bg_color: '#EDF0F1',
   all_category_item_label_color: '#373F45',
   banner_card_bg_color: 'rgba(255, 255, 255, 0.7)',

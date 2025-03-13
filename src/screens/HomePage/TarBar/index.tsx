@@ -5,7 +5,7 @@ import {
   LayoutChangeEvent,
   NativeModules,
 } from 'react-native'
-import React, { memo, useCallback, useContext } from 'react'
+import React, { memo, useCallback, useContext, useState, useEffect } from 'react'
 import {
   ScrollAnalyticWapper,
   ScrollEventSender,
@@ -14,10 +14,10 @@ import TabBarContainer from './TabBarContainer'
 import ContentTabContextNoEffect from '../../../context/contentTabContextNoEffect'
 import TabBarItem from './TabBarItem'
 import { TabItem } from '../../../types/tab'
-import { TabBarWidth, TabBatPaddingL } from '../../../constants'
 import { xmUIHSpace } from '../../../utils/bigScreen'
 import useTabs from '../../../models/tabs'
 import isEqual from 'lodash.isequal'
+import { getContainerWidth } from '../../../utils/containerSize'
 
 const tabBarId = 'tab_bar'
 
@@ -29,6 +29,21 @@ type Props = {
 const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
   const { mainTabScrollValue } = useContext(ContentTabContextNoEffect)
   const { tabs } = useTabs()
+  const [containerWidth, setContainerWidth] = useState(0)
+  
+  useEffect(() => {
+    const fetchContainerWidth = async () => {
+      try {
+        const width = await getContainerWidth()
+        setContainerWidth(width)
+      } catch (error) {
+        console.log('获取容器宽度失败', error)
+      }
+    }
+    
+    fetchContainerWidth()
+  }, [])
+  
   const handleTabBarItemShow = useCallback((item: TabItem, index: number) => {
     // 控件曝光
   }, [])
@@ -68,9 +83,8 @@ const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
   }
   return (
     <View style={styles.container} onLayout={handleTabBarLayout}>
-      <ScrollAnalyticWapper id={tabBarId} viewStyle={{ width: TabBarWidth }}>
+      <ScrollAnalyticWapper id={tabBarId} viewStyle={{ width: containerWidth || 300 }}>
         <TabBarContainer
-          contentContainerStyle={{ paddingLeft: xmUIHSpace(TabBatPaddingL) }}
           tabScrollValue={mainTabScrollValue}
           renderItem={renderItem}
           onScroll={handleTabBarScroll}
@@ -86,5 +100,6 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     overflow: 'hidden',
+    flex: 1,
   },
 })

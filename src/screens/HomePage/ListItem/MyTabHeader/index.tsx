@@ -17,13 +17,60 @@ import icon_yigou_dark from '../../../../appImages/icon_yigou_dark'
 import icon_settings from '../../../../appImages/icon_settings'
 import icon_settings_dark from '../../../../appImages/icon_settings_dark'
 import img_user_cover from '../../../../appImages/img_user_cover'
+import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
 import isEqual from 'lodash.isequal'
+import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
 
 type Props = {
   data: any
+}
+
+/**
+ * 格式化会员过期时间为YYYY-MM-DD格式
+ * @param detailInfo 用户详情信息
+ * @returns 格式化后的日期字符串
+ */
+const formatVipExpireTime = (detailInfo: any): string => {
+  if (!detailInfo) return '';
+  
+  let dateStr = '';
+  
+  // 优先判断大师课会员
+  if (detailInfo.isMasterClassVip && detailInfo.masterClassVipExpireTime) {
+    dateStr = formatDateString(detailInfo.masterClassVipExpireTime);
+  }
+  // 其次判断少儿会员
+  else if (detailInfo.isChildVip && detailInfo.childVipExpireTime) {
+    dateStr = formatDateString(detailInfo.childVipExpireTime);
+  }
+  // 最后判断普通会员
+  else if (detailInfo.isVip && detailInfo.vipExpireTime) {
+    dateStr = formatDateString(detailInfo.vipExpireTime);
+  }
+  
+  // 如果有日期，添加"到期 | "后缀
+  return dateStr ? `${dateStr} 到期 | ` : '';
+}
+
+/**
+ * 将时间戳或日期字符串格式化为YYYY-MM-DD格式
+ * @param dateString 日期字符串或时间戳
+ * @returns 格式化后的日期字符串
+ */
+const formatDateString = (dateString: string | number): string => {
+  try {
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    // 月份和日期需要补零
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  } catch (e) {
+    return '';
+  }
 }
 
 const MyTabHeader = (props: Props) => {
@@ -57,10 +104,18 @@ const MyTabHeader = (props: Props) => {
     NativeModules.Page.start('tingcar://open?msg_type=setting')
     eventReport.myPageSettingsClick()
   }
+
+  // 处理开通记录点击事件
+  const handlePressOpenRecord = () => {
+    // 后续实现
+    console.log('开通记录点击')
+  }
+
   console.log({ userInfo })
 
   return (
     <View style={styles.container}>
+      {/* 第一行：用户信息 */}
       <Touch activeOpacity={1} onPress={handlePressUserInfo}>
         <View
           style={[
@@ -78,50 +133,33 @@ const MyTabHeader = (props: Props) => {
               }
             />
           </View>
-          <View style={styles.infoWrapper}>
+          <View style={[
+            styles.infoWrapper
+          ]}>
             <Text
               style={[styles.title, { color: theme.module_title_color }]}
               numberOfLines={1}>
               {userInfo.detailInfo?.nickName || '登录即可同步历史和订阅记录'}
             </Text>
             {userInfo.detailInfo?.isLogin ? (
-              <View style={styles.tagWrapper}>
-                <Image
-                  style={[
-                    styles.vipTagIcon,
-                    {
-                      tintColor: userInfo.detailInfo?.isVip
-                        ? undefined
-                        : '#AAB2B7',
-                    },
-                  ]}
-                  source={icon_vip}
-                />
-                <View style={styles.separator} />
-                <Image
-                  style={[
-                    styles.childVipTagIcon,
-                    {
-                      tintColor: userInfo.detailInfo?.isChildVip
-                        ? undefined
-                        : '#AAB2B7',
-                    },
-                  ]}
-                  source={icon_child_vip}
-                />
-                <View style={styles.separator} />
-                <Image
-                  style={[
-                    styles.sVipTagIcon,
-                    {
-                      tintColor: userInfo.detailInfo?.isMasterClassVip
-                        ? undefined
-                        : '#AAB2B7',
-                    },
-                  ]}
-                  source={icon_svip}
-                />
-              </View>
+              <>
+                {formatVipExpireTime(userInfo.detailInfo).length > 0 ? (
+                  <View style={styles.vipInfoRow}>
+                    <Text style={styles.expireTimeText}>
+                      {formatVipExpireTime(userInfo.detailInfo)}
+                    </Text>
+                    <Touch onPress={handlePressOpenRecord}>
+                      <View style={styles.openRecordWrapper}>
+                        <Text style={styles.openRecordText}>开通记录 </Text>
+                        <Image 
+                          style={styles.openRecordArrow} 
+                          source={icon_header_arrow} 
+                        />
+                      </View>
+                    </Touch>
+                  </View>
+                ) : null}
+              </>
             ) : null}
           </View>
           <Touch
@@ -141,46 +179,50 @@ const MyTabHeader = (props: Props) => {
           </Touch>
         </View>
       </Touch>
-      <Touch activeOpacity={1} onPress={handlePressPaid}>
-        <View
-          style={[
-            styles.toolButtonWrapper,
-            { backgroundColor: theme.my_tab_tool_bg_color },
-          ]}>
-          <Image
-            style={styles.toolIcon}
-            source={isDarkMode ? icon_yigou_dark : icon_yigou}
-          />
-          <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
-            我的已购
-          </Text>
-        </View>
-      </Touch>
-      <Touch activeOpacity={1} onPress={handlePressSettings}>
-        <View
-          style={[
-            styles.toolButtonWrapper,
-            { backgroundColor: theme.my_tab_tool_bg_color },
-          ]}>
-          <Image
-            style={styles.toolIcon}
-            source={isDarkMode ? icon_settings_dark : icon_settings}
-          />
-          <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
-            设置
-          </Text>
-        </View>
-      </Touch>
+      
+      {/* 第二行：工具按钮 */}
+      <View style={styles.toolsRow}>
+        <Touch activeOpacity={1} onPress={handlePressPaid}>
+          <View
+            style={[
+              styles.toolButtonWrapper,
+              { backgroundColor: theme.my_tab_tool_bg_color },
+            ]}>
+            <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
+              我的已购
+            </Text>
+            <Image
+              style={styles.toolIcon}
+              source={isDarkMode ? icon_yigou_dark : icon_yigou}
+            />
+          </View>
+        </Touch>
+        <Touch activeOpacity={1} onPress={handlePressSettings}>
+          <View
+            style={[
+              styles.toolButtonWrapper,
+              { backgroundColor: theme.my_tab_tool_bg_color },
+            ]}>
+            <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
+              设置
+            </Text>
+            <Image
+              style={styles.toolIcon}
+              source={isDarkMode ? icon_settings_dark : icon_settings}
+            />
+          </View>
+        </Touch>
+      </View>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     marginHorizontal: xmUIHSpace(52),
     justifyContent: 'space-between',
-    marginBottom: xmUIVSpace(60),
+    marginBottom: TAB_HEADER_MARGIN_BOTTOM,
   },
   bgCover: {
     position: 'absolute',
@@ -192,10 +234,11 @@ const styles = StyleSheet.create({
   userInfoWrapper: {
     borderRadius: xmUIEle(12),
     flexDirection: 'row',
-    width: xmUIEle(1155),
-    height: xmUIEle(240),
+    width: '100%',
+    height: TAB_HEADER_HEIGHT,
     alignItems: 'center',
     paddingLeft: xmUIHSpace(32),
+    marginBottom: xmUIVSpace(30),
   },
   coverWrapper: {
     borderWidth: xmUIEle(3.5),
@@ -270,23 +313,57 @@ const styles = StyleSheet.create({
     height: xmUIEle(21),
     marginLeft: xmUIHSpace(13),
   },
+  toolsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    flex: 1,
+  },
   toolButtonWrapper: {
-    width: xmUIEle(300),
-    height: xmUIEle(240),
+    width: xmUIEle(628),
+    height: xmUIEle(182),
     borderRadius: xmUIEle(12),
     overflow: 'hidden',
-    justifyContent: 'center',
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: xmUIHSpace(68),
   },
   toolIcon: {
     width: xmUIEle(70),
     height: xmUIEle(70),
-    marginBottom: xmUIVSpace(25),
   },
   toolLabel: {
     fontSize: xmUIFont(28),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
+  },
+  vipInfoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: xmUIEle(30),
+    marginTop: xmUIVSpace(15),
+  },
+  expireTimeText: {
+    fontSize: xmUIFont(22),
+    color: '#777777',
+    lineHeight: xmUIEle(30),
+  },
+  openRecordWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: xmUIEle(30),
+  },
+  openRecordText: {
+    fontSize: xmUIFont(22),
+    color: '#777777',
+    lineHeight: xmUIEle(30),
+  },
+  openRecordArrow: {
+    width: xmUIEle(12),
+    height: xmUIEle(15),
+    tintColor: '#777777',
+    alignSelf: 'center',
   },
 })
 

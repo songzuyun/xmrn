@@ -1,0 +1,241 @@
+import { Image, NativeModules, StyleSheet, View, Text, LayoutChangeEvent } from 'react-native'
+import React, { memo, useContext, useState } from 'react'
+import { AlbumT, TabContentListItem, TrackT } from '../../../../types/tabContent'
+import { xmUIEle, xmUIFont, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import CommonView from '../../../../components/CommonView'
+import no_subscribe from '../../../../appImages/no_subscribe'
+import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
+import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
+import { Touch } from '@xmly/rn-components'
+import isEqual from 'lodash.isequal'
+import icon_header_arrow from '../../../../appImages/icon_header_arrow'
+import { ThemeContext } from '../../../../context/themeContext'
+import { MediaPreviewCard } from '../../../../components/MediaPreviewCard'
+
+type Props = {
+  data: TabContentListItem<any>
+}
+
+type ModuleTitleProps = {
+  title: string;
+  onPress: () => void;
+}
+
+const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
+  const theme = useContext(ThemeContext)
+  
+  return (
+    <View style={styles.moduleHeader}>
+      <Touch onPress={onPress} style={styles.titleContainer}>
+        <Text style={[styles.moduleTitle, { color: theme.module_title_color }]}>{title}</Text>
+        <Image style={styles.iconArrow} source={icon_header_arrow} />
+      </Touch>
+    </View>
+  )
+}
+
+const SubscribeAndHistoryList = ({ data }: Props) => {
+  const theme = useContext(ThemeContext)
+  const [itemsToShow, setItemsToShow] = useState(3) // 默认显示3个
+  
+  // 处理容器布局变化，获取实际宽度
+  const handleContainerLayout = (event: LayoutChangeEvent) => {
+    const { width } = event.nativeEvent.layout
+    // 根据公式计算显示的item数量：(控件宽度-32)/198，向下取整
+    const itemCount = Math.floor((width - 32) / 198)
+    setItemsToShow(Math.max(1, itemCount)) // 至少显示1个
+  }
+  
+  const handleJumpSubscribePage = () => {
+    NativeModules.Page.start('tingcar://open?msg_type=subscription')
+    eventReport.myPageSubscriptionAllClick()
+  }
+
+  const handleJumpHistoryPage = () => {
+    NativeModules.Page.start('tingcar://open?msg_type=history')
+    eventReport.myPageHistoryAllClick()
+  }
+
+  const handleSubscribeExpo = () => {
+    eventReport.myPageSubscriptionListExpo()
+  }
+
+  const handleHistoryExpo = () => {
+    eventReport.myPageHistoryListExpo()
+  }
+
+  const handleAlbumClick = (album: AlbumT) => {
+    eventReport.myPageSubscriptionItemClick({
+      albumId: safetyToString(album.id),
+    })
+  }
+
+  const handleTrackClick = (track: TrackT) => {
+    eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
+  }
+
+  // 获取订阅数据
+  const subscribeData = data?.module_data?.subscribe || { title: '我的订阅', item_list: [] }
+  // 获取历史数据
+  const historyData = data?.module_data?.history || { title: '我的历史', item_list: [] }
+
+  return (
+    <ScrollAnalyticComp
+      itemKey={`SubscribeAndHistoryList_${data.id}`}
+      onShow={() => {
+        handleSubscribeExpo()
+        handleHistoryExpo()
+      }}>
+      <View style={styles.container}>
+        <View style={styles.row}>
+          {/* 订阅模块 */}
+          <View 
+            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_tool_bg_color, borderRadius: xmUIEle(12) }]}
+            onLayout={handleContainerLayout}
+          >
+            <ModuleTitle title={subscribeData.title} onPress={handleJumpSubscribePage} />
+            <View style={styles.listWrapper}>
+              {subscribeData.item_list.length > 0 ? (
+                subscribeData.item_list.slice(0, itemsToShow).map((item:any, index:number) => {
+                  const album = item as AlbumT
+                  return (
+                    <View key={album.id} style={styles.albumItemContainer}>
+                      <MediaPreviewCard
+                        imageUrl={album.cover.middle.url}
+                        title={album.title}
+                        playerId={String(album.id)}
+                        onPress={() => handleAlbumClick(album)}
+                      />
+                    </View>
+                  )
+                })
+              ) : (
+                <View style={{ flex: 1 }}>
+                  <CommonView
+                    label='暂无订阅数据'
+                    renderImage={() => {
+                      return (
+                        <Image
+                          style={{
+                            width: xmUIEle(164),
+                            height: xmUIEle(121),
+                            marginBottom: xmUIEle(12),
+                          }}
+                          source={no_subscribe}
+                        />
+                      )
+                    }}
+                  />
+                </View>
+              )}
+            </View>
+          </View>
+          <View style={styles.spacer} />
+          {/* 历史模块 */}
+          <View 
+            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_tool_bg_color, borderRadius: xmUIEle(12) }]}
+            onLayout={handleContainerLayout}
+          >
+            <ModuleTitle title={historyData.title} onPress={handleJumpHistoryPage} />
+            <View style={styles.listWrapper}>
+              {historyData.item_list.length > 0 ? (
+                historyData.item_list
+                  .filter((item:any) => item.album)
+                  .slice(0, itemsToShow)
+                  .map((item:any, index:number) => {
+                    return (
+                      <View key={item.album.id} style={styles.albumItemContainer}>
+                        <MediaPreviewCard
+                          imageUrl={item.album.cover.middle.url}
+                          title={item.album.title}
+                          playerId={String(item.album.id)}
+                          onPress={() => handleTrackClick(item.track)}
+                        />
+                      </View>
+                    )
+                  })
+              ) : (
+                <View style={{ flex: 1 }}>
+                  <CommonView
+                    label='暂无听书数据'
+                    renderImage={() => {
+                      return (
+                        <Image
+                          style={{
+                            width: xmUIEle(164),
+                            height: xmUIEle(121),
+                            marginBottom: xmUIEle(12),
+                          }}
+                          source={no_subscribe}
+                        />
+                      )
+                    }}
+                  />
+                </View>
+              )}
+            </View>
+          </View>
+        </View>
+      </View>
+    </ScrollAnalyticComp>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    marginHorizontal: xmUIHSpace(52),
+    marginBottom: xmUIVSpace(60),
+  },
+  row: {
+    flexDirection: 'row',
+  },
+  moduleContainer: {
+    flex: 1,
+  },
+  moduleHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: xmUIEle(88),
+    paddingHorizontal: xmUIHSpace(32),
+    paddingVertical: xmUIVSpace(32),
+  },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  moduleTitle: {
+    fontSize: xmUIFont(32),
+    fontWeight: '500',
+    fontFamily: 'HarmonyOS_Sans_SC',
+    marginRight: xmUIHSpace(10),
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  labelMore: {
+    fontSize: xmUIFont(24),
+    color: '#777777',
+  },
+  iconArrow: {
+    width: xmUIEle(10),
+    height: xmUIEle(16),
+  },
+  listWrapper: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    flexWrap: 'nowrap',
+    paddingBottom: xmUIVSpace(32),
+  },
+  albumItemContainer: {
+    marginHorizontal: xmUIHSpace(16),
+  },
+  spacer: {
+    width: xmUIHSpace(32),
+  },
+})
+
+export default memo(SubscribeAndHistoryList, isEqual) 

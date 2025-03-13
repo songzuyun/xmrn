@@ -1,8 +1,9 @@
-import { MY_TAB_HEADER_DATA } from '../../../../constants'
+import { MY_TAB_USER_DATA, MY_TAB_CONTROL_DATA, SUBSCRIBE_AND_HISTORY_DATA } from '../../../../constants'
 import requestSubscribeList from '../../../../services/requestSubscribeList'
 import requestHistoryList from '../../../../services/requestHistoryList'
 import { CustomModuleType } from '../../../../types/moduleType'
 import { BaseControl, BaseControlOptions } from './baseControl'
+import { TabContentListItem } from '../../../../types/tabContent'
 
 export default class MyTabControl extends BaseControl {
   constructor(options: BaseControlOptions) {
@@ -28,22 +29,21 @@ export default class MyTabControl extends BaseControl {
         historyList = historyListResParsed.items
       }
     } catch (error) {}
+
+    // 创建订阅和历史组合数据
+    const subscribeAndHistoryData = {
+      ...SUBSCRIBE_AND_HISTORY_DATA,
+      module_data: {
+        subscribe: { title: '我的订阅', item_list: subscribeList },
+        history: { title: '我的历史', item_list: historyList },
+      },
+    } as unknown as TabContentListItem<any>;
+    
+    // 使用类型断言将结果转换为TabContentListItem<any>[]类型
     return [
-      MY_TAB_HEADER_DATA,
-      {
-        id: Number(CustomModuleType.MODULE_TYPE_MY_TAB_SUBSCRIBE_LIST),
-        module_type: CustomModuleType.MODULE_TYPE_MY_TAB_SUBSCRIBE_LIST,
-        title: '我的订阅',
-        module_icon: '',
-        module_data: { item_list: subscribeList },
-      },
-      {
-        id: Number(CustomModuleType.MODULE_TYPE_MY_TAB_HISTORY_LIST),
-        module_type: CustomModuleType.MODULE_TYPE_MY_TAB_HISTORY_LIST,
-        title: '我的历史',
-        module_icon: '',
-        module_data: { item_list: historyList },
-      },
-    ]
+      MY_TAB_USER_DATA,
+      subscribeAndHistoryData,
+      MY_TAB_CONTROL_DATA ,
+    ] as TabContentListItem<any>[];
   }
 }

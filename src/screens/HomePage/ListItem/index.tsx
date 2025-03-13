@@ -6,6 +6,8 @@ import IPList from './IPList'
 import CategoryList from './CategoryList'
 import ListenList from './ListenList'
 import MyTabHeader from './MyTabHeader'
+import MyTabUser from './MyTabUser'
+import MyTabControl from './MyTabControl'
 import { TabContentListItem } from '../../../types/tabContent'
 import { CustomModuleType, ModuleType } from '../../../types/moduleType'
 import MyTabSubscribeList from './MyTabSubscribeList'
@@ -18,6 +20,7 @@ import TopPageList from './TopPageList'
 import ChildCategoryList from './ChildCategoryList'
 import RankList from './RankList'
 import isEqual from 'lodash.isequal'
+import SubscribeAndHistoryList from './SubscribeAndHistoryList'
 
 type Props = {
   moduleType: number
@@ -36,10 +39,16 @@ const getListItemType = (type: number) => {
   switch (type) {
     case CustomModuleType.MODULE_TYPE_MY_TAB_HEADER:
       return ListItemType.MyTabHeader
+    case CustomModuleType.MODULE_TYPE_MY_TAB_USER_DATA:
+      return ListItemType.MyTabUser
+    case CustomModuleType.MODULE_TYPE_MY_TAB_CONTROL_DATA:
+      return ListItemType.MyTabControl
     case CustomModuleType.MODULE_TYPE_MY_TAB_SUBSCRIBE_LIST:
       return ListItemType.MyTabSubscribeList
     case CustomModuleType.MODULE_TYPE_MY_TAB_HISTORY_LIST:
       return ListItemType.MyTabHistoryList
+    case CustomModuleType.MODULE_TYPE_SUBSCRIBE_AND_HISTORY:
+      return ListItemType.SubscribeAndHistoryList
     case ModuleType.MODULE_TYPE_RECENT_LISTEN:
       return ListItemType.RecentListenList
     case ModuleType.MODULE_TYPE_RANK:
@@ -103,11 +112,16 @@ const ListItemStrategies: {
     <TopPageList data={props.itemData} tabData={props.tabData} />
   ),
   [ListItemType.MyTabHeader]: (props) => <MyTabHeader data={props.itemData} />,
+  [ListItemType.MyTabUser]: (props) => <MyTabUser data={props.itemData} />,
+  [ListItemType.MyTabControl]: (props) => <MyTabControl data={props.itemData} />,
   [ListItemType.MyTabSubscribeList]: (props) => (
     <MyTabSubscribeList data={props.itemData} />
   ),
   [ListItemType.MyTabHistoryList]: (props) => (
     <MyTabHistoryList data={props.itemData} />
+  ),
+  [ListItemType.SubscribeAndHistoryList]: (props) => (
+    <SubscribeAndHistoryList data={props.itemData} />
   ),
   [ListItemType.AllCategoryList]: (props) => (
     <AllCategoryList data={props.itemData} />

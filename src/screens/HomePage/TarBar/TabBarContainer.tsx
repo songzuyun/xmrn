@@ -297,6 +297,7 @@ const TabBarContainer: React.FC<Props> = (props) => {
             ]}>
             {tabs.map(renderTabBarItem)}
           </Animated.View>
+          {/* 选中条暂时注释掉
           <Animated.View
             style={[
               styles.contentWrapper,
@@ -313,6 +314,7 @@ const TabBarContainer: React.FC<Props> = (props) => {
               <View style={styles.tabBarIndicator} />
             </Animated.View>
           </Animated.View>
+          */}
         </Animated.View>
       </PanGestureHandler>
     </>

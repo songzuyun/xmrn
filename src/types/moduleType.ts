@@ -35,4 +35,7 @@ export enum CustomModuleType {
   MODULE_TYPE_MY_TAB_HEADER = -1, // 我的页头部
   MODULE_TYPE_MY_TAB_SUBSCRIBE_LIST = -2, // 我的页订阅列表
   MODULE_TYPE_MY_TAB_HISTORY_LIST = -3, // 我的页历史列表
+  MODULE_TYPE_MY_TAB_USER_DATA = -4, // 我的页用户信息
+  MODULE_TYPE_MY_TAB_CONTROL_DATA = -5, // 我的页控制区域
+  MODULE_TYPE_SUBSCRIBE_AND_HISTORY = -6, // 我的页订阅和历史组合
 }

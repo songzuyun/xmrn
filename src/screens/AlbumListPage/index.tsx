@@ -23,10 +23,11 @@ import { CardContentData, CardContentType } from '../../types/cardContent'
 import AlbumItem from './AlbumItem'
 import ListFooter from './ListFooter'
 import { InViewPort } from '@xmly/rn-components'
-import { ListFooterInViewPortGroupName } from '../../constants'
+import { ListFooterInViewPortGroupName, TAB_HEADER_MARGIN_BOTTOM } from '../../constants'
 import CommonView from '../../components/CommonView'
 import default_none_wifi from '../../appImages/default_none_wifi'
 import default_none_tower from '../../appImages/default_none_tower'
+import { getContainerHeight, getContainerWidth } from '../../utils/containerSize'
 
 type Props = AlbumListPageNavigationProp
 
@@ -38,9 +39,20 @@ const AlbumListPage = ({ route }: Props) => {
   const [contentList, setContentList] = useState<AlbumT[]>([])
   const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
   const [hasMore, setHasMore] = useState(true)
+  const [containerWidth, setContainerWidth] = useState(0)
+  const [containerHeight, setContainerHeight] = useState(0)
 
   useEffect(() => {
     fetchData()
+    
+    // 获取容器尺寸
+    const fetchContainerSizes = async () => {
+      const width = await getContainerWidth()
+      const height = await getContainerHeight()
+      setContainerWidth(width)
+      setContainerHeight(height)
+    }
+    fetchContainerSizes()
   }, [])
 
   const listFooterInViewChecker = useRef(
@@ -171,6 +183,10 @@ const AlbumListPage = ({ route }: Props) => {
             contentContainerStyle={{ paddingHorizontal: xmUIEle(30) }}
             onScroll={handleScroll}
             ListFooterComponent={renderListFooter}
+            estimatedListSize={{
+              width: containerWidth || 200,
+              height: containerHeight - TAB_HEADER_MARGIN_BOTTOM || 200,
+            }}
           />
         )}
       </ScrollAnalyticWapper>

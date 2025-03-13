@@ -36,6 +36,7 @@ const TabBarItem = ({
   onItemLayout,
 }: Props) => {
   const theme = useContext(ThemeContext)
+  
   const handlePress = () => {
     onItemPress(tab, index)
   }
@@ -44,7 +45,9 @@ const TabBarItem = ({
     onItemLayout({ index, data: event.nativeEvent.layout })
   }
   return (
-    <View style={styles.container} onLayout={handleLayout}>
+    <View 
+      style={styles.container} 
+      onLayout={handleLayout}>
       <TouchableOpacity
         hitSlop={{
           left: xmUIHSpace(58),
@@ -54,12 +57,9 @@ const TabBarItem = ({
         onPress={handlePress}>
         <Text
           style={[
-            styles.label,
-            {
-              color: isCurrent
-                ? theme.tab_active_title_color
-                : theme.tab_title_color,
-            },
+            isCurrent ? 
+              [styles.label, { color: theme.tab_active_title_color }] : 
+              [styles.inactiveLabel, { color: theme.tab_title_color }],
           ]}
           numberOfLines={1}>
           {tab.tab_name}
@@ -74,8 +74,14 @@ const styles = StyleSheet.create({
     marginHorizontal: xmUIHSpace(58),
   },
   label: {
-    fontSize: xmUIEle(28),
+    fontSize: xmUIEle(36),
     fontWeight: '500',
+    fontFamily: 'HarmonyOS_Sans_SC',
+    lineHeight: xmUIEle(42),
+  },
+  inactiveLabel: {
+    fontSize: xmUIEle(32),
+    fontWeight: 'normal',
     fontFamily: 'HarmonyOS_Sans_SC',
     lineHeight: xmUIEle(42),
   },

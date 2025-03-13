@@ -26,8 +26,9 @@ class XMUIScaleMng {
 }
 
 function xmUI_FixedScale() {
-  const screenWidth = Dimensions.get('screen').width
-  return screenWidth / 1920
+  //const screenWidth = Dimensions.get('screen').width
+  //return screenWidth / 1920
+  return 1
 }
 
 function xmUI_PicScale(fixed: boolean) {
