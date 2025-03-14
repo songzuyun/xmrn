@@ -1,7 +1,7 @@
 import { ThemeStyle } from '../types/themeInfo'
 
 const light: ThemeStyle = {
-  bg_color: '#E5E9EA',
+  bg_color: '#F3F4F4',
   tab_active_title_color: '#131313',
   tab_title_color: 'rgba(68, 68, 68, 0.8)',
   tab_icon_color: '#000000',

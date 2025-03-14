@@ -1,6 +1,7 @@
 import { Image, View, Text, StyleSheet, NativeModules } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { Touch } from '@xmly/rn-components'
+import LinearGradient from 'react-native-linear-gradient'
 import {
   xmUIEle,
   xmUIFont,
@@ -20,6 +21,9 @@ import my_tabheader_background_3 from '../../../../appImages/my_tabheader_backgr
 import my_tabheader_foreground_1 from '../../../../appImages/my_tabheader_foreground_1'
 import my_tabheader_foreground_2 from '../../../../appImages/my_tabheader_foreground_2'
 import my_tabheader_foreground_3 from '../../../../appImages/my_tabheader_foreground_3'
+import my_tabheader_vip from '../../../../appImages/my_tabheader_vip'
+import my_tabheader_child_vip from '../../../../appImages/my_tabheader_child_vip'
+import my_tabheader_svip from '../../../../appImages/my_tabheader_svip'
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
@@ -121,6 +125,15 @@ const MyTabUser = (props: Props) => {
     }
   }
 
+  // 获取渐变颜色（根据主题）
+  const getGradientColors = () => {
+    // 通过判断背景色来确定是否是暗色模式
+    const isDarkTheme = theme.bg_color === '#131313'; // 假设暗色模式背景是#121212
+    return isDarkTheme 
+      ? ['#1B1B1B', '#1B1B1B'] // 暗色模式渐变色（0度，从底到顶）
+      : ['#E9EDF2', '#E9EDF2']  // 亮色模式渐变色
+  }
+
   // 根据VIP类型获取对应的前景图片
   const getForegroundImage = () => {
     switch (vipType) {
@@ -130,6 +143,20 @@ const MyTabUser = (props: Props) => {
         return my_tabheader_foreground_2;
       case 3:
         return my_tabheader_foreground_3;
+      default:
+        return null;
+    }
+  }
+
+  // 根据VIP类型获取对应的会员图标
+  const getVipIcon = () => {
+    switch (vipType) {
+      case 1:
+        return my_tabheader_vip;
+      case 2:
+        return my_tabheader_child_vip;
+      case 3:
+        return my_tabheader_svip;
       default:
         return null;
     }
@@ -163,6 +190,7 @@ const MyTabUser = (props: Props) => {
   const handlePressOpenRecord = () => {
     // 后续实现
     console.log('开通记录点击')
+    NativeModules.Page.start('tingcar://open?msg_type=vip_info_dialog')
   }
 
   return (
@@ -171,9 +199,9 @@ const MyTabUser = (props: Props) => {
         <View
           style={[
             styles.userInfoWrapper,
-            { backgroundColor: vipType > 0 ? 'transparent' : theme.my_tab_info_bg_color },
+            vipType > 0 ? { backgroundColor: 'transparent' } : null,
           ]}>
-          {/* 背景图片 */}
+          {/* 背景图片或渐变色 */}
           {vipType > 0 ? (
             <Image 
               style={styles.bgCoverFull} 
@@ -181,7 +209,12 @@ const MyTabUser = (props: Props) => {
               resizeMode="stretch"
             />
           ) : (
-            <Image style={styles.bgCover} source={bg_my_tab_info} />
+            <LinearGradient
+              colors={getGradientColors()}
+              style={styles.gradientBackground}
+              start={{x: 0.5, y: 1}}
+              end={{x: 0.5, y: 0}}
+            />
           )}
           
           {/* 如果是VIP用户，显示前景图片 */}
@@ -204,11 +237,20 @@ const MyTabUser = (props: Props) => {
             />
           </View>
           <View style={styles.infoWrapper}>
-            <Text
-              style={[styles.title, { color: vipType > 0 ? '#FFFFFF' : theme.module_title_color }]}
-              numberOfLines={1}>
-              {userInfo.detailInfo?.nickName || '登录即可同步历史和订阅记录'}
-            </Text>
+            <View style={styles.titleRow}>
+              <Text
+                style={[styles.title, { color: vipType > 0 ? '#FFFFFF' : theme.module_title_color }]}
+                numberOfLines={1}>
+                {userInfo.detailInfo?.nickName || '登录即可同步历史和订阅记录'}
+              </Text>
+              {userInfo.detailInfo?.isLogin && vipType > 0 && (
+                <Image 
+                  style={styles.vipIconBadge}
+                  source={getVipIcon()}
+                  resizeMode="contain"
+                />
+              )}
+            </View>
             {userInfo.detailInfo?.isLogin ? (
               <>
                 {formatVipExpireTime(userInfo.detailInfo).length > 0 ? (
@@ -312,11 +354,20 @@ const styles = StyleSheet.create({
     marginLeft: xmUIHSpace(45),
     zIndex: 2,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   title: {
     fontSize: xmUIFont(34),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
     color: '#131313',
+  },
+  vipIconBadge: {
+    width: xmUIEle(61),
+    height: xmUIEle(24),
+    marginLeft: xmUIHSpace(10),
   },
   tagWrapper: {
     flexDirection: 'row',
@@ -438,6 +489,13 @@ const styles = StyleSheet.create({
     height: xmUIEle(15),
     tintColor: '#777777',
     alignSelf: 'center',
+  },
+  gradientBackground: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    right: 0,
+    bottom: 0,
   },
 })
 

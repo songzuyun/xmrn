@@ -79,6 +79,8 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const subscribeData = data?.module_data?.subscribe || { title: '我的订阅', item_list: [] }
   // 获取历史数据
   const historyData = data?.module_data?.history || { title: '我的历史', item_list: [] }
+  // 过滤有效的历史数据项
+  const validHistoryItems = historyData.item_list.filter((item:any) => item?.album)
 
   return (
     <ScrollAnalyticComp
@@ -91,21 +93,22 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
         <View style={styles.row}>
           {/* 订阅模块 */}
           <View 
-            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_tool_bg_color, borderRadius: xmUIEle(12) }]}
+            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmUIEle(12) }]}
             onLayout={handleContainerLayout}
           >
             <ModuleTitle title={subscribeData.title} onPress={handleJumpSubscribePage} />
             <View style={styles.listWrapper}>
               {subscribeData.item_list.length > 0 ? (
-                subscribeData.item_list.slice(0, itemsToShow).map((item:any, index:number) => {
+                subscribeData.item_list.slice(0, Math.min(itemsToShow, subscribeData.item_list.length)).map((item:any, index:number) => {
                   const album = item as AlbumT
+                  const imageUrl = album?.cover?.middle?.url || ''
                   return (
-                    <View key={album.id} style={styles.albumItemContainer}>
+                    <View key={album?.id || index} style={styles.albumItemContainer}>
                       <MediaPreviewCard
-                        imageUrl={album.cover.middle.url}
-                        title={album.title}
-                        playerId={String(album.id)}
-                        onPress={() => handleAlbumClick(album)}
+                        imageUrl={imageUrl}
+                        title={album?.title || ''}
+                        playerId={String(album?.id || '')}
+                        onPress={() => album && handleAlbumClick(album)}
                       />
                     </View>
                   )
@@ -134,23 +137,23 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
           <View style={styles.spacer} />
           {/* 历史模块 */}
           <View 
-            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_tool_bg_color, borderRadius: xmUIEle(12) }]}
+            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmUIEle(12) }]}
             onLayout={handleContainerLayout}
           >
             <ModuleTitle title={historyData.title} onPress={handleJumpHistoryPage} />
             <View style={styles.listWrapper}>
               {historyData.item_list.length > 0 ? (
-                historyData.item_list
-                  .filter((item:any) => item.album)
-                  .slice(0, itemsToShow)
+                validHistoryItems
+                  .slice(0, Math.min(itemsToShow, validHistoryItems.length))
                   .map((item:any, index:number) => {
+                    const imageUrl = item?.album?.cover?.middle?.url || ''
                     return (
-                      <View key={item.album.id} style={styles.albumItemContainer}>
+                      <View key={item?.album?.id || index} style={styles.albumItemContainer}>
                         <MediaPreviewCard
-                          imageUrl={item.album.cover.middle.url}
-                          title={item.album.title}
-                          playerId={String(item.album.id)}
-                          onPress={() => handleTrackClick(item.track)}
+                          imageUrl={imageUrl}
+                          title={item?.album?.title || ''}
+                          playerId={String(item?.album?.id || '')}
+                          onPress={() => item?.track && handleTrackClick(item.track)}
                         />
                       </View>
                     )

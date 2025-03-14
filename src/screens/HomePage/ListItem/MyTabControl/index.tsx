@@ -43,10 +43,10 @@ const MyTabControl = (props: Props) => {
           <View
             style={[
               styles.toolButtonWrapper,
-              { backgroundColor: theme.my_tab_tool_bg_color },
+              { backgroundColor: theme.my_tab_info_bg_color },
             ]}>
             <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
-              我的已购
+              已购
             </Text>
             <Image
               style={styles.toolIcon}
@@ -59,7 +59,7 @@ const MyTabControl = (props: Props) => {
           <View
             style={[
               styles.toolButtonWrapper,
-              { backgroundColor: theme.my_tab_tool_bg_color },
+              { backgroundColor: theme.my_tab_info_bg_color },
             ]}>
             <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
               设置
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     height: xmUIEle(70),
   },
   toolLabel: {
-    fontSize: xmUIFont(28),
+    fontSize: xmUIFont(32),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
   },
