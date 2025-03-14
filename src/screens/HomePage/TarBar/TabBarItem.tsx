@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native'
-import React, { memo, useContext } from 'react'
+import React, { memo, useContext, useCallback } from 'react'
 import { TabItem } from '../../../types/tab'
 import { xmUIEle, xmUIHSpace } from '../../../utils/bigScreen'
 import { ThemeContext } from '../../../context/themeContext'
@@ -37,16 +37,26 @@ const TabBarItem = ({
 }: Props) => {
   const theme = useContext(ThemeContext)
   
-  const handlePress = () => {
+  const handlePress = useCallback(() => {
     onItemPress(tab, index)
-  }
+  }, [tab, index, onItemPress])
 
-  const handleLayout = (event: LayoutChangeEvent) => {
+  const handleLayout = useCallback((event: LayoutChangeEvent) => {
     onItemLayout({ index, data: event.nativeEvent.layout })
-  }
+  }, [index, onItemLayout])
+
+  const labelStyle = isCurrent 
+    ? [styles.label, { color: theme.tab_active_title_color }]
+    : [styles.inactiveLabel, { color: theme.tab_title_color }]
+
   return (
     <View 
       style={styles.container} 
+      accessible={true}
+      accessibilityLabel={tab.tab_name}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isCurrent }}
+      accessibilityHint="点击切换到该标签页"
       onLayout={handleLayout}>
       <TouchableOpacity
         hitSlop={{
@@ -56,11 +66,7 @@ const TabBarItem = ({
         activeOpacity={1}
         onPress={handlePress}>
         <Text
-          style={[
-            isCurrent ? 
-              [styles.label, { color: theme.tab_active_title_color }] : 
-              [styles.inactiveLabel, { color: theme.tab_title_color }],
-          ]}
+          style={labelStyle}
           numberOfLines={1}>
           {tab.tab_name}
         </Text>

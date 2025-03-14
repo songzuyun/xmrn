@@ -162,16 +162,6 @@ const MyTabUser = (props: Props) => {
     }
   }
 
-  const handlePressUserInfo = () => {
-    if (!userInfo?.detailInfo?.isLogin) {
-      // 登录
-      NativeModules.Page.start('tingcar://open?msg_type=login')
-    } else {
-      NativeModules.Page.start('tingcar://open?msg_type=vip_info_dialog')
-    }
-    eventReport.myPageAvatarClick()
-  }
-
   const handleButton = () => {
     NativeModules.Page.start(
       `tingcar://open?msg_type=purchase_dialog&extra=${''}`,
@@ -195,7 +185,8 @@ const MyTabUser = (props: Props) => {
 
   return (
     <View style={styles.container}>
-      <Touch activeOpacity={1} onPress={handlePressUserInfo}>
+      <Touch 
+        activeOpacity={1} >
         <View
           style={[
             styles.userInfoWrapper,
@@ -258,7 +249,12 @@ const MyTabUser = (props: Props) => {
                     <Text style={styles.expireTimeText}>
                       {formatVipExpireTime(userInfo.detailInfo)}
                     </Text>
-                    <Touch onPress={handlePressOpenRecord}>
+                    <Touch 
+                      onPress={handlePressOpenRecord}
+                      accessible={true}
+                      accessibilityLabel="开通记录"
+                      accessibilityRole="button"
+                      accessibilityHint="点击查看开通记录">
                       <View style={styles.openRecordWrapper}>
                         <Text style={styles.openRecordText}>开通记录 </Text>
                         <Image 
@@ -275,12 +271,24 @@ const MyTabUser = (props: Props) => {
           
           {userInfo.detailInfo?.isLogin ? (
             <View style={styles.buttonsContainer}>
-              <Touch activeOpacity={1} onPress={handleButton}>
+              <Touch 
+                activeOpacity={1} 
+                onPress={handleButton}
+                accessible={true}
+                accessibilityLabel={vipType > 0 ? '续费会员' : '购买会员'}
+                accessibilityRole="button"
+                accessibilityHint={vipType > 0 ? "点击续费会员" : "点击购买会员"}>
                 <View style={styles.vipButtonView}>
                   <Text style={styles.buttonLabel}>{vipType > 0 ? '续费会员' : '购买会员'}</Text>
                 </View>
               </Touch>
-              <Touch activeOpacity={1} onPress={handleLogout}>
+              <Touch 
+                activeOpacity={1} 
+                onPress={handleLogout}
+                accessible={true}
+                accessibilityLabel="退出登录"
+                accessibilityRole="button"
+                accessibilityHint="点击退出当前账号">
                 <View style={styles.logoutButtonView}>
                   <Text style={styles.logoutButtonLabel}>退出登录</Text>
                 </View>
@@ -290,7 +298,11 @@ const MyTabUser = (props: Props) => {
             <Touch
               style={styles.infoButtonWrapper}
               activeOpacity={1}
-              onPress={handleButton}>
+              onPress={handleButton}
+              accessible={true}
+              accessibilityLabel="去登录"
+              accessibilityRole="button"
+              accessibilityHint="点击去登录账号">
               <View style={styles.loginButtonView}>
                 <Text style={styles.buttonLabel}>去登录</Text>
               </View>

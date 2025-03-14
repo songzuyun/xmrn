@@ -39,7 +39,14 @@ const MyTabControl = (props: Props) => {
     <View style={styles.container}>
       {/* 控制按钮 */}
       <View style={styles.toolsRow}>
-        <Touch activeOpacity={1} onPress={handlePressPaid} style={styles.touchButton}>
+        <Touch 
+          activeOpacity={1} 
+          onPress={handlePressPaid} 
+          style={styles.touchButton}
+          accessible={true}
+          accessibilityLabel="已购"
+          accessibilityRole="button"
+          accessibilityHint="查看已购内容">
           <View
             style={[
               styles.toolButtonWrapper,
@@ -55,7 +62,14 @@ const MyTabControl = (props: Props) => {
           </View>
         </Touch>
         <View style={styles.spacer} />
-        <Touch activeOpacity={1} onPress={handlePressSettings} style={styles.touchButton}>
+        <Touch 
+          activeOpacity={1} 
+          onPress={handlePressSettings} 
+          style={styles.touchButton}
+          accessible={true}
+          accessibilityLabel="设置"
+          accessibilityRole="button"
+          accessibilityHint="进入应用设置">
           <View
             style={[
               styles.toolButtonWrapper,

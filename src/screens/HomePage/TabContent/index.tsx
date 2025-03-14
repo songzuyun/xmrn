@@ -2,7 +2,6 @@ import {
   Image,
   Text,
   View,
-  Dimensions,
   NativeModules,
   LayoutChangeEvent,
   StyleSheet,
@@ -22,7 +21,7 @@ import CommonView from '../../../components/CommonView'
 import useTabs, { TabDetailItem } from '../../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { getContainerHeight, getContainerWidth } from '../../../utils/containerSize'
-import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../constants'
+import { TAB_HEADER_MARGIN_BOTTOM } from '../../../constants'
 
 const ScrollAnalyticWapperId = 'TabContentWapper'
 

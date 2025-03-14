@@ -27,7 +27,13 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
   
   return (
     <View style={styles.moduleHeader}>
-      <Touch onPress={onPress} style={styles.titleContainer}>
+      <Touch 
+        onPress={onPress} 
+        style={styles.titleContainer}
+        accessible={true}
+        accessibilityLabel={title}
+        accessibilityRole="button"
+        accessibilityHint={`查看全部${title}`}>
         <Text style={[styles.moduleTitle, { color: theme.module_title_color }]}>{title}</Text>
         <Image style={styles.iconArrow} source={icon_header_arrow} />
       </Touch>
