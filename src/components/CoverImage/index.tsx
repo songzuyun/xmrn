@@ -1,5 +1,5 @@
 import React, { memo, useContext, useEffect, useRef, useState } from 'react'
-import { findNodeHandle, Image, StyleSheet, Text, View } from 'react-native'
+import { findNodeHandle, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { FastImage } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
 import isEqual from 'lodash.isequal'
@@ -10,6 +10,8 @@ import useApp from '../../hooks/useApp'
 import { ThemeContext } from '../../context/themeContext'
 import icon_cover_light from '../../appImages/icon_cover_light'
 import icon_play from '../../appImages/icon_play'
+import album_icon_play from '../../appImages/album_icon_play'
+import album_icon_pause from '../../appImages/album_icon_pause'
 import default_album_cover_light from '../../appImages/default_album_cover_light'
 import default_album_cover_dark from '../../appImages/default_album_cover_dark'
 import img_rank_number_bg from '../../appImages/img_rank_number_bg'
@@ -18,6 +20,7 @@ import num_2 from '../../appImages/num_2'
 import num_3 from '../../appImages/num_3'
 import getImageMainColor from '../../utils/getImageMainColor'
 import BlurView from '../BlurView'
+import PlayStatusContext from '../../context/playStatusContext'
 
 type Props = {
   cover?: string
@@ -28,6 +31,8 @@ type Props = {
   withLineGradient?: boolean
   colors?: string[]
   renderImageInnerContent?: () => JSX.Element | null
+  playerId?: string
+  onPress?: () => void
 }
 
 const CoverImage = ({
@@ -39,11 +44,14 @@ const CoverImage = ({
   withLineGradient,
   colors,
   renderImageInnerContent,
+  playerId,
+  onPress,
 }: Props) => {
   const imageRef = useRef<any>(null)
   const [viewNode, setViewNode] = useState<any>(null)
   const theme = useContext(ThemeContext)
   const { isDarkMode } = useApp()
+  const playStatus = useContext(PlayStatusContext)
 
   const defaultSource = isDarkMode
     ? default_album_cover_dark
@@ -153,35 +161,46 @@ const CoverImage = ({
       return null
     }
   }
+  
+  const coverContent = (
+    <View style={styles.coverContent}>
+      {withLineGradient && colors && colors.length > 0 ? (
+        <LinearGradient style={styles.cover} colors={colors} />
+      ) : (
+        <FastImage
+          // @ts-ignore-next-line
+          ref={imageRef}
+          key={cover}
+          style={styles.cover}
+          source={cover ? { uri: cover } : defaultSource}
+          imgWidth={xmUIEle(180)}
+          imgHeight={xmUIEle(180)}
+          onLoadEnd={handleLoadEnd}
+        />
+      )}
+      <View style={styles.innerContent}>
+        {typeof renderImageInnerContent === 'function'
+          ? renderImageInnerContent()
+          : null}
+        {renderRankNumber()}
+      </View>
+    </View>
+  );
+  
   return (
     <View style={styles.container}>
-      <View style={styles.coverContent}>
-        {withLineGradient && colors && colors.length > 0 ? (
-          <LinearGradient style={styles.cover} colors={colors} />
-        ) : (
-          <FastImage
-            // @ts-ignore-next-line
-            ref={imageRef}
-            key={cover}
-            style={styles.cover}
-            source={cover ? { uri: cover } : defaultSource}
-            imgWidth={xmUIEle(180)}
-            imgHeight={xmUIEle(180)}
-            onLoadEnd={handleLoadEnd}
-          />
-        )}
-        <View style={styles.innerContent}>
-          {typeof renderImageInnerContent === 'function'
-            ? renderImageInnerContent()
-            : null}
-          {renderRankNumber()}
-        </View>
-      </View>
+      {onPress ? (
+        <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
+          {coverContent}
+        </TouchableOpacity>
+      ) : (
+        coverContent
+      )}
       <Image
         style={[styles.coverMask, { tintColor: theme.cover_mask_color }]}
         source={icon_cover_light}
       />
-      {typeof playCount === 'number' ? (
+      {/* {typeof playCount === 'number' ? (
         <View style={styles.playCountWrapper}>
           {viewNode && (
             <View style={{ position: 'absolute' }}>
@@ -195,7 +214,19 @@ const CoverImage = ({
           <Image style={styles.playIcon} source={icon_play} />
           <Text style={styles.label}>{numberToString(playCount)}</Text>
         </View>
-      ) : null}
+      ) : null} */}
+      
+      {/* 播放状态图标 */}
+      {playerId && (
+        <View style={styles.playerIconWrapper}>
+          <Image
+            source={playStatus.isPlaying && playStatus.mediaId.includes(playerId.toString()) ? album_icon_pause : album_icon_play}
+            style={styles.playerIcon}
+            resizeMode="cover"
+          />
+        </View>
+      )}
+      
       {renderTag()}
     </View>
   )
@@ -288,6 +319,17 @@ const styles = StyleSheet.create({
     zIndex: 10,
     marginTop: xmUIEle(-5),
     marginLeft: xmUIEle(10),
+  },
+  playerIconWrapper: {
+    position: 'absolute',
+    left: xmUIEle(3),
+    bottom: xmUIEle(3),
+    zIndex: 2,
+  },
+  playerIcon: {
+    width: xmUIEle(67),
+    height: xmUIEle(67),
+    resizeMode: 'stretch',
   },
 })
 
