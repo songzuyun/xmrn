@@ -45,6 +45,7 @@ const AlbumItem = ({
           playCount={album.play_count}
           tags={album.subscript_configs}
           withRankNumber={withRankNumber}
+          playerId={album.id.toString()}
           rankNumber={index + 1}
         />
         <Text
