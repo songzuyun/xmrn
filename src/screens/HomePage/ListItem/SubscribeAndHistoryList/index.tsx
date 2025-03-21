@@ -49,7 +49,9 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const handleContainerLayout = (event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout
     // 根据公式计算显示的item数量：(控件宽度-32)/198，向下取整
-    const itemCount = Math.floor((width - 32) / 198)
+    const itemCount = Math.floor((width - xmUIHSpace(32)) / xmUIHSpace(198))
+    console.log('width', width)
+    console.log('itemCount', itemCount)
     setItemsToShow(Math.max(1, itemCount)) // 至少显示1个
   }
   

@@ -20,6 +20,7 @@ import rnEnv from '../../utils/rnEnv'
 import { xmUIEle } from '../../utils/bigScreen'
 import { UserInfoContext } from '../../context/userInfoContext'
 import { PlayBarHeightContext } from '../../context/playBarHeightContext'
+import PlayStatusContext, { PlayStatusContextType } from '../../context/playStatusContext'
 import UserLoginStatus from '../../types/userLoginStatus'
 import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
@@ -68,6 +69,10 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       ? UserLoginStatus.login
       : UserLoginStatus.notLogin,
   )
+  const [playStatus, setPlayStatus] = useState({
+    isPlaying: false,
+    mediaId: '',
+  })
   const { updateUserTabDetail } = useTabs()
   const getUserLoginStatus = async () => {
     try {
@@ -115,6 +120,11 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     } catch (err) {}
   }
 
+  const handlePlayStatusChange = (status: PlayStatusContextType): void => {
+    console.log('🎵🎵🎵 播放状态更新', status)
+    setPlayStatus(status)
+  }
+
   useEffect(() => {
     const userInfoUpdatedListener = AccountEventEmitter.addListener(
       'onUserInfoUpdated',
@@ -122,6 +132,17 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     )
     return () => {
       userInfoUpdatedListener.remove()
+    }
+  }, [])
+
+  useEffect(() => {
+    const playStatusChangeListener = GlobalEventEmitter.addListener(
+      'onPlayStatusChanged',
+      handlePlayStatusChange,
+    )
+
+    return () => {
+      playStatusChangeListener.remove()
     }
   }, [])
 
@@ -153,7 +174,36 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     // 初始化的时候校验一下暗黑状态
     handleThemeChange()
   }, [])
-
+  useEffect(() => {
+    // 初始化播放状态模块
+    const initPlayStatus = async () => {
+      try {
+        // 调用 Native 模块的初始化方法（如果有）
+        // 获取初始播放状态
+        const initialStatus = await NativeModules.RNAudioPlayer.getPlayStatus();
+        console.log('initialStatus', initialStatus)
+        setPlayStatus({
+          isPlaying: initialStatus.isPlaying,
+          mediaId: initialStatus.mediaId
+        });
+      } catch (error) {
+        console.log('初始化播放状态模块失败', error);
+      }
+    };
+    
+    initPlayStatus();
+    
+    // 事件监听已经在你的代码中设置了：
+    // const playStatusChangeListener = GlobalEventEmitter.addListener(
+    //   'onPlayStatusChange',
+    //   handlePlayStatusChange,
+    // );
+    
+    // 返回清理函数
+    return () => {
+      
+    };
+  }, []);
   const handleThemeChange = async () => {
     let isDarkModeFromNative = Appearance.getColorScheme() === 'dark'
     try {
@@ -190,27 +240,29 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
             : void 0
         }>
         <PlayBarHeightContext.Provider value={playBarHeight}>
-          <UserInfoContext.Provider value={userInfoContextValue}>
-            <DarkModeContext.Provider value={isDarkMode}>
-              <ThemeContext.Provider
-                value={isDarkMode ? themes.dark : themes.light}>
-                {isIOS && !withoutStatusBarSetting ? (
-                  <StatusBar
-                    barStyle={
-                      statusBarStyleReverse
-                        ? isDarkMode
-                          ? statusBarStyleForLight
-                          : statusBarStyleForDark
-                        : isDarkMode
-                        ? statusBarStyleForDark
-                        : statusBarStyleForLight
-                    }
-                  />
-                ) : null}
-                {children}
-              </ThemeContext.Provider>
-            </DarkModeContext.Provider>
-          </UserInfoContext.Provider>
+          <PlayStatusContext.Provider value={playStatus}>
+            <UserInfoContext.Provider value={userInfoContextValue}>
+              <DarkModeContext.Provider value={isDarkMode}>
+                <ThemeContext.Provider
+                  value={isDarkMode ? themes.dark : themes.light}>
+                  {isIOS && !withoutStatusBarSetting ? (
+                    <StatusBar
+                      barStyle={
+                        statusBarStyleReverse
+                          ? isDarkMode
+                            ? statusBarStyleForLight
+                            : statusBarStyleForDark
+                          : isDarkMode
+                          ? statusBarStyleForDark
+                          : statusBarStyleForLight
+                      }
+                    />
+                  ) : null}
+                  {children}
+                </ThemeContext.Provider>
+              </DarkModeContext.Provider>
+            </UserInfoContext.Provider>
+          </PlayStatusContext.Provider>
         </PlayBarHeightContext.Provider>
       </SafeAreaProvider>
     </NativeInfoContext.Provider>

@@ -5,6 +5,9 @@ import { View, Image, Text, TouchableOpacity, StyleSheet } from 'react-native';
 // import { Icon } from '@/components/Icon';
 import { ThemeContext } from '../context/themeContext';
 import album_icon_play from '../appImages/album_icon_play';
+import album_icon_pause from '../appImages/album_icon_pause';
+import { xmUIEle, xmUIFont, xmUIHSpace, xmUIVSpace } from '../utils/bigScreen';
+import PlayStatusContext from '../context/playStatusContext';
 
 interface MediaPreviewCardProps {
   imageUrl: string;
@@ -31,17 +34,17 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
   //   playerState === AudioPlayerState.PLAYING;
   
   // 由于isCurrentPlaying被注释，这里假设为false
-  const isPlaying = false;
-
+  const playStatus = useContext(PlayStatusContext);
+  
   return (
     <TouchableOpacity 
       onPress={onPress}
       style={[
         styles.container,
-        { width }
+        { width: width || xmUIEle(166) }
       ]}
     >
-      <View style={styles.imageContainer}>
+      <View style={[styles.imageContainer, height ? { height } : {}]}>
         <Image
           source={{ uri: imageUrl }}
           style={styles.backgroundImage}
@@ -49,11 +52,19 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
         />
         
         {/* 播放状态图标 */}
-        <Image
-          source={album_icon_play}
-          style={styles.playIcon}
-          resizeMode="cover"
-        />
+        {playStatus.isPlaying && playStatus.mediaId.includes(playerId?.toString() ?? "") ? (
+          <Image
+            source={album_icon_pause}
+            style={styles.playIcon}
+            resizeMode="cover"
+          />
+        ) : (
+          <Image
+            source={album_icon_play}
+            style={styles.playIcon}
+            resizeMode="cover"
+          />
+        )}
       </View>
 
       {/* 标题 */}
@@ -75,9 +86,9 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   imageContainer: {
-    width: 166,
-    height: 166,
-    borderRadius: 8,
+    width: xmUIEle(166),
+    height: xmUIEle(166),
+    borderRadius: xmUIEle(8),
     overflow: 'hidden',
     position: 'relative',
   },
@@ -87,15 +98,15 @@ const styles = StyleSheet.create({
   },
   playIcon: {
     position: 'absolute',
-    left: 3,
-    bottom: 3,
-    width: 67,
-    height: 67,
+    left: xmUIHSpace(3),
+    bottom: xmUIVSpace(3),
+    width: xmUIEle(67),
+    height: xmUIEle(67),
     resizeMode: 'stretch',
   },
   title: {
-    fontSize: 24,
-    marginTop: 16,
-    width: 166,
+    fontSize: xmUIFont(24),
+    marginTop: xmUIVSpace(16),
+    width: xmUIEle(166),
   },
 }); 
