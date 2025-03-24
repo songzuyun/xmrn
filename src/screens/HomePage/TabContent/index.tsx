@@ -55,15 +55,22 @@ const TabContent = (props: Props) => {
   }, [currentPage])
 
   useEffect(() => {
+    let isMounted = true;
     const fetchContainerSizes = async () => {
       const height = await getContainerHeight()
       const width = await getContainerWidth()
       console.log('width', width)
-      setContainerHeight(height)
-      setContainerWidth(width)
+      if (isMounted) {
+        setContainerHeight(height)
+        setContainerWidth(width)
+      }
     }
     
     fetchContainerSizes()
+    
+    return () => {
+      isMounted = false;
+    }
   }, [])
 
   const handleAppStateDidChange = (e: any) => {
@@ -73,13 +80,19 @@ const TabContent = (props: Props) => {
   }
 
   useEffect(() => {
+    let isMounted = true;
     if (
       !isInit &&
       isCurrent &&
       tab?.id &&
-      tab?.tab_type !== TabType.Recommend
+      tab?.tab_type !== TabType.Recommend &&
+      isMounted
     ) {
       fetchTabDetail(tab.id, tab.tab_type)
+    }
+    
+    return () => {
+      isMounted = false;
     }
   }, [currentPage])
 
@@ -178,8 +191,8 @@ const TabContent = (props: Props) => {
             estimatedItemSize={xmUIEle(387)}
             getItemType={(_) => _.module_type}
             estimatedListSize={{
-              width: containerWidth || 200,
-              height: containerHeight || 200,
+              width: containerWidth || 300,
+              height: containerHeight || 500,
             }}
           />
         )}
@@ -190,8 +203,9 @@ const TabContent = (props: Props) => {
   return (
     <View
       style={{
-        height: containerHeight ? containerHeight - TAB_HEADER_MARGIN_BOTTOM : 0,
-        width: containerWidth,
+        height: containerHeight ? containerHeight - TAB_HEADER_MARGIN_BOTTOM : '100%',
+        width: containerWidth || '100%',
+        flex: containerHeight ? 0 : 1,
       }}>
       {renderContent()}
     </View>

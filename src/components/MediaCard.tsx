@@ -1,0 +1,188 @@
+import React, { useContext } from 'react';
+import { View, Image, Text, StyleSheet, TouchableOpacity, NativeModules } from 'react-native';
+import { ThemeContext } from '../context/themeContext';
+import PlayStatusContext from '../context/playStatusContext';
+import album_icon_play from '../appImages/album_icon_play';
+import album_icon_pause from '../appImages/album_icon_pause';
+import listen_history_tag from '../appImages/listen_history_tag';
+import { xmUIEle, xmUIFont, xmUIHSpace, xmUIVSpace } from '../utils/bigScreen';
+
+interface MediaCardProps {
+  track: any;
+}
+
+const MediaCard: React.FC<MediaCardProps> = ({
+  track
+}) => {
+  const theme = useContext(ThemeContext);
+  const playStatus = useContext(PlayStatusContext);
+  
+  const imageUrl = track.image?.url || '';
+  const title = track.title || '';
+  const displayedAlbumTitle = track.album_title || '';
+  const duration = formatDuration(track.duration || 0);
+  const playerId = String(track.id || '');
+  
+  const isPlaying = playerId && 
+    playStatus.isPlaying && 
+    playStatus.mediaId.includes(playerId.toString());
+  
+  // 格式化音频时长
+  function formatDuration(seconds: number): string {
+    const minutes = Math.floor(seconds / 60);
+    return `${minutes}分钟`;
+  }
+  
+  // 处理点击事件
+  const handlePress = () => {
+    if (track && track.album_id) {
+      NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
+      NativeModules.Page.start(`tingcar://open?msg_type=player`);
+    }
+  };
+  
+  return (
+    <TouchableOpacity 
+      onPress={handlePress}
+      style={styles.container}
+    >
+      {/* 封面图 */}
+      <View style={styles.coverContainer}>
+        <Image
+          source={{ uri: imageUrl }}
+          style={styles.coverImage}
+          resizeMode="cover"
+        />
+        
+        {/* 播放状态图标 */}
+        <Image
+          source={isPlaying ? album_icon_pause : album_icon_play}
+          style={styles.playIcon}
+          resizeMode="cover"
+        />
+      </View>
+
+      <View style={styles.contentContainer}>
+        {/* 声音标题 */}
+        <Text
+          style={[
+            styles.title,
+            { color: theme.module_title_color }
+          ]}
+          numberOfLines={2}
+        >
+          {title}
+        </Text>
+        
+        {/* 底部行 */}
+        <View style={styles.bottomRow}>
+          {/* 专辑标题 */}
+          <Text
+            style={[
+              styles.albumTitle,
+              { color: theme.module_title_color }
+            ]}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
+            {displayedAlbumTitle}
+          </Text>
+          
+          {/* 时长信息 */}
+          <View style={styles.durationContainer}>
+            <View style={styles.iconWrapper}>
+              <Image
+                source={listen_history_tag}
+                style={[
+                  styles.durationIcon,
+                  { tintColor: theme.module_title_color }
+                ]}
+                resizeMode="contain"
+              />
+            </View>
+            <Text
+              style={[
+                styles.duration,
+                { color: theme.module_title_color }
+              ]}
+            >
+              {duration}
+            </Text>
+          </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    width: '100%',
+  },
+  coverContainer: {
+    position: 'relative',
+    width: xmUIEle(120),
+    height: xmUIEle(120),
+    borderRadius: xmUIEle(6),
+    overflow: 'hidden',
+  },
+  coverImage: {
+    width: '100%',
+    height: '100%',
+  },
+  playIcon: {
+    position: 'absolute',
+    left: xmUIHSpace(3),
+    bottom: xmUIVSpace(3),
+    width: xmUIEle(40),
+    height: xmUIEle(40),
+  },
+  contentContainer: {
+    flex: 1,
+    marginLeft: xmUIHSpace(12),
+    justifyContent: 'space-between',
+  },
+  title: {
+    fontSize: xmUIFont(24),
+    fontWeight: '500',
+    lineHeight: xmUIFont(32),
+  },
+  bottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'nowrap',
+    height: xmUIFont(28),
+    marginTop: xmUIVSpace(4),
+  },
+  albumTitle: {
+    fontSize: xmUIFont(22),
+    marginRight: xmUIHSpace(16),
+    flexShrink: 1,
+    lineHeight: xmUIFont(28),
+  },
+  durationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
+    height: '100%',
+  },
+  iconWrapper: {
+    width: xmUIEle(16),
+    height: xmUIFont(28),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: xmUIHSpace(4),
+    marginTop: -xmUIVSpace(3),
+  },
+  durationIcon: {
+    width: xmUIEle(16),
+    height: xmUIEle(16),
+  },
+  duration: {
+    fontSize: xmUIFont(22),
+    lineHeight: xmUIFont(28),
+  }
+});
+
+export default MediaCard; 

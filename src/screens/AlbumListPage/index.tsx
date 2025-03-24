@@ -180,12 +180,15 @@ const AlbumListPage = ({ route }: Props) => {
             renderItem={renderItem}
             estimatedItemSize={xmUIEle(240)}
             getItemType={(_) => 'Album'}
-            contentContainerStyle={{ paddingHorizontal: xmUIEle(30) }}
+            contentContainerStyle={{ 
+              paddingHorizontal: xmUIEle(30),
+              minHeight: 100,
+            }}
             onScroll={handleScroll}
             ListFooterComponent={renderListFooter}
             estimatedListSize={{
-              width: containerWidth || 200,
-              height: containerHeight - TAB_HEADER_MARGIN_BOTTOM || 200,
+              width: containerWidth || 300,
+              height: (containerHeight - TAB_HEADER_MARGIN_BOTTOM) || 500,
             }}
           />
         )}

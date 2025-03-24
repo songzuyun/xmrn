@@ -21,6 +21,7 @@ import ChildCategoryList from './ChildCategoryList'
 import RankList from './RankList'
 import isEqual from 'lodash.isequal'
 import SubscribeAndHistoryList from './SubscribeAndHistoryList'
+import MediaCardList from './MediaCardList'
 
 type Props = {
   moduleType: number
@@ -56,7 +57,7 @@ const getListItemType = (type: number) => {
     case ModuleType.MODULE_TYPE_CATEGORY:
       return ListItemType.CategoryList
     case ModuleType.MODULE_TYPE_SCENE_CARD:
-      return ListItemType.ListenList
+      return ListItemType.SceneCardList
     case ModuleType.MODULE_TYPE_CHILD_IP:
       return ListItemType.IPList
     case ModuleType.MODULE_TYPE_TOP_PAGE:
@@ -125,6 +126,9 @@ const ListItemStrategies: {
   ),
   [ListItemType.AllCategoryList]: (props) => (
     <AllCategoryList data={props.itemData} />
+  ),
+  [ListItemType.SceneCardList]: (props) => (
+    <MediaCardList data={props.itemData}  tabData={props.tabData} />
   ),
   [ListItemType.UnknownType]: () => <></>,
 }
