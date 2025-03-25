@@ -101,11 +101,13 @@ const ListenItem = memo(
                 {item.title || ''}
               </Text>
 
-              <View style={[styles.bottomRow, { backgroundColor: isDarkMode ? 'rgba(30, 30, 31, 0.9)' : theme.bg_color || '#FFFFFF' }]}>
-                <IconFont 
-                  iconName={isPlaying ? 'pause' : 'play'} 
-                  style={{ fontSize: xmUIFont(20), color: theme.item_title_color }}
-                />
+              <View style={[styles.bottomRow, { backgroundColor: theme.bg_color || '#FFFFFF' }]}>
+                <View style={styles.iconContainer}>
+                  <IconFont 
+                    iconName={isPlaying ? 'pause' : 'play'} 
+                    style={[styles.playIcon,{ color: theme.item_title_color }]}
+                  />
+                </View>
                 <Text style={[styles.lastListenText, { color: theme.item_title_color }]}>{item.tag || '上次听到'}</Text>
               </View>
             </View>
@@ -145,19 +147,6 @@ const SceneCardList = ({ data }: Props) => {
     }
   }
 
-  const handleJumpScenePage = () => {
-    if (!data || !data.module_data) {return}
-
-    // NativeModules.Page.start(
-    //   `tingcar://open?msg_type=scene&scene_title=${data.module_data.name}&scene_id=${data.module_data.id}&scene_namespace=${data.module_data.namespace}`,
-    // )
-    // eventReport.recommendListenListAllClick({
-    //   listeningListId: safetyToString(data.module_data.scene?.id),
-    //   listening_List_data: safetyToString(data.module_data.namespace),
-    //   listeningTitle: safetyToString(data.module_data.name),
-    // })
-  }
-
   const handleExpo = () => {
     if (!data || !data.module_data) {return}
 
@@ -186,7 +175,7 @@ const SceneCardList = ({ data }: Props) => {
   // 跳转到专辑页面
   const handleJumpAlbumPage = useCallback((itemData: MyRecentListenItemData) => {
     NativeModules.RNAudioPlayer.playWithAlbum(itemData.album_id, itemData.play_source || null)
-    // NativeModules.Page.start(`tingcar://open?msg_type=player`);
+    NativeModules.Page.start(`tingcar://open?msg_type=player`);
     handleAlbumClickEventReport(itemData.album_id)
   }, [])
   
@@ -252,7 +241,7 @@ const SceneCardList = ({ data }: Props) => {
       itemKey={`SceneCardList_${data.title}_${data.id}`}
       onShow={handleExpo}>
       <View style={styles.container}>
-        <ModuleHeader label={data.title} onPress={handleJumpScenePage} />
+        <ModuleHeader label={data.title} />
         <View style={styles.listWrapper}>{renderListenList()}</View>
       </View>
     </ScrollAnalyticComp>
@@ -298,16 +287,26 @@ const styles = StyleSheet.create({
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'center',
     width: xmUIEle(132),
     height: xmUIEle(46),
     borderRadius: xmUIEle(100),
     paddingHorizontal: xmUIEle(12),
     marginTop: xmUIEle(8),
   },
+  iconContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playIcon: {
+    fontSize: xmUIFont(20), 
+    marginRight: xmUIEle(4),
+    lineHeight: xmUIFont(24),
+  },
   lastListenText: {
     fontSize: xmUIFont(20),
-    marginLeft: xmUIEle(4),
+    lineHeight: xmUIFont(24),
   },
   playButtonWrapper: {
     padding: xmUIEle(8),

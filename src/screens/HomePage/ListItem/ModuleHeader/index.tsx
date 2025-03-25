@@ -24,7 +24,7 @@ const ModuleHeader = ({ label, onPress }: Props) => {
         <Text style={[styles.label, { color: theme.module_title_color }]}>
           {label}
         </Text>
-        <Image style={styles.arrowIcon} source={icon_header_arrow} />
+        {onPress && <Image style={styles.arrowIcon} source={icon_header_arrow} />}
       </View>
     </Touch>
   )
