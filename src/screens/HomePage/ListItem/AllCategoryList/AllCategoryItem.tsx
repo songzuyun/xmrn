@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View, NativeModules } from 'react-native'
 import React, { useContext } from 'react'
 import { AllCategoryItemData } from '../../../../types/tabContent'
 import { xmUIEle, xmUIFont, xmUIVSpace } from '../../../../utils/bigScreen'
@@ -18,7 +18,8 @@ const AllCategoryItem = ({ item, index }: Props) => {
   const theme = useContext(ThemeContext)
 
   const handleJumpCategoryPage = () => {
-    Toast.info('跳转分类页')
+    // 跳转到原生分类页面
+    NativeModules.Page.start(`tingcar://open?msg_type=category_single&category_id=${item.id}&category_name=${item.title}`)
     eventReport.allCategoryClick({
       tabType: safetyToString(item.id),
       tabname: item.title,
