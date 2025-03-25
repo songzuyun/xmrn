@@ -69,9 +69,10 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       ? UserLoginStatus.login
       : UserLoginStatus.notLogin,
   )
-  const [playStatus, setPlayStatus] = useState({
+  const [playStatus, setPlayStatus] = useState<PlayStatusContextType>({
     isPlaying: false,
     mediaId: '',
+    mediaInfo: null,
   })
   const { updateUserTabDetail } = useTabs()
   const getUserLoginStatus = async () => {
@@ -184,7 +185,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
         console.log('initialStatus', initialStatus)
         setPlayStatus({
           isPlaying: initialStatus.isPlaying,
-          mediaId: initialStatus.mediaId
+          mediaId: initialStatus.mediaId,
+          mediaInfo: initialStatus.mediaInfo,
         });
       } catch (error) {
         console.log('初始化播放状态模块失败', error);

@@ -18,4 +18,5 @@ export enum ListItemType {
   UnknownType = 'UnknownType', // 未知类型
   AllCategoryList = 'AllCategoryList', //所有分类列表
   SceneCardList = 'SceneCardList', // 媒体卡片列表
+  SceneListenList = 'SceneListenList', // 我的常听列表
 }

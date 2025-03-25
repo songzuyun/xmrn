@@ -135,7 +135,7 @@ export type TabContentCategoryList = TabContentListItem<{
 export type CategoryItemData = {
   name: string //	标签名称
   id_str: string //	标签内容
-  kind: string //	标签分类固定值“kind”
+  kind: string //	标签分类固定值"kind"
   selected: boolean //	是否选中
   color_top: string //	渐变顶部
   color_bottom: string //	渐变底部
@@ -181,6 +181,22 @@ export type RecentListenItemData = {
   recent_subscribe_tag: string //	最近订阅标签：最近 7 天内订阅
 }
 
+// 我的常听
+export type TabContentMyRecentListenList = TabContentListItem<{
+  items: MyRecentListenItemData[]
+}>
+
+export type MyRecentListenItemData = {
+  album_id: number
+  continuity: number
+  cover: string
+  tag: string
+  title: string
+  track_id: number
+  play_source: string
+  kind: string
+}
+
 // 定义 Radio 类型
 interface RadioT {
   id: number // 电台ID
@@ -214,6 +230,7 @@ export type TabContentListenList = TabContentListItem<{
   namespace: string
   scene: Scene
 }>
+
 // 内容
 interface Scene {
   id: number // 场景id

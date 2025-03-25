@@ -32,6 +32,13 @@ function xmUI_FixedScale() {
   // return 1 / pixelRatio
 }
 
+function xmUI_FixedHeightScale() {
+  const screenWidth = Dimensions.get('screen').height
+  return screenWidth / 1080
+  // const pixelRatio = PixelRatio.get();
+  // return 1 / pixelRatio
+}
+
 function xmUI_PicScale(fixed: boolean) {
   return fixed ? xmUI_FixedScale() : XMUIScaleMng.scaleFactor
 }
@@ -41,7 +48,7 @@ function xmUI_FontScale(fixed: boolean) {
 }
 
 function xmUI_IconScale(fixed: boolean) {
-  return fixed ? xmUI_FixedScale() : XMUIScaleMng.scaleFactor
+  return fixed ? xmUI_FixedHeightScale() : XMUIScaleMng.scaleFactor
 }
 
 function xmUI_HSpaceScale(fixed: boolean) {
