@@ -12,10 +12,10 @@ import LinearGradient from 'react-native-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
 import {
-  xmUIEle,
-  xmUIFont,
-  xmUIHSpace,
-  xmUIVSpace,
+  xmCarUIEle,
+  xmCarUIFont,
+  xmCarUIHSpace,
+  xmCarUIVSpace,
 } from '../../../../utils/bigScreen'
 import { Touch } from '@xmly/rn-components'
 import useApp from '../../../../hooks/useApp'
@@ -167,7 +167,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
           <View
             style={[
               styles.container, 
-              { backgroundColor: bgColor, borderRadius: xmUIEle(6) },
+              { backgroundColor: bgColor, borderRadius: xmCarUIEle(6) },
               width ? { width } : null,
               style
             ]}>
@@ -489,77 +489,77 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
 const styles = StyleSheet.create({
   container: {
-    width: xmUIEle(587),
-    height: xmUIEle(220),
-    borderRadius: xmUIEle(66),
+    width: xmCarUIEle(587),
+    height: xmCarUIEle(220),
+    borderRadius: xmCarUIEle(66),
     overflow: 'hidden',
     position: 'relative',
   },
   cardCover: {
-    height: xmUIEle(220),
+    height: xmCarUIEle(220),
   },
   innerContent: {
     width: '100%',
     height: '100%',
-    paddingHorizontal: xmUIHSpace(40),
+    paddingHorizontal: xmCarUIHSpace(40),
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
   },
   innerBg: {
-    width: xmUIEle(237),
-    height: xmUIEle(229),
+    width: xmCarUIEle(237),
+    height: xmCarUIEle(229),
     position: 'absolute',
     right: 0,
     bottom: 0,
   },
   userCoverWrapper: {
-    borderRadius: xmUIEle(100),
-    borderWidth: xmUIEle(6),
+    borderRadius: xmCarUIEle(100),
+    borderWidth: xmCarUIEle(6),
     borderColor: '#F09068',
     overflow: 'hidden',
-    marginRight: xmUIHSpace(31),
+    marginRight: xmCarUIHSpace(31),
   },
   userCover: {
-    width: xmUIEle(123),
-    height: xmUIEle(123),
-    borderRadius: xmUIEle(100),
+    width: xmCarUIEle(123),
+    height: xmCarUIEle(123),
+    borderRadius: xmCarUIEle(100),
   },
   defaultUserCover: {
-    width: xmUIEle(135),
-    height: xmUIEle(135),
-    borderRadius: xmUIEle(100),
+    width: xmCarUIEle(135),
+    height: xmCarUIEle(135),
+    borderRadius: xmCarUIEle(100),
   },
-  userInfoWrapper: { flex: 1, paddingTop: xmUIVSpace(19) },
+  userInfoWrapper: { flex: 1, paddingTop: xmCarUIVSpace(19) },
   title: {
-    fontSize: xmUIEle(32),
+    fontSize: xmCarUIEle(32),
     color: '#461717',
     fontWeight: '600',
-    marginBottom: xmUIVSpace(20),
+    marginBottom: xmCarUIVSpace(20),
   },
   subTitle: {
-    fontSize: xmUIEle(24),
-    lineHeight: xmUIEle(30),
-    marginBottom: xmUIVSpace(20),
+    fontSize: xmCarUIEle(24),
+    lineHeight: xmCarUIEle(30),
+    marginBottom: xmCarUIVSpace(20),
   },
   button: {
     alignSelf: 'flex-start',
-    width: xmUIEle(126),
-    height: xmUIEle(41),
+    width: xmCarUIEle(126),
+    height: xmCarUIEle(41),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FF977B',
-    borderRadius: xmUIEle(40),
+    borderRadius: xmCarUIEle(40),
   },
   buttonLabel: {
     fontFamily: 'HarmonyOS_Sans_SC',
-    fontSize: xmUIEle(22),
+    fontSize: xmCarUIEle(22),
     color: '#FFFFFF',
   },
   vipTagIcon: {
-    width: xmUIEle(82),
-    height: xmUIEle(39),
+    width: xmCarUIEle(82),
+    height: xmCarUIEle(39),
     position: 'absolute',
     top: 0,
     left: 0,
@@ -567,16 +567,16 @@ const styles = StyleSheet.create({
   },
 
   svipTagIcon: {
-    width: xmUIEle(100),
-    height: xmUIEle(39),
+    width: xmCarUIEle(100),
+    height: xmCarUIEle(39),
     position: 'absolute',
     top: 0,
-    left: xmUIHSpace(61),
+    left: xmCarUIHSpace(61),
     zIndex: 10,
   },
   childVipTagIcon: {
-    width: xmUIEle(136),
-    height: xmUIEle(39),
+    width: xmCarUIEle(136),
+    height: xmCarUIEle(39),
     position: 'absolute',
     top: 0,
     left: 0,
@@ -588,45 +588,45 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '100%',
     height: '100%',
-    padding: xmUIEle(24),
+    padding: xmCarUIEle(24),
   },
   // 标题容器
   titleContainer: {
   },
   // 卡片标题
   cardTitle: {
-    fontSize: xmUIFont(32),
-    lineHeight: xmUIFont(46),
+    fontSize: xmCarUIFont(32),
+    lineHeight: xmCarUIFont(46),
     fontWeight: '600',
     color: 'white', // 将在使用时动态设置为theme.module_title_color
-    marginBottom: xmUIVSpace(8),
+    marginBottom: xmCarUIVSpace(8),
   },
   // 卡片副标题
   cardSubTitle: {
-    fontSize: xmUIFont(24),
-    lineHeight: xmUIFont(34),
+    fontSize: xmCarUIFont(24),
+    lineHeight: xmCarUIFont(34),
     color: 'rgba(255, 255, 255, 0.8)', // 将在使用时动态设置theme的相关颜色
   },
   // 播放按钮容器
   playButtonContainer: {
     position: 'absolute',
-    left: xmUIHSpace(24),
-    bottom: xmUIVSpace(24),
+    left: xmCarUIHSpace(24),
+    bottom: xmCarUIVSpace(24),
     zIndex: 10,
   },
   // 播放/暂停图标
   playPauseIcon: {
-    width: xmUIEle(60),
-    height: xmUIEle(60),
+    width: xmCarUIEle(60),
+    height: xmCarUIEle(60),
   },
   // 封面容器
   coverContainer: {
     position: 'absolute',
-    right: xmUIHSpace(20),
-    bottom: xmUIVSpace(14),
-    width: xmUIEle(122),
-    height: xmUIEle(122),
-    borderRadius: xmUIEle(6),
+    right: xmCarUIHSpace(20),
+    bottom: xmCarUIVSpace(14),
+    width: xmCarUIEle(122),
+    height: xmCarUIEle(122),
+    borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
   },
   // 封面图片

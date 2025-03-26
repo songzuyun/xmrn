@@ -6,7 +6,7 @@ import { View, Image, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ThemeContext } from '../context/themeContext';
 import album_icon_play from '../appImages/album_icon_play';
 import album_icon_pause from '../appImages/album_icon_pause';
-import { xmUIEle, xmUIFont, xmUIHSpace, xmUIVSpace } from '../utils/bigScreen';
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
 import PlayStatusContext from '../context/playStatusContext';
 
 interface MediaPreviewCardProps {
@@ -41,7 +41,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
       onPress={onPress}
       style={[
         styles.container,
-        { width: width || xmUIEle(166) }
+        { width: width || xmCarUIEle(166) }
       ]}
     >
       <View style={[styles.imageContainer, height ? { height } : {}]}>
@@ -86,9 +86,9 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   imageContainer: {
-    width: xmUIEle(166),
-    height: xmUIEle(166),
-    borderRadius: xmUIEle(8),
+    width: xmCarUIEle(166),
+    height: xmCarUIEle(166),
+    borderRadius: xmCarUIEle(8),
     overflow: 'hidden',
     position: 'relative',
   },
@@ -98,15 +98,15 @@ const styles = StyleSheet.create({
   },
   playIcon: {
     position: 'absolute',
-    left: xmUIHSpace(3),
-    bottom: xmUIVSpace(3),
-    width: xmUIEle(67),
-    height: xmUIEle(67),
+    left: xmCarUIHSpace(3),
+    bottom: xmCarUIVSpace(3),
+    width: xmCarUIEle(67),
+    height: xmCarUIEle(67),
     resizeMode: 'stretch',
   },
   title: {
-    fontSize: xmUIFont(24),
-    marginTop: xmUIVSpace(16),
-    width: xmUIEle(166),
+    fontSize: xmCarUIFont(24),
+    marginTop: xmCarUIVSpace(16),
+    width: xmCarUIEle(166),
   },
 }); 

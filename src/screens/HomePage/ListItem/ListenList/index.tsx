@@ -2,7 +2,7 @@ import { NativeModules, StyleSheet, View } from 'react-native'
 import React, { memo } from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { AlbumT, TabContentListenList } from '../../../../types/tabContent'
-import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import AlbumItem from '../../../../components/AlbumItem'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import TrackItem from '../../../../components/TrackItem'
@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
   listWrapper: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginHorizontal: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(60),
+    marginHorizontal: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(60),
   },
 })
 

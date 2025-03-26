@@ -1,7 +1,7 @@
 import { StyleSheet, View, LayoutChangeEvent } from 'react-native'
 import React, { memo, useEffect, useState } from 'react'
 import ModuleHeader from '../ModuleHeader'
-import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import MediaCard from '../../../../components/MediaCard'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
@@ -55,8 +55,8 @@ const MediaCardList = ({ data, tabData }: Props) => {
       
       // 计算每个项目的宽度
       // 总宽度减去所有间距的宽度，然后除以每行的项目数
-      const totalMargin = xmUIHSpace(32) * (count - 1); // 间距总宽度
-      const containerInnerWidth = width - xmUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
+      const totalMargin = xmCarUIHSpace(32) * (count - 1); // 间距总宽度
+      const containerInnerWidth = width - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
       const calculatedItemWidth = (containerInnerWidth - totalMargin) / count;
       setItemWidth(calculatedItemWidth);
     } catch (error) {
@@ -166,7 +166,7 @@ const MediaCardList = ({ data, tabData }: Props) => {
                   key={`item-${index}-${item.ref_id || index}`} 
                   style={[
                     { width: itemWidth },
-                    index < rowItems.length - 1 && { marginRight: xmUIHSpace(32) } // 最后一个元素不需要右边距
+                    index < rowItems.length - 1 && { marginRight: xmCarUIHSpace(32) } // 最后一个元素不需要右边距
                   ]}
                 >
                   <MediaCard
@@ -203,16 +203,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listWrapper: {
-    marginHorizontal: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(60),
+    marginHorizontal: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(60),
   },
   row: {
     flexDirection: 'row',
-    marginBottom: xmUIVSpace(32), // 行间距
+    marginBottom: xmCarUIVSpace(32), // 行间距
   },
   albumsRow: {
     flexDirection: 'row',
-    marginBottom: xmUIVSpace(32),
+    marginBottom: xmCarUIVSpace(32),
   }
 })
 

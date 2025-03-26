@@ -1,7 +1,7 @@
 import { View, StyleSheet } from 'react-native'
 import React, { memo, useEffect, useState } from 'react'
 import { TabContentBannerList } from '../../../../types/tabContent'
-import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import BannerItem from './BannerItem'
 import { BANNER_MAX_LENGTH } from '../../../../constants'
 import isEqual from 'lodash.isequal'
@@ -15,7 +15,7 @@ type Props = {
 const BannerList = ({ data }: Props) => {
   const [itemsPerRow, setItemsPerRow] = useState(3) // 默认每行3个
   const [itemWidth, setItemWidth] = useState(0) // 计算得到的项目宽度
-  const bannerSpace = xmUIHSpace(32) // banner间距
+  const bannerSpace = xmCarUIHSpace(32) // banner间距
 
   useEffect(() => {
     const initLayout = async () => {
@@ -26,7 +26,7 @@ const BannerList = ({ data }: Props) => {
         
         // 计算每个项目的宽度
         const totalMargin = bannerSpace * (count - 1) // 间距总宽度
-        const containerInnerWidth = width - xmUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）
+        const containerInnerWidth = width - xmCarUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）
         const calculatedItemWidth = (containerInnerWidth - totalMargin) / count
         setItemWidth(calculatedItemWidth)
       } catch (error) {
@@ -68,8 +68,8 @@ const styles = StyleSheet.create({
   listWrapper: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginHorizontal: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(60),
+    marginHorizontal: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(60),
   },
 })
 

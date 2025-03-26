@@ -1,7 +1,7 @@
 import { Image, NativeModules, StyleSheet, View } from 'react-native'
 import React, { memo } from 'react'
 import { TabContentHistoryList, TrackT } from '../../../../types/tabContent'
-import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import ModuleHeader from '../ModuleHeader'
 import AlbumItem from '../../../../components/AlbumItem'
 import CommonView from '../../../../components/CommonView'
@@ -57,9 +57,9 @@ const MyTabHistoryList = ({ data }: Props) => {
                   return (
                     <Image
                       style={{
-                        width: xmUIEle(164),
-                        height: xmUIEle(121),
-                        marginBottom: xmUIEle(12),
+                        width: xmCarUIEle(164),
+                        height: xmCarUIEle(121),
+                        marginBottom: xmCarUIEle(12),
                       }}
                       source={no_subscribe}
                     />
@@ -81,9 +81,9 @@ const styles = StyleSheet.create({
   listWrapper: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginHorizontal: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(60),
-    minHeight: xmUIEle(268),
+    marginHorizontal: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(60),
+    minHeight: xmCarUIEle(268),
   },
 })
 

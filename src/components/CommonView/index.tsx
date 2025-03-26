@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React, { memo } from 'react'
-import { xmUIEle } from '../../utils/bigScreen'
+import { xmCarUIEle } from '../../utils/bigScreen'
 import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
 
@@ -35,8 +35,8 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    fontSize: xmUIEle(26),
-    lineHeight: xmUIEle(56),
+    fontSize: xmCarUIEle(26),
+    lineHeight: xmCarUIEle(56),
     color: '#aaa',
   },
 })

@@ -1,7 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { getContainerWidth } from '../utils/containerSize';
 import { getItemsPerRow, ListType } from '../utils/layoutUtils';
-import { xmUIHSpace, xmUIPic } from '../utils/bigScreen';
+import { xmCarUIHSpace, xmCarUIPic } from '../utils/bigScreen';
 import { Dimensions } from 'react-native';
 
 type LayoutContextType = {
@@ -26,8 +26,8 @@ export const AlbumLayoutProvider: React.FC<{ children: React.ReactNode }> = ({ c
       const calculatedCount = getItemsPerRow(width, ListType.Album_Card);
 
       // 计算每个项目的宽度
-      const totalMargin = xmUIHSpace(32) * (calculatedCount - 1); // 间距总宽度
-      const containerInnerWidth = width - xmUIHSpace(52) * 2; // 容器内部宽度
+      const totalMargin = xmCarUIHSpace(32) * (calculatedCount - 1); // 间距总宽度
+      const containerInnerWidth = width - xmCarUIHSpace(52) * 2; // 容器内部宽度
       const calculatedItemWidth = (containerInnerWidth - totalMargin) / calculatedCount;
 
       setCount(calculatedCount);

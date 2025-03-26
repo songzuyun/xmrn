@@ -7,7 +7,7 @@ import Router from './src/routes'
 import ErrorBoundary from './src/components/ErrorBoundary'
 import SentryUtils from './src/utils/sentryUtils'
 import CommonView from './src/components/CommonView'
-import { xmUIEle } from './src/utils/bigScreen'
+import { xmCarUIEle } from './src/utils/bigScreen'
 import default_none_wifi from './src/appImages/default_none_wifi'
 import isEqual from 'lodash.isequal'
 
@@ -51,8 +51,8 @@ const App = (props: NativeInfo) => {
                 return (
                   <Image
                     style={{
-                      width: xmUIEle(240),
-                      height: xmUIEle(240),
+                      width: xmCarUIEle(240),
+                      height: xmCarUIEle(240),
                     }}
                     source={default_none_wifi}
                   />

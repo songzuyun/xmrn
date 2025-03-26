@@ -1,6 +1,6 @@
 import { View, StyleSheet } from 'react-native'
 import React, { memo } from 'react'
-import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import { TabContentAllCategoryList } from '../../../../types/tabContent'
 import AllCategoryItem from './AllCategoryItem'
 import isEqual from 'lodash.isequal'
@@ -26,8 +26,8 @@ const styles = StyleSheet.create({
   listWrapper: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginHorizontal: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(60),
+    marginHorizontal: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(60),
     flexWrap: 'wrap',
     alignItems: 'flex-start',
   },

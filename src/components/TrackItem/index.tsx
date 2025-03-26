@@ -2,7 +2,7 @@ import { View, StyleSheet, Text, NativeModules } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { TrackT } from '../../types/tabContent'
 import CoverImage from '../CoverImage'
-import { xmUIEle, xmUIFont } from '../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont } from '../../utils/bigScreen'
 import isEqual from 'lodash.isequal'
 import { ThemeContext } from '../../context/themeContext'
 import { Touch } from '@xmly/rn-components'
@@ -38,13 +38,13 @@ const TrackItem = ({ track, index, tabData }: Props) => {
 
 const styles = StyleSheet.create({
   container: {
-    width: xmUIEle(202.5),
-    marginLeft: xmUIEle(28.5),
+    width: xmCarUIEle(202.5),
+    marginLeft: xmCarUIEle(28.5),
   },
   title: {
-    marginTop: xmUIEle(10.7),
-    fontSize: xmUIFont(29),
-    lineHeight: xmUIEle(39.5),
+    marginTop: xmCarUIEle(10.7),
+    fontSize: xmCarUIFont(29),
+    lineHeight: xmCarUIEle(39.5),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
     color: '#444444',

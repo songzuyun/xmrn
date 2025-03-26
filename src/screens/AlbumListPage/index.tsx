@@ -17,7 +17,7 @@ import { ThemeContext } from '../../context/themeContext'
 import requestAlbumList from '../../services/requestAlbumList'
 import { FetchStatus } from '../../types/fetchStatus'
 import { FlashList } from '@shopify/flash-list'
-import { xmUIEle } from '../../utils/bigScreen'
+import { xmCarUIEle } from '../../utils/bigScreen'
 import { AlbumT } from '../../types/tabContent'
 import { CardContentData, CardContentType } from '../../types/cardContent'
 import AlbumItem from './AlbumItem'
@@ -141,8 +141,8 @@ const AlbumListPage = ({ route }: Props) => {
                 return (
                   <Image
                     style={{
-                      width: xmUIEle(240),
-                      height: xmUIEle(240),
+                      width: xmCarUIEle(240),
+                      height: xmCarUIEle(240),
                     }}
                     source={default_none_wifi}
                   />
@@ -160,8 +160,8 @@ const AlbumListPage = ({ route }: Props) => {
                 return (
                   <Image
                     style={{
-                      width: xmUIEle(240),
-                      height: xmUIEle(240),
+                      width: xmCarUIEle(240),
+                      height: xmCarUIEle(240),
                     }}
                     source={default_none_tower}
                   />
@@ -178,10 +178,10 @@ const AlbumListPage = ({ route }: Props) => {
             bounces={false}
             keyExtractor={(_, index) => `${index}_${_.id}`}
             renderItem={renderItem}
-            estimatedItemSize={xmUIEle(240)}
+            estimatedItemSize={xmCarUIEle(240)}
             getItemType={(_) => 'Album'}
             contentContainerStyle={{ 
-              paddingHorizontal: xmUIEle(30),
+              paddingHorizontal: xmCarUIEle(30),
               minHeight: 100,
             }}
             onScroll={handleScroll}

@@ -2,10 +2,10 @@ import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
 import React, { useContext } from 'react'
 import { AlbumT } from '../../../types/tabContent'
 import {
-  xmUIEle,
-  xmUIFont,
-  xmUIHSpace,
-  xmUIVSpace,
+  xmCarUIEle,
+  xmCarUIFont,
+  xmCarUIHSpace,
+  xmCarUIVSpace,
 } from '../../../utils/bigScreen'
 import icon_play2 from '../../../appImages/icon_play2'
 import { numberToString } from '@xmly/rn-utils'
@@ -59,8 +59,8 @@ export default AlbumItem
 const styles = StyleSheet.create({
   touchContainer: {
     flex: 1,
-    marginHorizontal: xmUIHSpace(30),
-    marginBottom: xmUIVSpace(86),
+    marginHorizontal: xmCarUIHSpace(30),
+    marginBottom: xmCarUIVSpace(86),
   },
   container: {
     flex: 1,
@@ -68,30 +68,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cover: {
-    width: xmUIEle(154),
-    height: xmUIEle(154),
-    borderRadius: xmUIEle(12),
-    marginRight: xmUIHSpace(24),
+    width: xmCarUIEle(154),
+    height: xmCarUIEle(154),
+    borderRadius: xmCarUIEle(12),
+    marginRight: xmCarUIHSpace(24),
   },
   infoWrapper: {
     flex: 1,
   },
   title: {
-    fontSize: xmUIFont(34),
+    fontSize: xmCarUIFont(34),
     fontWeight: '500',
-    marginBottom: xmUIVSpace(20),
+    marginBottom: xmCarUIVSpace(20),
   },
   subTitleWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   playIcon: {
-    width: xmUIEle(24),
-    height: xmUIEle(24),
-    marginRight: xmUIHSpace(8),
+    width: xmCarUIEle(24),
+    height: xmCarUIEle(24),
+    marginRight: xmCarUIHSpace(8),
   },
   subTitle: {
     flex: 1,
-    fontSize: xmUIFont(26),
+    fontSize: xmCarUIFont(26),
   },
 })

@@ -3,7 +3,7 @@ import React, { memo } from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { TabContentRankGroupList } from '../../../../types/tabContent'
 import RankGroupItem from './RankGroupItem'
-import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import eventReport from '../../../../eventReport'
 import { TabItem, TabType } from '../../../../types/tab'
@@ -62,8 +62,8 @@ const styles = StyleSheet.create({
   listWrapper: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginHorizontal: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(60),
+    marginHorizontal: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(60),
   },
 })
 
