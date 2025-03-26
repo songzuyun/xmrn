@@ -22,7 +22,7 @@ import RankList from './RankList'
 import isEqual from 'lodash.isequal'
 import SubscribeAndHistoryList from './SubscribeAndHistoryList'
 import MediaCardList from './MediaCardList'
-import SceneCardList from './SceneCardList'
+import SceneListenList from './SceneListenList'
 
 type Props = {
   moduleType: number
@@ -134,7 +134,7 @@ const ListItemStrategies: {
     <MediaCardList data={props.itemData} tabData={props.tabData} />
   ),
   [ListItemType.SceneListenList]: (props) => (
-    <SceneCardList data={props.itemData} />
+    <SceneListenList data={props.itemData} />
   ),
   [ListItemType.UnknownType]: () => <></>,
 }

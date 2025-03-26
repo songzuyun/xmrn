@@ -33,18 +33,19 @@ const MediaCardList = ({ data, tabData }: Props) => {
     // 组件加载时获取容器宽度并计算每行展示项数
     initLayout();
     checkItemTypes();
-  }, []);
-  
+  }, [data.id]);
+  console.log('data.id = ' + data.id)
+  console.log('data.module_data.id = ' + data.module_data.id)
   // 检查数据类型
   const checkItemTypes = () => {
+    console.log('data.id 2222 = ' + data.id)
     if (!data || !data.module_data || !data.module_data.scene || !data.module_data.scene.data) {
       return;
     }
+    console.log('data.id 3333 = ' + data.id)
+    console.log('data.module_data.id 2222 = ' + data.module_data.id)
+  
     const items = data.module_data.scene.data.body || [];
-    console.log('data.module_data.id = ' + data.module_data.id)
-    if (data.module_data.id === 65) {
-      console.log("checkItemTypes = " + JSON.stringify(items))
-    }
     setHasTrackItems(items.some(item => item.biz_type === 'Track' && item.track));
     setHasAlbumItems(items.some(item => item.biz_type === 'Album' && item.album));
   };
@@ -56,7 +57,7 @@ const MediaCardList = ({ data, tabData }: Props) => {
       setItemsPerRow(count);
       // 总展示数为每行数 * 2行
       setTotalItems(count * 2);
-      
+      console.log('initLayout count = ' + count)
       // 计算每个项目的宽度
       // 总宽度减去所有间距的宽度，然后除以每行的项目数
       const totalMargin = xmCarUIHSpace(32) * (count - 1); // 间距总宽度
@@ -147,15 +148,14 @@ const MediaCardList = ({ data, tabData }: Props) => {
     
     const items = data.module_data.scene.data.body || [];
     const trackItems = items.filter(item => item.biz_type === 'Track' && item.track);
-    console.log('trackItems = ' + trackItems.length)
+    console.log('data.module_data.id = ' + data.module_data.id)
+    console.log('trackItems.length = ' + trackItems.length)
     if (trackItems.length === 0) return null;
     
     const rows = [];
     
     // 限制总数，如果总数小于totalItems，则使用实际数量
-    const limitedItems = trackItems.length <= totalItems ? 
-                        trackItems : 
-                        trackItems.slice(0, totalItems);
+    const limitedItems = trackItems.slice(0, totalItems);
     
     console.log('limitedItems length = ' + limitedItems.length);
     

@@ -117,7 +117,7 @@ const ListenItem = memo(
   },
 )
 
-const SceneCardList = ({ data }: Props) => {
+const SceneListenList = ({ data }: Props) => {
   const [itemsPerRow, setItemsPerRow] = useState(3) // 默认每行3个
   const [itemWidth, setItemWidth] = useState(0) // 计算得到的项目宽度
   const { isDarkMode } = useApp()
@@ -314,4 +314,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default memo(SceneCardList, isEqual)
+export default memo(SceneListenList, isEqual)
