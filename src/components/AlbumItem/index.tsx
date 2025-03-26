@@ -6,6 +6,7 @@ import { xmUIEle, xmUIFont } from '../../utils/bigScreen'
 import isEqual from 'lodash.isequal'
 import { ThemeContext } from '../../context/themeContext'
 import { Touch } from '@xmly/rn-components'
+import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 
 type Props = {
   album: AlbumT
@@ -22,6 +23,7 @@ const AlbumItem = ({
   handleClickEventReport,
 }: Props) => {
   const theme = useContext(ThemeContext)
+  const { albumItemWidth } = useAlbumLayout();
   if (!album) {
     return null
   }
@@ -49,7 +51,7 @@ const AlbumItem = ({
           rankNumber={index + 1}
         />
         <Text
-          style={[styles.title, { color: theme.item_title_color }]}
+          style={[styles.title, { color: theme.item_title_color, width: albumItemWidth}]}
           numberOfLines={2}>
           {album.title}
         </Text>
@@ -60,11 +62,10 @@ const AlbumItem = ({
 
 const styles = StyleSheet.create({
   container: {
-    width: xmUIEle(202.5),
-    marginLeft: xmUIEle(28.5),
+    flex: 1,
+    marginLeft: xmUIEle(32),
   },
   title: {
-    width: xmUIEle(180),
     marginTop: xmUIEle(10.7),
     fontSize: xmUIFont(29),
     lineHeight: xmUIEle(39.5),

@@ -21,6 +21,7 @@ import num_3 from '../../appImages/num_3'
 import getImageMainColor from '../../utils/getImageMainColor'
 import BlurView from '../BlurView'
 import PlayStatusContext from '../../context/playStatusContext'
+import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 
 type Props = {
   cover?: string
@@ -52,12 +53,15 @@ const CoverImage = ({
   const theme = useContext(ThemeContext)
   const { isDarkMode } = useApp()
   const playStatus = useContext(PlayStatusContext)
+  const { albumItemWidth } = useAlbumLayout()
 
   const defaultSource = isDarkMode
     ? default_album_cover_dark
     : default_album_cover_light
 
   const [mainColor, setMainColor] = useState<string>('')
+  
+  const picSize = albumItemWidth * 0.9
 
   let timer: any = null
 
@@ -163,22 +167,20 @@ const CoverImage = ({
   }
   
   const coverContent = (
-    <View style={styles.coverContent}>
+    <View>
       {withLineGradient && colors && colors.length > 0 ? (
         <LinearGradient style={styles.cover} colors={colors} />
       ) : (
         <FastImage
           // @ts-ignore-next-line
           ref={imageRef}
-          key={cover}
-          style={styles.cover}
+          key={`${cover}-${picSize}`}
+          style={[styles.cover, { width: picSize, height: picSize }]} 
           source={cover ? { uri: cover } : defaultSource}
-          imgWidth={xmUIEle(180)}
-          imgHeight={xmUIEle(180)}
           onLoadEnd={handleLoadEnd}
         />
       )}
-      <View style={styles.innerContent}>
+      <View style={[styles.innerContent, { width: picSize, height: picSize}]}>
         {typeof renderImageInnerContent === 'function'
           ? renderImageInnerContent()
           : null}
@@ -188,7 +190,7 @@ const CoverImage = ({
   );
   
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { width: albumItemWidth, height: picSize}]}>
       {onPress ? (
         <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
           {coverContent}
@@ -197,7 +199,18 @@ const CoverImage = ({
         coverContent
       )}
       <Image
-        style={[styles.coverMask, { tintColor: theme.cover_mask_color }]}
+        style={[
+          styles.coverMask,
+          {
+            tintColor: theme.cover_mask_color,
+            width: picSize * 0.165,
+            height: '80%',
+            position: 'absolute',
+            right: 0,
+            top: '10%',
+          }
+        ]}
+        resizeMode='stretch'
         source={icon_cover_light}
       />
       {/* {typeof playCount === 'number' ? (
@@ -235,36 +248,21 @@ const CoverImage = ({
 const styles = StyleSheet.create({
   container: {
     position: 'relative',
-    width: xmUIEle(202.5),
-    height: xmUIEle(180),
     borderRadius: xmUIEle(4),
     overflow: 'hidden',
   },
-  coverContent: {
-    width: xmUIEle(180),
-    height: xmUIEle(180),
-  },
   cover: {
-    width: xmUIEle(180),
-    height: xmUIEle(180),
     borderRadius: xmUIEle(4),
     overflow: 'hidden',
   },
   innerContent: {
     position: 'absolute',
-    width: xmUIEle(180),
-    height: xmUIEle(180),
     overflow: 'hidden',
     borderRadius: xmUIEle(4),
   },
   coverMask: {
     position: 'absolute',
-    width: xmUIEle(34),
-    height: xmUIEle(154),
-    right: xmUIEle(-0.5),
-    top: xmUIEle((180 - 154) / 2),
     zIndex: 1,
-    tintColor: 'rgba(141, 141, 145, 0.2)',
   },
   playCountWrapper: {
     flexDirection: 'row',

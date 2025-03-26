@@ -28,6 +28,7 @@ import { ThemeContext } from '../../context/themeContext'
 import themes from '../../theme'
 import useTabs from '../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
+import { AlbumLayoutProvider } from '../../context/AlbumlayoutContext'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -260,7 +261,9 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                       }
                     />
                   ) : null}
+                  <AlbumLayoutProvider>
                   {children}
+                  </AlbumLayoutProvider>
                 </ThemeContext.Provider>
               </DarkModeContext.Provider>
             </UserInfoContext.Provider>

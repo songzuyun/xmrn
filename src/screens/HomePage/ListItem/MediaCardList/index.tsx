@@ -14,6 +14,7 @@ import AlbumItem from '../../../../components/AlbumItem'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import { TabContentListenList } from '../../../../types/tabContent'
 import { TabItem, TabType } from '../../../../types/tab'
+import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
 
 type Props = {
   data: TabContentListenList
@@ -21,6 +22,7 @@ type Props = {
 }
 
 const MediaCardList = ({ data, tabData }: Props) => {
+  const { albumCount: count } = useAlbumLayout();
   const [itemsPerRow, setItemsPerRow] = useState(2); // 默认每行2个
   const [totalItems, setTotalItems] = useState(4); // 默认总共显示4个
   const [hasTrackItems, setHasTrackItems] = useState(false); // 是否有Track类型数据
@@ -120,7 +122,7 @@ const MediaCardList = ({ data, tabData }: Props) => {
     return (
       <View style={styles.albumsRow}>
         {albumItems
-          .slice(0, LIST_MAX_LENGTH)
+          .slice(0, count)
           .map((item, index) => (
             <AlbumItem
               key={`album-${index}-${item.album?.id || index}`}
