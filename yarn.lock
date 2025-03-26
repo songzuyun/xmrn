@@ -7072,10 +7072,10 @@ react-native-view-shot@3.8.0:
   dependencies:
     html2canvas "^1.4.1"
 
-react-native@0.72.5, "react-native@git+ssh://git@gitlab.ximalaya.com:react-native-app/xm-react-native-0.56.1.git#0.63-hermes-supportCompile":
+react-native@0.72.5, "react-native@https://gitlab.ximalaya.com/react-native-app/xm-react-native-0.56.1.git#0.63-hermes-supportCompile":
   version "0.63.2"
   uid e7e40395ed56918bf88e18be7ca9896642e9a6aa
-  resolved "git+ssh://git@gitlab.ximalaya.com:react-native-app/xm-react-native-0.56.1.git#e7e40395ed56918bf88e18be7ca9896642e9a6aa"
+  resolved "https://gitlab.ximalaya.com/react-native-app/xm-react-native-0.56.1.git#e7e40395ed56918bf88e18be7ca9896642e9a6aa"
   dependencies:
     "@babel/runtime" "^7.0.0"
     "@react-native-community/cli-platform-android" "^4.7.0"
