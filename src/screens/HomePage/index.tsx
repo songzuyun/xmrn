@@ -15,7 +15,7 @@ import {
   SearchEntryMarginR,
   SearchEntryWidth,
 } from '../../constants'
-import { xmUIEle, xmUIHSpace, xmUIVSpace } from '../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
 import { hitSlop, safetyToString } from '@xmly/rn-utils'
@@ -147,14 +147,14 @@ const HomePage = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: xmUIVSpace(56),
+    paddingTop: xmCarUIVSpace(56),
     // paddingBottom: xmUIVSpace(44),
   },
   tabHeader: {
-    height: xmUIEle(52 + 36),
+    height: xmCarUIEle(52 + 36),
     flexDirection: 'row',
     alignItems: 'center',
-    paddingBottom: xmUIVSpace(36),
+    paddingBottom: xmCarUIVSpace(36),
   },
   // searchWrapper: {
   //   width: xmUIEle(SearchEntryWidth),

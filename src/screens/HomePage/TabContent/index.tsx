@@ -10,7 +10,7 @@ import React, { memo, useEffect, useState } from 'react'
 import { TabItem, TabType } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
-import { xmUIEle, xmUIVSpace } from '../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIVSpace } from '../../../utils/bigScreen'
 import { FetchStatus } from '../../../types/fetchStatus'
 import { TabContentListItem } from '../../../types/tabContent'
 import ListItem from '../ListItem'
@@ -151,8 +151,8 @@ const TabContent = (props: Props) => {
                 return (
                   <Image
                     style={{
-                      width: xmUIEle(240),
-                      height: xmUIEle(240),
+                      width: xmCarUIEle(240),
+                      height: xmCarUIEle(240),
                     }}
                     source={default_none_wifi}
                   />
@@ -171,8 +171,8 @@ const TabContent = (props: Props) => {
                 return (
                   <Image
                     style={{
-                      width: xmUIEle(240),
-                      height: xmUIEle(240),
+                      width: xmCarUIEle(240),
+                      height: xmCarUIEle(240),
                     }}
                     source={default_none_tower}
                   />
@@ -188,7 +188,7 @@ const TabContent = (props: Props) => {
             bounces={false}
             keyExtractor={(_) => `${_.title}_${_.id}`}
             renderItem={renderItem}
-            estimatedItemSize={xmUIEle(387)}
+            estimatedItemSize={xmCarUIEle(387)}
             getItemType={(_) => _.module_type}
             estimatedListSize={{
               width: containerWidth || 300,

@@ -17,7 +17,7 @@ import {
 } from 'react-native'
 import DarkModeContext from '../../context/darkModeContext'
 import rnEnv from '../../utils/rnEnv'
-import { xmUIEle } from '../../utils/bigScreen'
+import { xmCarUIEle } from '../../utils/bigScreen'
 import { UserInfoContext } from '../../context/userInfoContext'
 import { PlayBarHeightContext } from '../../context/playBarHeightContext'
 import PlayStatusContext, { PlayStatusContextType } from '../../context/playStatusContext'
@@ -64,7 +64,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   const [isDarkMode, setIsDarkMode] = useState(
     Appearance.getColorScheme() === 'dark',
   )
-  const [playBarHeight, setPlayBarHeight] = useState(xmUIEle(0))
+  const [playBarHeight, setPlayBarHeight] = useState(xmCarUIEle(0))
   const [loginStatus, setLoginStatus] = useState<UserLoginStatus>(
     nativeInfo?.initData?.account?.isLogin
       ? UserLoginStatus.login

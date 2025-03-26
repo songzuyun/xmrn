@@ -1,7 +1,7 @@
 import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { IPItemData } from '../../../../types/tabContent'
-import { xmUIEle, xmUIFont, xmUIHSpace } from '../../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace } from '../../../../utils/bigScreen'
 import { ThemeContext } from '../../../../context/themeContext'
 import isEqual from 'lodash.isequal'
 import { Touch } from '@xmly/rn-components'
@@ -49,17 +49,17 @@ const IPItem = ({ item, index, tabData }: Props) => {
 
 const styles = StyleSheet.create({
   container: {
-    width: xmUIEle(195),
+    width: xmCarUIEle(195),
     alignItems: 'center',
-    marginLeft: xmUIHSpace(35),
+    marginLeft: xmCarUIHSpace(35),
   },
   cover: {
-    width: xmUIEle(195),
-    height: xmUIEle(195),
-    marginBottom: xmUIEle(15),
+    width: xmCarUIEle(195),
+    height: xmCarUIEle(195),
+    marginBottom: xmCarUIEle(15),
   },
   title: {
-    fontSize: xmUIFont(28),
+    fontSize: xmCarUIFont(28),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
     color: '#444444',

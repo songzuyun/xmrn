@@ -2,10 +2,10 @@ import { Image, View, Text, StyleSheet } from 'react-native'
 import React, { memo, useContext } from 'react'
 import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import {
-  xmUIEle,
-  xmUIFont,
-  xmUIHSpace,
-  xmUIVSpace,
+  xmCarUIEle,
+  xmCarUIFont,
+  xmCarUIHSpace,
+  xmCarUIVSpace,
 } from '../../../../utils/bigScreen'
 import { ThemeContext } from '../../../../context/themeContext'
 import isEqual from 'lodash.isequal'
@@ -34,20 +34,20 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(20),
+    paddingLeft: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(20),
   },
   label: {
     fontFamily: 'HarmonyOS_Sans_SC',
-    fontSize: xmUIFont(30),
+    fontSize: xmCarUIFont(30),
     fontWeight: '500',
-    lineHeight: xmUIFont(36),
+    lineHeight: xmCarUIFont(36),
     color: '#131313',
   },
   arrowIcon: {
-    width: xmUIEle(7),
-    height: xmUIEle(14),
-    marginLeft: xmUIHSpace(14),
+    width: xmCarUIEle(7),
+    height: xmCarUIEle(14),
+    marginLeft: xmCarUIHSpace(14),
   },
 })
 

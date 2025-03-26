@@ -4,7 +4,7 @@ import { Touch } from '@xmly/rn-components'
 import { Toast } from '@xmly/rn-sdk'
 import { PanoramicModuleTag } from '../../../../types/tabContent'
 import CoverImage from '../../../../components/CoverImage'
-import { xmUIEle, xmUIFont } from '../../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont } from '../../../../utils/bigScreen'
 import { TabItem, TabType } from '../../../../types/tab'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
@@ -65,7 +65,7 @@ const CategoryItem = ({ item, index, tabData }: Props) => {
 const styles = StyleSheet.create({
   container: {
     position: 'relative',
-    marginLeft: xmUIEle(28.5),
+    marginLeft: xmCarUIEle(28.5),
   },
   labelWrapper: {
     justifyContent: 'center',
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   label: {
-    fontSize: xmUIFont(30),
+    fontSize: xmCarUIFont(30),
     color: '#fff',
     textAlign: 'center',
     fontFamily: 'HarmonyOS_Sans_SC',

@@ -5,7 +5,7 @@ import PlayStatusContext from '../context/playStatusContext';
 import album_icon_play from '../appImages/album_icon_play';
 import album_icon_pause from '../appImages/album_icon_pause';
 import listen_history_tag from '../appImages/listen_history_tag';
-import { xmUIEle, xmUIFont, xmUIHSpace, xmUIVSpace } from '../utils/bigScreen';
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
 
 interface MediaCardProps {
   track: any;
@@ -122,9 +122,9 @@ const styles = StyleSheet.create({
   },
   coverContainer: {
     position: 'relative',
-    width: xmUIEle(120),
-    height: xmUIEle(120),
-    borderRadius: xmUIEle(6),
+    width: xmCarUIEle(120),
+    height: xmCarUIEle(120),
+    borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
   },
   coverImage: {
@@ -133,33 +133,33 @@ const styles = StyleSheet.create({
   },
   playIcon: {
     position: 'absolute',
-    left: xmUIHSpace(3),
-    bottom: xmUIVSpace(3),
-    width: xmUIEle(40),
-    height: xmUIEle(40),
+    left: xmCarUIHSpace(3),
+    bottom: xmCarUIVSpace(3),
+    width: xmCarUIEle(40),
+    height: xmCarUIEle(40),
   },
   contentContainer: {
     flex: 1,
-    marginLeft: xmUIHSpace(12),
+    marginLeft: xmCarUIHSpace(12),
     justifyContent: 'space-between',
   },
   title: {
-    fontSize: xmUIFont(24),
+    fontSize: xmCarUIFont(24),
     fontWeight: '500',
-    lineHeight: xmUIFont(32),
+    lineHeight: xmCarUIFont(32),
   },
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'nowrap',
-    height: xmUIFont(28),
-    marginTop: xmUIVSpace(4),
+    height: xmCarUIFont(28),
+    marginTop: xmCarUIVSpace(4),
   },
   albumTitle: {
-    fontSize: xmUIFont(22),
-    marginRight: xmUIHSpace(16),
+    fontSize: xmCarUIFont(22),
+    marginRight: xmCarUIHSpace(16),
     flexShrink: 1,
-    lineHeight: xmUIFont(28),
+    lineHeight: xmCarUIFont(28),
   },
   durationContainer: {
     flexDirection: 'row',
@@ -168,20 +168,20 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   iconWrapper: {
-    width: xmUIEle(16),
-    height: xmUIFont(28),
+    width: xmCarUIEle(16),
+    height: xmCarUIFont(28),
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: xmUIHSpace(4),
-    marginTop: -xmUIVSpace(3),
+    marginRight: xmCarUIHSpace(4),
+    marginTop: -xmCarUIVSpace(3),
   },
   durationIcon: {
-    width: xmUIEle(16),
-    height: xmUIEle(16),
+    width: xmCarUIEle(16),
+    height: xmCarUIEle(16),
   },
   duration: {
-    fontSize: xmUIFont(22),
-    lineHeight: xmUIFont(28),
+    fontSize: xmCarUIFont(22),
+    lineHeight: xmCarUIFont(28),
   }
 });
 

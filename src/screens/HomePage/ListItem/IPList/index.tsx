@@ -2,7 +2,7 @@ import { NativeModules, View } from 'react-native'
 import React, { memo } from 'react'
 import { TabContentIPList } from '../../../../types/tabContent'
 import { StyleSheet } from 'react-native'
-import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import ModuleHeader from '../ModuleHeader'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import IPItem from './IPItem'
@@ -64,8 +64,8 @@ const styles = StyleSheet.create({
   listWrapper: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginHorizontal: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(60),
+    marginHorizontal: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(60),
   },
 })
 

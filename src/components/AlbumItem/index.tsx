@@ -2,7 +2,7 @@ import { View, StyleSheet, Text, NativeModules } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { AlbumT } from '../../types/tabContent'
 import CoverImage from '../../components/CoverImage'
-import { xmUIEle, xmUIFont } from '../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont } from '../../utils/bigScreen'
 import isEqual from 'lodash.isequal'
 import { ThemeContext } from '../../context/themeContext'
 import { Touch } from '@xmly/rn-components'
@@ -63,12 +63,12 @@ const AlbumItem = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    marginLeft: xmUIEle(32),
+    marginLeft: xmCarUIEle(32),
   },
   title: {
-    marginTop: xmUIEle(10.7),
-    fontSize: xmUIFont(29),
-    lineHeight: xmUIEle(39.5),
+    marginTop: xmCarUIEle(10.7),
+    fontSize: xmCarUIFont(29),
+    lineHeight: xmCarUIEle(39.5),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
     color: '#444444',

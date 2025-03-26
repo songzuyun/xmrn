@@ -1,7 +1,7 @@
 import { Image, NativeModules, StyleSheet, View, Text, LayoutChangeEvent } from 'react-native'
 import React, { memo, useContext, useState } from 'react'
 import { AlbumT, TabContentListItem, TrackT } from '../../../../types/tabContent'
-import { xmUIEle, xmUIFont, xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import CommonView from '../../../../components/CommonView'
 import no_subscribe from '../../../../appImages/no_subscribe'
 import eventReport from '../../../../eventReport'
@@ -49,7 +49,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const handleContainerLayout = (event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout
     // 根据公式计算显示的item数量：(控件宽度-32)/198，向下取整
-    const itemCount = Math.floor((width - xmUIHSpace(32)) / xmUIHSpace(198))
+    const itemCount = Math.floor((width - xmCarUIHSpace(32)) / xmCarUIHSpace(198))
     console.log('width', width)
     console.log('itemCount', itemCount)
     setItemsToShow(Math.max(1, itemCount)) // 至少显示1个
@@ -101,7 +101,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
         <View style={styles.row}>
           {/* 订阅模块 */}
           <View 
-            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmUIEle(12) }]}
+            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
             onLayout={handleContainerLayout}
           >
             <ModuleTitle title={subscribeData.title} onPress={handleJumpSubscribePage} />
@@ -129,9 +129,9 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
                       return (
                         <Image
                           style={{
-                            width: xmUIEle(164),
-                            height: xmUIEle(121),
-                            marginBottom: xmUIEle(12),
+                            width: xmCarUIEle(164),
+                            height: xmCarUIEle(121),
+                            marginBottom: xmCarUIEle(12),
                           }}
                           source={no_subscribe}
                         />
@@ -145,7 +145,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
           <View style={styles.spacer} />
           {/* 历史模块 */}
           <View 
-            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmUIEle(12) }]}
+            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
             onLayout={handleContainerLayout}
           >
             <ModuleTitle title={historyData.title} onPress={handleJumpHistoryPage} />
@@ -174,9 +174,9 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
                       return (
                         <Image
                           style={{
-                            width: xmUIEle(164),
-                            height: xmUIEle(121),
-                            marginBottom: xmUIEle(12),
+                            width: xmCarUIEle(164),
+                            height: xmCarUIEle(121),
+                            marginBottom: xmCarUIEle(12),
                           }}
                           source={no_subscribe}
                         />
@@ -196,8 +196,8 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    marginHorizontal: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(60),
+    marginHorizontal: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(60),
   },
   row: {
     flexDirection: 'row',
@@ -208,44 +208,44 @@ const styles = StyleSheet.create({
   moduleHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: xmUIEle(88),
-    paddingHorizontal: xmUIHSpace(32),
-    paddingVertical: xmUIVSpace(32),
+    height: xmCarUIEle(88),
+    paddingHorizontal: xmCarUIHSpace(32),
+    paddingVertical: xmCarUIVSpace(32),
   },
   titleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   moduleTitle: {
-    fontSize: xmUIFont(32),
+    fontSize: xmCarUIFont(32),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
-    marginRight: xmUIHSpace(10),
+    marginRight: xmCarUIHSpace(10),
   },
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   labelMore: {
-    fontSize: xmUIFont(24),
+    fontSize: xmCarUIFont(24),
     color: '#777777',
   },
   iconArrow: {
-    width: xmUIEle(10),
-    height: xmUIEle(16),
+    width: xmCarUIEle(10),
+    height: xmCarUIEle(16),
   },
   listWrapper: {
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'center',
     flexWrap: 'nowrap',
-    paddingBottom: xmUIVSpace(32),
+    paddingBottom: xmCarUIVSpace(32),
   },
   albumItemContainer: {
-    marginHorizontal: xmUIHSpace(16),
+    marginHorizontal: xmCarUIHSpace(16),
   },
   spacer: {
-    width: xmUIHSpace(32),
+    width: xmCarUIHSpace(32),
   },
 })
 

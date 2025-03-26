@@ -8,7 +8,7 @@ import {
 } from 'react-native'
 import React, { memo, useContext, useCallback } from 'react'
 import { TabItem } from '../../../types/tab'
-import { xmUIEle, xmUIHSpace } from '../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIHSpace } from '../../../utils/bigScreen'
 import { ThemeContext } from '../../../context/themeContext'
 import isEqual from 'lodash.isequal'
 
@@ -60,8 +60,8 @@ const TabBarItem = ({
       onLayout={handleLayout}>
       <TouchableOpacity
         hitSlop={{
-          left: xmUIHSpace(58),
-          right: xmUIHSpace(58),
+          left: xmCarUIHSpace(58),
+          right: xmCarUIHSpace(58),
         }}
         activeOpacity={1}
         onPress={handlePress}>
@@ -77,19 +77,19 @@ const TabBarItem = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: xmUIHSpace(58),
+    marginHorizontal: xmCarUIHSpace(58),
   },
   label: {
-    fontSize: xmUIEle(36),
+    fontSize: xmCarUIEle(36),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
-    lineHeight: xmUIEle(42),
+    lineHeight: xmCarUIEle(42),
   },
   inactiveLabel: {
-    fontSize: xmUIEle(32),
+    fontSize: xmCarUIEle(32),
     fontWeight: 'normal',
     fontFamily: 'HarmonyOS_Sans_SC',
-    lineHeight: xmUIEle(42),
+    lineHeight: xmCarUIEle(42),
   },
 })
 

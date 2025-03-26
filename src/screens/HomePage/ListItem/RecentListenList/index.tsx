@@ -2,7 +2,7 @@ import { View, StyleSheet } from 'react-native'
 import React, { memo } from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { TabContentRecentListenList } from '../../../../types/tabContent'
-import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
+import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import AlbumItem from '../../../../components/AlbumItem'
 import { Toast } from '@xmly/rn-sdk'
@@ -62,8 +62,8 @@ const styles = StyleSheet.create({
   listWrapper: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginHorizontal: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(60),
+    marginHorizontal: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(60),
   },
 })
 

@@ -2,7 +2,7 @@ import { View, StyleSheet, NativeModules } from 'react-native'
 import React, { memo } from 'react'
 import { RankGroupItemData } from '../../../../types/tabContent'
 import CoverImage from '../../../../components/CoverImage'
-import { xmUIEle, xmUIFont } from '../../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont } from '../../../../utils/bigScreen'
 import { Touch } from '@xmly/rn-components'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
@@ -54,7 +54,7 @@ const RankGroupItem = ({ item, index, tabData }: Props) => {
 const styles = StyleSheet.create({
   container: {
     position: 'relative',
-    marginLeft: xmUIEle(28.5),
+    marginLeft: xmCarUIEle(28.5),
   },
   labelWrapper: {
     justifyContent: 'center',
@@ -63,14 +63,14 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   maisuiIcon: {
-    width: xmUIEle(13),
-    height: xmUIEle(24),
+    width: xmCarUIEle(13),
+    height: xmCarUIEle(24),
   },
   label: {
-    fontSize: xmUIFont(30),
+    fontSize: xmCarUIFont(30),
     color: '#fff',
     textAlign: 'center',
-    maxWidth: xmUIEle(100),
+    maxWidth: xmCarUIEle(100),
     fontFamily: 'HarmonyOS_Sans_SC',
   },
   labelWithIcon: {

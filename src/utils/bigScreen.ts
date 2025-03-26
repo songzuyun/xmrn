@@ -86,30 +86,30 @@ function spaceFor(space: number, fixed: boolean, type: XMUIScaleType) {
   }
 }
 
-export function xmUIFix(space: number) {
+export function xmCarUIFix(space: number) {
   return spaceFor(space, true, XMUIScaleType.kFix) ?? space
 }
 
-export function xmUIPic(space: number) {
+export function xmCarUIPic(space: number) {
   return spaceFor(space, true, XMUIScaleType.kPic) ?? space
 }
 
-export function xmUIFont(space: number) {
+export function xmCarUIFont(space: number) {
   return spaceFor(space, true, XMUIScaleType.kFont) ?? space
 }
 
-export function xmUIIcon(space: number) {
+export function xmCarUIIcon(space: number) {
   return spaceFor(space, true, XMUIScaleType.kIcon) ?? space
 }
 
-export function xmUIHSpace(space: number) {
+export function xmCarUIHSpace(space: number) {
   return spaceFor(space, true, XMUIScaleType.kHSpace) ?? space
 }
 
-export function xmUIVSpace(space: number) {
+export function xmCarUIVSpace(space: number) {
   return spaceFor(space, true, XMUIScaleType.kVSpace) ?? space
 }
 
-export function xmUIEle(space: number) {
+export function xmCarUIEle(space: number) {
   return spaceFor(space, true, XMUIScaleType.kEle) ?? space
 }

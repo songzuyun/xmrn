@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, NativeModules } from 'react-native'
 import React, { useContext } from 'react'
 import { AllCategoryItemData } from '../../../../types/tabContent'
-import { xmUIEle, xmUIFont, xmUIVSpace } from '../../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import { ALL_CATEGORY_LIST_LENGTH_ONE_LINE } from '../../../../constants'
 import { FastImage, Touch } from '@xmly/rn-components'
 import { ThemeContext } from '../../../../context/themeContext'
@@ -33,7 +33,7 @@ const AllCategoryItem = ({ item, index }: Props) => {
           styles.container,
           index % ALL_CATEGORY_LIST_LENGTH_ONE_LINE === 0
             ? { marginLeft: 0 }
-            : { marginLeft: xmUIEle(32) },
+            : { marginLeft: xmCarUIEle(32) },
           { backgroundColor: theme.all_category_item_bg_color },
         ]}>
         <FastImage
@@ -57,22 +57,22 @@ export default AllCategoryItem
 
 const styles = StyleSheet.create({
   container: {
-    width: xmUIEle(337),
-    height: xmUIEle(160),
-    borderRadius: xmUIEle(17),
+    width: xmCarUIEle(337),
+    height: xmCarUIEle(160),
+    borderRadius: xmCarUIEle(17),
     overflow: 'hidden',
     backgroundColor: '#EDF0F1',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: xmUIVSpace(46),
+    marginBottom: xmCarUIVSpace(46),
   },
   icon: {
-    width: xmUIEle(75),
-    height: xmUIEle(75),
-    marginBottom: xmUIVSpace(15),
+    width: xmCarUIEle(75),
+    height: xmCarUIEle(75),
+    marginBottom: xmCarUIVSpace(15),
   },
   label: {
-    fontSize: xmUIFont(22.6),
+    fontSize: xmCarUIFont(22.6),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
     color: '#373F45',

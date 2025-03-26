@@ -9,10 +9,10 @@ import React, {
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import { Touch, FastImage } from '@xmly/rn-components'
 import {
-  xmUIEle,
-  xmUIFont,
-  xmUIHSpace,
-  xmUIVSpace,
+  xmCarUIEle,
+  xmCarUIFont,
+  xmCarUIHSpace,
+  xmCarUIVSpace,
 } from '../../../../utils/bigScreen'
 import isEqual from 'lodash.isequal'
 import { safetyToString } from '@xmly/rn-utils'
@@ -90,8 +90,8 @@ const ListenItem = memo(
               <FastImage
                 style={styles.coverImage}
                 source={item.cover ? { uri: item.cover } : defaultSource}
-                imgWidth={xmUIEle(120)}
-                imgHeight={xmUIEle(120)}
+                imgWidth={xmCarUIEle(120)}
+                imgHeight={xmCarUIEle(120)}
               />
               
               <Text
@@ -134,8 +134,8 @@ const SceneCardList = ({ data }: Props) => {
         setItemsPerRow(count)
         console.log('initLayout count = ', count)
         // 计算每个项目的宽度
-        const totalMargin = xmUIHSpace(32) * (count - 1) // 间距总宽度
-        const containerInnerWidth = width - xmUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）
+        const totalMargin = xmCarUIHSpace(32) * (count - 1) // 间距总宽度
+        const containerInnerWidth = width - xmCarUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）
         const calculatedItemWidth = (containerInnerWidth - totalMargin) / count
         setItemWidth(calculatedItemWidth)
       } catch (error) {
@@ -250,46 +250,46 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listWrapper: {
-    marginHorizontal: xmUIHSpace(52),
-    marginBottom: xmUIVSpace(60),
+    marginHorizontal: xmCarUIHSpace(52),
+    marginBottom: xmCarUIVSpace(60),
   },
   listenList: {
     flexDirection: 'row',
   },
   itemMargin: {
-    marginRight: xmUIHSpace(32),
+    marginRight: xmCarUIHSpace(32),
   },
   itemWrapper: {
-    borderRadius: xmUIEle(6),
+    borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
-    padding: xmUIEle(12),
+    padding: xmCarUIEle(12),
   },
   contentContainer: {
-    marginTop: xmUIEle(20),
-    marginLeft: xmUIEle(24),
+    marginTop: xmCarUIEle(20),
+    marginLeft: xmCarUIEle(24),
     position: 'relative',
-    marginBottom: xmUIEle(20),
+    marginBottom: xmCarUIEle(20),
   },
   coverImage: {
-    width: xmUIEle(120),
-    height: xmUIEle(120),
-    borderRadius: xmUIEle(6),
+    width: xmCarUIEle(120),
+    height: xmCarUIEle(120),
+    borderRadius: xmCarUIEle(6),
   },
   title: {
-    fontSize: xmUIFont(24),
-    marginTop: xmUIEle(12),
-    paddingRight: xmUIEle(20),
-    height: xmUIEle(72),
+    fontSize: xmCarUIFont(24),
+    marginTop: xmCarUIEle(12),
+    paddingRight: xmCarUIEle(20),
+    height: xmCarUIEle(72),
   },
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    width: xmUIEle(132),
-    height: xmUIEle(46),
-    borderRadius: xmUIEle(100),
-    paddingHorizontal: xmUIEle(12),
-    marginTop: xmUIEle(8),
+    width: xmCarUIEle(132),
+    height: xmCarUIEle(46),
+    borderRadius: xmCarUIEle(100),
+    paddingHorizontal: xmCarUIEle(12),
+    marginTop: xmCarUIEle(8),
   },
   iconContainer: {
     display: 'flex',
@@ -297,20 +297,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   playIcon: {
-    fontSize: xmUIFont(20), 
-    marginRight: xmUIEle(4),
-    lineHeight: xmUIFont(24),
+    fontSize: xmCarUIFont(20), 
+    marginRight: xmCarUIEle(4),
+    lineHeight: xmCarUIFont(24),
   },
   lastListenText: {
-    fontSize: xmUIFont(20),
-    lineHeight: xmUIFont(24),
+    fontSize: xmCarUIFont(20),
+    lineHeight: xmCarUIFont(24),
   },
   playButtonWrapper: {
-    padding: xmUIEle(8),
+    padding: xmCarUIEle(8),
   },
   playButton: {
-    width: xmUIEle(24),
-    height: xmUIEle(24),
+    width: xmCarUIEle(24),
+    height: xmCarUIEle(24),
   },
 })
 

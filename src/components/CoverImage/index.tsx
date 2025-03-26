@@ -4,7 +4,7 @@ import { FastImage } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
 import isEqual from 'lodash.isequal'
 import { numberToString } from '@xmly/rn-utils'
-import { xmUIEle, xmUIFont, xmUIHSpace } from '../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace } from '../../utils/bigScreen'
 import { Tag } from '../../types/tabContent'
 import useApp from '../../hooks/useApp'
 import { ThemeContext } from '../../context/themeContext'
@@ -96,8 +96,8 @@ const CoverImage = ({
 
   const renderTag = () => {
     if (tags && tags.length > 0) {
-      const width = (tags[0].height / tags[0].width) * xmUIEle(30)
-      const height = xmUIEle(30)
+      const width = (tags[0].height / tags[0].width) * xmCarUIEle(30)
+      const height = xmCarUIEle(30)
       return (
         <View style={styles.tagWrapper}>
           <FastImage
@@ -129,7 +129,7 @@ const CoverImage = ({
             style={[
               styles.rankNumberIcon,
               {
-                width: xmUIEle(
+                width: xmCarUIEle(
                   rankNumber === 1
                     ? 17
                     : rankNumber === 2
@@ -138,7 +138,7 @@ const CoverImage = ({
                     ? 25
                     : 0,
                 ),
-                height: xmUIEle(
+                height: xmCarUIEle(
                   rankNumber === 1
                     ? 36
                     : rankNumber === 2
@@ -248,17 +248,17 @@ const CoverImage = ({
 const styles = StyleSheet.create({
   container: {
     position: 'relative',
-    borderRadius: xmUIEle(4),
+    borderRadius: xmCarUIEle(4),
     overflow: 'hidden',
   },
   cover: {
-    borderRadius: xmUIEle(4),
+    borderRadius: xmCarUIEle(4),
     overflow: 'hidden',
   },
   innerContent: {
     position: 'absolute',
     overflow: 'hidden',
-    borderRadius: xmUIEle(4),
+    borderRadius: xmCarUIEle(4),
   },
   coverMask: {
     position: 'absolute',
@@ -267,26 +267,26 @@ const styles = StyleSheet.create({
   playCountWrapper: {
     flexDirection: 'row',
     position: 'absolute',
-    left: xmUIEle(11),
-    bottom: xmUIEle(16),
+    left: xmCarUIEle(11),
+    bottom: xmCarUIEle(16),
     alignItems: 'center',
-    paddingHorizontal: xmUIEle(10),
-    paddingVertical: xmUIEle(4),
+    paddingHorizontal: xmCarUIEle(10),
+    paddingVertical: xmCarUIEle(4),
     backgroundColor: 'rgba(0,0,0,0.4)',
-    borderRadius: xmUIEle(100),
+    borderRadius: xmCarUIEle(100),
     overflow: 'hidden',
     zIndex: 1,
   },
   playIcon: {
-    width: xmUIEle(18.7),
-    height: xmUIEle(18.7),
-    marginRight: xmUIHSpace(2),
+    width: xmCarUIEle(18.7),
+    height: xmCarUIEle(18.7),
+    marginRight: xmCarUIHSpace(2),
   },
   label: {
-    fontSize: xmUIFont(20.78),
+    fontSize: xmCarUIFont(20.78),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
-    lineHeight: xmUIEle(27),
+    lineHeight: xmCarUIEle(27),
     color: '#FFFFFF',
   },
   tagWrapper: {
@@ -295,38 +295,38 @@ const styles = StyleSheet.create({
     left: 0,
   },
   tagCover: {
-    borderTopLeftRadius: xmUIEle(4),
+    borderTopLeftRadius: xmCarUIEle(4),
     overflow: 'hidden',
   },
   rankNumberWrapper: {
     position: 'absolute',
-    top: xmUIEle(-14),
-    right: xmUIEle(-14),
+    top: xmCarUIEle(-14),
+    right: xmCarUIEle(-14),
     zIndex: 1,
-    width: xmUIEle(88),
-    height: xmUIEle(88),
+    width: xmCarUIEle(88),
+    height: xmCarUIEle(88),
     justifyContent: 'center',
     alignItems: 'center',
   },
   rankNumberBg: {
     position: 'absolute',
-    width: xmUIEle(88),
-    height: xmUIEle(88),
+    width: xmCarUIEle(88),
+    height: xmCarUIEle(88),
   },
   rankNumberIcon: {
     zIndex: 10,
-    marginTop: xmUIEle(-5),
-    marginLeft: xmUIEle(10),
+    marginTop: xmCarUIEle(-5),
+    marginLeft: xmCarUIEle(10),
   },
   playerIconWrapper: {
     position: 'absolute',
-    left: xmUIEle(3),
-    bottom: xmUIEle(3),
+    left: xmCarUIEle(3),
+    bottom: xmCarUIEle(3),
     zIndex: 2,
   },
   playerIcon: {
-    width: xmUIEle(67),
-    height: xmUIEle(67),
+    width: xmCarUIEle(67),
+    height: xmCarUIEle(67),
     resizeMode: 'stretch',
   },
 })

@@ -5,7 +5,7 @@ import {
 } from '@xmly/rn-components/dist/InViewPort'
 import { Text, View, StyleSheet } from 'react-native'
 import isEqual from 'lodash.isequal'
-import { xmUIFont, xmUIVSpace } from '../../../utils/bigScreen'
+import { xmCarUIFont, xmCarUIVSpace } from '../../../utils/bigScreen'
 import { ListFooterInViewPortGroupName } from '../../../constants'
 import { ThemeContext } from '../../../context/themeContext'
 
@@ -19,11 +19,11 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: xmUIVSpace(40),
+    marginVertical: xmCarUIVSpace(40),
   },
   label: {
     color: 'rgba(255, 255, 255, 0.6)',
-    fontSize: xmUIFont(26),
+    fontSize: xmCarUIFont(26),
   },
   inViewPort: {
     alignItems: 'center',

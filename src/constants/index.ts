@@ -1,12 +1,12 @@
 import { CustomModuleType } from './../types/moduleType'
 import { Dimensions } from 'react-native'
-import { xmUIEle, xmUIVSpace } from '../utils/bigScreen'
+import { xmCarUIEle, xmCarUIVSpace } from '../utils/bigScreen'
 
 export const ScreenWidth = Dimensions.get('screen').width
 
 // TabHeader相关常量
-export const TAB_HEADER_HEIGHT = xmUIEle(240) // TabHeader组件高度
-export const TAB_HEADER_MARGIN_BOTTOM = xmUIVSpace(60) // TabHeader下边距
+export const TAB_HEADER_HEIGHT = xmCarUIEle(240) // TabHeader组件高度
+export const TAB_HEADER_MARGIN_BOTTOM = xmCarUIVSpace(60) // TabHeader下边距
 
 export const TabBatPaddingL = 126
 export const TabBatPaddingR = 30
@@ -15,7 +15,7 @@ export const SearchEntryMarginL = 30
 export const SearchEntryMarginR = 61
 export const TabBarWidth =
   ScreenWidth -
-  xmUIEle(
+  xmCarUIEle(
     SearchEntryWidth +
       SearchEntryMarginL +
       SearchEntryMarginR,
