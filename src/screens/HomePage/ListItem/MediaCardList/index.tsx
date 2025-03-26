@@ -41,6 +41,10 @@ const MediaCardList = ({ data, tabData }: Props) => {
       return;
     }
     const items = data.module_data.scene.data.body || [];
+    console.log('data.module_data.id = ' + data.module_data.id)
+    if (data.module_data.id === 65) {
+      console.log("checkItemTypes = " + JSON.stringify(items))
+    }
     setHasTrackItems(items.some(item => item.biz_type === 'Track' && item.track));
     setHasAlbumItems(items.some(item => item.biz_type === 'Album' && item.album));
   };
@@ -143,16 +147,23 @@ const MediaCardList = ({ data, tabData }: Props) => {
     
     const items = data.module_data.scene.data.body || [];
     const trackItems = items.filter(item => item.biz_type === 'Track' && item.track);
-    
+    console.log('trackItems = ' + trackItems.length)
     if (trackItems.length === 0) return null;
     
     const rows = [];
     
-    // 限制总数不超过totalItems
-    const limitedItems = trackItems.slice(0, totalItems);
+    // 限制总数，如果总数小于totalItems，则使用实际数量
+    const limitedItems = trackItems.length <= totalItems ? 
+                        trackItems : 
+                        trackItems.slice(0, totalItems);
     
-    // 将数据分成两行
-    for (let rowIndex = 0; rowIndex < 2; rowIndex++) {
+    console.log('limitedItems length = ' + limitedItems.length);
+    
+    // 计算实际需要的行数
+    const actualRows = Math.ceil(limitedItems.length / itemsPerRow);
+    
+    // 将数据按照每行容量分配
+    for (let rowIndex = 0; rowIndex < actualRows; rowIndex++) {
       const rowItems = limitedItems.slice(rowIndex * itemsPerRow, (rowIndex + 1) * itemsPerRow);
       
       if (rowItems.length > 0) {
