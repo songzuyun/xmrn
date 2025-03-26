@@ -4,9 +4,10 @@ export interface PlayStatusMediaInfo {
   title: string
   kind: string
   cover: string
-  album_id: string
+  album_id: string | null
   play_source: string
   track_id: string
+  card_id: string | null
 }
 
 export interface PlayStatusContextType {

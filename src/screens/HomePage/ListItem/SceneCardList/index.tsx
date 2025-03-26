@@ -61,7 +61,6 @@ const ListenItem = memo(
       ? default_album_cover_dark
       : default_album_cover_light
     const [bgColor, setBgColor] = useState(defaultBgColor)
-    console.log('MyRecentListenItemData item = ', item)
   useEffect(() => {
       if (item.cover) {
         NativeModules.Image.getMainColor(item.cover)
@@ -125,27 +124,29 @@ const SceneCardList = ({ data }: Props) => {
   const defaultBgColor = isDarkMode
     ? 'rgba(30, 30, 31, 0.5)'
     : 'rgba(240, 240, 240, 0.7)'
+  const playStatus = useContext(PlayStatusContext)
 
   useEffect(() => {
+    const initLayout = async () => {
+      try {
+        const width = await getContainerWidth()
+        const count = getItemsPerRow(width, ListType.Current_Listen)
+        setItemsPerRow(count)
+        console.log('initLayout count = ', count)
+        // 计算每个项目的宽度
+        const totalMargin = xmUIHSpace(32) * (count - 1) // 间距总宽度
+        const containerInnerWidth = width - xmUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）
+        const calculatedItemWidth = (containerInnerWidth - totalMargin) / count
+        setItemWidth(calculatedItemWidth)
+      } catch (error) {
+        console.error('获取布局信息失败', error)
+      }
+    }
     // 组件加载时获取容器宽度并计算每行展示项数
     initLayout()
   }, [])
 
-  const initLayout = async () => {
-    try {
-      const width = await getContainerWidth()
-      const count = getItemsPerRow(width, ListType.Current_Listen)
-      setItemsPerRow(count)
-      console.log('initLayout count = ', count)
-      // 计算每个项目的宽度
-      const totalMargin = xmUIHSpace(32) * (count - 1) // 间距总宽度
-      const containerInnerWidth = width - xmUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）
-      const calculatedItemWidth = (containerInnerWidth - totalMargin) / count
-      setItemWidth(calculatedItemWidth)
-    } catch (error) {
-      console.error('获取布局信息失败', error)
-    }
-  }
+  
 
   const handleExpo = () => {
     if (!data || !data.module_data) {return}
@@ -188,9 +189,6 @@ const SceneCardList = ({ data }: Props) => {
     
     const items = data.module_data.items || []
     
-    // 获取当前播放状态
-    const playStatus = useContext(PlayStatusContext)
-    
     // 只显示一行，数量由 itemsPerRow 决定
     let displayItems = items.slice(0, itemsPerRow)
     
@@ -204,14 +202,13 @@ const SceneCardList = ({ data }: Props) => {
         ...newDisplayItems[0],
         title: playStatus.mediaInfo.title || newDisplayItems[0].title,
         cover: playStatus.mediaInfo.cover || newDisplayItems[0].cover,
-        album_id: parseInt(playStatus.mediaInfo.album_id) || newDisplayItems[0].album_id,
+        album_id: parseInt(playStatus.mediaInfo.album_id ?? "0") || newDisplayItems[0].album_id,
         tag: '正在收听',
         play_source: playStatus.mediaInfo.play_source || newDisplayItems[0].play_source,
         track_id: parseInt(playStatus.mediaInfo.track_id) || newDisplayItems[0].track_id,
       }
       
       displayItems = newDisplayItems
-      console.log('newDisplayItems = ', newDisplayItems[0])
     }
     
     // 确保有数据再渲染

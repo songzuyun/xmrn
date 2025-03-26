@@ -14,9 +14,9 @@ const light: ThemeStyle = {
   all_category_item_label_color: '#373F45',
   banner_card_bg_color: 'rgba(255, 255, 255, 0.7)',
   banner_card_vip_title_color: '#461717',
-  banner_card_common_title_color: '#131313',
+  banner_card_common_title_color: '#FFFFFF',
   banner_card_vip_sub_title_color: 'rgba(70, 23, 23, 0.8)',
-  banner_card_common_sub_title_color: 'rgba(19, 19, 19, 0.8)',
+  banner_card_common_sub_title_color: 'rgba(255, 255, 255, 0.8)',
   album_page_title_color: '#444444',
   album_page_sub_title_color: '#8D8D91',
 }

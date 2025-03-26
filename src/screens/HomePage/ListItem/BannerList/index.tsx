@@ -1,23 +1,60 @@
 import { View, StyleSheet } from 'react-native'
-import React, { memo } from 'react'
+import React, { memo, useEffect, useState } from 'react'
 import { TabContentBannerList } from '../../../../types/tabContent'
 import { xmUIHSpace, xmUIVSpace } from '../../../../utils/bigScreen'
 import BannerItem from './BannerItem'
 import { BANNER_MAX_LENGTH } from '../../../../constants'
 import isEqual from 'lodash.isequal'
+import { getContainerWidth } from '../../../../utils/containerSize'
+import { ListType, getItemsPerRow } from '../../../../utils/layoutUtils'
 
 type Props = {
   data: TabContentBannerList
 }
 
 const BannerList = ({ data }: Props) => {
+  const [itemsPerRow, setItemsPerRow] = useState(3) // 默认每行3个
+  const [itemWidth, setItemWidth] = useState(0) // 计算得到的项目宽度
+  const bannerSpace = xmUIHSpace(32) // banner间距
+
+  useEffect(() => {
+    const initLayout = async () => {
+      try {
+        const width = await getContainerWidth()
+        const count = getItemsPerRow(width, ListType.Banner)
+        setItemsPerRow(count)
+        
+        // 计算每个项目的宽度
+        const totalMargin = bannerSpace * (count - 1) // 间距总宽度
+        const containerInnerWidth = width - xmUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）
+        const calculatedItemWidth = (containerInnerWidth - totalMargin) / count
+        setItemWidth(calculatedItemWidth)
+      } catch (error) {
+        console.error('获取布局信息失败', error)
+      }
+    }
+    
+    // 组件加载时获取容器宽度并计算每行展示项数
+    initLayout()
+  }, [])
+
   return (
     <View style={styles.container}>
       <View style={styles.listWrapper}>
         {data.module_data.card_list
-          ?.slice(0, BANNER_MAX_LENGTH)
+          ?.slice(0, Math.min(BANNER_MAX_LENGTH, itemsPerRow))
           .map((item, index) => {
-            return <BannerItem key={index} item={item} index={index} />
+            return (
+              <BannerItem 
+                key={index} 
+                item={item} 
+                index={index} 
+                width={itemWidth}
+                style={{
+                  marginLeft: index === 0 ? 0 : bannerSpace
+                }}
+              />
+            )
           })}
       </View>
     </View>

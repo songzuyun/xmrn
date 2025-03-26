@@ -5,8 +5,9 @@ import {
   StyleSheet,
   Text,
   View,
+  ViewStyle,
 } from 'react-native'
-import React, { memo, useContext } from 'react'
+import React, { memo, useCallback, useContext, useEffect, useState } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
@@ -29,15 +30,21 @@ import img_default_user_cover from '../../../../appImages/img_default_user_cover
 import img_banner_play from '../../../../appImages/img_banner_play'
 import { ThemeContext } from '../../../../context/themeContext'
 import isEqual from 'lodash.isequal'
+import PlayStatusContext from '../../../../context/playStatusContext'
+import album_icon_play from '../../../../appImages/album_icon_play'
+import album_icon_pause from '../../../../appImages/album_icon_pause'
 
 type Props = {
   item: BannerItemData
   index: number
+  width?: number
+  style?: ViewStyle
 }
 
-const BannerItem = ({ item, index }: Props) => {
+const BannerItem = ({ item, index, width, style }: Props) => {
   const { userInfo } = useApp()
   const theme = useContext(ThemeContext)
+  const playStatus = useContext(PlayStatusContext)
   const navigation = useNavigation()
   let card_segment_list =
     item.type === BannerCardType.CARD
@@ -55,26 +62,39 @@ const BannerItem = ({ item, index }: Props) => {
       ? card_segment_list[0]?.middle_cover
       : null
 
-  const handlePressPlay = () => {
-    if (item.type === BannerCardType.CARD && card_segment_list) {
-      if (card_segment_list[0]?.is_one_key_play === 1) {
-        NativeModules.RNAudioPlayer.play(item?.card?.id)
-      }
-      return
+  const [bgColor, setBgColor] = useState<string>('rgba(0, 0, 0, 0.5)')
+  
+  // 提取isPlaying变量到组件级别
+  const playerId = item?.card?.id.toString() || ''
+  const isPlaying = playStatus.isPlaying && playStatus.mediaInfo?.card_id === playerId
+
+  useEffect(() => {
+    if (albumCover) {
+      NativeModules.Image.getMainColor(albumCover)
+        .then((res: { r: string; g: string; b: string; a: string }) => {
+          setBgColor(`rgba(${res.r}, ${res.g}, ${res.b}, 1)`)
+        })
+        .catch(() => {
+          // 使用默认颜色
+        })
     }
-  }
+  }, [albumCover])
 
-  const handlePressJump = () => {
+  const handlePressJump = useCallback(() => {
     let link
-
+    console.log('handlePressJump card_id = ', item?.card?.id)
     if (item.type === BannerCardType.CARD) {
       if (card_segment_list) {
         // 特殊逻辑
         if (card_segment_list[0]?.is_secondary_page !== 1) {
           // 没有二级页，后续不跳转
           if (card_segment_list[0]?.is_one_key_play === 1) {
-            // 没有二级页，可点播，那么有播放按钮，点击可播放
-            NativeModules.RNAudioPlayer.play(item?.card?.id)
+            // 只有在不是播放状态时才执行播放操作
+            if (!isPlaying) {
+              // 没有二级页，可点播，那么有播放按钮，点击可播放
+              NativeModules.RNAudioPlayer.play(item?.card?.id)
+            }
+            NativeModules.Page.start(`tingcar://open?msg_type=player`);
           }
           return
         }
@@ -134,43 +154,72 @@ const BannerItem = ({ item, index }: Props) => {
     if (link) {
       NativeModules.Page.start(link)
     }
-  }
+  }, [item, card_segment_list, userInfo, navigation, isPlaying])
 
   const renderBannerCardItem = () => {
+    console.log('card = ', JSON.stringify(item?.card) )
     if (albumCover) {
+      console.log('isPlaying = ', isPlaying)
+      console.log('playStatus.mediaInfo.card_id = ', playStatus.mediaInfo?.card_id)
+      console.log('playerId = ', playerId)
       return (
         <Touch activeOpacity={1} onPress={handlePressJump}>
           <View
-            style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
-            <ImageBackground
-              resizeMode={'stretch'}
-              style={[
-                styles.cardCover,
-                { paddingLeft: xmUIHSpace(32), paddingRight: xmUIHSpace(229) },
-              ]}
-              source={{ uri: albumCover }}>
-              <Touch
-                style={styles.leftInfoWrapper}
-                activeOpacity={1}
-                onPress={handlePressPlay}>
-                <View style={styles.leftInfoWrapper}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Image
-                      style={styles.bannerPlayIcon}
-                      source={img_banner_play}
-                    />
-                    <Text style={styles.bannerInfoTitle} numberOfLines={1}>
-                      {card_segment_list && card_segment_list[0].card_title}
-                    </Text>
-                  </View>
-                  {card_segment_list && card_segment_list[0].card_sub_title ? (
-                    <Text style={styles.bannerInfoSubTitle} numberOfLines={1}>
-                      {card_segment_list && card_segment_list[0].card_sub_title}
-                    </Text>
-                  ) : null}
-                </View>
-              </Touch>
-            </ImageBackground>
+            style={[
+              styles.container, 
+              { backgroundColor: bgColor, borderRadius: xmUIEle(6) },
+              width ? { width } : null,
+              style
+            ]}>
+            <View style={styles.cardContent}>
+              {/* 左上标题 */}
+              <View style={styles.titleContainer}>
+                <Text 
+                  style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]} 
+                  numberOfLines={1}>
+                  {item.card?.card_title}
+                </Text>
+                {card_segment_list && card_segment_list[0].card_sub_title ? (
+                  <Text 
+                    style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
+                    numberOfLines={1}>
+                    {isPlaying 
+                    ? playStatus.mediaInfo?.title 
+                    : (() => {
+                        const currentTime = Date.now();
+                        // 查找符合当前时间的片段
+                        const matchedSegment = card_segment_list?.find(segment => {
+                          const durationBegin = segment.duration_begin ?? 0;
+                          const durationEnd = segment.duration_end ?? 0;
+                          return durationBegin < currentTime && currentTime < durationEnd;
+                        });
+                        // 如果找到匹配的片段返回其标题，否则返回第一个片段的标题
+                        return matchedSegment 
+                          ? matchedSegment.card_title 
+                          : card_segment_list && card_segment_list[0]?.card_title;
+                      })()
+                    }
+                  </Text>
+                ) : null}
+              </View>
+              
+              {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
+              <View style={styles.playButtonContainer}>
+                <Image
+                  style={styles.playPauseIcon}
+                  source={isPlaying ? album_icon_pause : album_icon_play}
+                />
+              </View>
+              
+              {/* 右下角封面图片 */}
+              <View style={styles.coverContainer}>
+                <Image
+                  style={styles.coverImage}
+                  source={{ uri: albumCover }}
+                  resizeMode="cover"
+                />
+              </View>
+            </View>
           </View>
         </Touch>
       )
@@ -192,10 +241,17 @@ const BannerItem = ({ item, index }: Props) => {
     if (!imgCover) return null
     return (
       <Touch activeOpacity={1} onPress={handlePressJump}>
-        <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+        <View style={[
+          styles.container, 
+          width ? { width } : null,
+          style
+        ]}>
           <Image
             resizeMode={'stretch'}
-            style={styles.cardCover}
+            style={[
+              styles.cardCover,
+              width ? { width } : null,
+            ]}
             source={{ uri: imgCover }}
           />
         </View>
@@ -206,7 +262,11 @@ const BannerItem = ({ item, index }: Props) => {
   const renderBannerVipItem = () => {
     return (
       <Touch activeOpacity={1} onPress={handlePressJump}>
-        <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+        <View style={[
+          styles.container, 
+          width ? { width } : null,
+          style
+        ]}>
           <LinearGradient
             colors={
               userInfo.detailInfo?.isVip ||
@@ -311,7 +371,11 @@ const BannerItem = ({ item, index }: Props) => {
   const renderBannerChildVipItem = () => {
     return (
       <Touch activeOpacity={1} onPress={handlePressJump}>
-        <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+        <View style={[
+          styles.container, 
+          width ? { width } : null,
+          style
+        ]}>
           <LinearGradient
             colors={
               userInfo.detailInfo?.isChildVip
@@ -426,19 +490,17 @@ const BannerItem = ({ item, index }: Props) => {
 const styles = StyleSheet.create({
   container: {
     width: xmUIEle(587),
-    height: xmUIEle(249),
-    borderRadius: xmUIEle(16),
+    height: xmUIEle(220),
+    borderRadius: xmUIEle(66),
     overflow: 'hidden',
-    marginLeft: xmUIEle(27),
     position: 'relative',
   },
   cardCover: {
-    width: xmUIEle(587),
-    height: xmUIEle(249),
+    height: xmUIEle(220),
   },
   innerContent: {
-    width: xmUIEle(587),
-    height: xmUIEle(249),
+    width: '100%',
+    height: '100%',
     paddingHorizontal: xmUIHSpace(40),
     flexDirection: 'row',
     justifyContent: 'center',
@@ -471,17 +533,14 @@ const styles = StyleSheet.create({
   },
   userInfoWrapper: { flex: 1, paddingTop: xmUIVSpace(19) },
   title: {
-    fontFamily: 'HarmonyOS_Sans_SC',
-    fontSize: xmUIEle(34),
+    fontSize: xmUIEle(32),
     color: '#461717',
-    fontWeight: '500',
+    fontWeight: '600',
     marginBottom: xmUIVSpace(20),
   },
   subTitle: {
-    fontFamily: 'HarmonyOS_Sans_SC',
-    fontSize: xmUIEle(26),
+    fontSize: xmUIEle(24),
     lineHeight: xmUIEle(30),
-    color: 'rgba(70, 23, 23, 0.8)',
     marginBottom: xmUIVSpace(20),
   },
   button: {
@@ -523,27 +582,57 @@ const styles = StyleSheet.create({
     left: 0,
     zIndex: 10,
   },
-  // 专辑卡片
-  leftInfoWrapper: {
+  // 卡片内容布局
+  cardContent: {
     flex: 1,
-    justifyContent: 'center',
-    marginRight: xmUIHSpace(15),
+    position: 'relative',
+    width: '100%',
+    height: '100%',
+    padding: xmUIEle(24),
   },
-  bannerPlayIcon: {
-    width: xmUIEle(58),
-    height: xmUIEle(58),
-    marginRight: xmUIHSpace(10),
+  // 标题容器
+  titleContainer: {
   },
-  bannerInfoTitle: {
-    fontSize: xmUIFont(36),
+  // 卡片标题
+  cardTitle: {
+    fontSize: xmUIFont(32),
     lineHeight: xmUIFont(46),
-    color: '#FFFFFF',
+    fontWeight: '600',
+    color: 'white', // 将在使用时动态设置为theme.module_title_color
+    marginBottom: xmUIVSpace(8),
   },
-  bannerInfoSubTitle: {
-    fontSize: xmUIFont(26),
-    lineHeight: xmUIFont(46),
-    color: '#FFFFFF',
-    marginTop: xmUIVSpace(14),
+  // 卡片副标题
+  cardSubTitle: {
+    fontSize: xmUIFont(24),
+    lineHeight: xmUIFont(34),
+    color: 'rgba(255, 255, 255, 0.8)', // 将在使用时动态设置theme的相关颜色
+  },
+  // 播放按钮容器
+  playButtonContainer: {
+    position: 'absolute',
+    left: xmUIHSpace(24),
+    bottom: xmUIVSpace(24),
+    zIndex: 10,
+  },
+  // 播放/暂停图标
+  playPauseIcon: {
+    width: xmUIEle(60),
+    height: xmUIEle(60),
+  },
+  // 封面容器
+  coverContainer: {
+    position: 'absolute',
+    right: xmUIHSpace(20),
+    bottom: xmUIVSpace(14),
+    width: xmUIEle(122),
+    height: xmUIEle(122),
+    borderRadius: xmUIEle(6),
+    overflow: 'hidden',
+  },
+  // 封面图片
+  coverImage: {
+    width: '100%',
+    height: '100%',
   },
 })
 
