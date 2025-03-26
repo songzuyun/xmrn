@@ -66,12 +66,11 @@ const styles = StyleSheet.create({
     marginLeft: xmCarUIEle(32),
   },
   title: {
-    marginTop: xmCarUIEle(10.7),
-    fontSize: xmCarUIFont(29),
-    lineHeight: xmCarUIEle(39.5),
+    marginTop: xmCarUIEle(16),
+    fontSize: xmCarUIFont(24),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
-    color: '#444444',
+    color: '#ff131313',
   },
 })
 export default memo(AlbumItem, isEqual)

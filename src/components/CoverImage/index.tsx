@@ -4,7 +4,7 @@ import { FastImage } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
 import isEqual from 'lodash.isequal'
 import { numberToString } from '@xmly/rn-utils'
-import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace } from '../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIPic } from '../../utils/bigScreen'
 import { Tag } from '../../types/tabContent'
 import useApp from '../../hooks/useApp'
 import { ThemeContext } from '../../context/themeContext'
@@ -247,55 +247,54 @@ const CoverImage = ({
 
 const styles = StyleSheet.create({
   container: {
-    position: 'relative',
-    borderRadius: xmCarUIEle(4),
-    overflow: 'hidden',
+    borderRadius: xmCarUIEle(6),
   },
   cover: {
-    borderRadius: xmCarUIEle(4),
+    borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
   },
   innerContent: {
     position: 'absolute',
     overflow: 'hidden',
-    borderRadius: xmCarUIEle(4),
+    borderRadius: xmCarUIEle(6),
   },
   coverMask: {
     position: 'absolute',
     zIndex: 1,
+    // resizeMode: 'stretch'
   },
-  playCountWrapper: {
-    flexDirection: 'row',
-    position: 'absolute',
-    left: xmCarUIEle(11),
-    bottom: xmCarUIEle(16),
-    alignItems: 'center',
-    paddingHorizontal: xmCarUIEle(10),
-    paddingVertical: xmCarUIEle(4),
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    borderRadius: xmCarUIEle(100),
-    overflow: 'hidden',
-    zIndex: 1,
-  },
-  playIcon: {
-    width: xmCarUIEle(18.7),
-    height: xmCarUIEle(18.7),
-    marginRight: xmCarUIHSpace(2),
-  },
-  label: {
-    fontSize: xmCarUIFont(20.78),
-    fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
-    lineHeight: xmCarUIEle(27),
-    color: '#FFFFFF',
-  },
+  // playCountWrapper: {
+  //   flexDirection: 'row',
+  //   position: 'absolute',
+  //   left: xmCarUIEle(11),
+  //   bottom: xmCarUIEle(16),
+  //   alignItems: 'center',
+  //   paddingHorizontal: xmCarUIEle(10),
+  //   paddingVertical: xmCarUIEle(4),
+  //   backgroundColor: 'rgba(0,0,0,0.4)',
+  //   borderRadius: xmCarUIEle(100),
+  //   overflow: 'hidden',
+  //   zIndex: 1,
+  // },
+  // playIcon: {
+  //   width: xmCarUIEle(18.7),
+  //   height: xmCarUIEle(18.7),
+  //   marginRight: xmCarUIHSpace(2),
+  // },
+  // label: {
+  //   fontSize: xmCarUIFont(20.78),
+  //   fontWeight: '500',
+  //   fontFamily: 'HarmonyOS_Sans_SC',
+  //   lineHeight: xmCarUIEle(27),
+  //   color: '#FFFFFF',
+  // },
   tagWrapper: {
     position: 'absolute',
     top: 0,
     left: 0,
   },
   tagCover: {
-    borderTopLeftRadius: xmCarUIEle(4),
+    borderTopLeftRadius: xmCarUIEle(6),
     overflow: 'hidden',
   },
   rankNumberWrapper: {
@@ -320,13 +319,13 @@ const styles = StyleSheet.create({
   },
   playerIconWrapper: {
     position: 'absolute',
-    left: xmCarUIEle(3),
-    bottom: xmCarUIEle(3),
+    left: xmCarUIEle(16),
+    bottom: xmCarUIEle(16),
     zIndex: 2,
   },
   playerIcon: {
-    width: xmCarUIEle(67),
-    height: xmCarUIEle(67),
+    width: xmCarUIPic(60),
+    height: xmCarUIPic(60),
     resizeMode: 'stretch',
   },
 })
