@@ -5,7 +5,8 @@ export enum ListType {
   Banner = 'Banner',
   Current_Listen = 'Current_Listen',
   Media_Card = 'Media_Card',
-  Album_Card = 'Album_Card'
+  Album_Card = 'Album_Card',
+  All_Category = 'All_Category'
 }
 
 /**
@@ -17,6 +18,8 @@ export enum ListType {
 export function getItemsPerRow(width: number, type: ListType): number {
   // 使用spaceFor转换的宽度进行比较
   const convertedWidth = width;
+  
+  if (type === ListType.All_Category) return 4; // All_Category 类型固定每行显示4个
   
   if (convertedWidth < xmCarUIHSpace(912)) {
     // 宽度 < 912

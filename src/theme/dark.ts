@@ -12,6 +12,8 @@ const dark: ThemeStyle = {
   my_tab_info_bg_color: '#1B1B1B',
   all_category_item_bg_color: '#272727',
   all_category_item_label_color: '#E7E7E7',
+  my_tab_user_name_color: '#131313',
+  my_tab_user_sub_name_color: '#BBBBBB',
   banner_card_bg_color: 'rgba(31, 31, 31, 0.9)',
   banner_card_vip_title_color: '#E7E7E7',
   banner_card_common_title_color: 'rgba(231, 231, 231, 0.8)',
@@ -19,6 +21,13 @@ const dark: ThemeStyle = {
   banner_card_common_sub_title_color: 'rgba(231, 231, 231, 0.8)',
   album_page_title_color: '#DCDCDC',
   album_page_sub_title_color: '#8D8D91',
+  exit_login_bg_color: 'rgba(255, 255, 255, 0.8)',
+  login_btn_bg_color: 'rgba(255, 255, 255, 0.4)',
+  vip_renew_btn_bg_color_1: '#FFBEA5',
+  vip_renew_btn_bg_color_2: '#ccFFD952',
+  vip_renew_btn_bg_color_3_start: '#FFFFFF',
+  vip_renew_btn_bg_color_3_middle: '#DBE7FA',
+  vip_renew_btn_bg_color_3_end: '#CBDEFA',
 }
 
 export default dark

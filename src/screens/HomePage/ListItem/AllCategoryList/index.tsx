@@ -1,20 +1,55 @@
 import { View, StyleSheet } from 'react-native'
-import React, { memo } from 'react'
+import React, { memo, useEffect, useState } from 'react'
 import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import { TabContentAllCategoryList } from '../../../../types/tabContent'
 import AllCategoryItem from './AllCategoryItem'
 import isEqual from 'lodash.isequal'
+import { getContainerWidth } from '../../../../utils/containerSize'
+import { ListType, getItemsPerRow } from '../../../../utils/layoutUtils'
 
 type Props = {
   data: TabContentAllCategoryList
 }
 
 const AllCategoryList = ({ data }: Props) => {
+  const [itemWidth, setItemWidth] = useState(0);
+  const [itemMargin, setItemMargin] = useState(xmCarUIHSpace(32));
+
+  // 初始化布局信息
+  const initLayout = async () => {
+    try {
+      const width = await getContainerWidth();
+      
+      // 每行固定显示4个，计算每个项目的宽度
+      const itemsPerRow = 4; // 固定每行4个
+      const totalMargin = xmCarUIHSpace(32) * (itemsPerRow - 1); // 间距总宽度
+      const containerInnerWidth = width - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
+      const calculatedItemWidth = (containerInnerWidth - totalMargin) / itemsPerRow;
+      
+      setItemWidth(calculatedItemWidth);
+      setItemMargin(xmCarUIHSpace(32));
+    } catch (error) {
+      console.error('获取布局信息失败', error);
+    }
+  };
+
+  useEffect(() => {
+    initLayout();
+  }, []);
+
   return (
     <View style={styles.container}>
       <View style={styles.listWrapper}>
         {data.module_data?.category_list?.map((item, index) => {
-          return <AllCategoryItem key={index} item={item} index={index} />
+          return (
+            <AllCategoryItem 
+              key={index} 
+              item={item} 
+              index={index} 
+              width={itemWidth}
+              margin={itemMargin}
+            />
+          );
         })}
       </View>
     </View>

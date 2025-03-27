@@ -12,11 +12,17 @@ import { safetyToString } from '@xmly/rn-utils'
 type Props = {
   item: AllCategoryItemData
   index: number
+  width: number
+  margin: number
 }
 
-const AllCategoryItem = ({ item, index }: Props) => {
+const AllCategoryItem = ({ item, index, width, margin }: Props) => {
   const theme = useContext(ThemeContext)
-
+  console.log('item', JSON.stringify(item))
+  
+  // 计算图片的最大宽度 - 184与容器宽度-64的最小值
+  const imageMaxWidth = Math.min(xmCarUIEle(184), width - xmCarUIEle(64));
+  
   const handleJumpCategoryPage = () => {
     // 跳转到原生分类页面
     NativeModules.Page.start(`tingcar://open?msg_type=category_single&category_id=${item.id}&category_name=${item.title}`)
@@ -31,23 +37,29 @@ const AllCategoryItem = ({ item, index }: Props) => {
       <View
         style={[
           styles.container,
-          index % ALL_CATEGORY_LIST_LENGTH_ONE_LINE === 0
-            ? { marginLeft: 0 }
-            : { marginLeft: xmCarUIEle(32) },
-          { backgroundColor: theme.all_category_item_bg_color },
+          { width, backgroundColor: theme.all_category_item_bg_color },
+          index % 4 !== 0 ? { marginLeft: margin } : { marginLeft: 0 },
         ]}>
-        <FastImage
-          key={item.image}
-          style={styles.icon}
-          source={{ uri: item.image }}
-        />
-        <Text
+        <Text 
           style={[
             styles.label,
-            { color: theme.all_category_item_label_color },
-          ]}>
+            { color: theme.all_category_item_label_color }
+          ]} 
+          numberOfLines={1} 
+          ellipsizeMode="tail">
           {item.title}
         </Text>
+        <View style={styles.imageContainer}>
+          <FastImage
+            key={item.image}
+            style={[
+              styles.image, 
+              { width: imageMaxWidth }
+            ]}
+            source={{ uri: item.image }}
+            resizeMode="contain"
+          />
+        </View>
       </View>
     </Touch>
   )
@@ -57,25 +69,29 @@ export default AllCategoryItem
 
 const styles = StyleSheet.create({
   container: {
-    width: xmCarUIEle(337),
-    height: xmCarUIEle(160),
-    borderRadius: xmCarUIEle(17),
+    position: 'relative',
+    height: xmCarUIEle(176),
+    borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
-    backgroundColor: '#EDF0F1',
-    justifyContent: 'center',
-    alignItems: 'center',
     marginBottom: xmCarUIVSpace(46),
-  },
-  icon: {
-    width: xmCarUIEle(75),
-    height: xmCarUIEle(75),
-    marginBottom: xmCarUIVSpace(15),
+    flexDirection: 'column',
   },
   label: {
-    fontSize: xmCarUIFont(22.6),
+    fontSize: xmCarUIFont(32),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
-    color: '#373F45',
-    textAlign: 'center',
+    marginTop: xmCarUIEle(24),
+    marginLeft: xmCarUIEle(24),
+    marginRight: xmCarUIEle(24),
+  },
+  imageContainer: {
+    flex: 1,
+    marginTop: xmCarUIEle(2),
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingRight: xmCarUIEle(16),
+  },
+  image: {
+    height: '100%',
   },
 })

@@ -15,9 +15,6 @@ import bg_my_tab_info from '../../../../appImages/bg_my_tab_info'
 import icon_my_tab_play from '../../../../appImages/icon_my_tab_play'
 import img_user_cover from '../../../../appImages/img_user_cover'
 import icon_header_arrow from '../../../../appImages/icon_header_arrow'
-import my_tabheader_background_1 from '../../../../appImages/my_tabheader_background_1'
-import my_tabheader_background_2 from '../../../../appImages/my_tabheader_background_2'
-import my_tabheader_background_3 from '../../../../appImages/my_tabheader_background_3'
 import my_tabheader_foreground_1 from '../../../../appImages/my_tabheader_foreground_1'
 import my_tabheader_foreground_2 from '../../../../appImages/my_tabheader_foreground_2'
 import my_tabheader_foreground_3 from '../../../../appImages/my_tabheader_foreground_3'
@@ -25,6 +22,7 @@ import my_tabheader_vip from '../../../../appImages/my_tabheader_vip'
 import my_tabheader_child_vip from '../../../../appImages/my_tabheader_child_vip'
 import my_tabheader_svip from '../../../../appImages/my_tabheader_svip'
 import { ThemeContext } from '../../../../context/themeContext'
+import { ThemeStyle } from '../../../../types/themeInfo'
 import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
 import isEqual from 'lodash.isequal'
@@ -104,48 +102,101 @@ const getVipType = (detailInfo: any): number => {
   return 0;
 }
 
+/**
+ * 获取会员按钮样式
+ * @param vipType VIP类型
+ * @param theme 当前主题
+ * @returns 按钮样式对象
+ */
+const getVipButtonStyle = (vipType: number, theme: ThemeStyle) => {
+  // 如果不是会员，使用普通登录按钮颜色
+  if (vipType === 0) {
+    return { backgroundColor: theme.login_btn_bg_color };
+  }
+  
+  // 根据会员类型返回不同的样式
+  switch (vipType) {
+    case 1:
+      return { backgroundColor: theme.vip_renew_btn_bg_color_1 };
+    case 2:
+      return { backgroundColor: theme.vip_renew_btn_bg_color_2 };
+    case 3:
+      // vipType为3时需要使用LinearGradient，这里返回null，在组件中特殊处理
+      return null;
+    default:
+      return { backgroundColor: theme.login_btn_bg_color };
+  }
+}
+
 const MyTabUser = (props: Props) => {
   const theme = useContext(ThemeContext)
   const { userInfo } = useApp()
   
   // 获取当前用户的VIP类型
   const vipType = getVipType(userInfo.detailInfo);
-
-  // 根据VIP类型获取对应的背景图片
-  const getBackgroundImage = () => {
-    switch (vipType) {
-      case 1:
-        return my_tabheader_background_1;
-      case 2:
-        return my_tabheader_background_2;
-      case 3:
-        return my_tabheader_background_3;
-      default:
-        return bg_my_tab_info;
-    }
-  }
+  console.log('vipType', vipType)
+  console.log('userInfo.detailInfo', JSON.stringify(userInfo.detailInfo))
 
   // 获取渐变颜色（根据主题）
   const getGradientColors = () => {
     // 通过判断背景色来确定是否是暗色模式
     const isDarkTheme = theme.bg_color === '#131313'; // 假设暗色模式背景是#121212
-    return isDarkTheme 
-      ? ['#1B1B1B', '#1B1B1B'] // 暗色模式渐变色（0度，从底到顶）
-      : ['#E9EDF2', '#E9EDF2']  // 亮色模式渐变色
+    
+    if (isDarkTheme) {
+      return ['#1B1B1B', '#1B1B1B']; // 暗色模式渐变色
+    }
+    
+    // 根据VIP类型返回不同的渐变色
+    switch (vipType) {
+      case 1:
+        return ['#F9EBE2', '#FBE3D6']; // VIP 1渐变色
+      case 2:
+        return ['rgba(255, 250, 223, 0.6)', 'rgba(255, 242, 185, 0.6)']; // VIP 2渐变色
+      case 3:
+        return ['#D5E8FF', '#E6F2FF', '#FFFFFF', '#FFE9CE']; // VIP 3渐变色
+      default:
+        return ['#E9EDF2', '#E9EDF2']; // 非VIP渐变色
+    }
+  }
+
+  // 获取渐变起点和终点
+  const getGradientPoints = () => {
+    switch (vipType) {
+      case 1:
+        // 278度对应的起点和终点
+        return {
+          start: {x: 0.1, y: 0.8},
+          end: {x: 0.9, y: 0.2}
+        };
+      case 2:
+        // 279度对应的起点和终点
+        return {
+          start: {x: 0.1, y: 0.8},
+          end: {x: 0.9, y: 0.1}
+        };
+      case 3:
+        // 284度对应的起点和终点
+        return {
+          start: {x: 0, y: 0.9},
+          end: {x: 1, y: 0.1}
+        };
+      default:
+        // 默认垂直渐变
+        return {
+          start: {x: 0.5, y: 1},
+          end: {x: 0.5, y: 0}
+        };
+    }
   }
 
   // 根据VIP类型获取对应的前景图片
   const getForegroundImage = () => {
-    switch (vipType) {
-      case 1:
-        return my_tabheader_foreground_1;
-      case 2:
-        return my_tabheader_foreground_2;
-      case 3:
-        return my_tabheader_foreground_3;
-      default:
-        return null;
-    }
+    const image = vipType === 1 ? my_tabheader_foreground_1 : 
+                  vipType === 2 ? my_tabheader_foreground_2 : 
+                  vipType === 3 ? my_tabheader_foreground_3 : null;
+    
+    console.log('getForegroundImage', vipType, image);
+    return image;
   }
 
   // 根据VIP类型获取对应的会员图标
@@ -190,14 +241,14 @@ const MyTabUser = (props: Props) => {
         <View
           style={[
             styles.userInfoWrapper,
-            vipType > 0 ? { backgroundColor: 'transparent' } : null,
+            { backgroundColor: 'transparent' },
           ]}>
           {/* 背景图片或渐变色 */}
           {vipType > 0 ? (
-            <Image 
-              style={styles.bgCoverFull} 
-              source={getBackgroundImage()} 
-              resizeMode="stretch"
+            <LinearGradient
+              colors={getGradientColors()}
+              style={styles.gradientBackground}
+              {...getGradientPoints()}
             />
           ) : (
             <LinearGradient
@@ -214,6 +265,8 @@ const MyTabUser = (props: Props) => {
               style={styles.foreground} 
               source={getForegroundImage()} 
               resizeMode="contain"
+              onError={(e) => console.log('前景图片加载失败', e.nativeEvent.error)}
+              onLoad={() => console.log('前景图片加载成功')}
             />
           )}
           
@@ -230,7 +283,7 @@ const MyTabUser = (props: Props) => {
           <View style={styles.infoWrapper}>
             <View style={styles.titleRow}>
               <Text
-                style={[styles.title, { color: vipType > 0 ? '#FFFFFF' : theme.module_title_color }]}
+                style={[styles.title, { color: theme.my_tab_user_name_color }]}
                 numberOfLines={1}>
                 {userInfo.detailInfo?.nickName || '登录即可同步历史和订阅记录'}
               </Text>
@@ -246,7 +299,7 @@ const MyTabUser = (props: Props) => {
               <>
                 {formatVipExpireTime(userInfo.detailInfo).length > 0 ? (
                   <View style={styles.vipInfoRow}>
-                    <Text style={styles.expireTimeText}>
+                    <Text style={[styles.expireTimeText, { color: theme.my_tab_user_sub_name_color }]}>
                       {formatVipExpireTime(userInfo.detailInfo)}
                     </Text>
                     <Touch 
@@ -256,9 +309,9 @@ const MyTabUser = (props: Props) => {
                       accessibilityRole="button"
                       accessibilityHint="点击查看开通记录">
                       <View style={styles.openRecordWrapper}>
-                        <Text style={styles.openRecordText}>开通记录 </Text>
+                        <Text style={[styles.openRecordText, { color: theme.my_tab_user_sub_name_color }]}>开通记录 </Text>
                         <Image 
-                          style={styles.openRecordArrow} 
+                          style={[styles.openRecordArrow, { tintColor: theme.my_tab_user_sub_name_color }]} 
                           source={icon_header_arrow} 
                         />
                       </View>
@@ -278,9 +331,24 @@ const MyTabUser = (props: Props) => {
                 accessibilityLabel={vipType > 0 ? '续费会员' : '购买会员'}
                 accessibilityRole="button"
                 accessibilityHint={vipType > 0 ? "点击续费会员" : "点击购买会员"}>
-                <View style={styles.vipButtonView}>
-                  <Text style={styles.buttonLabel}>{vipType > 0 ? '续费会员' : '购买会员'}</Text>
-                </View>
+                {vipType === 3 ? (
+                  <LinearGradient
+                    colors={[
+                      theme.vip_renew_btn_bg_color_3_start,
+                      theme.vip_renew_btn_bg_color_3_middle,
+                      theme.vip_renew_btn_bg_color_3_end
+                    ]}
+                    start={{x: 0, y: 0}}
+                    end={{x: 1, y: 1}}
+                    angle={147}
+                    style={styles.vipButtonView}>
+                    <Text style={styles.buttonLabel}>{vipType > 0 ? '续费会员' : '购买会员'}</Text>
+                  </LinearGradient>
+                ) : (
+                  <View style={[styles.vipButtonView, getVipButtonStyle(vipType, theme)]}>
+                    <Text style={styles.buttonLabel}>{vipType > 0 ? '续费会员' : '购买会员'}</Text>
+                  </View>
+                )}
               </Touch>
               <Touch 
                 activeOpacity={1} 
@@ -289,7 +357,7 @@ const MyTabUser = (props: Props) => {
                 accessibilityLabel="退出登录"
                 accessibilityRole="button"
                 accessibilityHint="点击退出当前账号">
-                <View style={styles.logoutButtonView}>
+                <View style={[styles.logoutButtonView, { backgroundColor: theme.exit_login_bg_color }]}>
                   <Text style={styles.logoutButtonLabel}>退出登录</Text>
                 </View>
               </Touch>
@@ -303,8 +371,8 @@ const MyTabUser = (props: Props) => {
               accessibilityLabel="去登录"
               accessibilityRole="button"
               accessibilityHint="点击去登录账号">
-              <View style={styles.loginButtonView}>
-                <Text style={styles.buttonLabel}>去登录</Text>
+              <View style={[styles.loginButtonView, { backgroundColor: theme.login_btn_bg_color }]}>
+                <Text style={styles.logoutButtonLabel}>去登录</Text>
               </View>
             </Touch>
           )}
@@ -334,10 +402,8 @@ const styles = StyleSheet.create({
   foreground: {
     position: 'absolute',
     height: '100%',
-    width: 'auto',
-    left: 0,
+    width: xmCarUIEle(300),
     right: 0,
-    alignSelf: 'center',
     zIndex: 1,
   },
   userInfoWrapper: {
@@ -407,13 +473,13 @@ const styles = StyleSheet.create({
   },
   infoButtonWrapper: {
     position: 'absolute',
-    right: xmCarUIHSpace(52),
+    right: xmCarUIHSpace(56),
     top: xmCarUIVSpace(87),
     zIndex: 2,
   },
   buttonsContainer: {
     position: 'absolute',
-    right: xmCarUIHSpace(52),
+    right: xmCarUIHSpace(56),
     top: xmCarUIVSpace(87),
     flexDirection: 'row',
     alignItems: 'center',
@@ -423,7 +489,7 @@ const styles = StyleSheet.create({
     width: xmCarUIEle(287),
     height: xmCarUIEle(76),
     backgroundColor: '#FF4444',
-    borderRadius: xmCarUIEle(73),
+    borderRadius: xmCarUIEle(6),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -432,8 +498,8 @@ const styles = StyleSheet.create({
   loginButtonView: {
     width: xmCarUIEle(176),
     height: xmCarUIEle(76),
-    backgroundColor: '#75809E',
-    borderRadius: xmCarUIEle(200),
+    backgroundColor: '#75809E', // 这个将被主题颜色覆盖
+    borderRadius: xmCarUIEle(6),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -441,18 +507,18 @@ const styles = StyleSheet.create({
   vipButtonView: {
     width: xmCarUIEle(176),
     height: xmCarUIEle(76),
-    backgroundColor: '#75809E',
-    borderRadius: xmCarUIEle(200),
+    backgroundColor: '#75809E', // 这个将被主题颜色覆盖
+    borderRadius: xmCarUIEle(6),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: xmCarUIHSpace(52),
+    marginRight: xmCarUIHSpace(32),
   },
   logoutButtonView: {
     width: xmCarUIEle(176),
     height: xmCarUIEle(76),
     backgroundColor: '#FFFFFF80',
-    borderRadius: xmCarUIEle(200),
+    borderRadius: xmCarUIEle(6),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

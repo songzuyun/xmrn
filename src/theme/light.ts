@@ -10,6 +10,8 @@ const light: ThemeStyle = {
   cover_mask_color: 'rgb(212, 214, 216)',
   my_tab_tool_bg_color: '#EDF0F1',
   my_tab_info_bg_color: '#FFFFFF',
+  my_tab_user_name_color: '#131313',
+  my_tab_user_sub_name_color: '#BBBBBB',
   all_category_item_bg_color: '#EDF0F1',
   all_category_item_label_color: '#373F45',
   banner_card_bg_color: 'rgba(255, 255, 255, 0.7)',
@@ -19,6 +21,13 @@ const light: ThemeStyle = {
   banner_card_common_sub_title_color: 'rgba(255, 255, 255, 0.8)',
   album_page_title_color: '#444444',
   album_page_sub_title_color: '#8D8D91',
+  exit_login_bg_color: 'rgba(255, 255, 255, 0.8)',
+  login_btn_bg_color: 'rgba(255, 255, 255, 0.4)',
+  vip_renew_btn_bg_color_1: '#FFBEA5',
+  vip_renew_btn_bg_color_2: '#ccFFD952',
+  vip_renew_btn_bg_color_3_start: '#FFFFFF',
+  vip_renew_btn_bg_color_3_middle: '#DBE7FA',
+  vip_renew_btn_bg_color_3_end: '#CBDEFA',
 }
 
 export default light
