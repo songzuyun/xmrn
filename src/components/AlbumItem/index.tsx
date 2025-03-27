@@ -23,7 +23,7 @@ const AlbumItem = ({
   handleClickEventReport,
 }: Props) => {
   const theme = useContext(ThemeContext)
-  const { albumItemWidth } = useAlbumLayout();
+  const { albumItemWidth, albumItemMargin } = useAlbumLayout();
   if (!album) {
     return null
   }
@@ -41,7 +41,7 @@ const AlbumItem = ({
   }
   return (
     <Touch activeOpacity={1} onPress={handleJumpAlbumPage}>
-      <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+      <View style={[styles.container, index === 0 ? { marginLeft: 0 } : { marginLeft: albumItemMargin }]}>
         <CoverImage
           cover={album.cover.middle?.url}
           playCount={album.play_count}
@@ -63,7 +63,6 @@ const AlbumItem = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    marginLeft: xmCarUIEle(32),
   },
   title: {
     marginTop: xmCarUIEle(16),

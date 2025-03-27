@@ -7,11 +7,13 @@ import { Dimensions } from 'react-native';
 type LayoutContextType = {
   albumCount: number;
   albumItemWidth: number;
+  albumItemMargin: number;
 };
 
 const defaultValue: LayoutContextType = {
   albumCount: 0,
   albumItemWidth: 0,
+  albumItemMargin: xmCarUIHSpace(32),
 };
 
 export const LayoutContext = createContext<LayoutContextType>(defaultValue);
@@ -19,6 +21,7 @@ export const LayoutContext = createContext<LayoutContextType>(defaultValue);
 export const AlbumLayoutProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [count, setCount] = useState(0);
   const [itemWidth, setItemWidth] = useState(0);
+  const [itemMargin, setItemMargin] = useState(xmCarUIHSpace(32));
 
   const initLayout = async () => {
     try {
@@ -28,10 +31,17 @@ export const AlbumLayoutProvider: React.FC<{ children: React.ReactNode }> = ({ c
       // 计算每个项目的宽度
       const totalMargin = xmCarUIHSpace(32) * (calculatedCount - 1); // 间距总宽度
       const containerInnerWidth = width - xmCarUIHSpace(52) * 2; // 容器内部宽度
-      const calculatedItemWidth = (containerInnerWidth - totalMargin) / calculatedCount;
+      let calculatedItemWidth = (containerInnerWidth - totalMargin) / calculatedCount;
+      let margin = xmCarUIHSpace(32);
+
+      if (calculatedCount == 9 && calculatedItemWidth >= xmCarUIHSpace(320)) {
+        calculatedItemWidth = xmCarUIHSpace(320);
+        margin = (containerInnerWidth - calculatedItemWidth * calculatedCount) / (calculatedCount - 1);
+      }
 
       setCount(calculatedCount);
       setItemWidth(calculatedItemWidth);
+      setItemMargin(margin);
     } catch (error) {
       console.error('获取布局信息失败', error);
     }
@@ -42,7 +52,7 @@ export const AlbumLayoutProvider: React.FC<{ children: React.ReactNode }> = ({ c
   });
 
   return (
-    <LayoutContext.Provider value={{ albumCount: count, albumItemWidth: itemWidth }}>
+    <LayoutContext.Provider value={{ albumCount: count, albumItemWidth: itemWidth, albumItemMargin: itemMargin }}>
       {children}
     </LayoutContext.Provider>
   );
