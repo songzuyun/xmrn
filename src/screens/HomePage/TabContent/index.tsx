@@ -5,8 +5,12 @@ import {
   NativeModules,
   LayoutChangeEvent,
   StyleSheet,
+  ActivityIndicator,
+  Animated,
+  PanResponder,
+  PanResponderInstance,
 } from 'react-native'
-import React, { memo, useEffect, useState } from 'react'
+import React, { memo, useEffect, useState, useCallback, useRef } from 'react'
 import { TabItem, TabType } from '../../../types/tab'
 import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
@@ -24,6 +28,8 @@ import { getContainerHeight, getContainerWidth } from '../../../utils/containerS
 import { TAB_HEADER_MARGIN_BOTTOM } from '../../../constants'
 
 const ScrollAnalyticWapperId = 'TabContentWapper'
+const REFRESH_HEADER_HEIGHT = xmCarUIEle(60);
+const PULL_THRESHOLD = xmCarUIEle(80); // 下拉超过这个值触发刷新
 
 type Props = {
   index: number
@@ -42,6 +48,84 @@ const TabContent = (props: Props) => {
   const contentList = tabDetail?.contentList || []
   const [containerHeight, setContainerHeight] = useState(0)
   const [containerWidth, setContainerWidth] = useState(0)
+  const [refreshing, setRefreshing] = useState(false)
+  
+  // 用于内容位移的动画值
+  const contentOffset = useRef(new Animated.Value(0)).current;
+  // 下拉的状态
+  const [isPulling, setIsPulling] = useState(false);
+
+  // 处理刷新
+  const handleRefresh = useCallback(() => {
+    if (refreshing) return;
+    
+    setRefreshing(true);
+    
+    // 内容下移动画
+    Animated.timing(contentOffset, {
+      toValue: REFRESH_HEADER_HEIGHT,
+      duration: 300,
+      useNativeDriver: true
+    }).start();
+    
+    fetchTabDetail(tab.id, tab.tab_type)
+      .catch(error => {
+        console.log('刷新失败:', error);
+      })
+      .finally(() => {
+        // 动画结束，内容回弹
+        Animated.timing(contentOffset, {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: true
+        }).start(() => {
+          setRefreshing(false);
+          setIsPulling(false);
+        });
+      });
+  }, [refreshing, tab.id, tab.tab_type, fetchTabDetail, contentOffset]);
+
+  // 创建手势响应器
+  const panResponder = useRef<PanResponderInstance>(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        // 只有向下拖动且在顶部时才响应
+        return !refreshing && gestureState.dy > 0 && gestureState.moveY < 200;
+      },
+      onPanResponderMove: (_, gestureState) => {
+        if (refreshing) return;
+        
+        // 随着下拉距离增加，但增长速度减缓
+        const offset = Math.min(gestureState.dy * 0.5, PULL_THRESHOLD);
+        
+        // 更新内容偏移量
+        contentOffset.setValue(offset);
+        
+        // 标记正在下拉
+        if (offset > 0 && !isPulling) {
+          setIsPulling(true);
+        }
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (refreshing) return;
+        
+        if (gestureState.dy > PULL_THRESHOLD) {
+          // 达到阈值，触发刷新
+          handleRefresh();
+        } else {
+          // 未达到阈值，回弹
+          Animated.spring(contentOffset, {
+            toValue: 0,
+            useNativeDriver: true,
+            tension: 50,
+            friction: 7
+          }).start(() => {
+            setIsPulling(false);
+          });
+        }
+      }
+    })
+  ).current;
 
   useEffect(() => {
     const listener = GlobalEventEmitter.addListener(
@@ -125,6 +209,30 @@ const TabContent = (props: Props) => {
       </View>
     )
   }
+  
+  // 渲染刷新头部
+  const renderRefreshHeader = () => {
+    return (
+      <View style={styles.refreshHeaderContainer}>
+        <Animated.View 
+          style={[
+            styles.refreshHeader,
+            {
+              opacity: contentOffset.interpolate({
+                inputRange: [0, REFRESH_HEADER_HEIGHT],
+                outputRange: [0, 1]
+              })
+            }
+          ]}
+        >
+          <ActivityIndicator size="small" color="#FF4F4F" />
+          <Text style={styles.refreshText}>
+            {refreshing ? '正在刷新...' : '下拉可以刷新'}
+          </Text>
+        </Animated.View>
+      </View>
+    );
+  };
 
   const renderContent = () => {
     if (!tabDetail) {
@@ -183,18 +291,28 @@ const TabContent = (props: Props) => {
         )}
 
         {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
-          <FlashList
-            data={contentList}
-            bounces={false}
-            keyExtractor={(_) => `${_.title}_${_.id}`}
-            renderItem={renderItem}
-            estimatedItemSize={xmCarUIEle(387)}
-            getItemType={(_) => _.module_type}
-            estimatedListSize={{
-              width: containerWidth || 300,
-              height: containerHeight || 500,
-            }}
-          />
+          <View style={{ flex: 1 }} {...panResponder.panHandlers}>
+            {renderRefreshHeader()}
+            <Animated.View 
+              style={{ 
+                flex: 1, 
+                transform: [{ translateY: contentOffset }]
+              }}
+            >
+              <FlashList
+                data={contentList}
+                bounces={true}
+                keyExtractor={(_) => `${_.title}_${_.id}`}
+                renderItem={renderItem}
+                estimatedItemSize={xmCarUIEle(387)}
+                getItemType={(_) => _.module_type}
+                estimatedListSize={{
+                  width: containerWidth || 300,
+                  height: containerHeight || 500,
+                }}
+              />
+            </Animated.View>
+          </View>
         )}
       </ScrollAnalyticWapper>
     )
@@ -220,4 +338,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-})
+  refreshHeaderContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: REFRESH_HEADER_HEIGHT,
+    zIndex: 10,
+  },
+  refreshHeader: {
+    height: REFRESH_HEADER_HEIGHT,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  refreshText: {
+    marginLeft: xmCarUIEle(8),
+    fontSize: xmCarUIEle(14),
+    color: '#666'
+  }
+});

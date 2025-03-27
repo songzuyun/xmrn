@@ -99,7 +99,6 @@ const useTabs = create<TabsState>((set, get) => ({
             [tabId]: {
               contentList: list,
               fetchStatus: FetchStatus.finished,
-              isInit: true,
             },
           },
         }))
@@ -112,7 +111,6 @@ const useTabs = create<TabsState>((set, get) => ({
             [tabId]: {
               ...state.tabDetails[tabId],
               fetchStatus: FetchStatus.error,
-              isInit: true,
             },
           },
         }))
@@ -142,7 +140,6 @@ const useTabs = create<TabsState>((set, get) => ({
         newTabDetails[`${_tab.id}`] = {
           contentList: resArray[_index],
           fetchStatus: FetchStatus.finished,
-          isInit: true,
         } as TabDetailItem
       })
 

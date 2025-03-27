@@ -231,7 +231,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const renderBannerImageItem = () => {
     const imgCover =
       item.type === BannerCardType.CARD
-        ? card_segment_list && card_segment_list[0].middle_cover
+        ? card_segment_list && card_segment_list.length > 0 && card_segment_list[0].middle_cover
         : item.type === BannerCardType.PAID_GUIDE ||
           item.type === BannerCardType.LOGIN_GUIDE ||
           item.type === BannerCardType.H5 ||
