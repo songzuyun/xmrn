@@ -37,12 +37,12 @@ const RankGroupItem = ({ item, index, tabData }: Props) => {
   }
 
   const handleRankGroupItemExpo = () => {}
-
+  console.log('item.rank_name', item.rank_name)
   return (
     <ScrollAnalyticComp
       itemKey={`RankGroupItem_${item.rank_name}_${item.rank_id}`}
       onShow={handleRankGroupItemExpo}>
-      <Touch activeOpacity={1} onPress={handleJumpRankPage}>
+      <Touch activeOpacity={1} onPress={handleJumpRankPage} accessibilityLabel={item.rank_name}>
         <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
           <CoverImage cover={item.cover_path} />
         </View>
