@@ -89,6 +89,9 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
 
   const handleTrackClick = (track: TrackT) => {
     eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
+    NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
+    NativeModules.Page.start(`tingcar://open?msg_type=player`);
+    
   }
 
   // 获取订阅数据
