@@ -8,6 +8,7 @@ import React, {
 } from 'react'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import { Touch, FastImage } from '@xmly/rn-components'
+import LinearGradient from 'react-native-linear-gradient'
 import {
   xmCarUIEle,
   xmCarUIFont,
@@ -32,6 +33,8 @@ import default_album_cover_light from '../../../../appImages/default_album_cover
 import default_album_cover_dark from '../../../../appImages/default_album_cover_dark'
 import PlayStatusContext from '../../../../context/playStatusContext'
 import IconFont from '../../../../components/IconFont'
+import { getItemBackgroundColor } from '../../../../utils'
+import { ItemType } from '../../../../utils/getItemBackgroundColor'
 
 type Props = {
   data: TabContentMyRecentListenList
@@ -60,56 +63,73 @@ const ListenItem = memo(
     const defaultSource = isDarkMode
       ? default_album_cover_dark
       : default_album_cover_light
-    const [bgColor, setBgColor] = useState(defaultBgColor)
-  useEffect(() => {
+    
+    // 修改状态变量，存储渐变需要的颜色值
+    const [gradientColors, setGradientColors] = useState({
+      topLeft: defaultBgColor,
+      bottomRight: defaultBgColor
+    })
+    useEffect(() => {
       if (item.cover) {
-        NativeModules.Image.getMainColor(item.cover)
-          .then((res: { r: string; g: string; b: string; a: string }) => {
-            setBgColor(`rgba(${res.r}, ${res.g}, ${res.b}, 0.4)`)
-          })
-          .catch(() => {
-            // 使用默认颜色
-          })
+        // 使用getItemBackgroundColor替代原来的方法，与BannerItem保持一致
+        getItemBackgroundColor(item.cover, ItemType.ListenItem).then((res) => {
+          // 设置透明度为0.1
+          
+          setGradientColors({
+            topLeft: res.topLeft,
+            bottomRight: res.bottomRight
+          });
+        })
+        .catch(() => {
+          // 使用默认颜色
+        });
       }
-    }, [item.cover])
-
-
-  const isPlaying = playStatus.isPlaying && playStatus.mediaInfo?.track_id === item.track_id.toString()
-  console.log('isPlaying = ', isPlaying)
-  console.log('playStatus.mediaInfo.track_id = ', playStatus.mediaInfo?.track_id)
-  console.log('item.track_id = ', item.track_id)
-  return (
+    }, [item.cover, defaultBgColor])
+    console.log('ListenItem item = ', JSON.stringify(item))
+    const isPlaying = playStatus.isPlaying && playStatus.mediaInfo?.track_id === item.track_id.toString()
+    console.log('isPlaying = ', isPlaying)
+    console.log('playStatus.mediaInfo.track_id = ', playStatus.mediaInfo?.track_id)
+    console.log('item.track_id = ', item.track_id)
+    return (
       <View
         style={[
           { width: itemWidth },
           index === total - 1 ? null : styles.itemMargin,
         ]}>
         <Touch activeOpacity={0.8} onPress={onPress}>
-          <View style={[styles.itemWrapper, { backgroundColor: bgColor }]}>
-            <View style={styles.contentContainer}>
-              <FastImage
-                style={styles.coverImage}
-                source={item.cover ? { uri: item.cover } : defaultSource}
-                imgWidth={xmCarUIEle(120)}
-                imgHeight={xmCarUIEle(120)}
-              />
-              
-              <Text
-                style={[styles.title, { color: theme.item_title_color }]}
-                numberOfLines={2}>
-                {item.title || ''}
-              </Text>
+          <View style={styles.itemWrapper}>
+            {/* 使用LinearGradient替换背景色 */}
+            <LinearGradient
+              colors={[gradientColors.topLeft, gradientColors.bottomRight]}
+              start={{x: 0, y: 0}}
+              end={{x: 1, y: 1}}
+              style={styles.gradientBackground}
+            >
+              <View style={styles.contentContainer}>
+                <FastImage
+                  style={styles.coverImage}
+                  source={item.cover ? { uri: item.cover } : defaultSource}
+                  imgWidth={xmCarUIEle(120)}
+                  imgHeight={xmCarUIEle(120)}
+                />
+                
+                <Text
+                  style={[styles.title, { color: theme.item_title_color }]}
+                  numberOfLines={2}>
+                  {item.title || ''}
+                </Text>
 
-              <View style={[styles.bottomRow, { backgroundColor: theme.bg_color || '#FFFFFF' }]}>
-                <View style={styles.iconContainer}>
-                  <IconFont 
-                    iconName={isPlaying ? 'pause' : 'play'} 
-                    style={[styles.playIcon,{ color: theme.item_title_color }]}
-                  />
+                <View style={[styles.bottomRow, { backgroundColor: theme.bg_color || '#FFFFFF' }]}>
+                  <View style={styles.iconContainer}>
+                    <IconFont 
+                      iconName={isPlaying ? 'pause' : 'play'} 
+                      style={[styles.playIcon,{ color: theme.item_title_color }]}
+                    />
+                  </View>
+                  <Text style={[styles.lastListenText, { color: theme.item_title_color }]}>{item.tag || '上次听到'}</Text>
                 </View>
-                <Text style={[styles.lastListenText, { color: theme.item_title_color }]}>{item.tag || '上次听到'}</Text>
               </View>
-            </View>
+            </LinearGradient>
           </View>
         </Touch>
       </View>
@@ -183,16 +203,8 @@ const SceneListenList = ({ data }: Props) => {
   // 渲染常听列表
   const renderListenList = () => {
     // 添加防御性检查，确保 data.module_data.items 存在
-    if (!data || !data.module_data || !data.module_data.items || itemWidth === 0) {
-      return null
-    }
-    
-    const items = data.module_data.items || []
-    
     // 只显示一行，数量由 itemsPerRow 决定
     let displayItems = items.slice(0, itemsPerRow)
-    
-    // 判断当前播放信息是否需要更新到第一条
     if (playStatus.mediaInfo && playStatus.mediaInfo.kind !== 'card' && displayItems.length > 0) {
       // 创建一个新的数组，避免直接修改原始数据
       const newDisplayItems = [...displayItems]
@@ -233,6 +245,14 @@ const SceneListenList = ({ data }: Props) => {
     )
   }
 
+  if (!data || !data.module_data || !data.module_data.items || itemWidth === 0) {
+    return null
+  }
+  const items = data.module_data.items || []
+  console.log('renderListenList items = ', JSON.stringify(items))
+  if (items.length === 0) {
+    return null
+  }
   return (
     <ScrollAnalyticComp
       itemKey={`SceneCardList_${data.title}_${data.id}`}
@@ -262,6 +282,10 @@ const styles = StyleSheet.create({
   itemWrapper: {
     borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
+  },
+  gradientBackground: {
+    width: '100%',
+    height: '100%',
     padding: xmCarUIEle(12),
   },
   contentContainer: {

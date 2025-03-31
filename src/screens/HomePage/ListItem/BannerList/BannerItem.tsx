@@ -33,6 +33,7 @@ import isEqual from 'lodash.isequal'
 import PlayStatusContext from '../../../../context/playStatusContext'
 import album_icon_play from '../../../../appImages/album_icon_play'
 import album_icon_pause from '../../../../appImages/album_icon_pause'
+import { getItemBackgroundColor } from '../../../../utils'
 
 type Props = {
   item: BannerItemData
@@ -62,7 +63,11 @@ const BannerItem = ({ item, index, width, style }: Props) => {
       ? card_segment_list[0]?.middle_cover
       : null
 
-  const [bgColor, setBgColor] = useState<string>('rgba(0, 0, 0, 0.5)')
+  // 修改状态变量，存储渐变需要的颜色值
+  const [gradientColors, setGradientColors] = useState({
+    topLeft: 'rgba(0, 0, 0, 0.5)',
+    bottomRight: 'rgba(0, 0, 0, 0.5)'
+  })
   
   // 提取isPlaying变量到组件级别
   const playerId = item?.card?.id.toString() || ''
@@ -70,13 +75,12 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
   useEffect(() => {
     if (albumCover) {
-      NativeModules.Image.getMainColor(albumCover)
-        .then((res: { r: string; g: string; b: string; a: string }) => {
-          setBgColor(`rgba(${res.r}, ${res.g}, ${res.b}, 1)`)
+      getItemBackgroundColor(albumCover).then((res) => {
+        setGradientColors({
+          topLeft: res.topLeft,
+          bottomRight: res.bottomRight
         })
-        .catch(() => {
-          // 使用默认颜色
-        })
+      })
     }
   }, [albumCover])
 
@@ -158,6 +162,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
   const renderBannerCardItem = () => {
     console.log('card = ', JSON.stringify(item?.card) )
+    console.log('albumCover = ', albumCover)
     if (albumCover) {
       console.log('isPlaying = ', isPlaying)
       console.log('playStatus.mediaInfo.card_id = ', playStatus.mediaInfo?.card_id)
@@ -167,59 +172,67 @@ const BannerItem = ({ item, index, width, style }: Props) => {
           <View
             style={[
               styles.container, 
-              { backgroundColor: bgColor, borderRadius: xmCarUIEle(6) },
+              { borderRadius: xmCarUIEle(6) },
               width ? { width } : null,
               style
             ]}>
-            <View style={styles.cardContent}>
-              {/* 左上标题 */}
-              <View style={styles.titleContainer}>
-                <Text 
-                  style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]} 
-                  numberOfLines={1}>
-                  {item.card?.card_title}
-                </Text>
-                {card_segment_list && card_segment_list[0].card_sub_title ? (
+            {/* 使用LinearGradient替换背景色 */}
+            <LinearGradient
+              colors={[gradientColors.topLeft, gradientColors.bottomRight]}
+              start={{x: 0, y: 0}}
+              end={{x: 1, y: 1}}
+              style={styles.gradientBackground}
+            >
+              <View style={styles.cardContent}>
+                {/* 左上标题 */}
+                <View style={styles.titleContainer}>
                   <Text 
-                    style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
+                    style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]} 
                     numberOfLines={1}>
-                    {isPlaying 
-                    ? playStatus.mediaInfo?.title 
-                    : (() => {
-                        const currentTime = Date.now();
-                        // 查找符合当前时间的片段
-                        const matchedSegment = card_segment_list?.find(segment => {
-                          const durationBegin = segment.duration_begin ?? 0;
-                          const durationEnd = segment.duration_end ?? 0;
-                          return durationBegin < currentTime && currentTime < durationEnd;
-                        });
-                        // 如果找到匹配的片段返回其标题，否则返回第一个片段的标题
-                        return matchedSegment 
-                          ? matchedSegment.card_title 
-                          : card_segment_list && card_segment_list[0]?.card_title;
-                      })()
-                    }
+                    {item.card?.card_title}
                   </Text>
-                ) : null}
+                  {card_segment_list && card_segment_list[0].card_sub_title ? (
+                    <Text 
+                      style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
+                      numberOfLines={1}>
+                      {isPlaying 
+                      ? playStatus.mediaInfo?.title 
+                      : (() => {
+                          const currentTime = Date.now();
+                          // 查找符合当前时间的片段
+                          const matchedSegment = card_segment_list?.find(segment => {
+                            const durationBegin = segment.duration_begin ?? 0;
+                            const durationEnd = segment.duration_end ?? 0;
+                            return durationBegin < currentTime && currentTime < durationEnd;
+                          });
+                          // 如果找到匹配的片段返回其标题，否则返回第一个片段的标题
+                          return matchedSegment 
+                            ? matchedSegment.card_title 
+                            : card_segment_list && card_segment_list[0]?.card_title;
+                        })()
+                      }
+                    </Text>
+                  ) : null}
+                </View>
+                
+                {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
+                <View style={styles.playButtonContainer}>
+                  <Image
+                    style={styles.playPauseIcon}
+                    source={isPlaying ? album_icon_pause : album_icon_play}
+                  />
+                </View>
+                
+                {/* 右下角封面图片 */}
+                <View style={styles.coverContainer}>
+                  <Image
+                    style={styles.coverImage}
+                    source={{ uri: albumCover }}
+                    resizeMode="cover"
+                  />
+                </View>
               </View>
-              
-              {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
-              <View style={styles.playButtonContainer}>
-                <Image
-                  style={styles.playPauseIcon}
-                  source={isPlaying ? album_icon_pause : album_icon_play}
-                />
-              </View>
-              
-              {/* 右下角封面图片 */}
-              <View style={styles.coverContainer}>
-                <Image
-                  style={styles.coverImage}
-                  source={{ uri: albumCover }}
-                  resizeMode="cover"
-                />
-              </View>
-            </View>
+            </LinearGradient>
           </View>
         </Touch>
       )
@@ -631,6 +644,10 @@ const styles = StyleSheet.create({
   },
   // 封面图片
   coverImage: {
+    width: '100%',
+    height: '100%',
+  },
+  gradientBackground: {
     width: '100%',
     height: '100%',
   },
