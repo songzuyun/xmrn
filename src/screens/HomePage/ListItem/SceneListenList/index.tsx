@@ -69,6 +69,33 @@ const ListenItem = memo(
       topLeft: defaultBgColor,
       bottomRight: defaultBgColor
     })
+    
+    // 添加状态管理isPlaying和trackId
+    const [isPlaying, setIsPlaying] = useState(false)
+    const [trackId, setTrackId] = useState<string>('')
+    
+    // 监听item.track_id的变化，更新trackId状态
+    useEffect(() => {
+      if (item.track_id) {
+        setTrackId(item.track_id.toString())
+      }
+    }, [item.track_id])
+    
+    // 监听播放状态和媒体信息变化，更新isPlaying状态
+    useEffect(() => {
+      if (playStatus.mediaInfo?.track_id !== trackId) {
+        // 当track_id不匹配时，设置为非播放状态
+        if (isPlaying !== false) {
+          setIsPlaying(false)
+        }
+      } else {
+        // 当track_id匹配时，只有在isPlaying和playStatus.isPlaying不同时更新状态
+        if (isPlaying !== playStatus.isPlaying) {
+          setIsPlaying(playStatus.isPlaying)
+        }
+      }
+    }, [playStatus.isPlaying, playStatus.mediaInfo?.track_id, trackId, isPlaying])
+    
     useEffect(() => {
       if (item.cover) {
         // 使用getItemBackgroundColor替代原来的方法，与BannerItem保持一致
@@ -86,10 +113,7 @@ const ListenItem = memo(
       }
     }, [item.cover, defaultBgColor])
     console.log('ListenItem item = ', JSON.stringify(item))
-    const isPlaying = playStatus.isPlaying && playStatus.mediaInfo?.track_id === item.track_id.toString()
-    console.log('isPlaying = ', isPlaying)
-    console.log('playStatus.mediaInfo.track_id = ', playStatus.mediaInfo?.track_id)
-    console.log('item.track_id = ', item.track_id)
+    
     return (
       <View
         style={[
@@ -135,6 +159,18 @@ const ListenItem = memo(
       </View>
     )
   },
+  // 添加自定义的比较函数，优化重新渲染逻辑
+  (prevProps, nextProps) => {
+    // 只有在关键属性变化时才重新渲染
+    return (
+      prevProps.item.track_id === nextProps.item.track_id &&
+      prevProps.item.title === nextProps.item.title &&
+      prevProps.item.cover === nextProps.item.cover &&
+      prevProps.item.tag === nextProps.item.tag &&
+      prevProps.itemWidth === nextProps.itemWidth &&
+      prevProps.index === nextProps.index
+    )
+  }
 )
 
 const SceneListenList = ({ data }: Props) => {
@@ -282,6 +318,7 @@ const styles = StyleSheet.create({
   itemWrapper: {
     borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
+    height: xmCarUIEle(300),
   },
   gradientBackground: {
     width: '100%',
