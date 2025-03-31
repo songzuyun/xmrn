@@ -20,8 +20,12 @@ const AlbumItem = ({ album }: Props) => {
   const theme = useContext(ThemeContext)
 
   const handlePress = () => {
+    let url = `tingcar://open?msg_type=album&album_id=${album.id}`
+    if (album.play_source !== null) {
+      url += `&play_source=${album.play_source}`
+    }
     NativeModules.Page.start(
-      `tingcar://open?msg_type=album&album_id=${album.id}`,
+      url,
     )
   }
   return (
