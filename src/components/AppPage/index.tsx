@@ -20,7 +20,7 @@ import rnEnv from '../../utils/rnEnv'
 import { xmCarUIEle } from '../../utils/bigScreen'
 import { UserInfoContext } from '../../context/userInfoContext'
 import { PlayBarHeightContext } from '../../context/playBarHeightContext'
-import PlayStatusContext, { PlayStatusContextType } from '../../context/playStatusContext'
+import PlayStatusContext, { PlaybackState, PlayStatusContextType } from '../../context/playStatusContext'
 import UserLoginStatus from '../../types/userLoginStatus'
 import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
@@ -72,6 +72,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   )
   const [playStatus, setPlayStatus] = useState<PlayStatusContextType>({
     isPlaying: false,
+    state: PlaybackState.STATE_NONE,
     mediaId: '',
     mediaInfo: null,
   })
@@ -186,6 +187,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
         console.log('initialStatus', initialStatus)
         setPlayStatus({
           isPlaying: initialStatus.isPlaying,
+          state: initialStatus.state,
           mediaId: initialStatus.mediaId,
           mediaInfo: initialStatus.mediaInfo,
         });

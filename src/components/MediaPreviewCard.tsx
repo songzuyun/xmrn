@@ -7,7 +7,7 @@ import { ThemeContext } from '../context/themeContext';
 import album_icon_play from '../appImages/album_icon_play';
 import album_icon_pause from '../appImages/album_icon_pause';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
-import PlayStatusContext from '../context/playStatusContext';
+import PlayStatusContext, { PlaybackState } from '../context/playStatusContext';
 
 interface MediaPreviewCardProps {
   imageUrl: string;
@@ -52,7 +52,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
         />
         
         {/* 播放状态图标 */}
-        {playStatus.isPlaying && playStatus.mediaId.includes(playerId?.toString() ?? "") ? (
+        {playStatus.state === PlaybackState.STATE_PLAYING && (playStatus.mediaInfo?.album_id === playerId?.toString() || playStatus.mediaInfo?.track_id === playerId?.toString()) ? (
           <Image
             source={album_icon_pause}
             style={styles.playIcon}

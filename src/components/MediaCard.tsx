@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { View, Image, Text, StyleSheet, TouchableOpacity, NativeModules } from 'react-native';
 import { ThemeContext } from '../context/themeContext';
-import PlayStatusContext from '../context/playStatusContext';
+import PlayStatusContext, { PlaybackState } from '../context/playStatusContext';
 import album_icon_play from '../appImages/album_icon_play';
 import album_icon_pause from '../appImages/album_icon_pause';
 import listen_history_tag from '../appImages/listen_history_tag';
@@ -24,8 +24,8 @@ const MediaCard: React.FC<MediaCardProps> = ({
   const playerId = String(track.id || '');
   
   const isPlaying = playerId && 
-    playStatus.isPlaying && 
-    playStatus.mediaId.includes(playerId.toString());
+    playStatus.state === PlaybackState.STATE_PLAYING && 
+    (playStatus.mediaInfo?.album_id === playerId.toString() || playStatus.mediaInfo?.track_id === playerId.toString());
   
   // 格式化音频时长
   function formatDuration(seconds: number): string {

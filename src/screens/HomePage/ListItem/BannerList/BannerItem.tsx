@@ -30,7 +30,7 @@ import img_default_user_cover from '../../../../appImages/img_default_user_cover
 import img_banner_play from '../../../../appImages/img_banner_play'
 import { ThemeContext } from '../../../../context/themeContext'
 import isEqual from 'lodash.isequal'
-import PlayStatusContext from '../../../../context/playStatusContext'
+import PlayStatusContext, { PlaybackState } from '../../../../context/playStatusContext'
 import album_icon_play from '../../../../appImages/album_icon_play'
 import album_icon_pause from '../../../../appImages/album_icon_pause'
 import { getItemBackgroundColor } from '../../../../utils'
@@ -69,9 +69,69 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     bottomRight: 'rgba(0, 0, 0, 0.5)'
   })
   
-  // 提取isPlaying变量到组件级别
-  const playerId = item?.card?.id.toString() || ''
-  const isPlaying = playStatus.isPlaying && playStatus.mediaInfo?.card_id === playerId
+  // 提取playerId和isPlaying变量到状态中
+  const cardId = item?.card?.id.toString() || ''
+  const [playerId, setPlayerId] = useState('')
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [cardSubTitle, setCardSubTitle] = useState('')
+  // 添加trackId状态变量，用于记录当前播放的track_id
+  const [trackId, setTrackId] = useState('')
+  
+  // 监听cardId的变化，更新playerId状态
+  useEffect(() => {
+    if (cardId) {
+      setPlayerId(cardId)
+    }
+  }, [cardId])
+  
+  // 监听播放状态和媒体信息变化，更新isPlaying状态
+  useEffect(() => {
+    console.log('playStatus.mediaInfo?.card_id = ', playStatus.mediaInfo?.card_id)
+    console.log('playerId = ', playerId)
+    if (playStatus.mediaInfo?.card_id !== playerId) {
+      // 当card_id不匹配时，设置为非播放状态
+      if (isPlaying) {
+        setIsPlaying(false)
+      }
+    } else {
+      // 当card_id匹配时，根据播放状态设置isPlaying
+      if (playStatus.state === PlaybackState.STATE_PLAYING && !isPlaying) {
+        setIsPlaying(true)
+      } else if (playStatus.state === PlaybackState.STATE_PAUSED && isPlaying) {
+        setIsPlaying(false)
+      }
+    }
+  }, [playStatus.state, playStatus.mediaInfo?.card_id, playerId, isPlaying])
+  
+  // 更新副标题
+  useEffect(() => {
+    if (isPlaying && playStatus.mediaInfo?.title) {
+      // 检查track_id是否有变化
+      if (trackId !== playStatus.mediaInfo?.track_id) {
+        // 更新trackId
+        setTrackId(playStatus.mediaInfo?.track_id || '')
+        // 更新cardSubTitle为新的mediaInfo.title
+        setCardSubTitle(playStatus.mediaInfo.title)
+      } else if (cardSubTitle === '') {
+        // 如果cardSubTitle为空，则设置为当前播放的title
+        setCardSubTitle(playStatus.mediaInfo.title)
+      }
+    } else if (card_segment_list && card_segment_list.length > 0) {
+      const currentTime = Date.now()
+      // 查找符合当前时间的片段
+      const matchedSegment = card_segment_list.find(segment => {
+        const durationBegin = segment.duration_begin ?? 0
+        const durationEnd = segment.duration_end ?? 0
+        return durationBegin < currentTime && currentTime < durationEnd
+      })
+      // 如果cardSubTitle为空，则设置为matchedSegment的card_title
+      if (cardSubTitle === '') {
+        setCardSubTitle(matchedSegment 
+          ? matchedSegment.card_title 
+          : card_segment_list[0]?.card_title || '')
+      }
+    }
+  }, [isPlaying, playStatus.mediaInfo, trackId, cardSubTitle, card_segment_list])
 
   useEffect(() => {
     if (albumCover) {
@@ -195,22 +255,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                     <Text 
                       style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
                       numberOfLines={1}>
-                      {isPlaying 
-                      ? playStatus.mediaInfo?.title 
-                      : (() => {
-                          const currentTime = Date.now();
-                          // 查找符合当前时间的片段
-                          const matchedSegment = card_segment_list?.find(segment => {
-                            const durationBegin = segment.duration_begin ?? 0;
-                            const durationEnd = segment.duration_end ?? 0;
-                            return durationBegin < currentTime && currentTime < durationEnd;
-                          });
-                          // 如果找到匹配的片段返回其标题，否则返回第一个片段的标题
-                          return matchedSegment 
-                            ? matchedSegment.card_title 
-                            : card_segment_list && card_segment_list[0]?.card_title;
-                        })()
-                      }
+                      {cardSubTitle}
                     </Text>
                   ) : null}
                 </View>

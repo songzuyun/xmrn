@@ -20,7 +20,7 @@ import num_2 from '../../appImages/num_2'
 import num_3 from '../../appImages/num_3'
 import getImageMainColor from '../../utils/getImageMainColor'
 import BlurView from '../BlurView'
-import PlayStatusContext from '../../context/playStatusContext'
+import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext'
 import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 
 type Props = {
@@ -233,7 +233,7 @@ const CoverImage = ({
       {playerId && (
         <View style={styles.playerIconWrapper}>
           <Image
-            source={playStatus.isPlaying && playStatus.mediaId.includes(playerId.toString()) ? album_icon_pause : album_icon_play}
+            source={playStatus.state === PlaybackState.STATE_PLAYING && (playStatus.mediaInfo?.album_id === playerId.toString() || playStatus.mediaInfo?.track_id === playerId.toString()) ? album_icon_pause : album_icon_play}
             style={styles.playerIcon}
             resizeMode="cover"
           />

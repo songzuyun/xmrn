@@ -31,7 +31,7 @@ import useApp from '../../../../hooks/useApp'
 import album_icon_play from '../../../../appImages/album_icon_play'
 import default_album_cover_light from '../../../../appImages/default_album_cover_light'
 import default_album_cover_dark from '../../../../appImages/default_album_cover_dark'
-import PlayStatusContext from '../../../../context/playStatusContext'
+import PlayStatusContext, { PlaybackState } from '../../../../context/playStatusContext'
 import IconFont from '../../../../components/IconFont'
 import { getItemBackgroundColor } from '../../../../utils'
 import { ItemType } from '../../../../utils/getItemBackgroundColor'
@@ -83,18 +83,24 @@ const ListenItem = memo(
     
     // 监听播放状态和媒体信息变化，更新isPlaying状态
     useEffect(() => {
+      console.log('playStatus.mediaInfo?.track_id = ', playStatus.mediaInfo?.track_id)
+      console.log('trackId = ', trackId)
       if (playStatus.mediaInfo?.track_id !== trackId) {
         // 当track_id不匹配时，设置为非播放状态
-        if (isPlaying !== false) {
+        if (isPlaying) {
           setIsPlaying(false)
         }
       } else {
-        // 当track_id匹配时，只有在isPlaying和playStatus.isPlaying不同时更新状态
-        if (isPlaying !== playStatus.isPlaying) {
-          setIsPlaying(playStatus.isPlaying)
+        console.log('playStatus.state = ', playStatus.state)
+        console.log('isPlaying = ', isPlaying)
+        // 当track_id匹配时，根据播放状态设置isPlaying
+        if (playStatus.state === PlaybackState.STATE_PLAYING && !isPlaying) {
+          setIsPlaying(true)
+        } else if (playStatus.state === PlaybackState.STATE_PAUSED && isPlaying) {
+          setIsPlaying(false)
         }
       }
-    }, [playStatus.isPlaying, playStatus.mediaInfo?.track_id, trackId, isPlaying])
+    }, [playStatus.state, playStatus.mediaInfo?.track_id, trackId, isPlaying])
     
     useEffect(() => {
       if (item.cover) {
