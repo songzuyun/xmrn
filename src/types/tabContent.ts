@@ -377,7 +377,11 @@ interface CoverImage {
     width: number
     url: string
   }
-  large: string | null
+  large:{
+    height: number
+    width: number
+    url: string
+  }
 }
 
 export type Tag = {
@@ -387,15 +391,7 @@ export type Tag = {
   url: string
 }
 
-interface CoverImage {
-  small: string | null
-  middle: {
-    height: number
-    width: number
-    url: string
-  }
-  large: string | null
-}
+
 
 interface Announcer {
   id: number

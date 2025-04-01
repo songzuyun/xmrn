@@ -19,7 +19,6 @@ import isEqual from 'lodash.isequal'
 import { safetyToString } from '@xmly/rn-utils'
 import { ListType, getItemsPerRow } from '../../../../utils/layoutUtils'
 import {
-  AlbumT,
   TabContentMyRecentListenList,
   MyRecentListenItemData,
 } from '../../../../types/tabContent'
@@ -105,19 +104,20 @@ const ListenItem = memo(
     useEffect(() => {
       if (item.cover) {
         // 使用getItemBackgroundColor替代原来的方法，与BannerItem保持一致
-        getItemBackgroundColor(item.cover, ItemType.ListenItem).then((res) => {
-          // 设置透明度为0.1
-          
-          setGradientColors({
-            topLeft: res.topLeft,
-            bottomRight: res.bottomRight
+        getItemBackgroundColor(item.cover, ItemType.ListenItem)
+          .then((res) => {
+            // 设置透明度为0.1
+            setGradientColors({
+              topLeft: res.topLeft,
+              bottomRight: res.bottomRight
+            });
+          })
+          .catch(() => {
+            // 使用默认颜色
           });
-        })
-        .catch(() => {
-          // 使用默认颜色
-        });
       }
     }, [item.cover, defaultBgColor])
+    
     console.log('ListenItem item = ', JSON.stringify(item))
     
     return (
@@ -156,7 +156,9 @@ const ListenItem = memo(
                       style={[styles.playIcon,{ color: theme.item_title_color }]}
                     />
                   </View>
-                  <Text style={[styles.lastListenText, { color: theme.item_title_color }]}>{item.tag || '上次听到'}</Text>
+                  <Text style={[styles.lastListenText, { color: theme.item_title_color }]}>
+                    {item.tag || '上次听到'}
+                  </Text>
                 </View>
               </View>
             </LinearGradient>
@@ -208,8 +210,6 @@ const SceneListenList = ({ data }: Props) => {
     initLayout()
   }, [])
 
-  
-
   const handleExpo = () => {
     if (!data || !data.module_data) {return}
 
@@ -247,19 +247,51 @@ const SceneListenList = ({ data }: Props) => {
     // 添加防御性检查，确保 data.module_data.items 存在
     // 只显示一行，数量由 itemsPerRow 决定
     let displayItems = items.slice(0, itemsPerRow)
+    
     if (playStatus.mediaInfo && playStatus.mediaInfo.kind !== 'card' && displayItems.length > 0) {
       // 创建一个新的数组，避免直接修改原始数据
       const newDisplayItems = [...displayItems]
       
-      // 直接更新第一条信息
-      newDisplayItems[0] = {
-        ...newDisplayItems[0],
-        title: playStatus.mediaInfo.title || newDisplayItems[0].title,
-        cover: playStatus.mediaInfo.cover || newDisplayItems[0].cover,
-        album_id: parseInt(playStatus.mediaInfo.album_id ?? "0") || newDisplayItems[0].album_id,
-        tag: '正在收听',
-        play_source: playStatus.mediaInfo.play_source || newDisplayItems[0].play_source,
-        track_id: parseInt(playStatus.mediaInfo.track_id) || newDisplayItems[0].track_id,
+      // 获取当前播放的专辑ID
+      const currentPlayingAlbumId = parseInt(playStatus.mediaInfo.album_id ?? "0")
+      
+      if (currentPlayingAlbumId > 0) {
+        // 查找当前播放的专辑是否在列表中
+        const foundIndex = newDisplayItems.findIndex(item => item.album_id === currentPlayingAlbumId)
+        
+        if (foundIndex >= 0) {
+          // 如果找到了，将该项移动到第一位
+          const foundItem = newDisplayItems.splice(foundIndex, 1)[0]
+          // 更新为最新的播放信息
+          foundItem.title = playStatus.mediaInfo.title || foundItem.title
+          foundItem.cover = playStatus.mediaInfo.cover || foundItem.cover
+          foundItem.tag = '正在收听'
+          foundItem.play_source = playStatus.mediaInfo.play_source || foundItem.play_source
+          foundItem.track_id = parseInt(playStatus.mediaInfo.track_id) || foundItem.track_id
+          
+          // 将更新后的项放在首位
+          newDisplayItems.unshift(foundItem)
+        } else {
+          // 如果未找到，使用当前播放信息创建新项并放在首位
+          const newItem: MyRecentListenItemData = {
+            album_id: currentPlayingAlbumId,
+            title: playStatus.mediaInfo.title || '',
+            cover: playStatus.mediaInfo.cover || '',
+            tag: '正在收听',
+            play_source: playStatus.mediaInfo.play_source || '',
+            track_id: parseInt(playStatus.mediaInfo.track_id) || 0,
+            continuity: 0,
+            kind: playStatus.mediaInfo.kind || ''
+          }
+          
+          // 确保列表不超过指定的每行数量
+          if (newDisplayItems.length >= itemsPerRow) {
+            newDisplayItems.pop() // 移除最后一项
+          }
+          
+          // 将新项放在首位
+          newDisplayItems.unshift(newItem)
+        }
       }
       
       displayItems = newDisplayItems
@@ -290,11 +322,14 @@ const SceneListenList = ({ data }: Props) => {
   if (!data || !data.module_data || !data.module_data.items || itemWidth === 0) {
     return null
   }
+  
   const items = data.module_data.items || []
   console.log('renderListenList items = ', JSON.stringify(items))
+  
   if (items.length === 0) {
     return null
   }
+  
   return (
     <ScrollAnalyticComp
       itemKey={`SceneCardList_${data.title}_${data.id}`}

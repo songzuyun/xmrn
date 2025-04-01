@@ -34,7 +34,7 @@ const AlbumItem = ({ album }: Props) => {
       activeOpacity={1}
       onPress={handlePress}>
       <View style={styles.container}>
-        <Image style={styles.cover} source={{ uri: album.cover.middle.url }} />
+        <Image style={styles.cover} source={{ uri: album.cover.large.url }} />
         <View style={styles.infoWrapper}>
           <Text
             style={[styles.title, { color: theme.album_page_title_color }]}
