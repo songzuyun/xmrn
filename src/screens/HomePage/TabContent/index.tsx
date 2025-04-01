@@ -9,10 +9,10 @@ import {
   Animated,
   PanResponder,
   PanResponderInstance,
+  FlatList,
 } from 'react-native'
 import React, { memo, useEffect, useState, useCallback, useRef } from 'react'
 import { TabItem, TabType } from '../../../types/tab'
-import { FlashList } from '@shopify/flash-list'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
 import { xmCarUIEle, xmCarUIVSpace } from '../../../utils/bigScreen'
 import { FetchStatus } from '../../../types/fetchStatus'
@@ -57,7 +57,9 @@ const TabContent = (props: Props) => {
 
   // 处理刷新
   const handleRefresh = useCallback(() => {
-    if (refreshing) return;
+    if (refreshing) {
+      return;
+    }
     
     setRefreshing(true);
     
@@ -70,7 +72,7 @@ const TabContent = (props: Props) => {
     
     fetchTabDetail(tab.id, tab.tab_type)
       .catch(error => {
-        console.log('刷新失败:', error);
+        console.log(`刷新失败:`, error);
       })
       .finally(() => {
         // 动画结束，内容回弹
@@ -88,15 +90,53 @@ const TabContent = (props: Props) => {
   // 创建手势响应器
   const panResponder = useRef<PanResponderInstance>(
     PanResponder.create({
+      // 尝试在触摸开始时就获取响应权
+      onStartShouldSetPanResponder: () => {
+        // 对于推荐Tab，在开始阶段就尝试获取响应权
+        return tab.tab_type === TabType.Recommend;
+      },
+      // 在捕获阶段尝试获取初始响应权（更高优先级）
+      onStartShouldSetPanResponderCapture: () => {
+        // 对于推荐Tab，在捕获阶段也尝试获取响应权
+        return tab.tab_type === TabType.Recommend;
+      },
+      // 在捕获阶段尝试获取移动响应权（最高优先级）
+      onMoveShouldSetPanResponderCapture: (_, gestureState) => {
+        // 只在明显的下拉动作时在捕获阶段获取响应权
+        const shouldCapture = tab.tab_type === TabType.Recommend && 
+                             !refreshing && 
+                             gestureState.dy > 10 && 
+                             Math.abs(gestureState.dx) < Math.abs(gestureState.dy);
+        
+        return shouldCapture; // 为推荐Tab返回true，以更高优先级获取手势
+      },
       onMoveShouldSetPanResponder: (_, gestureState) => {
-        // 只有向下拖动且在顶部时才响应
-        return !refreshing && gestureState.dy > 0 && gestureState.moveY < 200;
+        // 使用containerHeight的一半作为下拉响应区域
+        // 如果containerHeight还未获取到，使用500作为默认值
+        const halfHeight = containerHeight ? containerHeight / 2 : 500;
+        
+        // 调整判断逻辑，对推荐Tab放宽响应条件
+        let shouldRespond;
+        if (tab.tab_type === TabType.Recommend) {
+          shouldRespond = !refreshing && gestureState.dy > 0;
+        } else {
+          shouldRespond = !refreshing && gestureState.dy > 0 && gestureState.moveY < halfHeight;
+        }
+        
+        return shouldRespond;
+      },
+      // 获得响应权的回调
+      onPanResponderGrant: (_, gestureState) => {
+        // 如果是推荐Tab，在获得响应权时立即禁用FlashList的滚动
+        if (tab.tab_type === TabType.Recommend && !isPulling) {
+          setIsPulling(true);
+        }
       },
       onPanResponderMove: (_, gestureState) => {
         if (refreshing) return;
         
-        // 随着下拉距离增加，但增长速度减缓
-        const offset = Math.min(gestureState.dy * 0.5, PULL_THRESHOLD);
+        // 随着下拉距离增加，但增长速度减缓（降低阻尼系数，让下拉更顺滑）
+        const offset = Math.min(gestureState.dy * 0.6, PULL_THRESHOLD);
         
         // 更新内容偏移量
         contentOffset.setValue(offset);
@@ -123,6 +163,38 @@ const TabContent = (props: Props) => {
             setIsPulling(false);
           });
         }
+      },
+      // 当其他组件成为响应者时的回调
+      onPanResponderTerminate: () => {
+        // 对于推荐Tab，尝试立即重新获取响应权
+        if (tab.tab_type === TabType.Recommend && !refreshing) {
+          // 如果是推荐Tab，可以尝试直接触发刷新
+          if (isPulling) {
+            handleRefresh();
+            return;
+          }
+        }
+        
+        if (!refreshing) {
+          Animated.spring(contentOffset, {
+            toValue: 0,
+            useNativeDriver: true,
+            tension: 50,
+            friction: 7
+          }).start(() => {
+            setIsPulling(false);
+          });
+        }
+      },
+      // 判断是否应该将响应权交给其他组件
+      onPanResponderTerminationRequest: () => {
+        // 对于推荐Tab，无论如何都拒绝释放响应权
+        if (tab.tab_type === TabType.Recommend) {
+          return false;
+        }
+        
+        // 返回false表示拒绝释放响应权
+        return !isPulling; // 如果正在下拉，则拒绝其他组件请求
       }
     })
   ).current;
@@ -143,7 +215,6 @@ const TabContent = (props: Props) => {
     const fetchContainerSizes = async () => {
       const height = await getContainerHeight()
       const width = await getContainerWidth()
-      console.log('width', width)
       if (isMounted) {
         setContainerHeight(height)
         setContainerWidth(width)
@@ -178,7 +249,7 @@ const TabContent = (props: Props) => {
     return () => {
       isMounted = false;
     }
-  }, [currentPage])
+  }, [currentPage, isInit, isCurrent, tab?.id, tab?.tab_type]);
 
   const handleRetry = () => {
     fetchTabDetail(tab.id, tab.tab_type)
@@ -239,6 +310,9 @@ const TabContent = (props: Props) => {
       return null
     }
 
+    // 记录是否为推荐Tab
+    const isRecommendTab = tab.tab_type === TabType.Recommend;
+
     return (
       <ScrollAnalyticWapper
         id={`${ScrollAnalyticWapperId}_${props.tab.id}`}
@@ -291,7 +365,10 @@ const TabContent = (props: Props) => {
         )}
 
         {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
-          <View style={{ flex: 1 }} {...panResponder.panHandlers}>
+          <View 
+            style={{ flex: 1 }} 
+            {...panResponder.panHandlers}
+          >
             {renderRefreshHeader()}
             <Animated.View 
               style={{ 
@@ -299,17 +376,27 @@ const TabContent = (props: Props) => {
                 transform: [{ translateY: contentOffset }]
               }}
             >
-              <FlashList
+              <FlatList
                 data={contentList}
+                // 推荐Tab禁用弹性滚动
                 bounces={true}
+                // 推荐Tab在下拉时完全禁用滚动
+                scrollEnabled={!isPulling && !refreshing}
+                // FlatList没有disableScrollViewPanResponder这个属性，但它有removeClippedSubviews
+                removeClippedSubviews={true}
+                scrollEventThrottle={16}
                 keyExtractor={(_) => `${_.title}_${_.id}`}
                 renderItem={renderItem}
-                estimatedItemSize={xmCarUIEle(387)}
-                getItemType={(_) => _.module_type}
-                estimatedListSize={{
-                  width: containerWidth || 300,
-                  height: containerHeight || 500,
-                }}
+                // FlatList没有estimatedItemSize属性，改用getItemLayout
+                getItemLayout={(data, index) => ({
+                  length: xmCarUIEle(387),
+                  offset: xmCarUIEle(387) * index,
+                  index,
+                })}
+                // FlatList优化
+                windowSize={10}
+                // 尝试给推荐Tab添加额外的触摸响应捕获，以便更好地控制手势
+                onStartShouldSetResponderCapture={ () => true }
               />
             </Animated.View>
           </View>
