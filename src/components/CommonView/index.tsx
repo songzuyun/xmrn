@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native'
-import React, { memo } from 'react'
+import React, { memo, useContext } from 'react'
 import { xmCarUIEle } from '../../utils/bigScreen'
 import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
+import { ThemeContext } from '../../context/themeContext'
 
 type Props = {
   label: string
@@ -11,18 +12,23 @@ type Props = {
 }
 
 const CommonView = ({ label, renderImage, handlePress }: Props) => {
+  const theme = useContext(ThemeContext)
+  
   const _handlePress = () => {
     if (handlePress && typeof handlePress === 'function') {
       handlePress()
     }
   }
   return (
-    <Touch activeOpacity={1} onPress={_handlePress}>
-      <View style={styles.container}>
-        {renderImage()}
-        <Text style={styles.label}>{label}</Text>
-      </View>
-    </Touch>
+    <View style={styles.container}>
+      {renderImage()}
+      <Text style={styles.label}>{label}</Text>
+      {handlePress && typeof handlePress === 'function' && (
+        <Touch activeOpacity={0.8} onPress={_handlePress} style={styles.retryButton}>
+          <Text style={[styles.retryText, { color: theme.tab_active_title_color }]}>重试</Text>
+        </Touch>
+      )}
+    </View>
   )
 }
 
@@ -38,5 +44,20 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIEle(26),
     lineHeight: xmCarUIEle(56),
     color: '#aaa',
+  },
+  
+  retryButton: {
+    width: xmCarUIEle(136),
+    height: xmCarUIEle(72),
+    borderRadius: xmCarUIEle(6),
+    backgroundColor: 'rgba(98, 112, 132, 0.08)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: xmCarUIEle(40),
+  },
+  
+  retryText: {
+    fontSize: xmCarUIEle(28),
+    fontWeight: '500',
   },
 })

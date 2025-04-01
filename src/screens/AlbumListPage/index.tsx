@@ -26,7 +26,7 @@ import { InViewPort } from '@xmly/rn-components'
 import { ListFooterInViewPortGroupName, TAB_HEADER_MARGIN_BOTTOM } from '../../constants'
 import CommonView from '../../components/CommonView'
 import default_none_wifi from '../../appImages/default_none_wifi'
-import default_none_tower from '../../appImages/default_none_tower'
+import default_none_content from '../../appImages/default_none_content'
 import { getContainerHeight, getContainerWidth } from '../../utils/containerSize'
 
 type Props = AlbumListPageNavigationProp
@@ -141,8 +141,8 @@ const AlbumListPage = ({ route }: Props) => {
                 return (
                   <Image
                     style={{
-                      width: xmCarUIEle(240),
-                      height: xmCarUIEle(240),
+                      width: xmCarUIEle(360),
+                      height: xmCarUIEle(360),
                     }}
                     source={default_none_wifi}
                   />
@@ -160,10 +160,10 @@ const AlbumListPage = ({ route }: Props) => {
                 return (
                   <Image
                     style={{
-                      width: xmCarUIEle(240),
-                      height: xmCarUIEle(240),
+                      width: xmCarUIEle(360),
+                      height: xmCarUIEle(360),
                     }}
-                    source={default_none_tower}
+                    source={default_none_content}
                   />
                 )
               }}
@@ -182,13 +182,12 @@ const AlbumListPage = ({ route }: Props) => {
             getItemType={(_) => 'Album'}
             contentContainerStyle={{ 
               paddingHorizontal: xmCarUIEle(30),
-              minHeight: 100,
             }}
             onScroll={handleScroll}
             ListFooterComponent={renderListFooter}
             estimatedListSize={{
               width: containerWidth || 300,
-              height: (containerHeight - TAB_HEADER_MARGIN_BOTTOM) || 500,
+              height: Math.max(100, (containerHeight - TAB_HEADER_MARGIN_BOTTOM) || 500),
             }}
           />
         )}

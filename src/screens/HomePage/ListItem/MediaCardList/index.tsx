@@ -1,5 +1,5 @@
 import { StyleSheet, View, LayoutChangeEvent } from 'react-native'
-import React, { memo, useEffect, useState } from 'react'
+import React, { memo, useEffect, useState, useRef } from 'react'
 import ModuleHeader from '../ModuleHeader'
 import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import MediaCard from '../../../../components/MediaCard'
@@ -28,11 +28,17 @@ const MediaCardList = ({ data, tabData }: Props) => {
   const [hasTrackItems, setHasTrackItems] = useState(false); // 是否有Track类型数据
   const [hasAlbumItems, setHasAlbumItems] = useState(false); // 是否有Album类型数据
   const [itemWidth, setItemWidth] = useState(0); // 计算得到的项目宽度
+  const isMounted = useRef(true); // 添加一个引用来跟踪组件是否已挂载
   
   useEffect(() => {
     // 组件加载时获取容器宽度并计算每行展示项数
     initLayout();
     checkItemTypes();
+    
+    // 组件卸载时的清理函数
+    return () => {
+      isMounted.current = false; // 标记组件已卸载
+    };
   }, [data.id]);
   console.log('data.id = ' + data.id)
   console.log('data.module_data.id = ' + data.module_data.id)
@@ -46,14 +52,20 @@ const MediaCardList = ({ data, tabData }: Props) => {
     console.log('data.module_data.id 2222 = ' + data.module_data.id)
   
     const items = data.module_data.scene.data.body || [];
-    setHasTrackItems(items.some(item => item.biz_type === 'Track' && item.track));
-    setHasAlbumItems(items.some(item => item.biz_type === 'Album' && item.album));
+    if (isMounted.current) { // 确保组件仍然挂载时才更新状态
+      setHasTrackItems(items.some(item => item.biz_type === 'Track' && item.track));
+      setHasAlbumItems(items.some(item => item.biz_type === 'Album' && item.album));
+    }
   };
   
   const initLayout = async () => {
     try {
       const width = await getContainerWidth();
       const count = getItemsPerRow(width, ListType.Media_Card);
+      
+      // 在更新状态前检查组件是否仍然挂载
+      if (!isMounted.current) return;
+      
       setItemsPerRow(count);
       // 总展示数为每行数 * 2行
       setTotalItems(count * 2);
@@ -63,7 +75,10 @@ const MediaCardList = ({ data, tabData }: Props) => {
       const totalMargin = xmCarUIHSpace(32) * (count - 1); // 间距总宽度
       const containerInnerWidth = width - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
       const calculatedItemWidth = (containerInnerWidth - totalMargin) / count;
-      setItemWidth(calculatedItemWidth);
+      
+      if (isMounted.current) { // 再次检查组件是否挂载
+        setItemWidth(calculatedItemWidth);
+      }
     } catch (error) {
       console.error('获取布局信息失败', error);
     }

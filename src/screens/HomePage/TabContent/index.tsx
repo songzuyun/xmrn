@@ -21,7 +21,7 @@ import { FetchStatus } from '../../../types/fetchStatus'
 import { TabContentListItem } from '../../../types/tabContent'
 import ListItem from '../ListItem'
 import isEqual from 'lodash.isequal'
-import default_none_tower from '../../../appImages/default_none_tower'
+import default_none_content from '../../../appImages/default_none_content'
 import default_none_wifi from '../../../appImages/default_none_wifi'
 import CommonView from '../../../components/CommonView'
 import useTabs, { TabDetailItem } from '../../../models/tabs'
@@ -227,7 +227,6 @@ const TabContent = (props: Props) => {
       !isInit &&
       isCurrent &&
       tab?.id &&
-      tab?.tab_type !== TabType.Recommend &&
       isMounted
     ) {
       fetchTabDetail(tab.id, tab.tab_type)
@@ -297,9 +296,7 @@ const TabContent = (props: Props) => {
       return null
     }
 
-    // 记录是否为推荐Tab
-    const isRecommendTab = tab.tab_type === TabType.Recommend;
-
+    // 所有Tab都按推荐Tab处理
     return (
       <ScrollAnalyticWapper
         id={`${ScrollAnalyticWapperId}_${props.tab.id}`}
@@ -320,8 +317,8 @@ const TabContent = (props: Props) => {
                 return (
                   <Image
                     style={{
-                      width: xmCarUIEle(240),
-                      height: xmCarUIEle(240),
+                      width: xmCarUIEle(360),
+                      height: xmCarUIEle(360),
                     }}
                     source={default_none_wifi}
                   />
@@ -340,10 +337,11 @@ const TabContent = (props: Props) => {
                 return (
                   <Image
                     style={{
-                      width: xmCarUIEle(240),
-                      height: xmCarUIEle(240),
+                      width: xmCarUIEle(360),
+                      height: xmCarUIEle(360),
                     }}
-                    source={default_none_tower}
+                    source={default_none_content}
+                    resizeMode="contain"
                   />
                 )
               }}
@@ -381,6 +379,7 @@ const TabContent = (props: Props) => {
                 })}
                 onScroll={handleScroll}
                 windowSize={10}
+                ListFooterComponent={() => <View style={{ height: xmCarUIEle(50) }} />}
                 // 使FlatList本身不捕获触摸事件，由父组件处理
                 onResponderTerminationRequest={() => true}  // 如果其他组件请求响应权，允许释放
               />
