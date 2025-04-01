@@ -124,13 +124,43 @@ const useTabs = create<TabsState>((set, get) => ({
       const tabDetails = get().tabDetails
       const tabsNeedFetch: TabItem[] = []
 
-      tabs.forEach(async (tab) => {
-        const tabDetail = tabDetails[`${tab.id}`]
+      // 寻找MyTab，使用refreshData方法更新数据
+      const myTab = tabs.find(tab => tab.tab_type === TabType.Mine)
+      if (myTab) {
+        try {
+          // 创建控制器
+          const myTabControl = new MyTabControl({ tabType: TabType.Mine })
+          // 使用refreshData方法获取最新数据
+          const updatedData = await myTabControl.refreshData()
+          
+          // 更新状态
+          set((state) => ({
+            ...state,
+            tabDetails: {
+              ...state.tabDetails,
+              [myTab.id]: {
+                contentList: updatedData,
+                fetchStatus: FetchStatus.finished,
+              } as TabDetailItem
+            },
+          }))
+        } catch (error) {
+          console.error('更新我的页面数据失败', error)
+        }
+      }
 
+      // 处理其他需要刷新的tab
+      tabs.forEach(async (tab) => {
+        // 跳过已经处理的MyTab
+        if (tab.tab_type === TabType.Mine) return
+        
+        const tabDetail = tabDetails[`${tab.id}`]
         if (tabDetail?.isInit) {
           tabsNeedFetch.push(tab)
         }
       })
+
+      if (tabsNeedFetch.length === 0) return
 
       const resArray = await Promise.all(
         tabsNeedFetch.map((tab) => fetchData(tab.id, tab.tab_type)),
