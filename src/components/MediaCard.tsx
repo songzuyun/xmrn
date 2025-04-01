@@ -9,10 +9,12 @@ import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/
 
 interface MediaCardProps {
   track: any;
+  activeOpacity?: number;
 }
 
 const MediaCard: React.FC<MediaCardProps> = ({
-  track
+  track,
+  activeOpacity = 0.7
 }) => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
@@ -45,6 +47,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
     <TouchableOpacity 
       onPress={handlePress}
       style={styles.container}
+      activeOpacity={activeOpacity}
     >
       {/* 封面图 */}
       <View style={styles.coverContainer}>

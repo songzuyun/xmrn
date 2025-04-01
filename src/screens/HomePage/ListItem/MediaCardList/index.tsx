@@ -182,6 +182,7 @@ const MediaCardList = ({ data, tabData }: Props) => {
                 >
                   <MediaCard
                     track={item.track}
+                    activeOpacity={1}
                   />
                 </View>
               );
