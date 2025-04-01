@@ -328,9 +328,9 @@ const MyTabUser = (props: Props) => {
                 activeOpacity={1} 
                 onPress={handleButton}
                 accessible={true}
-                accessibilityLabel={vipType > 0 ? '续费会员' : '购买会员'}
+                accessibilityLabel={vipType > 0 ? '续费会员' : '开通会员'}
                 accessibilityRole="button"
-                accessibilityHint={vipType > 0 ? "点击续费会员" : "点击购买会员"}>
+                accessibilityHint={vipType > 0 ? "点击续费会员" : "点击开通会员"}>
                 {vipType === 3 ? (
                   <LinearGradient
                     colors={[
@@ -342,11 +342,16 @@ const MyTabUser = (props: Props) => {
                     end={{x: 1, y: 1}}
                     angle={147}
                     style={styles.vipButtonView}>
-                    <Text style={styles.buttonLabel}>{vipType > 0 ? '续费会员' : '购买会员'}</Text>
+                    <Text style={styles.buttonLabel}>{vipType > 0 ? '续费会员' : '开通会员'}</Text>
                   </LinearGradient>
                 ) : (
-                  <View style={[styles.vipButtonView, getVipButtonStyle(vipType, theme)]}>
-                    <Text style={styles.buttonLabel}>{vipType > 0 ? '续费会员' : '购买会员'}</Text>
+                  <View style={[
+                    styles.vipButtonView, 
+                    vipType > 0 ? getVipButtonStyle(vipType, theme) : { backgroundColor: theme.exit_login_bg_color }
+                  ]}>
+                    <Text style={vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel}>
+                      {vipType > 0 ? '续费会员' : '开通会员'}
+                    </Text>
                   </View>
                 )}
               </Touch>
