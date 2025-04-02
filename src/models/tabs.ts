@@ -98,7 +98,7 @@ const useTabs = create<TabsState>((set, get) => ({
             ...state.tabDetails,
             [tabId]: {
               contentList: list,
-              fetchStatus: FetchStatus.finished,
+              fetchStatus: list.length > 0 ? FetchStatus.finished : FetchStatus.error,
             },
           },
         }))
