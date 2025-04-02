@@ -28,6 +28,7 @@ const light: ThemeStyle = {
   vip_renew_btn_bg_color_3_start: '#FFFFFF',
   vip_renew_btn_bg_color_3_middle: '#DBE7FA',
   vip_renew_btn_bg_color_3_end: '#CBDEFA',
+  scene_listen_item_bg_color: '#FFFFFF',
 }
 
 export default light

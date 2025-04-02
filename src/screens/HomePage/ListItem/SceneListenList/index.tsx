@@ -149,7 +149,7 @@ const ListenItem = memo(
                   {item.title || ''}
                 </Text>
 
-                <View style={[styles.bottomRow, { backgroundColor: theme.bg_color || '#FFFFFF' }]}>
+                <View style={[styles.bottomRow, { backgroundColor: theme.scene_listen_item_bg_color || '#FFFFFF' }]}>
                   <View style={styles.iconContainer}>
                     <IconFont 
                       iconName={isPlaying ? 'pause' : 'play'} 
@@ -387,11 +387,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    width: xmCarUIEle(132),
     height: xmCarUIEle(46),
     borderRadius: xmCarUIEle(100),
-    paddingHorizontal: xmCarUIEle(12),
     marginTop: xmCarUIEle(8),
+    paddingHorizontal: xmCarUIEle(16), // 整体左右内边距
+    alignSelf: 'flex-start', // 让宽度自适应内容
   },
   iconContainer: {
     display: 'flex',

@@ -33,4 +33,5 @@ export interface ThemeStyle {
   vip_renew_btn_bg_color_3_start: string
   vip_renew_btn_bg_color_3_middle: string
   vip_renew_btn_bg_color_3_end: string
+  scene_listen_item_bg_color: string
 }
