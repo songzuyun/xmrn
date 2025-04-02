@@ -248,13 +248,13 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                 <View style={styles.titleContainer}>
                   <Text 
                     style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]} 
-                    numberOfLines={1}>
+                    numberOfLines={1} ellipsizeMode='tail'>
                     {item.card?.card_title}
                   </Text>
                   {card_segment_list && card_segment_list[0].card_sub_title ? (
                     <Text 
                       style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
-                      numberOfLines={1}>
+                      numberOfLines={1} ellipsizeMode='tail'>
                       {cardSubTitle}
                     </Text>
                   ) : null}
@@ -655,6 +655,8 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: xmCarUIFont(32),
     lineHeight: xmCarUIFont(46),
+    paddingRight: xmCarUIHSpace(2), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
+    overflow: 'hidden',
     fontWeight: '600',
     color: 'white', // 将在使用时动态设置为theme.module_title_color
     marginBottom: xmCarUIVSpace(8),
@@ -664,6 +666,8 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(24),
     lineHeight: xmCarUIFont(34),
     color: 'rgba(255, 255, 255, 0.8)', // 将在使用时动态设置theme的相关颜色
+    paddingRight: xmCarUIHSpace(140), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
+    overflow: 'hidden'
   },
   // 播放按钮容器
   playButtonContainer: {
@@ -680,7 +684,7 @@ const styles = StyleSheet.create({
   // 封面容器
   coverContainer: {
     position: 'absolute',
-    right: xmCarUIHSpace(20),
+    right: xmCarUIEle(20),
     bottom: xmCarUIVSpace(14),
     width: xmCarUIEle(122),
     height: xmCarUIEle(122),
