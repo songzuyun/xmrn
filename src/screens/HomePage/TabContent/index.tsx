@@ -31,7 +31,7 @@ import { TAB_HEADER_MARGIN_BOTTOM } from '../../../constants'
 
 const ScrollAnalyticWapperId = 'TabContentWapper'
 const REFRESH_HEADER_HEIGHT = xmCarUIEle(60);
-const PULL_THRESHOLD = xmCarUIEle(80); // 下拉超过这个值触发刷新
+const PULL_THRESHOLD = xmCarUIEle(40); // 下拉超过这个值触发刷新
 
 type Props = {
   index: number
@@ -57,8 +57,16 @@ const TabContent = (props: Props) => {
   const contentOffset = useRef(new Animated.Value(0)).current;
   // 下拉的状态
   const [isPulling, setIsPulling] = useState(false);
+  // 是否显示刷新头部
+  const [showRefreshHeader, setShowRefreshHeader] = useState(false);
   // 创建FlatList的引用
   const flatListRef = useRef<FlatList>(null);
+  // 触摸起始位置
+  const touchStartY = useRef(0);
+  // 是否处于下拉过程中
+  const isDragging = useRef(false);
+  // 自动重置定时器
+  const resetTimerRef = useRef<NodeJS.Timeout | null>(null);
   
   // 处理刷新
   const handleRefresh = useCallback(() => {
@@ -67,6 +75,7 @@ const TabContent = (props: Props) => {
     }
     
     setRefreshing(true);
+    setShowRefreshHeader(true);
     
     // 内容下移动画
     Animated.timing(contentOffset, {
@@ -88,31 +97,68 @@ const TabContent = (props: Props) => {
         }).start(() => {
           setRefreshing(false);
           setIsPulling(false);
+          setShowRefreshHeader(false);
         });
       });
   }, [refreshing, tab.id, tab.tab_type, fetchTabDetail, contentOffset]);
 
+  // 安全重置函数 - 确保所有状态都回到初始状态
+  const safeReset = useCallback(() => {
+    console.log('【下拉刷新】安全重置所有状态');
+    
+    // 如果有定时器，清除它
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+    
+    // 只有在非刷新状态下才重置
+    if (!refreshing) {
+      isDragging.current = false;
+      touchStartY.current = 0;
+      
+      // 回弹动画
+      Animated.spring(contentOffset, {
+        toValue: 0,
+        useNativeDriver: true,
+        tension: 50,
+        friction: 7
+      }).start(() => {
+        setIsPulling(false);
+        setShowRefreshHeader(false);
+      });
+    }
+  }, [refreshing, contentOffset]);
+  
   // 处理滚动事件，更新scrollY
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     setScrollY(offsetY);
-  }, []);
+    
+    // 如果开始滚动且正在下拉，重置状态
+    if (offsetY > 0 && (isPulling || isDragging.current)) {
+      safeReset();
+    }
+  }, [isPulling, safeReset]);
 
   // 处理触摸开始事件
   const handleTouchStart = useCallback((e: any) => {
     // 如果不是在顶部，不做特殊处理
     if (scrollY > 20 || refreshing) {
+      console.log('【下拉刷新】触摸开始，但scrollY > 20或refreshing为true，不处理下拉', {scrollY, refreshing});
       return;
+    }
+    
+    // 如果有定时器，清除它
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
     }
     
     // 记录触摸起始位置，用于后续判断是否为下拉手势
     touchStartY.current = e.nativeEvent.pageY;
+    console.log('【下拉刷新】触摸开始，记录起始位置:', touchStartY.current);
   }, [scrollY, refreshing]);
-
-  // 触摸起始位置
-  const touchStartY = useRef(0);
-  // 是否处于下拉过程中
-  const isDragging = useRef(false);
 
   // 处理触摸移动事件
   const handleTouchMove = useCallback((e: any) => {
@@ -124,12 +170,22 @@ const TabContent = (props: Props) => {
     const currentY = e.nativeEvent.pageY;
     const diff = currentY - touchStartY.current;
     
+    console.log('【下拉刷新】触摸移动，当前位置:', currentY, '差值:', diff, '是否正在下拉:', isDragging.current);
+    
     // 下拉手势
     if (diff > 0) {
       // 标记为下拉中
       if (!isDragging.current) {
         isDragging.current = true;
         setIsPulling(true);
+        setShowRefreshHeader(true);
+        console.log('【下拉刷新】开始下拉，设置isPulling和showRefreshHeader为true');
+        
+        // 设置安全定时器，3秒后自动重置
+        resetTimerRef.current = setTimeout(() => {
+          console.log('【下拉刷新】安全定时器触发，自动重置');
+          safeReset();
+        }, 3000);
       }
       
       // 随着下拉距离增加，但增长速度减缓（阻尼效果）
@@ -137,54 +193,60 @@ const TabContent = (props: Props) => {
       
       // 更新位移动画
       contentOffset.setValue(offset);
-      
-      // 阻止默认滚动
-      e.preventDefault && e.preventDefault();
-      e.stopPropagation && e.stopPropagation();
-      return false;
+      console.log('【下拉刷新】下拉移动中，设置contentOffset:', offset);
     } else {
       // 上滑手势，如果正在下拉中，则取消下拉
       if (isDragging.current) {
-        isDragging.current = false;
-        Animated.spring(contentOffset, {
-          toValue: 0,
-          useNativeDriver: true,
-          tension: 50,
-          friction: 7
-        }).start(() => {
-          setIsPulling(false);
-        });
+        safeReset();
       }
     }
-  }, [scrollY, refreshing, contentOffset]);
+  }, [scrollY, refreshing, contentOffset, safeReset]);
 
   // 处理触摸结束事件
   const handleTouchEnd = useCallback((e: any) => {
+    console.log('【下拉刷新】触摸结束事件被触发');
+    
     // 如果正在下拉中
     if (isDragging.current) {
-      isDragging.current = false;
-      
       // 获取当前偏移量，简化判断逻辑
       const pullDistance = touchStartY.current > 0 ? 
         e.nativeEvent.pageY - touchStartY.current : 0;
       
+      console.log('【下拉刷新】计算下拉距离:', pullDistance);
+      
       // 使用拉动距离判断是否触发刷新
       if (pullDistance > PULL_THRESHOLD) {
         // 达到刷新阈值，触发刷新
+        console.log('【下拉刷新】达到阈值，触发刷新，pullDistance:', pullDistance);
+        
+        // 重置内部状态
+        isDragging.current = false;
+        touchStartY.current = 0;
+        
+        // 如果有定时器，清除它
+        if (resetTimerRef.current) {
+          clearTimeout(resetTimerRef.current);
+          resetTimerRef.current = null;
+        }
+        
+        // 执行刷新
         handleRefresh();
       } else {
-        // 未达到阈值，回弹
-        Animated.spring(contentOffset, {
-          toValue: 0,
-          useNativeDriver: true,
-          tension: 50,
-          friction: 7
-        }).start(() => {
-          setIsPulling(false);
-        });
+        // 未达到阈值，直接重置
+        console.log('【下拉刷新】未达到阈值，重置状态，pullDistance:', pullDistance);
+        safeReset();
       }
     }
-  }, [handleRefresh, contentOffset]);
+  }, [handleRefresh, safeReset]);
+
+  useEffect(() => {
+    // 组件卸载时清理定时器
+    return () => {
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const listener = GlobalEventEmitter.addListener(
@@ -355,8 +417,10 @@ const TabContent = (props: Props) => {
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
+            // 双保险，确保触摸结束能够被捕获
+            onResponderRelease={handleTouchEnd}
           >
-            {renderRefreshHeader()}
+            {showRefreshHeader && renderRefreshHeader()}
             <Animated.View 
               style={{ 
                 flex: 1, 
@@ -380,8 +444,8 @@ const TabContent = (props: Props) => {
                 onScroll={handleScroll}
                 windowSize={10}
                 ListFooterComponent={() => <View style={{ height: xmCarUIEle(50) }} />}
-                // 使FlatList本身不捕获触摸事件，由父组件处理
-                onResponderTerminationRequest={() => true}  // 如果其他组件请求响应权，允许释放
+                // 确保列表不会捕获下拉手势
+                onResponderTerminationRequest={() => !isPulling}
               />
             </Animated.View>
           </View>

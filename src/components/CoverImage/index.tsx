@@ -1,6 +1,6 @@
 import React, { memo, useContext, useEffect, useRef, useState } from 'react'
 import { findNodeHandle, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { FastImage } from '@xmly/rn-components'
+import { FastImage, BetterImage } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
 import isEqual from 'lodash.isequal'
 import { numberToString } from '@xmly/rn-utils'
@@ -50,6 +50,7 @@ const CoverImage = ({
 }: Props) => {
   const imageRef = useRef<any>(null)
   const [viewNode, setViewNode] = useState<any>(null)
+  const [isLoaded, setIsLoaded] = useState(false)
   const theme = useContext(ThemeContext)
   const { isDarkMode } = useApp()
   const playStatus = useContext(PlayStatusContext)
@@ -62,23 +63,6 @@ const CoverImage = ({
   const [mainColor, setMainColor] = useState<string>('')
   
   const picSize = albumItemWidth * 0.9
-
-  let timer: any = null
-
-  useEffect(() => {
-    getMainColor()
-    return () => {
-      if (timer) {
-        clearTimeout(timer)
-      }
-    }
-  }, [])
-
-  const handleLoadEnd = () => {
-    timer = setTimeout(() => {
-      setViewNode(findNodeHandle(imageRef.current))
-    }, 50)
-  }
 
   const getMainColor = async () => {
     if (
@@ -165,20 +149,38 @@ const CoverImage = ({
       return null
     }
   }
-  
+  console.log('渲染CoverImage, cover = ', cover, 'isLoaded = ', isLoaded)
   const coverContent = (
     <View>
       {withLineGradient && colors && colors.length > 0 ? (
         <LinearGradient style={styles.cover} colors={colors} />
       ) : (
-        <FastImage
-          // @ts-ignore-next-line
-          ref={imageRef}
-          key={`${cover}-${picSize}`}
-          style={[styles.cover, { width: picSize, height: picSize }]} 
-          source={cover ? { uri: cover } : defaultSource}
-          onLoadEnd={handleLoadEnd}
-        />
+        <View style={[styles.cover, { width: picSize, height: picSize }]}>
+          <FastImage 
+            style={[styles.cover, { width: picSize, height: picSize, position: 'absolute' }]}
+            source={defaultSource}
+            resizeMode="cover"
+          />
+          
+          {cover && (
+            <BetterImage
+              ref={imageRef}
+              key={`${cover}-${picSize}`}
+              style={[
+                styles.cover, 
+                { 
+                  width: picSize, 
+                  height: picSize,
+                }
+              ]} 
+              source={{ uri: cover }}
+              resizeMode="cover"
+              onError={() => console.log('图片加载失败: ', cover)}
+              imgWidth={picSize}
+              imgHeight={picSize}
+            />
+          )}
+        </View>
       )}
       <View style={[styles.innerContent, { width: picSize, height: picSize}]}>
         {typeof renderImageInnerContent === 'function'

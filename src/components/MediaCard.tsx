@@ -1,10 +1,14 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Image, Text, StyleSheet, TouchableOpacity, NativeModules } from 'react-native';
+import { BetterImage, FastImage } from '@xmly/rn-components';
 import { ThemeContext } from '../context/themeContext';
 import PlayStatusContext, { PlaybackState } from '../context/playStatusContext';
 import album_icon_play from '../appImages/album_icon_play';
 import album_icon_pause from '../appImages/album_icon_pause';
 import listen_history_tag from '../appImages/listen_history_tag';
+import default_album_cover_light from '../appImages/default_album_cover_light';
+import default_album_cover_dark from '../appImages/default_album_cover_dark';
+import useApp from '../hooks/useApp';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
 
 interface MediaCardProps {
@@ -18,7 +22,12 @@ const MediaCard: React.FC<MediaCardProps> = ({
 }) => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
-  
+  const { isDarkMode } = useApp();
+
+  const defaultSource = isDarkMode
+    ? default_album_cover_dark
+    : default_album_cover_light;
+  console.log('defaultSource = ', defaultSource)
   const imageUrl = track.image?.url || '';
   const title = track.title || '';
   const displayedAlbumTitle = track.album_title || '';
@@ -38,10 +47,12 @@ const MediaCard: React.FC<MediaCardProps> = ({
   // 处理点击事件
   const handlePress = () => {
     if (track && track.album_id) {
-      NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
+      NativeModules.RNAudioPlayer.playWithTrack(track.id, track.album_id, track.play_source || null)
       NativeModules.Page.start(`tingcar://open?msg_type=player`);
     }
   };
+  
+ 
   
   return (
     <TouchableOpacity 
@@ -51,11 +62,25 @@ const MediaCard: React.FC<MediaCardProps> = ({
     >
       {/* 封面图 */}
       <View style={styles.coverContainer}>
-        <Image
-          source={{ uri: imageUrl }}
+        {/* 底层默认图片 */}
+        <FastImage
+          source={defaultSource}
           style={styles.coverImage}
           resizeMode="cover"
         />
+        
+        {/* 上层实际图片 */}
+        {imageUrl && (
+          <FastImage
+            source={{ uri: imageUrl }}
+            style={[
+              styles.coverImage,
+              { position: 'absolute' }
+            ]}
+            resizeMode="cover"
+            onError={() => console.log('MediaCard图片加载失败:', imageUrl)}
+          />
+        )}
         
         {/* 播放状态图标 */}
         <Image

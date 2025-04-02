@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useState,
   useCallback,
+  useRef,
 } from 'react'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import { Touch, FastImage } from '@xmly/rn-components'
@@ -59,6 +60,7 @@ const ListenItem = memo(
     const theme = useContext(ThemeContext)
     const { isDarkMode } = useApp()
     const playStatus = useContext(PlayStatusContext)
+    const isMounted = useRef(true) // 添加引用跟踪组件挂载状态
     const defaultSource = isDarkMode
       ? default_album_cover_dark
       : default_album_cover_light
@@ -73,6 +75,13 @@ const ListenItem = memo(
     const [isPlaying, setIsPlaying] = useState(false)
     const [trackId, setTrackId] = useState<string>('')
     
+    // 组件卸载时清理
+    useEffect(() => {
+      return () => {
+        isMounted.current = false // 在组件卸载时标记
+      }
+    }, [])
+    
     // 监听item.track_id的变化，更新trackId状态
     useEffect(() => {
       if (item.track_id) {
@@ -84,6 +93,8 @@ const ListenItem = memo(
     useEffect(() => {
       console.log('playStatus.mediaInfo?.track_id = ', playStatus.mediaInfo?.track_id)
       console.log('trackId = ', trackId)
+      if (!isMounted.current) return // 如果组件已卸载则不再更新状态
+      
       if (playStatus.mediaInfo?.track_id !== trackId) {
         // 当track_id不匹配时，设置为非播放状态
         if (isPlaying) {
@@ -102,19 +113,29 @@ const ListenItem = memo(
     }, [playStatus.state, playStatus.mediaInfo?.track_id, trackId, isPlaying])
     
     useEffect(() => {
-      if (item.cover) {
-        // 使用getItemBackgroundColor替代原来的方法，与BannerItem保持一致
-        getItemBackgroundColor(item.cover, ItemType.ListenItem)
-          .then((res) => {
+      if (!item.cover) return
+      
+      let isActive = true // 本地变量跟踪当前effect是否仍然有效
+      
+      // 使用getItemBackgroundColor替代原来的方法，与BannerItem保持一致
+      getItemBackgroundColor(item.cover, ItemType.ListenItem)
+        .then((res) => {
+          // 检查组件是否仍然挂载且当前effect是否仍有效
+          if (isMounted.current && isActive) {
             // 设置透明度为0.1
             setGradientColors({
               topLeft: res.topLeft,
               bottomRight: res.bottomRight
-            });
-          })
-          .catch(() => {
-            // 使用默认颜色
-          });
+            })
+          }
+        })
+        .catch(() => {
+          // 使用默认颜色
+        })
+        
+      return () => {
+        // 清理函数：标记当前effect不再有效
+        isActive = false
       }
     }, [item.cover, defaultBgColor])
     

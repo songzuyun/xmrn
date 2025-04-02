@@ -31,8 +31,8 @@ import img_banner_play from '../../../../appImages/img_banner_play'
 import { ThemeContext } from '../../../../context/themeContext'
 import isEqual from 'lodash.isequal'
 import PlayStatusContext, { PlaybackState } from '../../../../context/playStatusContext'
-import album_icon_play from '../../../../appImages/album_icon_play'
-import album_icon_pause from '../../../../appImages/album_icon_pause'
+import banner_icon_play from '../../../../appImages/banner_icon_play'
+import banner_icon_pause from '../../../../appImages/banner_icon_pause'
 import { getItemBackgroundColor } from '../../../../utils'
 
 type Props = {
@@ -264,7 +264,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                 <View style={styles.playButtonContainer}>
                   <Image
                     style={styles.playPauseIcon}
-                    source={isPlaying ? album_icon_pause : album_icon_play}
+                    source={isPlaying ? banner_icon_pause : banner_icon_play}
                   />
                 </View>
                 
@@ -673,13 +673,13 @@ const styles = StyleSheet.create({
   playButtonContainer: {
     position: 'absolute',
     left: xmCarUIHSpace(24),
-    bottom: xmCarUIVSpace(24),
+    bottom: xmCarUIVSpace(32),
     zIndex: 10,
   },
   // 播放/暂停图标
   playPauseIcon: {
-    width: xmCarUIEle(60),
-    height: xmCarUIEle(60),
+    width: xmCarUIEle(40),
+    height: xmCarUIEle(40),
   },
   // 封面容器
   coverContainer: {

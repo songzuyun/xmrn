@@ -43,11 +43,12 @@ const AlbumItem = ({
       handleClickEventReport()
     }
   }
+  
   return (
     <Touch activeOpacity={1} onPress={handleJumpAlbumPage}>
       <View style={[styles.container, index === 0 ? { marginLeft: 0 } : { marginLeft: albumItemMargin }]}>
         <CoverImage
-          cover={album.cover.middle?.url}
+          cover={album.cover.large?.url ?? album.cover.middle?.url}
           playCount={album.play_count}
           tags={album.subscript_configs}
           withRankNumber={withRankNumber}

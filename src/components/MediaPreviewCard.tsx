@@ -1,11 +1,15 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Image, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { BetterImage, FastImage } from '@xmly/rn-components';
 // import { useAudioPlayer } from '@/hooks/useAudioPlayer';
 // import { AudioPlayerState } from '@/models/audioPlayer';
 // import { Icon } from '@/components/Icon';
 import { ThemeContext } from '../context/themeContext';
 import album_icon_play from '../appImages/album_icon_play';
 import album_icon_pause from '../appImages/album_icon_pause';
+import default_album_cover_light from '../appImages/default_album_cover_light';
+import default_album_cover_dark from '../appImages/default_album_cover_dark';
+import useApp from '../hooks/useApp';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
 import PlayStatusContext, { PlaybackState } from '../context/playStatusContext';
 
@@ -27,6 +31,8 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
   height,
 }) => {
   const theme = useContext(ThemeContext);
+  const { isDarkMode } = useApp();
+  const [isLoaded, setIsLoaded] = useState(false);
   // const { currentPlayingId, playerState } = useAudioPlayer();
 
   // const isCurrentPlaying = playerId && 
@@ -35,6 +41,20 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
   
   // 由于isCurrentPlaying被注释，这里假设为false
   const playStatus = useContext(PlayStatusContext);
+  
+  const defaultSource = isDarkMode
+    ? default_album_cover_dark
+    : default_album_cover_light;
+  
+  // 图片加载完成回调
+  const handleLoadEnd = () => {
+    setIsLoaded(true);
+  };
+  
+  // 图片开始加载回调
+  const handleLoadStart = () => {
+    setIsLoaded(false);
+  };
   
   return (
     <TouchableOpacity 
@@ -45,11 +65,27 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
       ]}
     >
       <View style={[styles.imageContainer, height ? { height } : {}]}>
-        <Image
-          source={{ uri: imageUrl }}
+        {/* 底层默认图片 */}
+        <FastImage
+          source={defaultSource}
           style={styles.backgroundImage}
           resizeMode="cover"
         />
+        
+        {/* 上层实际图片 */}
+        {imageUrl && (
+          <FastImage
+            source={{ uri: imageUrl }}
+            style={[
+              styles.backgroundImage,
+              { position: 'absolute' }
+            ]}
+            resizeMode="cover"
+            onLoadEnd={handleLoadEnd}
+            onLoadStart={handleLoadStart}
+            onError={() => console.log('MediaPreviewCard图片加载失败:', imageUrl)}
+          />
+        )}
         
         {/* 播放状态图标 */}
         {playStatus.state === PlaybackState.STATE_PLAYING && (playStatus.mediaInfo?.album_id === playerId?.toString() || playStatus.mediaInfo?.track_id === playerId?.toString()) ? (
