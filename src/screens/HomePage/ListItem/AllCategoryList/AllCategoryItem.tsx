@@ -89,9 +89,11 @@ const styles = StyleSheet.create({
     marginTop: xmCarUIEle(2),
     flexDirection: 'row',
     justifyContent: 'flex-end',
+    alignItems: 'flex-end',
     paddingRight: xmCarUIEle(16),
   },
   image: {
     height: '100%',
+    minWidth: xmCarUIEle(122),
   },
 })
