@@ -27,7 +27,7 @@ const MediaCardList = ({ data, tabData }: Props) => {
   const [totalItems, setTotalItems] = useState(4); // 默认总共显示4个
   const [hasTrackItems, setHasTrackItems] = useState(false); // 是否有Track类型数据
   const [hasAlbumItems, setHasAlbumItems] = useState(false); // 是否有Album类型数据
-  const [itemWidth, setItemWidth] = useState(0); // 计算得到的项目宽度
+  const [itemWidth, setItemWidth] = useState(300); // 设置合理的初始值，避免初始为0导致不渲染
   const isMounted = useRef(true); // 添加一个引用来跟踪组件是否已挂载
   
   useEffect(() => {

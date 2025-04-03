@@ -106,7 +106,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   
   // 更新副标题
   useEffect(() => {
-    if (isPlaying && playStatus.mediaInfo?.title) {
+    if (isPlaying && playStatus.mediaInfo?.title && playStatus.mediaInfo?.card_id) {
       // 检查track_id是否有变化
       if (trackId !== playStatus.mediaInfo?.track_id) {
         // 更新trackId
@@ -125,7 +125,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         setCardSubTitle( item.track.title)
       }
     }
-  }, [isPlaying, playStatus.mediaInfo, trackId, cardSubTitle, card_segment_list])
+  }, [isPlaying, playStatus.mediaInfo, trackId, cardSubTitle])
   console.log('cardSubTitle = ', cardSubTitle)
   useEffect(() => {
     if (albumCover) {
