@@ -47,22 +47,25 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const theme = useContext(ThemeContext)
   const playStatus = useContext(PlayStatusContext)
   const navigation = useNavigation()
+  const currentTime = Date.now()
   let card_segment_list =
     item.type === BannerCardType.CARD
-      ? item.card?.card_segment_list.filter((segment) => {
-          const currentTime = Date.now()
-          const durationBegin = segment.duration_begin ?? 0
-          const durationEnd = segment.duration_end ?? 0
-
-          return durationBegin < currentTime && currentTime < durationEnd
-        })
+      ? (() => {
+          // 先尝试筛选符合时间条件的片段
+          const filteredList = item.card?.card_segment_list.filter((segment) => {
+            const durationBegin = segment.duration_begin ?? 0
+            const durationEnd = segment.duration_end ?? 0
+            return durationBegin < currentTime && currentTime < durationEnd
+          })
+          // 如果筛选结果为空或不存在，则返回原始列表
+          return filteredList?.length ? filteredList : item.card?.card_segment_list
+        })()
       : item.card?.card_segment_list
-
+  console.log('item list = ', JSON.stringify(item.card?.card_segment_list))
+  console.log('card_segment_list = ', JSON.stringify(card_segment_list))
   const albumCover =
-    card_segment_list && card_segment_list?.length > 0
-      ? card_segment_list[0]?.middle_cover
-      : null
-
+    item.track?.image?.url
+  
   // 修改状态变量，存储渐变需要的颜色值
   const [gradientColors, setGradientColors] = useState({
     topLeft: 'rgba(0, 0, 0, 0.5)',
@@ -86,8 +89,6 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   
   // 监听播放状态和媒体信息变化，更新isPlaying状态
   useEffect(() => {
-    console.log('playStatus.mediaInfo?.card_id = ', playStatus.mediaInfo?.card_id)
-    console.log('playerId = ', playerId)
     if (playStatus.mediaInfo?.card_id !== playerId) {
       // 当card_id不匹配时，设置为非播放状态
       if (isPlaying) {
@@ -116,23 +117,16 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         // 如果cardSubTitle为空，则设置为当前播放的title
         setCardSubTitle(playStatus.mediaInfo.title)
       }
-    } else if (card_segment_list && card_segment_list.length > 0) {
-      const currentTime = Date.now()
-      // 查找符合当前时间的片段
-      const matchedSegment = card_segment_list.find(segment => {
-        const durationBegin = segment.duration_begin ?? 0
-        const durationEnd = segment.duration_end ?? 0
-        return durationBegin < currentTime && currentTime < durationEnd
-      })
+    } else if (item.track) {
+      // 计算当前时间下匹配的片段，只计算一次
+      
       // 如果cardSubTitle为空，则设置为matchedSegment的card_title
       if (cardSubTitle === '') {
-        setCardSubTitle(matchedSegment 
-          ? matchedSegment.card_title 
-          : card_segment_list[0]?.card_title || '')
+        setCardSubTitle( item.track.title)
       }
     }
   }, [isPlaying, playStatus.mediaInfo, trackId, cardSubTitle, card_segment_list])
-
+  console.log('cardSubTitle = ', cardSubTitle)
   useEffect(() => {
     if (albumCover) {
       getItemBackgroundColor(albumCover).then((res) => {
@@ -251,13 +245,13 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                     numberOfLines={1} ellipsizeMode='tail'>
                     {item.card?.card_title}
                   </Text>
-                  {card_segment_list && card_segment_list[0].card_sub_title ? (
-                    <Text 
-                      style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
-                      numberOfLines={1} ellipsizeMode='tail'>
-                      {cardSubTitle}
-                    </Text>
-                  ) : null}
+                  
+                  <Text 
+                    style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
+                    numberOfLines={1} ellipsizeMode='tail'>
+                    {cardSubTitle}
+                  </Text>
+                  
                 </View>
                 
                 {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
