@@ -10,6 +10,7 @@ import { TabItem, TabType } from '../../../../types/tab'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import isEqual from 'lodash.isequal'
+import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
 
 type Props = {
   data: TabContentRankList
@@ -17,6 +18,8 @@ type Props = {
 }
 
 const RankList = ({ data, tabData }: Props) => {
+  const { albumCount: count } = useAlbumLayout();
+  
   const handleJumpRankList = () => {
     let uri
     uri = `tingcar://open?msg_type=rank&rank_id=${
@@ -49,7 +52,7 @@ const RankList = ({ data, tabData }: Props) => {
         <ModuleHeader label={data.title} onPress={handleJumpRankList} />
         <View style={styles.listWrapper}>
           {data.module_data.album_list
-            ?.slice(0, LIST_MAX_LENGTH)
+            ?.slice(0, count > 0 ? count : LIST_MAX_LENGTH)
             .map((item, index) => {
               return (
                 <AlbumItem
@@ -62,7 +65,7 @@ const RankList = ({ data, tabData }: Props) => {
               )
             })}
           {data.module_data.track_list
-            ?.slice(0, LIST_MAX_LENGTH)
+            ?.slice(0, count > 0 ? count : LIST_MAX_LENGTH)
             .map((item, index) => {
               return (
                 <TrackItem

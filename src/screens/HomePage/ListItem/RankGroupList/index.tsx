@@ -9,6 +9,7 @@ import eventReport from '../../../../eventReport'
 import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
+import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
 
 type Props = {
   data: TabContentRankGroupList
@@ -16,6 +17,8 @@ type Props = {
 }
 
 const RankGroupList = ({ data, tabData }: Props) => {
+  const { albumCount: count, albumItemMargin } = useAlbumLayout();
+
   const handleJumpRankList = () => {
     NativeModules.Page.start(
       `tingcar://open?msg_type=rank_group&title=${data.title}&group_type=${data.module_data.group_type}`,
@@ -38,7 +41,7 @@ const RankGroupList = ({ data, tabData }: Props) => {
         <ModuleHeader label={data.title} onPress={handleJumpRankList} />
         <View style={styles.listWrapper}>
           {data.module_data.rank_list
-            .slice(0, LIST_MAX_LENGTH)
+            .slice(0, count > 0 ? count : LIST_MAX_LENGTH)
             ?.map((item, index) => {
               return (
                 <RankGroupItem

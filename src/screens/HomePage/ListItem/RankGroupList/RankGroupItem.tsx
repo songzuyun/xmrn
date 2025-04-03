@@ -9,6 +9,7 @@ import { safetyToString } from '@xmly/rn-utils'
 import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
+import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
 
 type Props = {
   item: RankGroupItemData
@@ -17,6 +18,8 @@ type Props = {
 }
 
 const RankGroupItem = ({ item, index, tabData }: Props) => {
+  const { albumItemWidth, albumItemMargin } = useAlbumLayout();
+  
   const handleJumpRankPage = () => {
     NativeModules.Page.start(
       `tingcar://open?msg_type=rank&rank_id=${item.rank_id}&content_type=${
@@ -43,7 +46,15 @@ const RankGroupItem = ({ item, index, tabData }: Props) => {
       itemKey={`RankGroupItem_${item.rank_name}_${item.rank_id}`}
       onShow={handleRankGroupItemExpo}>
       <Touch activeOpacity={1} onPress={handleJumpRankPage} accessibilityLabel={item.rank_name}>
-        <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+        <View 
+          style={[
+            styles.container, 
+            { 
+              width: albumItemWidth > 0 ? albumItemWidth : undefined,
+              marginLeft: index === 0 ? 0 : (albumItemMargin || xmCarUIEle(28.5))
+            }
+          ]}
+        >
           <CoverImage cover={item.cover_path} />
         </View>
       </Touch>
@@ -54,7 +65,6 @@ const RankGroupItem = ({ item, index, tabData }: Props) => {
 const styles = StyleSheet.create({
   container: {
     position: 'relative',
-    marginLeft: xmCarUIEle(28.5),
   },
   labelWrapper: {
     justifyContent: 'center',

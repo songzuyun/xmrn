@@ -7,6 +7,7 @@ import isEqual from 'lodash.isequal'
 import { ThemeContext } from '../../context/themeContext'
 import { Touch } from '@xmly/rn-components'
 import { TabItem } from '../../types/tab'
+import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 
 type Props = {
   track: TrackT
@@ -16,6 +17,8 @@ type Props = {
 
 const TrackItem = ({ track, index, tabData }: Props) => {
   const theme = useContext(ThemeContext)
+  const { albumItemWidth, albumItemMargin } = useAlbumLayout();
+
   if (!track) {
     return null
   }
@@ -24,10 +27,16 @@ const TrackItem = ({ track, index, tabData }: Props) => {
 
   return (
     <Touch activeOpacity={1} onPress={handleJumpTrackPage}>
-      <View style={[styles.container, index === 0 ? { marginLeft: 0 } : {}]}>
+      <View style={[
+        styles.container, 
+        { 
+          width: albumItemWidth > 0 ? albumItemWidth : xmCarUIEle(202.5),
+          marginLeft: index === 0 ? 0 : (albumItemMargin || xmCarUIEle(28.5))
+        }
+      ]}>
         <CoverImage cover={track.image?.url} />
         <Text
-          style={[styles.title, { color: theme.item_title_color }]}
+          style={[styles.title, { color: theme.item_title_color, width: albumItemWidth > 0 ? albumItemWidth : undefined }]}
           numberOfLines={2}>
           {track.title}
         </Text>
@@ -38,8 +47,7 @@ const TrackItem = ({ track, index, tabData }: Props) => {
 
 const styles = StyleSheet.create({
   container: {
-    width: xmCarUIEle(202.5),
-    marginLeft: xmCarUIEle(28.5),
+    // 宽度和间距现在由useAlbumLayout提供
   },
   title: {
     marginTop: xmCarUIEle(10.7),
