@@ -315,6 +315,11 @@ const SceneListenList = ({ data }: Props) => {
         }
       }
       
+      // 检查数组的第二个元素，如果tag是"正在收听"，则修改为"上次收听"
+      if (newDisplayItems.length > 1 && newDisplayItems[1].tag === '正在收听') {
+        newDisplayItems[1].tag = '上次收听'
+      }
+      
       displayItems = newDisplayItems
     }
     
