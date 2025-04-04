@@ -34,4 +34,13 @@ export interface ThemeStyle {
   vip_renew_btn_bg_color_3_middle: string
   vip_renew_btn_bg_color_3_end: string
   scene_listen_item_bg_color: string
+  
+  // 新增主题色系
+  titleColor: string         // 大标题、底部导航选中图标、线性icon
+  listColor: string          // 一级文字
+  textColor: string          // 二级文字
+  mediumTextColor: string    // 辅助文字、标签栏未选中图标、线性icon
+  regularTextColor: string   // 次要信息
+  lightTextColor: string     // 弱文字
+  thinTextColor: string      // 空文本、占位符文本、禁用按钮
 }

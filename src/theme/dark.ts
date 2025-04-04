@@ -29,6 +29,15 @@ const dark: ThemeStyle = {
   vip_renew_btn_bg_color_3_middle: '#DBE7FA',
   vip_renew_btn_bg_color_3_end: '#CBDEFA',
   scene_listen_item_bg_color: '#FFFFFF',
+  
+  // 新增主题色系
+  titleColor: '#FFFFFF',         // 大标题、底部导航选中图标、线性icon
+  listColor: '#DCDCDC',          // 一级文字
+  textColor: '#ACACAF',          // 二级文字
+  mediumTextColor: '#8d8d91',    // 辅助文字、标签栏未选中图标、线性icon
+  regularTextColor: '#66666B',   // 次要信息
+  lightTextColor: '#66666B',     // 弱文字
+  thinTextColor: '#1B1B1B',      // 空文本、占位符文本、禁用按钮
 }
 
 export default dark

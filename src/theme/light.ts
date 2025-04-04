@@ -29,6 +29,15 @@ const light: ThemeStyle = {
   vip_renew_btn_bg_color_3_middle: '#DBE7FA',
   vip_renew_btn_bg_color_3_end: '#CBDEFA',
   scene_listen_item_bg_color: '#FFFFFF',
+  
+  // 新增主题色系
+  titleColor: '#131313',         // 大标题、底部导航选中图标、线性icon
+  listColor: '#393942',          // 一级文字
+  textColor: '#444444',          // 二级文字
+  mediumTextColor: '#8d8d91',    // 辅助文字、标签栏未选中图标、线性icon
+  regularTextColor: '#ACACAF',   // 次要信息
+  lightTextColor: '#BBBBBB',     // 弱文字
+  thinTextColor: '#DCDCDC',      // 空文本、占位符文本、禁用按钮
 }
 
 export default light
