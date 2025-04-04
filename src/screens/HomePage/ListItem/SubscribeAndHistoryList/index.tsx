@@ -97,7 +97,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   // 获取订阅数据
   const subscribeData = data?.module_data?.subscribe || { title: '我的订阅', item_list: [] }
   // 获取历史数据
-  const historyData = data?.module_data?.history || { title: '我的历史', item_list: [] }
+  const historyData = data?.module_data?.history || { title: '历史播放', item_list: [] }
   // 过滤有效的历史数据项
   const validHistoryItems = historyData.item_list.filter((item:any) => item?.album)
 
@@ -110,50 +110,6 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
       }}>
       <View style={styles.container}>
         <View style={styles.row}>
-          {/* 订阅模块 */}
-          <View 
-            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
-            onLayout={handleContainerLayout}
-          >
-            <ModuleTitle title={subscribeData.title} onPress={handleJumpSubscribePage} />
-            <View style={styles.listWrapper}>
-              {subscribeData.item_list.length > 0 ? (
-                subscribeData.item_list.slice(0, Math.min(itemsToShow, subscribeData.item_list.length)).map((item:any, index:number) => {
-                  const album = item as AlbumT
-                  const imageUrl = album?.cover?.middle?.url || ''
-                  return (
-                    <View key={album?.id || index} style={styles.albumItemContainer}>
-                      <MediaPreviewCard
-                        imageUrl={imageUrl}
-                        title={album?.title || ''}
-                        playerId={String(album?.id || '')}
-                        onPress={() => album && handleAlbumClick(album)}
-                      />
-                    </View>
-                  )
-                })
-              ) : (
-                <View style={{ flex: 1 }}>
-                  <CommonView
-                    label='暂无订阅数据'
-                    renderImage={() => {
-                      return (
-                        <Image
-                          style={{
-                            width: xmCarUIEle(164),
-                            height: xmCarUIEle(121),
-                            marginBottom: xmCarUIEle(12),
-                          }}
-                          source={no_subscribe}
-                        />
-                      )
-                    }}
-                  />
-                </View>
-              )}
-            </View>
-          </View>
-          <View style={styles.spacer} />
           {/* 历史模块 */}
           <View 
             style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
@@ -181,6 +137,50 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
                 <View style={{ flex: 1 }}>
                   <CommonView
                     label='暂无听书数据'
+                    renderImage={() => {
+                      return (
+                        <Image
+                          style={{
+                            width: xmCarUIEle(164),
+                            height: xmCarUIEle(121),
+                            marginBottom: xmCarUIEle(12),
+                          }}
+                          source={no_subscribe}
+                        />
+                      )
+                    }}
+                  />
+                </View>
+              )}
+            </View>
+          </View>
+          <View style={styles.spacer} />
+          {/* 订阅模块 */}
+          <View 
+            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
+            onLayout={handleContainerLayout}
+          >
+            <ModuleTitle title={subscribeData.title} onPress={handleJumpSubscribePage} />
+            <View style={styles.listWrapper}>
+              {subscribeData.item_list.length > 0 ? (
+                subscribeData.item_list.slice(0, Math.min(itemsToShow, subscribeData.item_list.length)).map((item:any, index:number) => {
+                  const album = item as AlbumT
+                  const imageUrl = album?.cover?.middle?.url || ''
+                  return (
+                    <View key={album?.id || index} style={styles.albumItemContainer}>
+                      <MediaPreviewCard
+                        imageUrl={imageUrl}
+                        title={album?.title || ''}
+                        playerId={String(album?.id || '')}
+                        onPress={() => album && handleAlbumClick(album)}
+                      />
+                    </View>
+                  )
+                })
+              ) : (
+                <View style={{ flex: 1 }}>
+                  <CommonView
+                    label='暂无订阅数据'
                     renderImage={() => {
                       return (
                         <Image
@@ -226,11 +226,13 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginTop: -xmCarUIVSpace(15),
   },
   moduleTitle: {
     fontSize: xmCarUIFont(32),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    lineHeight: xmCarUIFont(38),
+    letterSpacing: 0,
     marginRight: xmCarUIHSpace(10),
   },
   headerRight: {

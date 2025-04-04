@@ -36,7 +36,7 @@ export default class MyTabControl extends BaseControl {
       ...SUBSCRIBE_AND_HISTORY_DATA,
       module_data: {
         subscribe: { title: '我的订阅', item_list: subscribeList },
-        history: { title: '我的历史', item_list: historyList },
+        history: { title: '历史播放', item_list: historyList },
       },
     } as unknown as TabContentListItem<any>;
   }

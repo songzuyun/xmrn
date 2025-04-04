@@ -81,7 +81,7 @@ export const SUBSCRIBE_AND_HISTORY_DATA = {
   module_icon: '',
   module_data: {
     subscribe: { title: '我的订阅', item_list: [] },
-    history: { title: '我的历史', item_list: [] }
+    history: { title: '历史播放', item_list: [] }
   },
 }
 
