@@ -397,7 +397,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                 )
               ) : (
                 <View style={[styles.button, { backgroundColor: '#FF4444' }]}>
-                  <Text style={styles.buttonLabel}>去登录</Text>
+                  <Text style={styles.buttonLabel}>立即登录</Text>
                 </View>
               )}
             </View>
@@ -498,7 +498,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                 )
               ) : (
                 <View style={[styles.button, { backgroundColor: '#FF4444' }]}>
-                  <Text style={styles.buttonLabel}>去登录</Text>
+                  <Text style={styles.buttonLabel}>立即登录</Text>
                 </View>
               )}
             </View>

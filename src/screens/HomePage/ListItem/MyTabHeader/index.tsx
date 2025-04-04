@@ -173,7 +173,7 @@ const MyTabHeader = (props: Props) => {
               </View>
             ) : (
               <View style={styles.infoButtonView}>
-                <Text style={styles.buttonLabel}>去登录</Text>
+                <Text style={styles.buttonLabel}>立即登录</Text>
               </View>
             )}
           </Touch>
