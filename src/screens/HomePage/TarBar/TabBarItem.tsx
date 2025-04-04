@@ -8,7 +8,7 @@ import {
 } from 'react-native'
 import React, { memo, useContext, useCallback } from 'react'
 import { TabItem } from '../../../types/tab'
-import { xmCarUIEle, xmCarUIHSpace } from '../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../../utils/bigScreen'
 import { ThemeContext } from '../../../context/themeContext'
 import isEqual from 'lodash.isequal'
 
@@ -51,7 +51,12 @@ const TabBarItem = ({
 
   return (
     <View 
-      style={styles.container} 
+      style={[
+        styles.container,
+        index === 0 
+          ? { marginLeft: xmCarUIHSpace(58), marginRight: xmCarUIHSpace(48) }
+          : { marginLeft: xmCarUIHSpace(37), marginRight: xmCarUIHSpace(45) }
+      ]} 
       accessible={true}
       accessibilityLabel={tab.tab_name}
       accessibilityRole="tab"
@@ -60,8 +65,8 @@ const TabBarItem = ({
       onLayout={handleLayout}>
       <TouchableOpacity
         hitSlop={{
-          left: xmCarUIHSpace(58),
-          right: xmCarUIHSpace(58),
+          left: xmCarUIHSpace(45),
+          right: xmCarUIHSpace(45),
         }}
         activeOpacity={1}
         onPress={handlePress}>
@@ -77,7 +82,7 @@ const TabBarItem = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: xmCarUIHSpace(58),
+    marginTop: xmCarUIVSpace(20),
   },
   label: {
     fontSize: xmCarUIEle(36),
