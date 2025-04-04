@@ -283,9 +283,12 @@ const MyTabUser = (props: Props) => {
           <View style={styles.infoWrapper}>
             <View style={styles.titleRow}>
               <Text
-                style={[styles.title, { color: theme.my_tab_user_name_color }]}
+                style={[
+                  userInfo.detailInfo?.isLogin ? styles.title : styles.titleNotLogin, 
+                  { color: theme.my_tab_user_name_color }
+                ]}
                 numberOfLines={1}>
-                {userInfo.detailInfo?.nickName || '登录即可同步历史和订阅记录'}
+                {userInfo.detailInfo?.nickName || '立即登录'}
               </Text>
               {userInfo.detailInfo?.isLogin && vipType > 0 && (
                 <Image 
@@ -319,7 +322,13 @@ const MyTabUser = (props: Props) => {
                   </View>
                 ) : null}
               </>
-            ) : null}
+            ) : (
+              <View style={styles.vipInfoRow}>
+                <Text style={[styles.notLoginInfoText, { color: theme.regularTextColor }]}>
+                  登录后查看更多信息
+                </Text>
+              </View>
+            )}
           </View>
           
           {userInfo.detailInfo?.isLogin ? (
@@ -373,11 +382,11 @@ const MyTabUser = (props: Props) => {
               activeOpacity={1}
               onPress={handleButton}
               accessible={true}
-              accessibilityLabel="去登录"
+              accessibilityLabel="立即登录"
               accessibilityRole="button"
               accessibilityHint="点击去登录账号">
               <View style={[styles.loginButtonView, { backgroundColor: theme.login_btn_bg_color }]}>
-                <Text style={styles.logoutButtonLabel}>去登录</Text>
+                <Text style={styles.logoutButtonLabel}>立即登录</Text>
               </View>
             </Touch>
           )}
@@ -389,8 +398,10 @@ const MyTabUser = (props: Props) => {
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: xmCarUIHSpace(52),
+    marginLeft: xmCarUIHSpace(52),
+    marginRight: xmCarUIHSpace(62),
     marginBottom: TAB_HEADER_MARGIN_BOTTOM,
+    marginTop: xmCarUIVSpace(20),
   },
   bgCover: {
     position: 'absolute',
@@ -434,7 +445,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   infoWrapper: {
-    marginLeft: xmCarUIHSpace(45),
+    marginLeft: xmCarUIHSpace(40),
     zIndex: 2,
   },
   titleRow: {
@@ -445,6 +456,11 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(34),
     fontWeight: '500',
     fontFamily: 'HarmonyOS_Sans_SC',
+    color: '#131313',
+  },
+  titleNotLogin: {
+    fontSize: xmCarUIFont(32),
+    fontWeight: '500',
     color: '#131313',
   },
   vipIconBadge: {
@@ -476,18 +492,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#DCDCDC',
     marginHorizontal: xmCarUIHSpace(16),
   },
-  infoButtonWrapper: {
-    position: 'absolute',
-    right: xmCarUIHSpace(56),
-    top: xmCarUIVSpace(87),
-    zIndex: 2,
-  },
   buttonsContainer: {
     position: 'absolute',
     right: xmCarUIHSpace(56),
     top: xmCarUIVSpace(87),
     flexDirection: 'row',
     alignItems: 'center',
+    zIndex: 2,
+  },
+  infoButtonWrapper: {
+    position: 'absolute',
+    right: xmCarUIHSpace(56),
+    top: xmCarUIVSpace(87),
     zIndex: 2,
   },
   infoButtonView: {
@@ -554,6 +570,10 @@ const styles = StyleSheet.create({
   expireTimeText: {
     fontSize: xmCarUIFont(22),
     color: '#777777',
+    lineHeight: xmCarUIEle(30),
+  },
+  notLoginInfoText: {
+    fontSize: xmCarUIFont(20),
     lineHeight: xmCarUIEle(30),
   },
   openRecordWrapper: {
