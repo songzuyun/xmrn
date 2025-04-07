@@ -12,7 +12,7 @@ const light: ThemeStyle = {
   my_tab_info_bg_color: '#FFFFFF',
   my_tab_user_name_color: '#131313',
   my_tab_user_sub_name_color: '#BBBBBB',
-  all_category_item_bg_color: '#EDF0F1',
+  all_category_item_bg_color: '#FFFFFF',
   all_category_item_label_color: '#373F45',
   banner_card_bg_color: 'rgba(255, 255, 255, 0.7)',
   banner_card_vip_title_color: '#461717',

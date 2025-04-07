@@ -59,6 +59,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
   return (
     <TouchableOpacity 
       onPress={onPress}
+      activeOpacity={1}
       style={[
         styles.container,
         { width: width || xmCarUIEle(166) }

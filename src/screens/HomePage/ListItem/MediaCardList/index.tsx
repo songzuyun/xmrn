@@ -183,7 +183,14 @@ const MediaCardList = ({ data, tabData }: Props) => {
       
       if (rowItems.length > 0) {
         rows.push(
-          <View key={`row-${rowIndex}`} style={styles.row}>
+          <View 
+            key={`row-${rowIndex}`} 
+            style={[
+              styles.row,
+              // 如果有两行且当前是第一行，添加下边距
+              actualRows === 2 && rowIndex === 0 && { marginBottom: xmCarUIVSpace(32) }
+            ]}
+          >
             {rowItems.map((item, index) => {
               // 确保item.track存在
               if (!item.track) return null;
