@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { View, Image, Text, StyleSheet, TouchableOpacity, NativeModules } from 'react-native';
 import { BetterImage, FastImage } from '@xmly/rn-components';
 import { ThemeContext } from '../context/themeContext';
@@ -34,9 +34,19 @@ const MediaCard: React.FC<MediaCardProps> = ({
   const duration = formatDuration(track.duration || 0);
   const playerId = String(track.id || '');
   
-  const isPlaying = playerId && 
-    playStatus.state === PlaybackState.STATE_PLAYING && 
-    (playStatus.mediaInfo?.album_id === playerId.toString() || playStatus.mediaInfo?.track_id === playerId.toString());
+  // 计算是否是当前播放的曲目
+  const isCurrentMedia = playerId && 
+    (playStatus.mediaInfo?.album_id === playerId.toString() || 
+     playStatus.mediaInfo?.track_id === playerId.toString());
+  
+  const isPlaying = isCurrentMedia && playStatus.state === PlaybackState.STATE_PLAYING;
+  
+  // 添加 useEffect 监听播放状态变化
+  useEffect(() => {
+    if (playerId) {
+      // console.log(`曲目ID: ${playerId}, 当前状态: ${isPlaying ? '播放' : '暂停'}, isCurrentMedia: ${isCurrentMedia}`)
+    }
+  }, [playerId, playStatus.state, isCurrentMedia]);
   
   // 格式化音频时长
   function formatDuration(seconds: number): string {
@@ -49,7 +59,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
   // 处理点击事件
   const handlePress = () => {
     if (track && track.album_id) {
-      NativeModules.RNAudioPlayer.playWithTrack(track.id, track.album_id, track.play_source || null)
+      NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
       NativeModules.Page.start(`tingcar://open?msg_type=player`);
     }
   };

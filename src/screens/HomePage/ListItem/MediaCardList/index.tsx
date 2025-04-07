@@ -231,15 +231,15 @@ const styles = StyleSheet.create({
   },
   listWrapper: {
     marginHorizontal: xmCarUIHSpace(52),
-    marginBottom: xmCarUIVSpace(60),
+    marginBottom: xmCarUIVSpace(48),
   },
   row: {
     flexDirection: 'row',
-    marginBottom: xmCarUIVSpace(32), // 行间距
+    // marginBottom: xmCarUIVSpace(32), // 行间距
   },
   albumsRow: {
     flexDirection: 'row',
-    marginBottom: xmCarUIVSpace(32),
+    // marginBottom: xmCarUIVSpace(32),
   }
 })
 
