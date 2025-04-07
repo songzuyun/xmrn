@@ -41,7 +41,9 @@ const MediaCard: React.FC<MediaCardProps> = ({
   // 格式化音频时长
   function formatDuration(seconds: number): string {
     const minutes = Math.floor(seconds / 60);
-    return `${minutes}分钟`;
+    const remainingSeconds = seconds % 60;
+    const finalMinutes = remainingSeconds >= 30 ? minutes + 1 : minutes;
+    return `${finalMinutes}分钟`;
   }
   
   // 处理点击事件
@@ -95,7 +97,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
         <Text
           style={[
             styles.title,
-            { color: theme.module_title_color }
+            { color: theme.titleColor }
           ]}
           numberOfLines={2}
         >
@@ -108,7 +110,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
           <Text
             style={[
               styles.albumTitle,
-              { color: theme.module_title_color }
+              { color: theme.regularTextColor }
             ]}
             numberOfLines={1}
             ellipsizeMode="tail"
@@ -123,7 +125,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
                 source={listen_history_tag}
                 style={[
                   styles.durationIcon,
-                  { tintColor: theme.module_title_color }
+                  { tintColor: theme.regularTextColor }
                 ]}
                 resizeMode="contain"
               />
@@ -131,7 +133,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
             <Text
               style={[
                 styles.duration,
-                { color: theme.module_title_color }
+                { color: theme.regularTextColor }
               ]}
             >
               {duration}
@@ -165,6 +167,7 @@ const styles = StyleSheet.create({
     bottom: xmCarUIVSpace(3),
     width: xmCarUIEle(40),
     height: xmCarUIEle(40),
+    backgroundColor: 'red'
   },
   contentContainer: {
     flex: 1,
@@ -174,7 +177,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: xmCarUIFont(24),
     fontWeight: '500',
-    lineHeight: xmCarUIFont(32),
   },
   bottomRow: {
     flexDirection: 'row',
@@ -204,8 +206,8 @@ const styles = StyleSheet.create({
     marginTop: -xmCarUIVSpace(3),
   },
   durationIcon: {
-    width: xmCarUIEle(16),
-    height: xmCarUIEle(16),
+    width: xmCarUIEle(24),
+    height: xmCarUIEle(24),
   },
   duration: {
     fontSize: xmCarUIFont(22),

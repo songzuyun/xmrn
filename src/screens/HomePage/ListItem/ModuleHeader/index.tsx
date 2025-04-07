@@ -42,11 +42,12 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(36),
     fontWeight: '500',
     color: '#131313',
+    lineHeight: xmCarUIFont(44),
   },
   arrowIcon: {
-    width: xmCarUIEle(7),
-    height: xmCarUIEle(14),
-    marginLeft: xmCarUIHSpace(14),
+    width: xmCarUIEle(16),
+    height: xmCarUIEle(32),
+    marginLeft: xmCarUIHSpace(8),
   },
 })
 

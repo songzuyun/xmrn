@@ -106,7 +106,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   
   // 更新副标题
   useEffect(() => {
-    if (isPlaying && playStatus.mediaInfo?.title && playStatus.mediaInfo?.card_id) {
+    if (playStatus.mediaInfo?.title && playStatus.mediaInfo?.card_id === item.card?.id.toString()) {
       // 检查track_id是否有变化
       if (trackId !== playStatus.mediaInfo?.track_id) {
         // 更新trackId
@@ -118,14 +118,9 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         setCardSubTitle(playStatus.mediaInfo.title)
       }
     } else if (item.track) {
-      // 计算当前时间下匹配的片段，只计算一次
-      
-      // 如果cardSubTitle为空，则设置为matchedSegment的card_title
-      if (cardSubTitle === '') {
         setCardSubTitle( item.track.title)
-      }
     }
-  }, [isPlaying, playStatus.mediaInfo, trackId, cardSubTitle])
+  }, [playStatus.mediaInfo, trackId, cardSubTitle])
   console.log('cardSubTitle = ', cardSubTitle)
   useEffect(() => {
     if (albumCover) {
