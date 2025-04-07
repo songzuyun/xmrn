@@ -208,10 +208,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     marginHorizontal: xmCarUIHSpace(52),
-    marginBottom: xmCarUIVSpace(60),
+    marginBottom: xmCarUIVSpace(48),
   },
   row: {
     flexDirection: 'row',
+    height: xmCarUIVSpace(364)
   },
   moduleContainer: {
     flex: 1,
@@ -226,7 +227,6 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: -xmCarUIVSpace(15),
   },
   moduleTitle: {
     fontSize: xmCarUIFont(32),
@@ -245,8 +245,8 @@ const styles = StyleSheet.create({
     color: '#777777',
   },
   iconArrow: {
-    width: xmCarUIEle(10),
-    height: xmCarUIEle(16),
+    width: xmCarUIEle(16),
+    height: xmCarUIEle(32),
   },
   listWrapper: {
     flex: 1,

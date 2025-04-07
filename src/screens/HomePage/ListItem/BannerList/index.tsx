@@ -22,6 +22,7 @@ const BannerList = ({ data }: Props) => {
       try {
         const width = await getContainerWidth()
         const count = getItemsPerRow(width, ListType.Banner)
+        console.log('banner count = ' + count)
         setItemsPerRow(count)
         
         // 计算每个项目的宽度
@@ -38,11 +39,12 @@ const BannerList = ({ data }: Props) => {
     initLayout()
   }, [])
 
+  console.log()
   return (
     <View style={styles.container}>
       <View style={styles.listWrapper}>
         {data.module_data.card_list
-          ?.slice(0, Math.min(BANNER_MAX_LENGTH, itemsPerRow))
+          ?.slice(0, Math.min(data.module_data.card_list.length, itemsPerRow))
           .map((item, index) => {
             return (
               <BannerItem 
