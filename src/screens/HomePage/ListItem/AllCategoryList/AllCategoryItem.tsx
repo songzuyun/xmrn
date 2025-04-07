@@ -34,35 +34,41 @@ const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props)
   }
 
   return (
-    <Touch activeOpacity={1} onPress={handleJumpCategoryPage}>
-      <View
-        style={[
-          styles.container,
-          { width, backgroundColor: theme.all_category_item_bg_color },
-          index % itemsPerRow !== 0 ? { marginLeft: margin } : { marginLeft: 0 },
-        ]}>
-        <Text 
+    <View
+      style={[
+        { width },
+        index % itemsPerRow !== 0 ? { marginLeft: margin } : { marginLeft: 0 },
+        { marginBottom: xmCarUIVSpace(46) }
+      ]}>
+      <Touch activeOpacity={1} onPress={handleJumpCategoryPage}>
+        <View
           style={[
-            styles.label,
-            { color: theme.all_category_item_label_color }
-          ]} 
-          numberOfLines={1} 
-          ellipsizeMode="tail">
-          {item.title}
-        </Text>
-        <View style={styles.imageContainer}>
-          <FastImage
-            key={item.image}
+            styles.container,
+            { backgroundColor: theme.all_category_item_bg_color }
+          ]}>
+          <Text 
             style={[
-              styles.image, 
-              { width: imageMaxWidth }
-            ]}
-            source={{ uri: item.image }}
-            resizeMode="contain"
-          />
+              styles.label,
+              { color: theme.all_category_item_label_color }
+            ]} 
+            numberOfLines={1} 
+            ellipsizeMode="tail">
+            {item.title}
+          </Text>
+          <View style={styles.imageContainer}>
+            <FastImage
+              key={item.image}
+              style={[
+                styles.image, 
+                { width: imageMaxWidth }
+              ]}
+              source={{ uri: item.image }}
+              resizeMode="contain"
+            />
+          </View>
         </View>
-      </View>
-    </Touch>
+      </Touch>
+    </View>
   )
 }
 
@@ -74,7 +80,6 @@ const styles = StyleSheet.create({
     height: xmCarUIEle(176),
     borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
-    marginBottom: xmCarUIVSpace(46),
     flexDirection: 'column',
   },
   label: {
