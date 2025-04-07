@@ -163,11 +163,11 @@ const styles = StyleSheet.create({
   },
   playIcon: {
     position: 'absolute',
-    left: xmCarUIHSpace(3),
-    bottom: xmCarUIVSpace(3),
-    width: xmCarUIEle(40),
-    height: xmCarUIEle(40),
-    backgroundColor: 'red'
+    left: xmCarUIHSpace(-4),
+    bottom: xmCarUIVSpace(-8),
+    width: xmCarUIEle(64),
+    height: xmCarUIEle(64),
+    resizeMode: 'cover',
   },
   contentContainer: {
     flex: 1,

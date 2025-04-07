@@ -55,6 +55,11 @@ const CoverImage = ({
   const { isDarkMode } = useApp()
   const playStatus = useContext(PlayStatusContext)
   const { albumItemWidth } = useAlbumLayout()
+  
+  // 计算是否是当前播放的曲目或专辑
+  const isCurrentMedia = playerId && 
+    (playStatus.mediaInfo?.album_id === playerId.toString() || 
+     playStatus.mediaInfo?.track_id === playerId.toString())
 
   const defaultSource = isDarkMode
     ? default_album_cover_dark
@@ -63,6 +68,14 @@ const CoverImage = ({
   const [mainColor, setMainColor] = useState<string>('')
   
   const picSize = albumItemWidth * 0.9
+
+  // 添加调试用的useEffect，监控状态变化
+  useEffect(() => {
+    if (playerId) {
+      const isPlaying = playStatus.state === PlaybackState.STATE_PLAYING && isCurrentMedia
+      // console.log(`专辑ID: ${playerId}, 当前状态: ${isPlaying ? '暂停' : '播放'}, isCurrentMedia: ${isCurrentMedia}`)
+    }
+  }, [playerId, playStatus.state, isCurrentMedia])
 
   const getMainColor = async () => {
     if (
@@ -149,7 +162,6 @@ const CoverImage = ({
       return null
     }
   }
-  console.log('渲染CoverImage, cover = ', cover, 'isLoaded = ', isLoaded)
   const coverContent = (
     <View>
       {withLineGradient && colors && colors.length > 0 ? (
@@ -235,7 +247,11 @@ const CoverImage = ({
       {playerId && (
         <View style={styles.playerIconWrapper}>
           <Image
-            source={playStatus.state === PlaybackState.STATE_PLAYING && (playStatus.mediaInfo?.album_id === playerId.toString() || playStatus.mediaInfo?.track_id === playerId.toString()) ? album_icon_pause : album_icon_play}
+            source={
+              playStatus.state === PlaybackState.STATE_PLAYING && isCurrentMedia
+                ? album_icon_pause 
+                : album_icon_play
+            }
             style={styles.playerIcon}
             resizeMode="cover"
           />
@@ -321,15 +337,27 @@ const styles = StyleSheet.create({
   },
   playerIconWrapper: {
     position: 'absolute',
-    left: xmCarUIEle(16),
-    bottom: xmCarUIEle(16),
+    left: xmCarUIEle(4),
+    bottom: xmCarUIEle(0),
     zIndex: 2,
   },
   playerIcon: {
-    width: xmCarUIPic(60),
-    height: xmCarUIPic(60),
-    resizeMode: 'stretch',
+    width: xmCarUIEle(64),
+    height: xmCarUIEle(64),
+    resizeMode: 'cover',
   },
 })
 
-export default memo(CoverImage, isEqual)
+// 自定义比较函数，只比较关键属性
+const arePropsEqual = (prevProps: Props, nextProps: Props) => {
+  // 必须比较的关键属性
+  return (
+    prevProps.cover === nextProps.cover &&
+    prevProps.playerId === nextProps.playerId &&
+    prevProps.playCount === nextProps.playCount &&
+    prevProps.rankNumber === nextProps.rankNumber &&
+    isEqual(prevProps.tags, nextProps.tags)
+  );
+};
+
+export default memo(CoverImage, arePropsEqual)

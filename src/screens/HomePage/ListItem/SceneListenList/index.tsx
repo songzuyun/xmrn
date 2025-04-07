@@ -266,10 +266,10 @@ const SceneListenList = ({ data }: Props) => {
     // 添加防御性检查，确保 data.module_data.items 存在
     // 只显示一行，数量由 itemsPerRow 决定
     let displayItems = items.slice(0, itemsPerRow)
-    
+    const newDisplayItems = [...displayItems]
     if (playStatus.mediaInfo && playStatus.mediaInfo.kind !== 'card' && displayItems.length > 0) {
       // 创建一个新的数组，避免直接修改原始数据
-      const newDisplayItems = [...displayItems]
+     
       
       // 获取当前播放的专辑ID
       const currentPlayingAlbumId = parseInt(playStatus.mediaInfo.album_id ?? "0")
@@ -317,23 +317,21 @@ const SceneListenList = ({ data }: Props) => {
       if (newDisplayItems.length > 1 && newDisplayItems[1].tag === '正在收听') {
         newDisplayItems[1].tag = '上次收听'
       }
-      
-      displayItems = newDisplayItems
     }
     
     // 确保有数据再渲染
-    if (displayItems.length === 0) {
+    if (newDisplayItems.length === 0) {
       return null
     }
     
     return (
       <View style={styles.listenList}>
-        {displayItems.map((item, index) => (
+        {newDisplayItems.map((item, index) => (
           <ListenItem
             key={`listen-${item.album_id || index}-${item.tag}`}
             item={item}
             index={index}
-            total={displayItems.length}
+            total={newDisplayItems.length}
             itemWidth={itemWidth}
             onPress={() => handleJumpAlbumPage(item)}
             defaultBgColor={defaultBgColor}
@@ -388,11 +386,11 @@ const styles = StyleSheet.create({
   gradientBackground: {
     width: '100%',
     height: '100%',
-    padding: xmCarUIEle(12),
+    // padding: xmCarUIEle(12),
   },
   contentContainer: {
     marginTop: xmCarUIEle(20),
-    marginLeft: xmCarUIEle(20),
+    marginLeft: xmCarUIEle(24),
     position: 'relative',
     marginBottom: xmCarUIEle(20),
   },

@@ -136,9 +136,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: xmCarUIHSpace(3),
     bottom: xmCarUIVSpace(3),
-    width: xmCarUIEle(67),
-    height: xmCarUIEle(67),
-    resizeMode: 'stretch',
+    width: xmCarUIEle(64),
+    height: xmCarUIEle(64),
+    resizeMode: 'cover',
   },
   title: {
     fontSize: xmCarUIFont(24),
