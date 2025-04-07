@@ -14,9 +14,10 @@ type Props = {
   index: number
   width: number
   margin: number
+  itemsPerRow?: number
 }
 
-const AllCategoryItem = ({ item, index, width, margin }: Props) => {
+const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props) => {
   const theme = useContext(ThemeContext)
   console.log('item', JSON.stringify(item))
   
@@ -38,7 +39,7 @@ const AllCategoryItem = ({ item, index, width, margin }: Props) => {
         style={[
           styles.container,
           { width, backgroundColor: theme.all_category_item_bg_color },
-          index % 4 !== 0 ? { marginLeft: margin } : { marginLeft: 0 },
+          index % itemsPerRow !== 0 ? { marginLeft: margin } : { marginLeft: 0 },
         ]}>
         <Text 
           style={[

@@ -239,11 +239,12 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     <NativeInfoContext.Provider value={nativeInfo}>
       <SafeAreaProvider
         initialMetrics={initialWindowMetrics}
-        style={
+        style={[
+          { marginTop: xmCarUIEle(-15) },
           typeof onSetSafeAreaContainerStyle === 'function'
             ? onSetSafeAreaContainerStyle({ isDarkMode })
-            : void 0
-        }>
+            : undefined
+        ]}>
         <PlayBarHeightContext.Provider value={playBarHeight}>
           <PlayStatusContext.Provider value={playStatus}>
             <UserInfoContext.Provider value={userInfoContextValue}>
