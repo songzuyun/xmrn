@@ -401,7 +401,6 @@ const styles = StyleSheet.create({
     marginLeft: xmCarUIHSpace(52),
     marginRight: xmCarUIHSpace(62),
     marginBottom: TAB_HEADER_MARGIN_BOTTOM,
-    marginTop: xmCarUIVSpace(20),
   },
   bgCover: {
     position: 'absolute',

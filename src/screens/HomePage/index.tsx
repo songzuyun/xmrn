@@ -147,14 +147,15 @@ const HomePage = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: xmCarUIVSpace(56),
+    paddingTop: xmCarUIVSpace(44),
     // paddingBottom: xmUIVSpace(44),
   },
   tabHeader: {
-    height: xmCarUIEle(52 + 36),
+    height: xmCarUIEle(96),
     flexDirection: 'row',
     alignItems: 'center',
-    paddingBottom: xmCarUIVSpace(36),
+    paddingBottom: xmCarUIVSpace(45),
+    marginBottom: xmCarUIVSpace(30),
   },
   // searchWrapper: {
   //   width: xmUIEle(SearchEntryWidth),

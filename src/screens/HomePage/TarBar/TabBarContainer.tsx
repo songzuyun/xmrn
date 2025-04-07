@@ -330,6 +330,7 @@ const styles = StyleSheet.create({
   containerWrapper: {
     alignItems: 'flex-start',
     flexDirection: 'column',
+    marginTop: xmCarUIEle(20),
   },
   tabBarIndicatorWrapper: {
     flexDirection: 'row',

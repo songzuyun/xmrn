@@ -39,9 +39,8 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: 'HarmonyOS_Sans_SC',
-    fontSize: xmCarUIFont(30),
+    fontSize: xmCarUIFont(36),
     fontWeight: '500',
-    lineHeight: xmCarUIFont(36),
     color: '#131313',
   },
   arrowIcon: {

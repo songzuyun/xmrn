@@ -160,8 +160,6 @@ const ListenItem = memo(
                 <FastImage
                   style={styles.coverImage}
                   source={item.cover ? { uri: item.cover } : defaultSource}
-                  imgWidth={xmCarUIEle(120)}
-                  imgHeight={xmCarUIEle(120)}
                 />
                 
                 <Text
@@ -394,7 +392,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     marginTop: xmCarUIEle(20),
-    marginLeft: xmCarUIEle(24),
+    marginLeft: xmCarUIEle(20),
     position: 'relative',
     marginBottom: xmCarUIEle(20),
   },

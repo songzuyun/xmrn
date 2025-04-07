@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     marginHorizontal: xmCarUIHSpace(52),
-    marginBottom: xmCarUIVSpace(60),
+    marginBottom: xmCarUIVSpace(45),
   },
 })
 
