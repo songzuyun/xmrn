@@ -59,7 +59,8 @@ const MediaCard: React.FC<MediaCardProps> = ({
   // 处理点击事件
   const handlePress = () => {
     if (track && track.album_id) {
-      NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
+      console.log('handlePress title = ' + track.title)
+      NativeModules.RNAudioPlayer.playWithTrack(track.id ,track.album_id, track.play_source || null)
       NativeModules.Page.start(`tingcar://open?msg_type=player`);
     }
   };
