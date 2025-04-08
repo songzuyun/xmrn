@@ -63,9 +63,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
       : item.card?.card_segment_list
   console.log('item list = ', JSON.stringify(item.card?.card_segment_list))
   console.log('card_segment_list = ', JSON.stringify(card_segment_list))
-  const albumCover =
-    item.track?.image?.url
-  
+
   // 修改状态变量，存储渐变需要的颜色值
   const [gradientColors, setGradientColors] = useState({
     topLeft: 'rgba(0, 0, 0, 0.5)',
@@ -79,7 +77,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const [cardSubTitle, setCardSubTitle] = useState('')
   // 添加trackId状态变量，用于记录当前播放的track_id
   const [trackId, setTrackId] = useState('')
-  
+  const [albumCover,setAlbumCover] = useState('')
   // 监听cardId的变化，更新playerId状态
   useEffect(() => {
     if (cardId) {
@@ -113,12 +111,15 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         setTrackId(playStatus.mediaInfo?.track_id || '')
         // 更新cardSubTitle为新的mediaInfo.title
         setCardSubTitle(playStatus.mediaInfo.title)
+        setAlbumCover(playStatus.mediaInfo.cover)
       } else if (cardSubTitle === '') {
         // 如果cardSubTitle为空，则设置为当前播放的title
         setCardSubTitle(playStatus.mediaInfo.title)
+        setAlbumCover(playStatus.mediaInfo.cover)
       }
     } else if (item.track) {
         setCardSubTitle( item.track.title)
+        setAlbumCover( item.track?.image?.url)
     }
   }, [playStatus.mediaInfo, trackId, cardSubTitle])
   console.log('cardSubTitle = ', cardSubTitle)
