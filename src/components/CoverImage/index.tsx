@@ -217,14 +217,10 @@ const CoverImage = ({
           styles.coverMask,
           {
             tintColor: theme.cover_mask_color,
-            width: picSize * 0.165,
-            height: '80%',
-            position: 'absolute',
-            right: 0,
-            top: '10%',
+            width: albumItemWidth * 0.16
           }
         ]}
-        resizeMode='stretch'
+        resizeMode='cover'
         source={icon_cover_light}
       />
       {/* {typeof playCount === 'number' ? (
@@ -279,6 +275,8 @@ const styles = StyleSheet.create({
   coverMask: {
     position: 'absolute',
     zIndex: 1,
+    height: '100%',
+    right: 0,
     // resizeMode: 'stretch'
   },
   // playCountWrapper: {
