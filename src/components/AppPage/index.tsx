@@ -169,8 +169,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
 
   const handleDarkModeChange = (isDark: boolean) => {
     console.log('((((((((', isDark)
-
-    setIsDarkMode(isDark)
+    // 先写死light 
+    setIsDarkMode(false)
   }
 
   useEffect(() => {
@@ -225,7 +225,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
         ? isDarkModeFromNative
         : isDarkModeFromRN
 
-    setIsDarkMode(isDarkModeFinal)
+    // 先写死light
+    setIsDarkMode(false)
   }
 
   const userInfoContextValue = useMemo(
