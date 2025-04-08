@@ -1,8 +1,8 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { getContainerWidth } from '../utils/containerSize';
 import { getItemsPerRow, ListType } from '../utils/layoutUtils';
 import { xmCarUIHSpace, xmCarUIPic } from '../utils/bigScreen';
 import { Dimensions } from 'react-native';
+import { useContainerSize } from './ContainerSizeContext';
 
 type LayoutContextType = {
   albumCount: number;
@@ -22,15 +22,15 @@ export const AlbumLayoutProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [count, setCount] = useState(0);
   const [itemWidth, setItemWidth] = useState(0);
   const [itemMargin, setItemMargin] = useState(xmCarUIHSpace(32));
+  const { containerWidth, isLoading } = useContainerSize();
 
-  const initLayout = async () => {
-    try {
-      const width = await getContainerWidth();
-      const calculatedCount = getItemsPerRow(width, ListType.Album_Card);
+  useEffect(() => {
+    if (!isLoading && containerWidth) {
+      const calculatedCount = getItemsPerRow(containerWidth, ListType.Album_Card);
 
       // 计算每个项目的宽度
       const totalMargin = xmCarUIHSpace(32) * (calculatedCount - 1); // 间距总宽度
-      const containerInnerWidth = width - xmCarUIHSpace(52) * 2; // 容器内部宽度
+      const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2; // 容器内部宽度
       let calculatedItemWidth = (containerInnerWidth - totalMargin) / calculatedCount;
       let margin = xmCarUIHSpace(32);
 
@@ -42,14 +42,8 @@ export const AlbumLayoutProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setCount(calculatedCount);
       setItemWidth(calculatedItemWidth);
       setItemMargin(margin);
-    } catch (error) {
-      console.error('获取布局信息失败', error);
     }
-  };
-
-  useEffect(() => {
-    initLayout();
-  });
+  }, [containerWidth, isLoading]);
 
   return (
     <LayoutContext.Provider value={{ albumCount: count, albumItemWidth: itemWidth, albumItemMargin: itemMargin }}>

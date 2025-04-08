@@ -4,7 +4,7 @@ import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import { TabContentAllCategoryList } from '../../../../types/tabContent'
 import AllCategoryItem from './AllCategoryItem'
 import isEqual from 'lodash.isequal'
-import { getContainerWidth } from '../../../../utils/containerSize'
+import { useContainerSize } from '../../../../context/ContainerSizeContext'
 import { ListType, getItemsPerRow } from '../../../../utils/layoutUtils'
 
 type Props = {
@@ -15,40 +15,56 @@ const AllCategoryList = ({ data }: Props) => {
   const [itemWidth, setItemWidth] = useState(0);
   const [itemMargin, setItemMargin] = useState(xmCarUIHSpace(32));
   const [itemsPerRow, setItemsPerRow] = useState(4); // 默认每行4个
+  const { containerWidth, isLoading } = useContainerSize();
 
   // 初始化布局信息
-  const initLayout = async () => {
-    try {
-      const width = await getContainerWidth();
-      let rowItems = 4
-      // 根据屏幕类型决定每行显示个数
-      try {
-        const screenType = await NativeModules.Business.getScreenType();
-        console.log('🖥️🖥️🖥️获取屏幕类型', screenType);
-        // 如果返回的值小于1右移4位(16)，则显示4个，否则显示3个
-        rowItems = screenType < (1 << 4) ? 4 : 3;
-        setItemsPerRow(rowItems);
-      } catch (error) {
-        console.log('获取屏幕类型失败', error);
-        // 失败则默认为4个
-        setItemsPerRow(4);
-      }
-      
-      const totalMargin = xmCarUIHSpace(32) * (rowItems - 1); // 间距总宽度
-      const containerInnerWidth = width - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
-      const calculatedItemWidth = (containerInnerWidth - totalMargin) / rowItems;
-      
-      setItemWidth(calculatedItemWidth);
-      setItemMargin(xmCarUIHSpace(32));
-    } catch (error) {
-      console.error('获取布局信息失败', error);
-    }
-  };
-
   useEffect(() => {
-    initLayout();
-  }, []);
+    if (!isLoading && containerWidth) {
+      const initScreen = async () => {
+        let rowItems = 4
+        // 根据屏幕类型决定每行显示个数
+        try {
+          const screenType = await NativeModules.Business.getScreenType();
+          console.log('🖥️🖥️🖥️获取屏幕类型', screenType);
+          // 如果返回的值小于1右移4位(16)，则显示4个，否则显示3个
+          rowItems = screenType < (1 << 4) ? 4 : 3;
+          console.log('rowItems', rowItems)
+          setItemsPerRow(rowItems);
 
+          const totalMargin = xmCarUIHSpace(32) * (rowItems - 1); // 间距总宽度
+          console.log('totalMargin', totalMargin)
+          const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
+          console.log('containerInnerWidth', containerInnerWidth)
+          // 重新计算每个项目的宽度，确保它们能够正确排列
+          const calculatedItemWidth = Math.floor((containerInnerWidth - totalMargin) / rowItems);
+          console.log('calculatedItemWidth', calculatedItemWidth)
+          setItemWidth(calculatedItemWidth);
+          setItemMargin(xmCarUIHSpace(32));
+        } catch (error) {
+          console.log('获取屏幕类型失败', error);
+          // 失败则默认为4个
+          setItemsPerRow(4);
+          
+          const totalMargin = xmCarUIHSpace(32) * 3; // 间距总宽度
+          const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
+          const calculatedItemWidth = Math.floor((containerInnerWidth - totalMargin) / 4);
+          
+          setItemWidth(calculatedItemWidth);
+          setItemMargin(xmCarUIHSpace(32));
+        }
+      };
+      
+      initScreen();
+    }
+  }, [containerWidth, isLoading]);
+
+  console.log('itemWidth', itemWidth)
+  console.log('containerWidth', containerWidth)
+  console.log('itemMargin', itemMargin)
+  console.log('itemsPerRow', itemsPerRow)
+  if (itemWidth === 0) {
+    return null
+  }
   return (
     <View style={styles.container}>
       <View style={styles.listWrapper}>

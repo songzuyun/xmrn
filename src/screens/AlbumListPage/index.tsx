@@ -27,7 +27,7 @@ import { ListFooterInViewPortGroupName, TAB_HEADER_MARGIN_BOTTOM } from '../../c
 import CommonView from '../../components/CommonView'
 import default_none_wifi from '../../appImages/default_none_wifi'
 import default_none_content from '../../appImages/default_none_content'
-import { getContainerHeight, getContainerWidth } from '../../utils/containerSize'
+import { useContainerSize } from '../../context/ContainerSizeContext'
 
 type Props = AlbumListPageNavigationProp
 
@@ -39,20 +39,10 @@ const AlbumListPage = ({ route }: Props) => {
   const [contentList, setContentList] = useState<AlbumT[]>([])
   const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
   const [hasMore, setHasMore] = useState(true)
-  const [containerWidth, setContainerWidth] = useState(0)
-  const [containerHeight, setContainerHeight] = useState(0)
+  const { containerWidth, containerHeight } = useContainerSize()
 
   useEffect(() => {
     fetchData()
-    
-    // 获取容器尺寸
-    const fetchContainerSizes = async () => {
-      const width = await getContainerWidth()
-      const height = await getContainerHeight()
-      setContainerWidth(width)
-      setContainerHeight(height)
-    }
-    fetchContainerSizes()
   }, [])
 
   const listFooterInViewChecker = useRef(

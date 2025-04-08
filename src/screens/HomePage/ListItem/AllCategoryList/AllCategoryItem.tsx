@@ -37,7 +37,7 @@ const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props)
     <View
       style={[
         { width },
-        index % itemsPerRow !== 0 ? { marginLeft: margin } : { marginLeft: 0 },
+        (index + 1) % itemsPerRow !== 0 ? { marginRight: margin } : null,
         { marginBottom: xmCarUIVSpace(46) }
       ]}>
       <Touch activeOpacity={1} onPress={handleJumpCategoryPage}>
