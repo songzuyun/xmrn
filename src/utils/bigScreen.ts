@@ -26,7 +26,7 @@ class XMUIScaleMng {
 }
 
 function xmUI_FixedScale() {
-  const screenWidth = Dimensions.get('screen').width
+  const screenWidth = Dimensions.get('window').width
   return screenWidth / 1920
   // const pixelRatio = PixelRatio.get();
   // return 1 / pixelRatio
