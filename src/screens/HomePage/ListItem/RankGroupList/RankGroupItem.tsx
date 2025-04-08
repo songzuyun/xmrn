@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     textAlign: 'center',
     maxWidth: xmCarUIEle(100),
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
   },
   labelWithIcon: {
     flexDirection: 'row',

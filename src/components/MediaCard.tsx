@@ -186,7 +186,9 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: xmCarUIFont(24),
+    lineHeight: xmCarUIFont(34),
     fontWeight: '500',
+    fontFamily: 'source_hans_medium'
   },
   bottomRow: {
     flexDirection: 'row',

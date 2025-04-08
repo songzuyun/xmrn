@@ -17,7 +17,7 @@ import { TabItem } from '../../../types/tab'
 import { xmCarUIHSpace } from '../../../utils/bigScreen'
 import useTabs from '../../../models/tabs'
 import isEqual from 'lodash.isequal'
-import { getContainerWidth } from '../../../utils/containerSize'
+import { useContainerSize } from '../../../context/ContainerSizeContext'
 
 const tabBarId = 'tab_bar'
 
@@ -29,20 +29,7 @@ type Props = {
 const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
   const { mainTabScrollValue } = useContext(ContentTabContextNoEffect)
   const { tabs } = useTabs()
-  const [containerWidth, setContainerWidth] = useState(0)
-  
-  useEffect(() => {
-    const fetchContainerWidth = async () => {
-      try {
-        const width = await getContainerWidth()
-        setContainerWidth(width)
-      } catch (error) {
-        console.log('获取容器宽度失败', error)
-      }
-    }
-    
-    fetchContainerWidth()
-  }, [])
+  const { containerWidth } = useContainerSize()
   
   const handleTabBarItemShow = useCallback((item: TabItem, index: number) => {
     // 控件曝光

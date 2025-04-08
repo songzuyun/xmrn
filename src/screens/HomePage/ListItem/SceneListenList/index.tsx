@@ -163,7 +163,7 @@ const ListenItem = memo(
                 />
                 
                 <Text
-                  style={[styles.title, { color: theme.item_title_color }]}
+                  style={[styles.title, { color: theme.titleColor }]}
                   numberOfLines={2}>
                   {item.title || ''}
                 </Text>
@@ -313,9 +313,11 @@ const SceneListenList = ({ data }: Props) => {
         }
       }
       
-      // 检查数组的第二个元素，如果tag是"正在收听"，则修改为"上次收听"
-      if (newDisplayItems.length > 1 && newDisplayItems[1].tag === '正在收听') {
-        newDisplayItems[1].tag = '上次收听'
+      // 从索引1开始遍历（保留第一项），将所有"正在收听"标签改为"上次收听"
+      for (let i = 1; i < newDisplayItems.length; i++) {
+        if (newDisplayItems[i].tag === '正在收听') {
+          newDisplayItems[i].tag = '上次收听'
+        }
       }
     }
     
@@ -352,13 +354,21 @@ const SceneListenList = ({ data }: Props) => {
     return null
   }
   
+  // 先获取列表内容
+  const listenListContent = renderListenList()
+  
+  // 如果列表内容为空，整个组件不渲染
+  if (!listenListContent) {
+    return null
+  }
+  
   return (
     <ScrollAnalyticComp
       itemKey={`SceneCardList_${data.title}_${data.id}`}
       onShow={handleExpo}>
       <View style={styles.container}>
         <ModuleHeader label={data.title} />
-        <View style={styles.listWrapper}>{renderListenList()}</View>
+        <View style={styles.listWrapper}>{listenListContent}</View>
       </View>
     </ScrollAnalyticComp>
   )
@@ -404,6 +414,7 @@ const styles = StyleSheet.create({
     marginTop: xmCarUIEle(12),
     paddingRight: xmCarUIEle(20),
     height: xmCarUIEle(72),
+    fontFamily: 'source_hans_medium'
   },
   bottomRow: {
     flexDirection: 'row',

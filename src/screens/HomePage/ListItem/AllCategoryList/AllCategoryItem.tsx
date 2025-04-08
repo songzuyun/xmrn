@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: xmCarUIFont(32),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     marginTop: xmCarUIEle(24),
     marginLeft: xmCarUIEle(24),
     marginRight: xmCarUIEle(24),

@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: xmCarUIFont(34),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     color: '#131313',
   },
   tagWrapper: {
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   buttonLabel: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     color: '#FFFFFF',
   },
   iconPlay: {
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   toolLabel: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
   },
   vipInfoRow: {
     flexDirection: 'row',

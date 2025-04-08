@@ -72,8 +72,9 @@ const styles = StyleSheet.create({
   title: {
     marginTop: xmCarUIEle(16),
     fontSize: xmCarUIFont(24),
+    lineHeight: xmCarUIFont(34),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     color: '#ff131313',
   },
 })

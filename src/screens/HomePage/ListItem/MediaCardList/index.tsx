@@ -218,17 +218,21 @@ const MediaCardList = ({ data, tabData }: Props) => {
   };
   
   return (
-    <ScrollAnalyticComp
-      itemKey={`MediaCardList_${data.title}_${data.id}`}
-      onShow={handleExpo}>
-      <View style={styles.container}>
-        <ModuleHeader label={data.title} onPress={handleJumpScenePage} />
-        <View style={styles.listWrapper}>
-          {hasAlbumItems && renderAlbumList()}
-          {hasTrackItems && renderTrackRows()}
-        </View>
-      </View>
-    </ScrollAnalyticComp>
+    <>
+      {(hasAlbumItems || hasTrackItems) && (
+        <ScrollAnalyticComp
+          itemKey={`MediaCardList_${data.title}_${data.id}`}
+          onShow={handleExpo}>
+          <View style={styles.container}>
+            <ModuleHeader label={data.title} onPress={handleJumpScenePage} />
+            <View style={styles.listWrapper}>
+              {hasAlbumItems && renderAlbumList()}
+              {hasTrackItems && renderTrackRows()}
+            </View>
+          </View>
+        </ScrollAnalyticComp>
+      )}
+    </>
   )
 }
 

@@ -10,6 +10,7 @@ import CommonView from './src/components/CommonView'
 import { xmCarUIEle } from './src/utils/bigScreen'
 import default_none_wifi from './src/appImages/default_none_wifi'
 import isEqual from 'lodash.isequal'
+import { ContainerSizeProvider } from './src/context/ContainerSizeContext'
 
 type RootViewProps = NativeInfo
 
@@ -73,12 +74,14 @@ const App = (props: NativeInfo) => {
   }
 
   return (
-    <AppPage
-      nativeInfo={props}
-      withoutStatusBarSetting
-      withoutFullScreenSetting>
-      {renderRootView()}
-    </AppPage>
+    <ContainerSizeProvider>
+      <AppPage
+        nativeInfo={props}
+        withoutStatusBarSetting
+        withoutFullScreenSetting>
+        {renderRootView()}
+      </AppPage>
+    </ContainerSizeProvider>
   )
 }
 

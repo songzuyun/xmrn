@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(30),
     color: '#fff',
     textAlign: 'center',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
   },
 })
 

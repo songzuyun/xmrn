@@ -536,7 +536,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
 const styles = StyleSheet.create({
   container: {
-    width: xmCarUIEle(587),
+    // width: xmCarUIEle(587),
     height: xmCarUIEle(220),
     borderRadius: xmCarUIEle(66),
     overflow: 'hidden',
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
     borderRadius: xmCarUIEle(40),
   },
   buttonLabel: {
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     fontSize: xmCarUIEle(22),
     color: '#FFFFFF',
   },
@@ -646,6 +646,7 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIFont(46),
     paddingRight: xmCarUIHSpace(2), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
     overflow: 'hidden',
+    fontFamily: 'source_hans_medium',
     fontWeight: '600',
     color: 'white', // 将在使用时动态设置为theme.module_title_color
     marginBottom: xmCarUIVSpace(8),

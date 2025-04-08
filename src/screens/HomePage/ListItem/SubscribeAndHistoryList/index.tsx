@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIFont(38),
     letterSpacing: 0,
     marginRight: xmCarUIHSpace(10),
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
   },
   headerRight: {
     flexDirection: 'row',

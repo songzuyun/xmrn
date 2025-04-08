@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   toolLabel: {
     fontSize: xmCarUIFont(32),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
   },
 })
 

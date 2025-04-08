@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(29),
     lineHeight: xmCarUIEle(39.5),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     color: '#444444',
   },
 })

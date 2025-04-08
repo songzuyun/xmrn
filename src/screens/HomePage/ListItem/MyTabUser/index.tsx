@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: xmCarUIFont(34),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     color: '#131313',
   },
   titleNotLogin: {
@@ -546,13 +546,13 @@ const styles = StyleSheet.create({
   buttonLabel: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     color: '#FFFFFF',
   },
   logoutButtonLabel: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     color: '#444444',
   },
   iconPlay: {

@@ -87,13 +87,13 @@ const styles = StyleSheet.create({
   label: {
     fontSize: xmCarUIEle(36),
     fontWeight: '500',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     lineHeight: xmCarUIEle(42),
   },
   inactiveLabel: {
     fontSize: xmCarUIEle(32),
     fontWeight: 'normal',
-    fontFamily: 'HarmonyOS_Sans_SC',
+    fontFamily: 'source_hans_medium',
     lineHeight: xmCarUIEle(42),
   },
 })
