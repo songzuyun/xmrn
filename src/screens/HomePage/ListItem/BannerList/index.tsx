@@ -5,7 +5,6 @@ import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import BannerItem from './BannerItem'
 import { BANNER_MAX_LENGTH } from '../../../../constants'
 import isEqual from 'lodash.isequal'
-import { getContainerWidth } from '../../../../utils/containerSize'
 import { ListType, getItemsPerRow } from '../../../../utils/layoutUtils'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
 

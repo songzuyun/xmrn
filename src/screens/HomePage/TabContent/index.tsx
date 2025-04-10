@@ -26,8 +26,8 @@ import default_none_wifi from '../../../appImages/default_none_wifi'
 import CommonView from '../../../components/CommonView'
 import useTabs, { TabDetailItem } from '../../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
-import { getContainerHeight, getContainerWidth } from '../../../utils/containerSize'
-import { TAB_HEADER_MARGIN_BOTTOM } from '../../../constants'
+import { TAB_HEADER_MARGIN_BOTTOM, RECOMMEND_TAB_DATA, MY_TAB_DATA } from '../../../constants'
+import { useContainerSize } from '../../../context/ContainerSizeContext'
 
 const ScrollAnalyticWapperId = 'TabContentWapper'
 const REFRESH_HEADER_HEIGHT = xmCarUIEle(60);
@@ -44,12 +44,11 @@ type Props = {
 const TabContent = (props: Props) => {
   const { tab, tabDetail, index, currentPage, handleTabContentExpo } = props
   const isCurrent = currentPage === index
-  const { fetchTabDetail } = useTabs()
+  const { fetchTabDetail, tabs, fetchTabsData } = useTabs()
   const isInit = tabDetail?.isInit || false
   const fetchStatus = tabDetail?.fetchStatus || FetchStatus.loading
   const contentList = tabDetail?.contentList || []
-  const [containerHeight, setContainerHeight] = useState(0)
-  const [containerWidth, setContainerWidth] = useState(0)
+  const { containerWidth, containerHeight } = useContainerSize()
   const [refreshing, setRefreshing] = useState(false)
   const [scrollY, setScrollY] = useState(0)
   
@@ -352,24 +351,6 @@ const TabContent = (props: Props) => {
     }
   }, [currentPage])
 
-  useEffect(() => {
-    let isMounted = true;
-    const fetchContainerSizes = async () => {
-      const height = await getContainerHeight()
-      const width = await getContainerWidth()
-      if (isMounted) {
-        setContainerHeight(height)
-        setContainerWidth(width)
-      }
-    }
-    
-    fetchContainerSizes()
-    
-    return () => {
-      isMounted = false;
-    }
-  }, [])
-
   const handleAppStateDidChange = (e: any) => {
     if (e.app_state === 'active' && isCurrent) {
       handleTabContentExpo(tab)
@@ -392,8 +373,24 @@ const TabContent = (props: Props) => {
     }
   }, [currentPage, isInit, isCurrent, tab?.id, tab?.tab_type]);
 
-  const handleRetry = () => {
-    fetchTabDetail(tab.id, tab.tab_type)
+  const handleRetry = async () => {
+    // 检查tabs数据是否有效加载
+    // 如果tabs长度为0或只包含默认值，则先加载tabs
+    if (tabs.length <= 0 || 
+        (tabs.length === 2 && 
+         tabs.some(t => t.id === RECOMMEND_TAB_DATA.id) && 
+         tabs.some(t => t.id === MY_TAB_DATA.id))) {
+      console.log('【重试】tabs数据未加载或仅包含默认值，先加载tabs数据')
+      try {
+        await fetchTabsData()
+      } catch (error) {
+        console.error('【重试】加载tabs失败:', error)
+      }
+    } else {
+      // tabs数据已加载，直接加载当前tab详情
+      console.log('【重试】直接加载tab详情数据')
+      fetchTabDetail(tab.id, tab.tab_type)
+    }
   }
 
   const handleContentLayout = (e: LayoutChangeEvent, _index: number) => {
