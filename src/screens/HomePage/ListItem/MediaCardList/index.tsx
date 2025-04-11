@@ -6,7 +6,6 @@ import MediaCard from '../../../../components/MediaCard'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
 import { NativeModules } from 'react-native'
-import { getContainerWidth } from '../../../../utils/containerSize'
 import { ListType, getItemsPerRow } from '../../../../utils/layoutUtils'
 import { safetyToString } from '@xmly/rn-utils'
 import eventReport from '../../../../eventReport'
@@ -15,6 +14,7 @@ import { LIST_MAX_LENGTH } from '../../../../constants'
 import { TabContentListenList } from '../../../../types/tabContent'
 import { TabItem, TabType } from '../../../../types/tab'
 import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
+import { useContainerSize } from '../../../../context/ContainerSizeContext'
 
 type Props = {
   data: TabContentListenList
@@ -29,10 +29,10 @@ const MediaCardList = ({ data, tabData }: Props) => {
   const [hasAlbumItems, setHasAlbumItems] = useState(false); // 是否有Album类型数据
   const [itemWidth, setItemWidth] = useState(300); // 设置合理的初始值，避免初始为0导致不渲染
   const isMounted = useRef(true); // 添加一个引用来跟踪组件是否已挂载
+  const { containerWidth, isLoading } = useContainerSize();
   
   useEffect(() => {
-    // 组件加载时获取容器宽度并计算每行展示项数
-    initLayout();
+    // 组件加载时检查数据类型
     checkItemTypes();
     
     // 组件卸载时的清理函数
@@ -40,8 +40,29 @@ const MediaCardList = ({ data, tabData }: Props) => {
       isMounted.current = false; // 标记组件已卸载
     };
   }, [data.id]);
+
+  // 更新布局相关的状态
+  useEffect(() => {
+    if (!isLoading && containerWidth && isMounted.current) {
+      const count = getItemsPerRow(containerWidth, ListType.Media_Card);
+      
+      setItemsPerRow(count);
+      // 总展示数为每行数 * 2行
+      setTotalItems(count * 2);
+      console.log('initLayout count = ' + count)
+      
+      // 计算每个项目的宽度
+      const totalMargin = xmCarUIHSpace(32) * (count - 1); // 间距总宽度
+      const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
+      const calculatedItemWidth = (containerInnerWidth - totalMargin) / count;
+      
+      setItemWidth(calculatedItemWidth);
+    }
+  }, [containerWidth, isLoading]);
+  
   console.log('data.id = ' + data.id)
   console.log('data.module_data.id = ' + data.module_data.id)
+  
   // 检查数据类型
   const checkItemTypes = () => {
     console.log('data.id 2222 = ' + data.id)
@@ -55,32 +76,6 @@ const MediaCardList = ({ data, tabData }: Props) => {
     if (isMounted.current) { // 确保组件仍然挂载时才更新状态
       setHasTrackItems(items.some(item => item.biz_type === 'Track' && item.track));
       setHasAlbumItems(items.some(item => item.biz_type === 'Album' && item.album));
-    }
-  };
-  
-  const initLayout = async () => {
-    try {
-      const width = await getContainerWidth();
-      const count = getItemsPerRow(width, ListType.Media_Card);
-      
-      // 在更新状态前检查组件是否仍然挂载
-      if (!isMounted.current) return;
-      
-      setItemsPerRow(count);
-      // 总展示数为每行数 * 2行
-      setTotalItems(count * 2);
-      console.log('initLayout count = ' + count)
-      // 计算每个项目的宽度
-      // 总宽度减去所有间距的宽度，然后除以每行的项目数
-      const totalMargin = xmCarUIHSpace(32) * (count - 1); // 间距总宽度
-      const containerInnerWidth = width - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
-      const calculatedItemWidth = (containerInnerWidth - totalMargin) / count;
-      
-      if (isMounted.current) { // 再次检查组件是否挂载
-        setItemWidth(calculatedItemWidth);
-      }
-    } catch (error) {
-      console.error('获取布局信息失败', error);
     }
   };
   

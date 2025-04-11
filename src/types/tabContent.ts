@@ -196,7 +196,6 @@ export type MyRecentListenItemData = {
   track_id: number
   play_source: string
   kind: string
-  play_type: string
 }
 
 // 定义 Radio 类型

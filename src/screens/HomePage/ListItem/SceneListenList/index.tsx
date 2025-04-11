@@ -24,7 +24,6 @@ import {
   MyRecentListenItemData,
 } from '../../../../types/tabContent'
 import ModuleHeader from '../ModuleHeader'
-import { getContainerWidth } from '../../../../utils/containerSize'
 import eventReport from '../../../../eventReport'
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
@@ -35,6 +34,7 @@ import PlayStatusContext, { PlaybackState } from '../../../../context/playStatus
 import IconFont from '../../../../components/IconFont'
 import { getItemBackgroundColor } from '../../../../utils'
 import { ItemType } from '../../../../utils/getItemBackgroundColor'
+import { useContainerSize } from '../../../../context/ContainerSizeContext'
 
 type Props = {
   data: TabContentMyRecentListenList
@@ -208,26 +208,21 @@ const SceneListenList = ({ data }: Props) => {
     ? 'rgba(30, 30, 31, 0.5)'
     : 'rgba(240, 240, 240, 0.7)'
   const playStatus = useContext(PlayStatusContext)
+  const { containerWidth, isLoading } = useContainerSize()
 
   useEffect(() => {
-    const initLayout = async () => {
-      try {
-        const width = await getContainerWidth()
-        const count = getItemsPerRow(width, ListType.Current_Listen)
-        setItemsPerRow(count)
-        console.log('initLayout count = ', count)
-        // 计算每个项目的宽度
-        const totalMargin = xmCarUIHSpace(32) * (count - 1) // 间距总宽度
-        const containerInnerWidth = width - xmCarUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）
-        const calculatedItemWidth = (containerInnerWidth - totalMargin) / count
-        setItemWidth(calculatedItemWidth)
-      } catch (error) {
-        console.error('获取布局信息失败', error)
-      }
+    if (!isLoading && containerWidth) {
+      // 直接使用containerWidth计算布局
+      const count = getItemsPerRow(containerWidth, ListType.Current_Listen)
+      setItemsPerRow(count)
+      console.log('initLayout count = ', count)
+      // 计算每个项目的宽度
+      const totalMargin = xmCarUIHSpace(32) * (count - 1) // 间距总宽度
+      const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）
+      const calculatedItemWidth = (containerInnerWidth - totalMargin) / count
+      setItemWidth(calculatedItemWidth)
     }
-    // 组件加载时获取容器宽度并计算每行展示项数
-    initLayout()
-  }, [])
+  }, [containerWidth, isLoading])
 
   const handleExpo = () => {
     if (!data || !data.module_data) {return}
