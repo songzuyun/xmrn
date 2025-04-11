@@ -1,5 +1,8 @@
-import { View, StyleSheet, NativeModules } from 'react-native'
+import { View, StyleSheet } from 'react-native'
 import React, { memo } from 'react'
+import { useNavigation } from '@react-navigation/native'
+import { StackNavigationProp } from '@react-navigation/stack'
+import { RootStackParamList } from '../../../../routes/type'
 import ModuleHeader from '../ModuleHeader'
 import { AlbumT, TabContentRankList } from '../../../../types/tabContent'
 import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
@@ -12,6 +15,7 @@ import { safetyToString } from '@xmly/rn-utils'
 import isEqual from 'lodash.isequal'
 import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
 
+
 type Props = {
   data: TabContentRankList
   tabData: TabItem
@@ -19,20 +23,14 @@ type Props = {
 
 const RankList = ({ data, tabData }: Props) => {
   const { albumCount: count } = useAlbumLayout();
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   
   const handleJumpRankList = () => {
-    let uri
-    uri = `tingcar://open?msg_type=rank&rank_id=${
-      data.module_data.rank_id
-    }&content_type=${
-      data.module_data.content_type === 1
-        ? 'TRACK'
-        : data.module_data.content_type === 2
-        ? 'ALBUM'
-        : ''
-    }`
-
-    NativeModules.Page.start(uri)
+    navigation.navigate('RankListPage', {
+      title: data.title,
+      rankId: data.module_data.rank_id.toString(),
+      contentType: data.module_data.content_type === 2 ? 'ALBUM': 'TRACK' 
+    });
   }
 
   const handleAlbumClick = (item: AlbumT) => {

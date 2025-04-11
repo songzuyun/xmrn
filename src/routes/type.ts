@@ -8,11 +8,16 @@ export type RootStackParamList = {
     cardId: number
     cardSegmentId: number
   }
+  RankListPage: {
+    title: string
+    rankId: string
+    contentType: 'TRACK' | 'ALBUM'
+  }
 }
 
 export type RootNavigationProps = StackNavigationProp<RootStackParamList>
 
-export type RootScreenProps<T> = StackScreenProps<RootStackParamList, T>
+export type RootScreenProps<T extends keyof RootStackParamList> = StackScreenProps<RootStackParamList, T>
 
 export type HomePageNavigationProp = StackScreenProps<
   RootStackParamList,
@@ -22,4 +27,9 @@ export type HomePageNavigationProp = StackScreenProps<
 export type AlbumListPageNavigationProp = StackScreenProps<
   RootStackParamList,
   'AlbumListPage'
+>
+
+export type RankListPageNavigationProp = StackScreenProps<
+  RootStackParamList,
+  'RankListPage'
 >
