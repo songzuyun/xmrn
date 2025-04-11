@@ -59,6 +59,18 @@ const Router = ({
             />
           )}
         </RootStack.Screen>
+
+        <RootStack.Screen
+          name='RankListPage'
+          options={{ animationEnabled: initialRouteNameIsHomePage }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/RankListPage')}
+            />
+          )}
+        </RootStack.Screen>
       </RootStack.Navigator>
     </NavigationContainer>
   )
