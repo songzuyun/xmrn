@@ -59,11 +59,11 @@ const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props)
             <FastImage
               key={item.image}
               style={[
-                styles.image, 
-                { width: imageMaxWidth }
+                styles.image,
+                { transform: [{ translateY: xmCarUIEle(50) }] }
               ]}
               source={{ uri: item.image }}
-              resizeMode="contain"
+              resizeMode="cover"
             />
           </View>
         </View>
@@ -92,14 +92,15 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     flex: 1,
-    marginTop: xmCarUIEle(2),
+    position: 'relative',
+    overflow: 'hidden',
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'flex-end',
     paddingRight: xmCarUIEle(16),
   },
   image: {
-    height: '100%',
-    minWidth: xmCarUIEle(122),
+    height: xmCarUIEle(168),
+    width: xmCarUIEle(184),
   },
 })
