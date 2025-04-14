@@ -222,7 +222,6 @@ const BannerItem = ({ item, index, width, style }: Props) => {
           <View
             style={[
               styles.container, 
-              { borderRadius: xmCarUIEle(6) },
               width ? { width } : null,
               style
             ]}>
@@ -539,7 +538,7 @@ const styles = StyleSheet.create({
   container: {
     // width: xmCarUIEle(587),
     height: xmCarUIEle(220),
-    borderRadius: xmCarUIEle(66),
+    borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
     position: 'relative',
   },

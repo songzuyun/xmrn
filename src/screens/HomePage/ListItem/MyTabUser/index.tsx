@@ -27,6 +27,7 @@ import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
 import isEqual from 'lodash.isequal'
 import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
+import { useNavigation } from '@react-navigation/native'
 
 type Props = {
   data: any
@@ -131,6 +132,7 @@ const getVipButtonStyle = (vipType: number, theme: ThemeStyle) => {
 const MyTabUser = (props: Props) => {
   const theme = useContext(ThemeContext)
   const { userInfo } = useApp()
+  const navigation = useNavigation()
   
   // 获取当前用户的VIP类型
   const vipType = getVipType(userInfo.detailInfo);
@@ -220,6 +222,18 @@ const MyTabUser = (props: Props) => {
     eventReport.myPageBuyVipClick({
       payStatus: !userInfo.detailInfo?.isVip ? '1' : '2',
     })
+
+  }
+
+  const handleLogin = () => {
+    NativeModules.Page.start(
+      `tingcar://open?msg_type=login`,
+    )
+    // navigation.navigate('AlbumListPage', {
+    //   title: '标题',
+    //   cardId: 123,
+    //   cardSegmentId: 456
+    // })
   }
 
   // 处理退出登录点击事件
@@ -380,7 +394,7 @@ const MyTabUser = (props: Props) => {
             <Touch
               style={styles.infoButtonWrapper}
               activeOpacity={1}
-              onPress={handleButton}
+              onPress={handleLogin}
               accessible={true}
               accessibilityLabel="立即登录"
               accessibilityRole="button"
@@ -456,11 +470,14 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontFamily: 'source_hans_medium',
     color: '#131313',
+    lineHeight: xmCarUIEle(42),
   },
   titleNotLogin: {
-    fontSize: xmCarUIFont(32),
+    fontSize: xmCarUIFont(34),
     fontWeight: '500',
+    fontFamily: 'source_hans_medium',
     color: '#131313',
+    lineHeight: xmCarUIEle(42),
   },
   vipIconBadge: {
     width: xmCarUIEle(61),
@@ -554,6 +571,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontFamily: 'source_hans_medium',
     color: '#444444',
+    lineHeight: xmCarUIEle(34),
   },
   iconPlay: {
     width: xmCarUIEle(19),
@@ -570,10 +588,12 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(22),
     color: '#777777',
     lineHeight: xmCarUIEle(30),
+    fontFamily: 'source_hans_medium',
   },
   notLoginInfoText: {
     fontSize: xmCarUIFont(20),
     lineHeight: xmCarUIEle(30),
+    fontFamily: 'source_hans_medium',
   },
   openRecordWrapper: {
     flexDirection: 'row',
@@ -585,6 +605,7 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(22),
     color: '#777777',
     lineHeight: xmCarUIEle(30),
+    fontFamily: 'source_hans_medium',
   },
   openRecordArrow: {
     width: xmCarUIEle(12),

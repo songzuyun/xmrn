@@ -121,6 +121,7 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(32),
     fontWeight: '500',
     fontFamily: 'source_hans_medium',
+    lineHeight: xmCarUIEle(40),
   },
 })
 
