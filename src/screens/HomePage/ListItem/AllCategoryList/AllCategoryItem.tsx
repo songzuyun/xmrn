@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, NativeModules } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import React, { useContext } from 'react'
 import { AllCategoryItemData } from '../../../../types/tabContent'
 import { xmCarUIEle, xmCarUIFont, xmCarUIVSpace } from '../../../../utils/bigScreen'
@@ -8,6 +8,8 @@ import { ThemeContext } from '../../../../context/themeContext'
 import { Toast } from '@xmly/rn-sdk'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
+import { useNavigation } from '@react-navigation/native'
+import { RootNavigationProps } from '../../../../routes/type'
 
 type Props = {
   item: AllCategoryItemData
@@ -19,14 +21,18 @@ type Props = {
 
 const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props) => {
   const theme = useContext(ThemeContext)
+  const navigation = useNavigation<RootNavigationProps>()
   console.log('item', JSON.stringify(item))
-  
+
   // 计算图片的最大宽度 - 184与容器宽度-64的最小值
   const imageMaxWidth = Math.min(xmCarUIEle(184), width - xmCarUIEle(64));
-  
+
   const handleJumpCategoryPage = () => {
-    // 跳转到原生分类页面
-    NativeModules.Page.start(`tingcar://open?msg_type=category_single&category_id=${item.id}&category_name=${item.title}`)
+    // 跳转到分类详情页面
+    navigation.navigate('CategoryListPage', {
+      categoryId: item.id,
+      categoryName: item.title,
+    })
     eventReport.allCategoryClick({
       tabType: safetyToString(item.id),
       tabname: item.title,
@@ -46,12 +52,12 @@ const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props)
             styles.container,
             { backgroundColor: theme.all_category_item_bg_color }
           ]}>
-          <Text 
+          <Text
             style={[
               styles.label,
               { color: theme.all_category_item_label_color }
-            ]} 
-            numberOfLines={1} 
+            ]}
+            numberOfLines={1}
             ellipsizeMode="tail">
             {item.title}
           </Text>

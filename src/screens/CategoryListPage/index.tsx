@@ -1,0 +1,379 @@
+import {
+    View,
+    StyleSheet,
+    Text,
+    ScrollView,
+    TouchableOpacity,
+    SafeAreaView,
+    Image,
+    NativeSyntheticEvent, NativeScrollEvent
+} from 'react-native'
+import Header from '../../components/Header'
+import React, {useState, useEffect, useContext, useRef} from 'react'
+import {useRoute} from '@react-navigation/native'
+import {xmCarUIEle} from '../../utils/bigScreen'
+import {requestCategory, requestCategoryAlbum,} from "../../services/requestCategory";
+import {CategoryAlbumList, categoryDetails, SortList, TagList} from "../../types/categoryDetails";
+import {ThemeContext} from "../../context/themeContext";
+import {AlbumT} from "../../types/tabContent";
+import {FetchStatus} from "../../types/fetchStatus";
+import {useContainerSize} from "../../context/ContainerSizeContext";
+import {InViewPort} from "@xmly/rn-components";
+import {ListFooterInViewPortGroupName, TAB_HEADER_MARGIN_BOTTOM} from "../../constants";
+import {ScrollAnalyticWapper} from "@xmly/react-native-page-analytics";
+import CommonView from "../../components/CommonView";
+import default_none_wifi from "../../appImages/default_none_wifi";
+import default_none_content from "../../appImages/default_none_content";
+import {FlashList} from "@shopify/flash-list";
+import AlbumItem from "./AlbumItem";
+import ListFooter from "./ListFooter";
+
+const CategoryListPage = () => {
+    const route = useRoute()
+    const theme = useContext(ThemeContext)
+    const {categoryId, categoryName} = route.params || {}
+    const [activeTab, setActiveTab] = useState(0)
+    const [activeSortOption, setActiveSortOption] = useState(0)
+    const [sortOptions, setSortOptions] = useState<SortList[]>([])
+    const [tabs, setTabs] = useState<TagList[]>([])
+    const [currentSelection, setCurrentSelection] = useState<{
+        tab: TagList | null;
+        sort: SortList | null;
+    }>({
+        tab: null,
+        sort: null
+    })
+    const pageNo = useRef(1)
+    const [contentList, setContentList] = useState<AlbumT[]>([])
+    const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
+    const [hasMore, setHasMore] = useState(true)
+    const {containerWidth, containerHeight} = useContainerSize()
+
+    // 监听选择状态变化
+    useEffect(() => {
+        console.log('currentSelection changed:', currentSelection)
+        if (currentSelection.tab && currentSelection.sort) {
+            console.log('开始请求数据:', {
+                categoryId,
+                sort: currentSelection.sort.value,
+                tab: currentSelection.tab.id_str,
+                pageNo: pageNo.current
+            })
+            // 重置页码和列表
+            pageNo.current = 1
+            setContentList([])
+            setFetchStatus(FetchStatus.loading)
+            // 请求数据
+            fetchAlbumList()
+        }
+    }, [currentSelection])
+
+    const handleTabSelect = (index: number) => {
+        console.log('handleTabSelect:', index, tabs[index])
+        setActiveTab(index)
+        setCurrentSelection(prev => {
+            const newSelection = {
+                ...prev,
+                tab: tabs[index],
+                sort: prev.sort || sortOptions[0]
+            }
+            console.log('newSelection:', newSelection)
+            return newSelection
+        })
+    }
+
+    const handleSortSelect = (index: number) => {
+        setActiveSortOption(index)
+        setCurrentSelection(prev => ({
+            ...prev,
+            sort: sortOptions[index]
+        }))
+    }
+
+    const fetchCategories = async () => {
+        try {
+            const response = await requestCategory(categoryId)
+            const categoryDetail: categoryDetails = JSON.parse(response)
+
+            const newSortOptions = categoryDetail.sort_list
+            setSortOptions(newSortOptions)
+
+            const newTabs = categoryDetail.tag_list
+            setTabs(newTabs)
+
+            // 数据加载完成后设置初始选择状态
+            setCurrentSelection({
+                tab: newTabs[0],
+                sort: newSortOptions[0]
+            })
+        } catch (error) {
+            console.error('获取分类失败:', error)
+        }
+    }
+
+    useEffect(() => {
+        fetchCategories()
+    }, [])
+
+    const renderSortOptions = () => {
+        if (sortOptions.length === 0) {
+            return null
+        }
+        return (
+            <View style={styles.tabsWrapper}>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.tabsContainer}>
+                    {sortOptions.map(item => item.name).map((option, index) => (
+                        <TouchableOpacity
+                            key={index}
+                            style={[
+                                styles.tab,
+                                activeSortOption === index && styles.activeTab
+                            ]}
+                            onPress={() => handleSortSelect(index)}>
+                            <Text style={[
+                                styles.tabText,
+                                activeSortOption === index && styles.activeTabText
+                            ]}>
+                                {option}
+                            </Text>
+                        </TouchableOpacity>
+                    ))}
+                </ScrollView>
+            </View>
+        )
+    }
+
+    const renderTabs = () => {
+        if (tabs.length === 0) {
+            return null
+        }
+        return (
+            <View style={styles.tabsWrapper}>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.tabsContainer}
+                    style={styles.scrollView}>
+                    {tabs.map(item => item.name).map((tab, index) => (
+                        <TouchableOpacity
+                            key={index}
+                            style={[
+                                styles.tab,
+                                activeTab === index && styles.activeTab
+                            ]}
+                            onPress={() => handleTabSelect(index)}>
+                            <Text style={[
+                                styles.tabText,
+                                activeTab === index && styles.activeTabText
+                            ]}>
+                                {tab}
+                            </Text>
+                        </TouchableOpacity>
+                    ))}
+                </ScrollView>
+            </View>
+        )
+    }
+
+    const renderAlbumContent = () => {
+        return (
+            <ScrollAnalyticWapper
+                viewStyle={{flex: 1}}>
+                {fetchStatus === FetchStatus.loading && (
+                    <View style={styles.content}>
+                        <Text style={{textAlign: 'center', textAlignVertical: 'center'}}>
+                            加载中...
+                        </Text>
+                    </View>
+                )}
+                {fetchStatus === FetchStatus.error && (
+                    <View style={styles.content}>
+                        <CommonView
+                            label='噢，你的网络出国旅游了'
+                            renderImage={() => {
+                                return (
+                                    <Image
+                                        style={{
+                                            width: xmCarUIEle(360),
+                                            height: xmCarUIEle(360),
+                                        }}
+                                        source={default_none_wifi}
+                                    />
+                                )
+                            }}
+                            handlePress={handleRetry}
+                        />
+                    </View>
+                )}
+                {fetchStatus === FetchStatus.finished && contentList.length === 0 && (
+                    <View style={styles.content}>
+                        <CommonView
+                            label='这里什么都没有，要不咱们看看别的'
+                            renderImage={() => {
+                                return (
+                                    <Image
+                                        style={{
+                                            width: xmCarUIEle(360),
+                                            height: xmCarUIEle(360),
+                                        }}
+                                        source={default_none_content}
+                                    />
+                                )
+                            }}
+                        />
+                    </View>
+                )}
+                {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
+                    <View style={styles.content}>
+                        <FlashList
+                            data={contentList}
+                            numColumns={5}
+                            horizontal={false}
+                            bounces={false}
+                            keyExtractor={(_, index) => `${index}_${_.id}`}
+                            renderItem={renderItem}
+                            estimatedItemSize={xmCarUIEle(240)}
+                            getItemType={(_) => 'Album'}
+                            onScroll={handleScroll}
+                            ListFooterComponent={renderListFooter}
+                            estimatedListSize={{
+                                width: containerWidth || 300,
+                                height: Math.max(100, (containerHeight - TAB_HEADER_MARGIN_BOTTOM) || 500),
+                            }}
+                        />
+                    </View>
+                )}
+            </ScrollAnalyticWapper>
+        )
+    }
+
+    const listFooterInViewChecker = useRef(
+        InViewPort.getCheckBatcher(ListFooterInViewPortGroupName),
+    ).current
+
+    useEffect(() => {
+        return () => {
+            listFooterInViewChecker.dispose({abort: true})
+        }
+    }, [])
+
+    const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        listFooterInViewChecker.schedule()
+        event.persist()
+    }
+
+    const fetchAlbumList = async () => {
+        try {
+            const res = await requestCategoryAlbum(
+                categoryId,
+                currentSelection.sort?.value || '',
+                currentSelection.tab?.id_str || '',
+                pageNo.current
+            )
+
+            const resParsed: CategoryAlbumList = JSON.parse(res)
+            if (resParsed.items) {
+                if (pageNo.current === 1) {
+                    setContentList(resParsed.items)
+                } else {
+                    setContentList(prev => [...prev, ...resParsed.items])
+                }
+                // setHasMore(resParsed.page_no < resParsed.pages)
+                setHasMore(false)
+                setFetchStatus(FetchStatus.finished)
+                pageNo.current += 1
+            }
+        } catch (error) {
+            console.log('fetchAlbumList 错误:', error)
+            setFetchStatus(FetchStatus.error)
+        }
+    }
+
+    const onLoadMore = async () => {
+        if (hasMore && fetchStatus !== FetchStatus.loading) {
+            setFetchStatus(FetchStatus.loading)
+            console.log(onLoadMore)
+            await fetchAlbumList()
+        }
+    }
+
+    const handleRetry = () => {
+        pageNo.current = 1
+        fetchAlbumList()
+    }
+
+    const renderItem = ({item}: { item: any }) => {
+        return <AlbumItem album={item}/>
+    }
+
+    const renderListFooter = () => {
+        if (contentList && contentList.length > 1) {
+            return <ListFooter onShow={onLoadMore} hasMore={hasMore}/>
+        }
+        return null
+    }
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <Header title={categoryName}/>
+            {renderSortOptions()}
+            {renderTabs()}
+            {renderAlbumContent()}
+        </SafeAreaView>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#F8F8F8',
+    },
+    tabsWrapper: {
+        backgroundColor: '#EBEBEB',
+        height: xmCarUIEle(90),
+        alignSelf: 'flex-start',
+        justifyContent: 'center',
+        marginHorizontal: xmCarUIEle(56),
+        marginBottom: xmCarUIEle(16),
+        padding: xmCarUIEle(8),
+        borderRadius: xmCarUIEle(6),
+    },
+    scrollView: {
+        flexGrow: 0,
+    },
+    tabsContainer: {
+        flexDirection: 'row',
+        flexGrow: 0,
+        alignItems: 'center',
+    },
+    tab: {
+        height: xmCarUIEle(73),
+        paddingHorizontal: xmCarUIEle(40),
+        paddingVertical: xmCarUIEle(16),
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: xmCarUIEle(4),
+    },
+    activeTab: {
+        backgroundColor: '#fff',
+    },
+    tabText: {
+        fontSize: xmCarUIEle(28),
+        fontWeight: 'normal',
+        color: '#666666',
+    },
+    activeTabText: {
+        color: '#333333',
+        fontWeight: 'bold',
+    },
+    content: {
+        flex: 1,
+        backgroundColor: '#F8F8F8',
+        paddingHorizontal: xmCarUIEle(56),
+    },
+})
+
+export default CategoryListPage

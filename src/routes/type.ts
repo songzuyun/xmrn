@@ -13,6 +13,10 @@ export type RootStackParamList = {
     rankId: string
     contentType: 'TRACK' | 'ALBUM'
   }
+  CategoryListPage: {
+    categoryId: number
+    categoryName: string
+  }
 }
 
 export type RootNavigationProps = StackNavigationProp<RootStackParamList>
@@ -32,4 +36,9 @@ export type AlbumListPageNavigationProp = StackScreenProps<
 export type RankListPageNavigationProp = StackScreenProps<
   RootStackParamList,
   'RankListPage'
+>
+
+export type CategoryListPageNavigationProp = StackScreenProps<
+  RootStackParamList,
+  'CategoryListPage'
 >
