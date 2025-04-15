@@ -71,6 +71,9 @@ const CategoryListPage = () => {
     }, [currentSelection])
 
     const handleTabSelect = (index: number) => {
+        if (activeTab === index) {
+            return
+        }
         console.log('handleTabSelect:', index, tabs[index])
         setActiveTab(index)
         setCurrentSelection(prev => {
@@ -85,6 +88,9 @@ const CategoryListPage = () => {
     }
 
     const handleSortSelect = (index: number) => {
+        if (activeSortOption === index) {
+            return
+        }
         setActiveSortOption(index)
         setCurrentSelection(prev => ({
             ...prev,
