@@ -150,30 +150,25 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   }, [])
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      isIOS && NativeModules.XMDarkMode.setDarkModeEnable(true)
-    }, 1000)
-    Appearance.addChangeListener(handleThemeChange)
-
-    const darkModeChangeListener = GlobalEventEmitter.addListener(
-      'onDarkModeChange',
-      handleDarkModeChange,
-    )
-
-    return () => {
-      Appearance.removeChangeListener(handleThemeChange)
-      darkModeChangeListener.remove()
-      clearTimeout(timer)
+    const handleThemeChange = async () => {
+      let isDarkModeFromNative = Appearance.getColorScheme() === 'dark'
+      try {
+        isDarkModeFromNative = await NativeModules.XMDarkMode.isDarkMode()
+      } catch (err) {
+        console.log(err)
+      }
+      const colorScheme: 'light' | 'dark' = Appearance.getColorScheme() ?? 'light'
+  
+      const isDarkModeFromRN = colorScheme === 'dark' ? true : false
+  
+      const isDarkModeFinal =
+        isDarkModeFromNative !== isDarkModeFromRN
+          ? isDarkModeFromNative
+          : isDarkModeFromRN
+  
+      // 先写死light
+      setIsDarkMode(false)
     }
-  }, [])
-
-  const handleDarkModeChange = (isDark: boolean) => {
-    console.log('((((((((', isDark)
-    // 先写死light 
-    setIsDarkMode(false)
-  }
-
-  useEffect(() => {
     // 初始化的时候校验一下暗黑状态
     handleThemeChange()
   }, [])
@@ -209,25 +204,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       
     };
   }, []);
-  const handleThemeChange = async () => {
-    let isDarkModeFromNative = Appearance.getColorScheme() === 'dark'
-    try {
-      isDarkModeFromNative = await NativeModules.XMDarkMode.isDarkMode()
-    } catch (err) {
-      console.log(err)
-    }
-    const colorScheme: 'light' | 'dark' = Appearance.getColorScheme() ?? 'light'
-
-    const isDarkModeFromRN = colorScheme === 'dark' ? true : false
-
-    const isDarkModeFinal =
-      isDarkModeFromNative !== isDarkModeFromRN
-        ? isDarkModeFromNative
-        : isDarkModeFromRN
-
-    // 先写死light
-    setIsDarkMode(false)
-  }
+  
 
   const userInfoContextValue = useMemo(
     () => ({ loginStatus, detailInfo: userInfo }),
