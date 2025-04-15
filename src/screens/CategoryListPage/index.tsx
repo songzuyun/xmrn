@@ -48,6 +48,7 @@ const CategoryListPage = () => {
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
     const [hasMore, setHasMore] = useState(true)
     const {containerWidth, containerHeight} = useContainerSize()
+    const [isLoadingMore, setIsLoadingMore] = useState(false)
 
     // 监听选择状态变化
     useEffect(() => {
@@ -62,6 +63,7 @@ const CategoryListPage = () => {
             // 重置页码和列表
             pageNo.current = 1
             setContentList([])
+            setHasMore(true)
             setFetchStatus(FetchStatus.loading)
             // 请求数据
             fetchAlbumList()
@@ -233,11 +235,14 @@ const CategoryListPage = () => {
                             numColumns={5}
                             horizontal={false}
                             bounces={false}
+                            showsVerticalScrollIndicator={false}
                             keyExtractor={(_, index) => `${index}_${_.id}`}
                             renderItem={renderItem}
                             estimatedItemSize={xmCarUIEle(240)}
                             getItemType={(_) => 'Album'}
                             onScroll={handleScroll}
+                            onEndReached={onEndReached}
+                            onEndReachedThreshold={0.5}
                             ListFooterComponent={renderListFooter}
                             estimatedListSize={{
                                 width: containerWidth || 300,
@@ -267,24 +272,27 @@ const CategoryListPage = () => {
 
     const fetchAlbumList = async () => {
         try {
+            const currentPageNo = pageNo.current
             const res = await requestCategoryAlbum(
                 categoryId,
                 currentSelection.sort?.value || '',
                 currentSelection.tab?.id_str || '',
-                pageNo.current
+                currentPageNo
             )
 
             const resParsed: CategoryAlbumList = JSON.parse(res)
             if (resParsed.items) {
-                if (pageNo.current === 1) {
+                if (currentPageNo === 1) {
                     setContentList(resParsed.items)
                 } else {
                     setContentList(prev => [...prev, ...resParsed.items])
                 }
-                // setHasMore(resParsed.page_no < resParsed.pages)
-                setHasMore(false)
+                setHasMore(resParsed.page_no < 10)
                 setFetchStatus(FetchStatus.finished)
-                pageNo.current += 1
+                // 只有在成功加载数据后才增加页码
+                if (resParsed.items.length > 0) {
+                    pageNo.current = currentPageNo + 1
+                }
             }
         } catch (error) {
             console.log('fetchAlbumList 错误:', error)
@@ -292,16 +300,19 @@ const CategoryListPage = () => {
         }
     }
 
-    const onLoadMore = async () => {
-        if (hasMore && fetchStatus !== FetchStatus.loading) {
-            setFetchStatus(FetchStatus.loading)
-            console.log(onLoadMore)
+    const onEndReached = async () => {
+        if (hasMore && fetchStatus !== FetchStatus.loading && !isLoadingMore) {
+            setIsLoadingMore(true)
             await fetchAlbumList()
+            setIsLoadingMore(false)
         }
     }
 
     const handleRetry = () => {
         pageNo.current = 1
+        setContentList([])
+        setHasMore(true)
+        setFetchStatus(FetchStatus.loading)
         fetchAlbumList()
     }
 
@@ -311,7 +322,7 @@ const CategoryListPage = () => {
 
     const renderListFooter = () => {
         if (contentList && contentList.length > 1) {
-            return <ListFooter onShow={onLoadMore} hasMore={hasMore}/>
+            return <ListFooter onShow={onEndReached} hasMore={hasMore}/>
         }
         return null
     }
