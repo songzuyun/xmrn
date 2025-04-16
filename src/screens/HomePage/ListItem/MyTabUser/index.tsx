@@ -34,6 +34,23 @@ type Props = {
 }
 
 /**
+ * 会员续费按钮文字颜色配置（日间模式）
+ */
+const VIP_RENEW_TEXT_COLORS = {
+  VIP_1: '#FFFFFF',  // 普通会员文字颜色
+  VIP_2: '#523400',  // 少儿会员文字颜色
+  VIP_3: '#FFFFFF',  // 大师课会员文字颜色
+  DEFAULT: '#FFFFFF' // 默认文字颜色
+}
+
+/**
+ * 会员续费按钮背景颜色配置（日间模式）
+ */
+const VIP_RENEW_BG_COLORS = {
+  VIP_2: 'rgba(255, 217, 82, 0.8)' // 少儿会员背景颜色
+}
+
+/**
  * 格式化会员过期时间为YYYY-MM-DD格式
  * @param detailInfo 用户详情信息
  * @returns 格式化后的日期字符串
@@ -120,12 +137,41 @@ const getVipButtonStyle = (vipType: number, theme: ThemeStyle) => {
     case 1:
       return { backgroundColor: theme.vip_renew_btn_bg_color_1 };
     case 2:
-      return { backgroundColor: theme.vip_renew_btn_bg_color_2 };
+      return { backgroundColor: VIP_RENEW_BG_COLORS.VIP_2 };
     case 3:
       // vipType为3时需要使用LinearGradient，这里返回null，在组件中特殊处理
       return null;
     default:
       return { backgroundColor: theme.login_btn_bg_color };
+  }
+}
+
+/**
+ * 获取会员按钮文字颜色
+ * @param vipType VIP类型
+ * @param theme 当前主题
+ * @returns 文字颜色
+ */
+const getVipButtonTextColor = (vipType: number, theme: ThemeStyle) => {
+  // 判断是否为暗色模式（可以根据实际情况调整判断逻辑）
+  const isDarkTheme = theme.bg_color === '#131313';
+  
+  if (isDarkTheme) {
+    // 暗色模式下的颜色可以在这里定义
+    // 暂时返回默认值
+    return VIP_RENEW_TEXT_COLORS.DEFAULT;
+  }
+  
+  // 日间模式下根据会员类型返回不同的文字颜色
+  switch (vipType) {
+    case 1:
+      return VIP_RENEW_TEXT_COLORS.VIP_1;
+    case 2:
+      return VIP_RENEW_TEXT_COLORS.VIP_2;
+    case 3:
+      return VIP_RENEW_TEXT_COLORS.VIP_3;
+    default:
+      return VIP_RENEW_TEXT_COLORS.DEFAULT;
   }
 }
 
@@ -365,14 +411,19 @@ const MyTabUser = (props: Props) => {
                     end={{x: 1, y: 1}}
                     angle={147}
                     style={styles.vipButtonView}>
-                    <Text style={styles.buttonLabel}>{vipType > 0 ? '续费会员' : '开通会员'}</Text>
+                    <Text style={[styles.buttonLabel, { color: getVipButtonTextColor(vipType, theme) }]}>
+                      {vipType > 0 ? '续费会员' : '开通会员'}
+                    </Text>
                   </LinearGradient>
                 ) : (
                   <View style={[
                     styles.vipButtonView, 
                     vipType > 0 ? getVipButtonStyle(vipType, theme) : { backgroundColor: theme.exit_login_bg_color }
                   ]}>
-                    <Text style={vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel}>
+                    <Text style={[
+                      vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel,
+                      vipType > 0 ? { color: getVipButtonTextColor(vipType, theme) } : {}
+                    ]}>
                       {vipType > 0 ? '续费会员' : '开通会员'}
                     </Text>
                   </View>
@@ -564,7 +615,6 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
     fontFamily: 'source_hans_medium',
-    color: '#FFFFFF',
   },
   logoutButtonLabel: {
     fontSize: xmCarUIFont(28),

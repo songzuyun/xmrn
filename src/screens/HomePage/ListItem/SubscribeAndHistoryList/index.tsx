@@ -1,4 +1,4 @@
-import { Image, NativeModules, StyleSheet, View, Text, LayoutChangeEvent } from 'react-native'
+import { Image, NativeModules, StyleSheet, View, LayoutChangeEvent } from 'react-native'
 import React, { memo, useContext, useState } from 'react'
 import { AlbumT, TabContentListItem, TrackT } from '../../../../types/tabContent'
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
@@ -12,6 +12,7 @@ import isEqual from 'lodash.isequal'
 import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import { ThemeContext } from '../../../../context/themeContext'
 import { MediaPreviewCard } from '../../../../components/MediaPreviewCard'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   data: TabContentListItem<any>
@@ -34,8 +35,15 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
         accessibilityLabel={title}
         accessibilityRole="button"
         accessibilityHint={`查看全部${title}`}>
-        <Text style={[styles.moduleTitle, { color: theme.module_title_color }]}>{title}</Text>
-        <Image style={styles.iconArrow} source={icon_header_arrow} />
+        <GlobalText 
+          style={[
+            styles.moduleTitle, 
+            { color: theme.module_title_color }
+          ]}
+        >{title}</GlobalText>
+        <View style={styles.iconContainer}>
+          <Image style={styles.iconArrow} source={icon_header_arrow} />
+        </View>
       </Touch>
     </View>
   )
@@ -227,6 +235,7 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   moduleTitle: {
     fontSize: xmCarUIFont(32),
@@ -234,7 +243,17 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIFont(38),
     letterSpacing: 0,
     marginRight: xmCarUIHSpace(10),
-    fontFamily: 'source_hans_medium',
+    textAlignVertical: 'center',
+  },
+  iconContainer: {
+    height: xmCarUIFont(38), // 与文本的lineHeight相同
+    justifyContent: 'center',
+    alignItems: 'center',
+    display: 'flex',
+  },
+  iconArrow: {
+    width: xmCarUIEle(16),
+    height: xmCarUIEle(32),
   },
   headerRight: {
     flexDirection: 'row',
@@ -243,10 +262,6 @@ const styles = StyleSheet.create({
   labelMore: {
     fontSize: xmCarUIFont(24),
     color: '#777777',
-  },
-  iconArrow: {
-    width: xmCarUIEle(16),
-    height: xmCarUIEle(32),
   },
   listWrapper: {
     flex: 1,

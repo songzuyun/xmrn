@@ -3,7 +3,7 @@ import { StyleSheet, TextStyle } from 'react-native';
 
 // 默认的文本样式
 export const defaultTextStyle: TextStyle = {
-  fontFamily: 'source_hans_medium'
+  // fontFamily: 'source_hans_medium',  当前字库有问题，不上下居中
 };
 
 // 创建样式上下文
