@@ -102,12 +102,22 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
     
   }
 
-  // 获取订阅数据
+  // 获取订阅数据，确保数据结构完整性
   const subscribeData = data?.module_data?.subscribe || { title: '我的订阅', item_list: [] }
-  // 获取历史数据
+  // 确保item_list存在
+  if (!subscribeData.item_list) {
+    subscribeData.item_list = [];
+  }
+  
+  // 获取历史数据，确保数据结构完整性
   const historyData = data?.module_data?.history || { title: '历史播放', item_list: [] }
+  // 确保item_list存在
+  if (!historyData.item_list) {
+    historyData.item_list = [];
+  }
+  
   // 过滤有效的历史数据项
-  const validHistoryItems = historyData.item_list.filter((item:any) => item?.album)
+  const validHistoryItems = historyData.item_list.filter((item:any) => item && item.album)
 
   return (
     <ScrollAnalyticComp
@@ -125,7 +135,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
           >
             <ModuleTitle title={historyData.title} onPress={handleJumpHistoryPage} />
             <View style={styles.listWrapper}>
-              {historyData.item_list.length > 0 ? (
+              {validHistoryItems.length > 0 ? (
                 validHistoryItems
                   .slice(0, Math.min(itemsToShow, validHistoryItems.length))
                   .map((item:any, index:number) => {
@@ -172,6 +182,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
             <View style={styles.listWrapper}>
               {subscribeData.item_list.length > 0 ? (
                 subscribeData.item_list.slice(0, Math.min(itemsToShow, subscribeData.item_list.length)).map((item:any, index:number) => {
+                  if (!item) return null;
                   const album = item as AlbumT
                   const imageUrl = album?.cover?.middle?.url || ''
                   return (

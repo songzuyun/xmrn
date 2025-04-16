@@ -37,7 +37,7 @@ type Props = {
  * 会员续费按钮文字颜色配置（日间模式）
  */
 const VIP_RENEW_TEXT_COLORS = {
-  VIP_1: '#FFFFFF',  // 普通会员文字颜色
+  VIP_1: '#461717',  // 普通会员文字颜色
   VIP_2: '#523400',  // 少儿会员文字颜色
   VIP_3: '#FFFFFF',  // 大师课会员文字颜色
   DEFAULT: '#FFFFFF' // 默认文字颜色
@@ -169,7 +169,7 @@ const getVipButtonTextColor = (vipType: number, theme: ThemeStyle) => {
     case 2:
       return VIP_RENEW_TEXT_COLORS.VIP_2;
     case 3:
-      return VIP_RENEW_TEXT_COLORS.VIP_3;
+      return theme.titleColor; // 使用主题中的titleColor
     default:
       return VIP_RENEW_TEXT_COLORS.DEFAULT;
   }
