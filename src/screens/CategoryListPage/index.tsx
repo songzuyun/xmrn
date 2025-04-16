@@ -9,12 +9,11 @@ import {
     NativeSyntheticEvent, NativeScrollEvent
 } from 'react-native'
 import Header from '../../components/Header'
-import React, {useState, useEffect, useContext, useRef} from 'react'
-import {useRoute} from '@react-navigation/native'
-import {xmCarUIEle, xmCarUIHSpace} from '../../utils/bigScreen'
+import React, {useState, useEffect, useRef} from 'react'
+import {RouteProp, useRoute} from '@react-navigation/native'
+import {xmCarUIEle} from '../../utils/bigScreen'
 import {requestCategory, requestCategoryAlbum,} from "../../services/requestCategory";
 import {CategoryAlbumList, categoryDetails, SortList, TagList} from "../../types/categoryDetails";
-import {ThemeContext} from "../../context/themeContext";
 import {AlbumT} from "../../types/tabContent";
 import {FetchStatus} from "../../types/fetchStatus";
 import {useContainerSize} from "../../context/ContainerSizeContext";
@@ -29,9 +28,16 @@ import AlbumItem from "./AlbumItem";
 import ListFooter from "./ListFooter";
 import {getItemsPerRow, ListType} from "../../utils/layoutUtils";
 
+interface RouteParams {
+    categoryId: number
+    categoryName: string
+}
+
+type CategoryListRouteProp = RouteProp<{ CategoryList: RouteParams }, 'CategoryList'>
+
 const CategoryListPage = () => {
-    const route = useRoute()
-    const {categoryId, categoryName} = route.params || {}
+    const route = useRoute<CategoryListRouteProp>()
+    const {categoryId, categoryName} = route.params
     const [activeTab, setActiveTab] = useState(0)
     const [activeSortOption, setActiveSortOption] = useState(0)
     const [sortOptions, setSortOptions] = useState<SortList[]>([])

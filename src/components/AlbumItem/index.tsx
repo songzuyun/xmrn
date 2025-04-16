@@ -9,7 +9,7 @@ import { Touch } from '@xmly/rn-components'
 import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 
 type Props = {
-  album: AlbumT
+  album?: AlbumT
   index: number
   withRankNumber?: boolean
   handleClickEventReport?: () => void
@@ -43,7 +43,7 @@ const AlbumItem = ({
       handleClickEventReport()
     }
   }
-  
+
   return (
     <Touch activeOpacity={1} onPress={handleJumpAlbumPage}>
       <View style={[styles.container, index === 0 ? { marginLeft: 0 } : { marginLeft: albumItemMargin }]}>

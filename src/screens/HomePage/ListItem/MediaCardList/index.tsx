@@ -15,6 +15,8 @@ import { TabContentListenList } from '../../../../types/tabContent'
 import { TabItem, TabType } from '../../../../types/tab'
 import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
+import {useNavigation} from "@react-navigation/native";
+import {RootNavigationProps} from "../../../../routes/type";
 
 type Props = {
   data: TabContentListenList
@@ -22,6 +24,7 @@ type Props = {
 }
 
 const MediaCardList = ({ data, tabData }: Props) => {
+  const navigation = useNavigation<RootNavigationProps>()
   const { albumCount: count } = useAlbumLayout();
   const [itemsPerRow, setItemsPerRow] = useState(2); // 默认每行2个
   const [totalItems, setTotalItems] = useState(4); // 默认总共显示4个
@@ -30,11 +33,11 @@ const MediaCardList = ({ data, tabData }: Props) => {
   const [itemWidth, setItemWidth] = useState(300); // 设置合理的初始值，避免初始为0导致不渲染
   const isMounted = useRef(true); // 添加一个引用来跟踪组件是否已挂载
   const { containerWidth, isLoading } = useContainerSize();
-  
+
   useEffect(() => {
     // 组件加载时检查数据类型
     checkItemTypes();
-    
+
     // 组件卸载时的清理函数
     return () => {
       isMounted.current = false; // 标记组件已卸载
@@ -45,24 +48,24 @@ const MediaCardList = ({ data, tabData }: Props) => {
   useEffect(() => {
     if (!isLoading && containerWidth && isMounted.current) {
       const count = getItemsPerRow(containerWidth, ListType.Media_Card);
-      
+
       setItemsPerRow(count);
       // 总展示数为每行数 * 2行
       setTotalItems(count * 2);
       console.log('initLayout count = ' + count)
-      
+
       // 计算每个项目的宽度
       const totalMargin = xmCarUIHSpace(32) * (count - 1); // 间距总宽度
       const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
       const calculatedItemWidth = (containerInnerWidth - totalMargin) / count;
-      
+
       setItemWidth(calculatedItemWidth);
     }
   }, [containerWidth, isLoading]);
-  
+
   console.log('data.id = ' + data.id)
   console.log('data.module_data.id = ' + data.module_data.id)
-  
+
   // 检查数据类型
   const checkItemTypes = () => {
     console.log('data.id 2222 = ' + data.id)
@@ -71,20 +74,25 @@ const MediaCardList = ({ data, tabData }: Props) => {
     }
     console.log('data.id 3333 = ' + data.id)
     console.log('data.module_data.id 2222 = ' + data.module_data.id)
-  
+
     const items = data.module_data.scene.data.body || [];
     if (isMounted.current) { // 确保组件仍然挂载时才更新状态
       setHasTrackItems(items.some(item => item.biz_type === 'Track' && item.track));
       setHasAlbumItems(items.some(item => item.biz_type === 'Album' && item.album));
     }
   };
-  
+
   const handleJumpScenePage = () => {
     if (!data || !data.module_data) return;
-    
-    NativeModules.Page.start(
-      `tingcar://open?msg_type=scene&scene_title=${data.module_data.name}&scene_id=${data.module_data.id}&scene_namespace=${data.module_data.namespace}`,
-    )
+
+    // NativeModules.Page.start(
+    //     `tingcar://open?msg_type=scene&scene_title=${data.module_data.name}&scene_id=${data.module_data.id}&scene_namespace=${data.module_data.namespace}`,
+    // )
+    navigation.navigate('SceneListPage', {
+      sceneName: data.module_data.name,
+      sceneId: safetyToString(data.module_data.id),
+      sceneNamespace: data.module_data.namespace
+    })
     if (tabData.tab_type === TabType.Recommend) {
       eventReport.recommendListenListAllClick({
         listeningListId: safetyToString(data.module_data.scene?.id),
@@ -93,10 +101,10 @@ const MediaCardList = ({ data, tabData }: Props) => {
       })
     }
   }
-  
+
   const handleExpo = () => {
     if (!data || !data.module_data) return;
-    
+
     // 曝光上报
     if (tabData.tab_type === TabType.Recommend) {
       eventReport.recommendListenListExpo({
@@ -108,11 +116,11 @@ const MediaCardList = ({ data, tabData }: Props) => {
       })
     }
   }
-  
+
   // 处理专辑点击上报
   const handleAlbumClickEventReport = (album: any) => {
     if (!data || !data.module_data) return;
-    
+
     if (tabData.tab_type === TabType.Recommend) {
       eventReport.recommendListenListClick({
         contentId: safetyToString(album.id),
@@ -122,18 +130,18 @@ const MediaCardList = ({ data, tabData }: Props) => {
       })
     }
   }
-  
+
   // 渲染专辑列表（单行）
   const renderAlbumList = () => {
     if (!data || !data.module_data || !data.module_data.scene || !data.module_data.scene.data) {
       return null;
     }
-    
+
     const items = data.module_data.scene.data.body || [];
     const albumItems = items.filter(item => item.biz_type === 'Album' && item.album);
-    
+
     if (albumItems.length === 0) return null;
-    
+
     return (
       <View style={styles.albumsRow}>
         {albumItems
@@ -149,37 +157,37 @@ const MediaCardList = ({ data, tabData }: Props) => {
       </View>
     );
   };
-  
+
   // 渲染Track列表（两行）
   const renderTrackRows = () => {
     if (!data || !data.module_data || !data.module_data.scene || !data.module_data.scene.data || itemWidth === 0) {
       return null;
     }
-    
+
     const items = data.module_data.scene.data.body || [];
     const trackItems = items.filter(item => item.biz_type === 'Track' && item.track);
     console.log('data.module_data.id = ' + data.module_data.id)
     console.log('trackItems.length = ' + trackItems.length)
     if (trackItems.length === 0) return null;
-    
+
     const rows = [];
-    
+
     // 限制总数，如果总数小于totalItems，则使用实际数量
     const limitedItems = trackItems.slice(0, totalItems);
-    
+
     console.log('limitedItems length = ' + limitedItems.length);
-    
+
     // 计算实际需要的行数
     const actualRows = Math.ceil(limitedItems.length / itemsPerRow);
-    
+
     // 将数据按照每行容量分配
     for (let rowIndex = 0; rowIndex < actualRows; rowIndex++) {
       const rowItems = limitedItems.slice(rowIndex * itemsPerRow, (rowIndex + 1) * itemsPerRow);
-      
+
       if (rowItems.length > 0) {
         rows.push(
-          <View 
-            key={`row-${rowIndex}`} 
+          <View
+            key={`row-${rowIndex}`}
             style={[
               styles.row,
               // 如果有两行且当前是第一行，添加下边距
@@ -190,8 +198,8 @@ const MediaCardList = ({ data, tabData }: Props) => {
               // 确保item.track存在
               if (!item.track) return null;
               return (
-                <View 
-                  key={`item-${index}-${item.ref_id || index}`} 
+                <View
+                  key={`item-${index}-${item.ref_id || index}`}
                   style={[
                     { width: itemWidth },
                     index < rowItems.length - 1 && { marginRight: xmCarUIHSpace(32) } // 最后一个元素不需要右边距
@@ -208,10 +216,10 @@ const MediaCardList = ({ data, tabData }: Props) => {
         );
       }
     }
-    
+
     return rows;
   };
-  
+
   return (
     <>
       {(hasAlbumItems || hasTrackItems) && (
@@ -249,4 +257,4 @@ const styles = StyleSheet.create({
   }
 })
 
-export default memo(MediaCardList, isEqual) 
+export default memo(MediaCardList, isEqual)

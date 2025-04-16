@@ -83,6 +83,30 @@ const Router = ({
             />
           )}
         </RootStack.Screen>
+
+        <RootStack.Screen
+          name='SceneListPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/SceneListPage')}
+            />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
+          name='SceneDetail'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/SceneDetail')}
+            />
+          )}
+        </RootStack.Screen>
       </RootStack.Navigator>
     </NavigationContainer>
   )

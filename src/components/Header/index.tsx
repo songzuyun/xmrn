@@ -54,15 +54,14 @@ export default Header
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    height: xmCarUIEle(146),
+    height: xmCarUIEle(98),
     flexDirection: 'row',
     alignItems: 'center',
   },
   iconArrow: {
     width: xmCarUIEle(48),
     height: xmCarUIEle(48),
-    marginRight: xmCarUIHSpace(12),
-    marginLeft: xmCarUIHSpace(60),
+    marginRight: xmCarUIHSpace(12)
   },
   title: {
     fontSize: xmCarUIEle(36),
