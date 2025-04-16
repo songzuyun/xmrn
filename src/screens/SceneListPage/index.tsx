@@ -23,6 +23,7 @@ import TrackItem from "./TrackItem";
 import AlbumItem from "./AlbumItem";
 import ListFooter from "../CategoryListPage/ListFooter";
 import {ThemeContext} from "../../context/themeContext";
+import MediaCard from "../../components/MediaCard";
 
 interface RouteParams {
     sceneId: string
@@ -37,6 +38,7 @@ const SceneListPage = () => {
     const {sceneId, sceneName, sceneNamespace} = route.params
     const theme = useContext(ThemeContext)
     const [itemsPerRow, setItemsPerRow] = useState(2)
+    const [isAlbumItems, setIsAlbumItems] = useState<boolean>(true)
     const pageNo = useRef(1)
     const [contentList, setContentList] = useState<SceneCardT | null>(null)
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
@@ -46,10 +48,10 @@ const SceneListPage = () => {
 
     useEffect(() => {
         if (containerWidth) {
-            const count = getItemsPerRow(containerWidth, ListType.Album_Card)
+            const count = isAlbumItems ? getItemsPerRow(containerWidth, ListType.Album_Card) : 1
             setItemsPerRow(count)
         }
-    }, [containerWidth])
+    }, [containerWidth, isAlbumItems])
 
     useEffect(() => {
         pageNo.current = 1
@@ -68,6 +70,8 @@ const SceneListPage = () => {
             if (resParsed.scene?.data) {
                 if (currentPageNo === 1) {
                     setContentList(resParsed)
+                    const isAlbumType = resParsed.scene.data.body[0].biz_type === 'Album'
+                    setIsAlbumItems(isAlbumType)
                 } else {
                     setContentList(prev => {
                         if (!prev?.scene?.data) return resParsed
@@ -84,9 +88,12 @@ const SceneListPage = () => {
                         }
                     })
                 }
-                setHasMore(resParsed.scene.data.has_more || false)
-                if (resParsed.scene.data.has_more) {
+                const hasMoreData = resParsed?.scene?.data && resParsed.scene.data.body.length > 0 && resParsed.scene.data.has_more
+                if (hasMoreData) {
+                    setHasMore(true)
                     pageNo.current = currentPageNo + 1
+                } else {
+                    setHasMore(false)
                 }
                 setFetchStatus(FetchStatus.finished)
             }
@@ -141,29 +148,34 @@ const SceneListPage = () => {
                     </View>
                 )}
                 {fetchStatus === FetchStatus.finished && contentList?.scene?.data && contentList.scene.data.body.length > 0 && (
-                    <View style={styles.content}>
-                        <FlashList
-                            data={contentList.scene.data.body}
-                            showsVerticalScrollIndicator={false}
-                            renderItem={renderItem}
-                            estimatedItemSize={200}
-                            numColumns={itemsPerRow}
-                            onEndReached={onEndReached}
-                            onEndReachedThreshold={0.1}
-                            ListFooterComponent={renderListFooter}
-                        />
-                    </View>
+                    renderItemList()
                 )}
             </ScrollAnalyticWapper>
         )
     }
 
-    const renderItem = ({item}: { item: SceneBodyItem }) => {
-        if (item.biz_type === 'Track' && item.track) {
-            return (<TrackItem track={item.track}/>)
-        } else if (item.biz_type === 'Album' && item.album) {
-            return <AlbumItem album={item.album}/>
-        } else return null
+    const renderItemList = () => {
+        const items = contentList?.scene?.data?.body || [];
+        return <View style={styles.content}>
+            <FlashList
+                data={items}
+                showsVerticalScrollIndicator={false}
+                renderItem={isAlbumItems ? renderAlbumItems : renderTrackItems}
+                estimatedItemSize={200}
+                numColumns={itemsPerRow}
+                onEndReached={onEndReached}
+                onEndReachedThreshold={0.1}
+                ListFooterComponent={renderListFooter}
+            />
+        </View>
+    }
+
+    const renderAlbumItems = ({item, index}: { item: SceneBodyItem, index: number }) => {
+        return <AlbumItem album={item.album}/>
+    }
+
+    const renderTrackItems = ({item, index}: { item: SceneBodyItem, index: number }) => {
+        return <TrackItem track={item.track}/>
     }
 
     const onEndReached = async () => {
@@ -185,6 +197,7 @@ const SceneListPage = () => {
     }
 
     const renderListFooter = () => {
+        console.log('renderListFooter:hasMore', hasMore)
         return <ListFooter onShow={onEndReached} hasMore={hasMore}/>
     }
 

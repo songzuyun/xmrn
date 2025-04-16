@@ -12,12 +12,10 @@ import {xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace} from "../../../ut
 import GlobalText from "../../../components/GlobalText";
 
 type Props = {
-    album: AlbumT
+    album?: AlbumT | null
 }
 
-const AlbumItem = ({
-    album,
-}: Props) => {
+const AlbumItem = ({album,}: Props) => {
     const theme = useContext(ThemeContext)
     const {albumItemWidth} = useAlbumLayout();
     if (!album) {
@@ -47,8 +45,8 @@ const AlbumItem = ({
                         numberOfLines={2}>
                         {album.title}
                     </GlobalText>
-                    <View style={[styles.playButton,{display:'none'}]}>
-                        <Image style={styles.playIcon} source={icon_play2} />
+                    <View style={[styles.playButton, {display: 'none'}]}>
+                        <Image style={styles.playIcon} source={icon_play2}/>
                         <GlobalText
                             style={[styles.playCount, {color: theme.regularTextColor}]}
                             numberOfLines={1}>
