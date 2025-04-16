@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import React, { useContext } from 'react'
 import { AllCategoryItemData } from '../../../../types/tabContent'
 import { xmCarUIEle, xmCarUIFont, xmCarUIVSpace } from '../../../../utils/bigScreen'
@@ -10,6 +10,7 @@ import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../../../routes/type'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   item: AllCategoryItemData
@@ -52,7 +53,7 @@ const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props)
             styles.container,
             { backgroundColor: theme.all_category_item_bg_color }
           ]}>
-          <Text
+          <GlobalText
             style={[
               styles.label,
               { color: theme.titleColor }
@@ -60,7 +61,7 @@ const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props)
             numberOfLines={1}
             ellipsizeMode="tail">
             {item.title}
-          </Text>
+          </GlobalText>
           <View style={styles.imageContainer}>
             <FastImage
               key={item.image}
@@ -91,7 +92,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: xmCarUIFont(32),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
     marginTop: xmCarUIEle(24),
     marginLeft: xmCarUIEle(24),
     marginRight: xmCarUIEle(24),

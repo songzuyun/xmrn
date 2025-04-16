@@ -4,10 +4,11 @@ import React, {memo, useContext} from "react";
 import {ThemeContext} from "../../../context/themeContext";
 import {useAlbumLayout} from "../../../context/AlbumlayoutContext";
 import {Touch} from "@xmly/rn-components";
-import {StyleSheet, Text, View} from "react-native";
+import {StyleSheet, View} from "react-native";
 import {xmCarUIEle, xmCarUIFont} from "../../../utils/bigScreen";
 import CoverImage from "../../../components/CoverImage";
 import isEqual from "lodash.isequal";
+import GlobalText from "../../../components/GlobalText";
 
 type Props = {
     track: TrackT
@@ -33,14 +34,14 @@ const TrackItem = ({track}: Props) => {
                 }
             ]}>
                 <CoverImage cover={track.image?.url}/>
-                <Text
+                <GlobalText
                     style={[styles.title, {
                         color: theme.item_title_color,
                         width: albumItemWidth > 0 ? albumItemWidth : undefined
                     }]}
                     numberOfLines={2}>
                     {track.title}
-                </Text>
+                </GlobalText>
             </View>
         </Touch>
     )
@@ -55,7 +56,6 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIFont(29),
         lineHeight: xmCarUIEle(39.5),
         fontWeight: '500',
-        fontFamily: 'source_hans_medium',
         color: '#444444',
     },
 })

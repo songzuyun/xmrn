@@ -53,7 +53,7 @@ const MyTabControl = (props: Props) => {
               styles.toolButtonWrapper,
               { backgroundColor: theme.my_tab_info_bg_color },
             ]}>
-            <GlobalText style={[styles.toolLabel, { color: theme.item_title_color }]}>
+            <GlobalText style={[styles.toolLabel, { color: theme.titleColor }]}>
               已购
             </GlobalText>
             <Image
@@ -76,7 +76,7 @@ const MyTabControl = (props: Props) => {
               styles.toolButtonWrapper,
               { backgroundColor: theme.my_tab_info_bg_color },
             ]}>
-            <GlobalText style={[styles.toolLabel, { color: theme.item_title_color }]}>
+            <GlobalText style={[styles.toolLabel, { color: theme.titleColor }]}>
               设置
             </GlobalText>
             <Image

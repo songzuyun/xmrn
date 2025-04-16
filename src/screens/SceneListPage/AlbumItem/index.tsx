@@ -1,4 +1,4 @@
-import {View, StyleSheet, Text, NativeModules, Image} from 'react-native'
+import {View, StyleSheet, NativeModules, Image} from 'react-native'
 import React, {memo, useContext} from 'react'
 import isEqual from 'lodash.isequal'
 import {Touch} from '@xmly/rn-components'
@@ -9,6 +9,7 @@ import {AlbumT} from "../../../types/tabContent";
 import CoverImage from "../../../components/CoverImage";
 import icon_play2 from "../../../appImages/icon_play2";
 import {xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace} from "../../../utils/bigScreen";
+import GlobalText from "../../../components/GlobalText";
 
 type Props = {
     album: AlbumT
@@ -41,18 +42,18 @@ const AlbumItem = ({
                     playerId={album.id.toString()}
                 />
                 <View style={styles.contentContainer}>
-                    <Text
+                    <GlobalText
                         style={[styles.title, {color: theme.item_title_color}]}
                         numberOfLines={2}>
                         {album.title}
-                    </Text>
+                    </GlobalText>
                     <View style={[styles.playButton,{display:'none'}]}>
                         <Image style={styles.playIcon} source={icon_play2} />
-                        <Text
+                        <GlobalText
                             style={[styles.playCount, {color: theme.regularTextColor}]}
                             numberOfLines={1}>
                             {numberToString(album.play_count)}
-                        </Text>
+                        </GlobalText>
                     </View>
                 </View>
             </View>
@@ -72,7 +73,6 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIFont(24),
         lineHeight: xmCarUIFont(34),
         fontWeight: '500',
-        fontFamily: 'source_hans_medium',
     },
     playButton: {
         flexDirection: 'row',
