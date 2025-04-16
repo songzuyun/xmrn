@@ -96,7 +96,7 @@ const Router = ({
           )}
         </RootStack.Screen>
 
-        <RootStack.Screen
+        {/* <RootStack.Screen
           name='SceneDetail'
           options={{ animationEnabled: false }}>
           {(props) => (
@@ -106,7 +106,7 @@ const Router = ({
               factory={() => import('../screens/SceneDetail')}
             />
           )}
-        </RootStack.Screen>
+        </RootStack.Screen> */}
       </RootStack.Navigator>
     </NavigationContainer>
   )
