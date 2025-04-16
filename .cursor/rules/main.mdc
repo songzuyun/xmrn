@@ -1,0 +1,23 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+
+# Your rule content
+
+- You can @ files here
+- You can use markdown but dont have to
+
+App.tsx为应用入口
+src为代码路径
+src/theme为黑白模式代码，具体颜色可以使用在react代码里使用theme = useContext(ThemeContext) 的颜色值
+屏幕宽高从ContainerSizeProvider里取
+新增页面要放到src/screens里，可以从路径里搜索查看已有的页面
+新增网络请求接口放到src/services里
+和native相关的代码都是在src/context里
+小控件的代码尽量写到src/components里
+新增控件要写一个文件夹并通过index.tsx被外部访问
+
+
+

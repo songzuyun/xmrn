@@ -111,7 +111,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: xmCarUIHSpace(68),
+    paddingLeft: xmCarUIHSpace(32),
+    paddingRight: xmCarUIHSpace(56),
   },
   toolIcon: {
     width: xmCarUIEle(70),

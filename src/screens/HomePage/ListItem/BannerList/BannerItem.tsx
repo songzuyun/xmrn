@@ -3,7 +3,6 @@ import {
   ImageBackground,
   NativeModules,
   StyleSheet,
-  Text,
   View,
   ViewStyle,
 } from 'react-native'
@@ -34,6 +33,7 @@ import PlayStatusContext, { PlaybackState } from '../../../../context/playStatus
 import banner_icon_play from '../../../../appImages/banner_icon_play'
 import banner_icon_pause from '../../../../appImages/banner_icon_pause'
 import { getItemBackgroundColor } from '../../../../utils'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   item: BannerItemData
@@ -235,17 +235,17 @@ const BannerItem = ({ item, index, width, style }: Props) => {
               <View style={styles.cardContent}>
                 {/* 左上标题 */}
                 <View style={styles.titleContainer}>
-                  <Text 
+                  <GlobalText 
                     style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]} 
                     numberOfLines={1} ellipsizeMode='tail'>
                     {item.card?.card_title}
-                  </Text>
+                  </GlobalText>
                   
-                  <Text 
+                  <GlobalText 
                     style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
                     numberOfLines={1} ellipsizeMode='tail'>
                     {cardSubTitle}
-                  </Text>
+                  </GlobalText>
                   
                 </View>
                 
@@ -345,7 +345,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
             </View>
             <View style={styles.userInfoWrapper}>
               {userInfo.detailInfo?.isLogin ? (
-                <Text
+                <GlobalText
                   style={[
                     styles.title,
                     {
@@ -358,9 +358,9 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                   ]}
                   numberOfLines={1}>
                   {userInfo.detailInfo?.nickName}
-                </Text>
+                </GlobalText>
               ) : null}
-              <Text
+              <GlobalText
                 style={[
                   styles.subTitle,
                   {
@@ -378,21 +378,21 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                     ? '开通会员畅听IP好书'
                     : '抢先畅听海量专辑'
                   : '登录即可同步历史和订阅记录'}
-              </Text>
+              </GlobalText>
               {userInfo.detailInfo?.isLogin ? (
                 !userInfo.detailInfo.isVip &&
                 !userInfo.detailInfo.isMasterClassVip ? (
                   <View style={[styles.button, { backgroundColor: '#444444' }]}>
-                    <Text style={styles.buttonLabel}>开通会员</Text>
+                    <GlobalText style={styles.buttonLabel}>开通会员</GlobalText>
                   </View>
                 ) : (
                   <View style={styles.button}>
-                    <Text style={styles.buttonLabel}>续费会员</Text>
+                    <GlobalText style={styles.buttonLabel}>续费会员</GlobalText>
                   </View>
                 )
               ) : (
                 <View style={[styles.button, { backgroundColor: '#FF4444' }]}>
-                  <Text style={styles.buttonLabel}>立即登录</Text>
+                  <GlobalText style={styles.buttonLabel}>立即登录</GlobalText>
                 </View>
               )}
             </View>
@@ -449,7 +449,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
             </View>
             <View style={styles.userInfoWrapper}>
               {userInfo.detailInfo?.isLogin ? (
-                <Text
+                <GlobalText
                   style={[
                     styles.title,
                     {
@@ -460,9 +460,9 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                   ]}
                   numberOfLines={1}>
                   {userInfo.detailInfo?.nickName}
-                </Text>
+                </GlobalText>
               ) : null}
-              <Text
+              <GlobalText
                 style={[
                   styles.subTitle,
                   {
@@ -478,22 +478,22 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                     ? '开通儿童会员畅听IP好书'
                     : '抢先畅听海量专辑'
                   : '登录即可同步历史和订阅记录'}
-              </Text>
+              </GlobalText>
               {userInfo.detailInfo?.isLogin ? (
                 !userInfo.detailInfo.isChildVip ? (
                   <View style={[styles.button, { backgroundColor: '#444444' }]}>
-                    <Text style={styles.buttonLabel}>开通会员</Text>
+                    <GlobalText style={styles.buttonLabel}>开通会员</GlobalText>
                   </View>
                 ) : (
                   <View style={[styles.button, { backgroundColor: '#FFC354' }]}>
-                    <Text style={[styles.buttonLabel, { color: '#523400' }]}>
+                    <GlobalText style={[styles.buttonLabel, { color: '#523400' }]}>
                       续费会员
-                    </Text>
+                    </GlobalText>
                   </View>
                 )
               ) : (
                 <View style={[styles.button, { backgroundColor: '#FF4444' }]}>
-                  <Text style={styles.buttonLabel}>立即登录</Text>
+                  <GlobalText style={styles.buttonLabel}>立即登录</GlobalText>
                 </View>
               )}
             </View>
@@ -600,7 +600,6 @@ const styles = StyleSheet.create({
     borderRadius: xmCarUIEle(40),
   },
   buttonLabel: {
-    fontFamily: 'source_hans_medium',
     fontSize: xmCarUIEle(22),
     color: '#FFFFFF',
   },
@@ -646,7 +645,6 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIFont(46),
     paddingRight: xmCarUIHSpace(2), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
     overflow: 'hidden',
-    fontFamily: 'source_hans_medium',
     fontWeight: '600',
     color: 'white', // 将在使用时动态设置为theme.module_title_color
     marginBottom: xmCarUIVSpace(8),

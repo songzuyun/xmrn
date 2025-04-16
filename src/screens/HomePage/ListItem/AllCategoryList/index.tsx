@@ -13,7 +13,8 @@ type Props = {
 
 const AllCategoryList = ({ data }: Props) => {
   const [itemWidth, setItemWidth] = useState(0);
-  const [itemMargin, setItemMargin] = useState(xmCarUIHSpace(32));
+  // 直接定义常量，不需要使用状态管理
+  const itemMargin = xmCarUIHSpace(32);
   const [itemsPerRow, setItemsPerRow] = useState(4); // 默认每行4个
   const { containerWidth, isLoading } = useContainerSize();
 
@@ -31,7 +32,7 @@ const AllCategoryList = ({ data }: Props) => {
           console.log('rowItems', rowItems)
           setItemsPerRow(rowItems);
 
-          const totalMargin = xmCarUIHSpace(32) * (rowItems - 1); // 间距总宽度
+          const totalMargin = itemMargin * (rowItems - 1); // 使用常量itemMargin
           console.log('totalMargin', totalMargin)
           const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
           console.log('containerInnerWidth', containerInnerWidth)
@@ -39,18 +40,16 @@ const AllCategoryList = ({ data }: Props) => {
           const calculatedItemWidth = Math.floor((containerInnerWidth - totalMargin) / rowItems);
           console.log('calculatedItemWidth', calculatedItemWidth)
           setItemWidth(calculatedItemWidth);
-          setItemMargin(xmCarUIHSpace(32));
         } catch (error) {
           console.log('获取屏幕类型失败', error);
           // 失败则默认为4个
           setItemsPerRow(4);
           
-          const totalMargin = xmCarUIHSpace(32) * 3; // 间距总宽度
+          const totalMargin = itemMargin * 3; // 使用常量itemMargin
           const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
           const calculatedItemWidth = Math.floor((containerInnerWidth - totalMargin) / 4);
           
           setItemWidth(calculatedItemWidth);
-          setItemMargin(xmCarUIHSpace(32));
         }
       };
       

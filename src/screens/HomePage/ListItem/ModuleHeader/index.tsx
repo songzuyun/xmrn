@@ -1,4 +1,4 @@
-import { Image, View, Text, StyleSheet } from 'react-native'
+import { Image, View, StyleSheet } from 'react-native'
 import React, { memo, useContext } from 'react'
 import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import {
@@ -10,6 +10,7 @@ import {
 import { ThemeContext } from '../../../../context/themeContext'
 import isEqual from 'lodash.isequal'
 import { Touch } from '@xmly/rn-components'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   label: string
@@ -21,9 +22,9 @@ const ModuleHeader = ({ label, onPress }: Props) => {
   return (
     <Touch activeOpacity={1} onPress={onPress}>
       <View style={styles.container}>
-        <Text style={[styles.label, { color: theme.module_title_color }]}>
+        <GlobalText style={[styles.label, { color: theme.module_title_color }]}>
           {label}
-        </Text>
+        </GlobalText>
         {onPress && <Image style={styles.arrowIcon} source={icon_header_arrow} />}
       </View>
     </Touch>
@@ -38,7 +39,6 @@ const styles = StyleSheet.create({
     marginBottom: xmCarUIVSpace(20),
   },
   label: {
-    fontFamily: 'source_hans_medium',
     fontSize: xmCarUIFont(36),
     fontWeight: '500',
     color: '#131313',

@@ -1,4 +1,4 @@
-import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
+import { Image, NativeModules, StyleSheet, View } from 'react-native'
 import React, { useContext } from 'react'
 import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'
 import icon_arrow_right from '../../appImages/icon_arrow_right'
@@ -6,6 +6,7 @@ import { Touch } from '@xmly/rn-components'
 import { ThemeContext } from '../../context/themeContext'
 import { useNavigation } from '@react-navigation/native'
 import useApp from '../../hooks/useApp'
+import GlobalText from '../GlobalText'
 
 type Props = {
   title: string
@@ -41,9 +42,9 @@ const Header = ({ title }: Props) => {
           style={[styles.iconArrow, { tintColor: theme.module_title_color }]}
         />
       </Touch>
-      <Text style={[styles.title, { color: theme.module_title_color }]}>
+      <GlobalText style={[styles.title, { color: theme.module_title_color }]}>
         {title}
-      </Text>
+      </GlobalText>
     </View>
   )
 }
@@ -66,6 +67,5 @@ const styles = StyleSheet.create({
   title: {
     fontSize: xmCarUIEle(36),
     fontWeight: '600',
-    fontFamily: 'source_hans_medium',
   },
 })

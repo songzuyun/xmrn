@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { View, Image, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { BetterImage, FastImage } from '@xmly/rn-components';
 // import { useAudioPlayer } from '@/hooks/useAudioPlayer';
 // import { AudioPlayerState } from '@/models/audioPlayer';
@@ -12,6 +12,7 @@ import default_album_cover_dark from '../appImages/default_album_cover_dark';
 import useApp from '../hooks/useApp';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
 import PlayStatusContext, { PlaybackState } from '../context/playStatusContext';
+import GlobalText from './GlobalText';
 
 interface MediaPreviewCardProps {
   imageUrl: string;
@@ -105,7 +106,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
       </View>
 
       {/* 标题 */}
-      <Text
+      <GlobalText
         style={[
           styles.title,
           { color: theme.module_title_color }
@@ -113,7 +114,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
         numberOfLines={1}
       >
         {title}
-      </Text>
+      </GlobalText>
     </TouchableOpacity>
   );
 };

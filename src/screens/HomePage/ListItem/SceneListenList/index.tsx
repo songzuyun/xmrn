@@ -35,6 +35,7 @@ import IconFont from '../../../../components/IconFont'
 import { getItemBackgroundColor } from '../../../../utils'
 import { ItemType } from '../../../../utils/getItemBackgroundColor'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   data: TabContentMyRecentListenList
@@ -162,11 +163,11 @@ const ListenItem = memo(
                   source={item.cover ? { uri: item.cover } : defaultSource}
                 />
                 
-                <Text
+                <GlobalText
                   style={[styles.title, { color: theme.titleColor }]}
                   numberOfLines={2}>
                   {item.title || ''}
-                </Text>
+                </GlobalText>
 
                 <View style={[styles.bottomRow, { backgroundColor: theme.scene_listen_item_bg_color || '#FFFFFF' }]}>
                   <View style={styles.iconContainer}>
@@ -175,9 +176,9 @@ const ListenItem = memo(
                       style={[styles.playIcon,{ color: theme.item_title_color }]}
                     />
                   </View>
-                  <Text style={[styles.lastListenText, { color: theme.item_title_color }]}>
+                  <GlobalText style={[styles.lastListenText, { color: theme.item_title_color }]}>
                     {item.tag || '上次听到'}
-                  </Text>
+                  </GlobalText>
                 </View>
               </View>
             </LinearGradient>
@@ -409,7 +410,6 @@ const styles = StyleSheet.create({
     marginTop: xmCarUIEle(12),
     paddingRight: xmCarUIEle(20),
     height: xmCarUIEle(72),
-    fontFamily: 'source_hans_medium'
   },
   bottomRow: {
     flexDirection: 'row',
