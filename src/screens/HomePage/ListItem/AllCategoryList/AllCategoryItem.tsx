@@ -55,7 +55,7 @@ const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props)
           <Text
             style={[
               styles.label,
-              { color: theme.all_category_item_label_color }
+              { color: theme.titleColor }
             ]}
             numberOfLines={1}
             ellipsizeMode="tail">
