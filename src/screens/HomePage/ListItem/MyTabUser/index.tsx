@@ -1,4 +1,4 @@
-import { Image, View, Text, StyleSheet, NativeModules } from 'react-native'
+import { Image, View, StyleSheet, NativeModules } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { Touch } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
@@ -28,6 +28,7 @@ import eventReport from '../../../../eventReport'
 import isEqual from 'lodash.isequal'
 import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
 import { useNavigation } from '@react-navigation/native'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   data: any
@@ -342,29 +343,31 @@ const MyTabUser = (props: Props) => {
           </View>
           <View style={styles.infoWrapper}>
             <View style={styles.titleRow}>
-              <Text
+              <GlobalText
                 style={[
-                  userInfo.detailInfo?.isLogin ? styles.title : styles.titleNotLogin, 
+                  styles.title, 
                   { color: theme.my_tab_user_name_color }
                 ]}
                 numberOfLines={1}>
                 {userInfo.detailInfo?.nickName || '立即登录'}
-              </Text>
+              </GlobalText>
               {userInfo.detailInfo?.isLogin && vipType > 0 && (
-                <Image 
-                  style={styles.vipIconBadge}
-                  source={getVipIcon()}
-                  resizeMode="contain"
-                />
+                <View style={styles.vipIconContainer}>
+                  <Image 
+                    style={styles.vipIconBadge}
+                    source={getVipIcon()}
+                    resizeMode="contain"
+                  />
+                </View>
               )}
             </View>
             {userInfo.detailInfo?.isLogin ? (
               <>
                 {formatVipExpireTime(userInfo.detailInfo).length > 0 ? (
                   <View style={styles.vipInfoRow}>
-                    <Text style={[styles.expireTimeText, { color: theme.my_tab_user_sub_name_color }]}>
+                    <GlobalText style={[styles.expireTimeText, { color: theme.my_tab_user_sub_name_color }]}>
                       {formatVipExpireTime(userInfo.detailInfo)}
-                    </Text>
+                    </GlobalText>
                     <Touch 
                       onPress={handlePressOpenRecord}
                       accessible={true}
@@ -372,7 +375,7 @@ const MyTabUser = (props: Props) => {
                       accessibilityRole="button"
                       accessibilityHint="点击查看开通记录">
                       <View style={styles.openRecordWrapper}>
-                        <Text style={[styles.openRecordText, { color: theme.my_tab_user_sub_name_color }]}>开通记录 </Text>
+                        <GlobalText style={[styles.openRecordText, { color: theme.my_tab_user_sub_name_color }]}>开通记录 </GlobalText>
                         <Image 
                           style={[styles.openRecordArrow, { tintColor: theme.my_tab_user_sub_name_color }]} 
                           source={icon_header_arrow} 
@@ -384,9 +387,9 @@ const MyTabUser = (props: Props) => {
               </>
             ) : (
               <View style={styles.vipInfoRow}>
-                <Text style={[styles.notLoginInfoText, { color: theme.regularTextColor }]}>
+                <GlobalText style={[styles.notLoginInfoText, { color: theme.regularTextColor }]}>
                   登录后查看更多信息
-                </Text>
+                </GlobalText>
               </View>
             )}
           </View>
@@ -411,21 +414,21 @@ const MyTabUser = (props: Props) => {
                     end={{x: 1, y: 1}}
                     angle={147}
                     style={styles.vipButtonView}>
-                    <Text style={[styles.buttonLabel, { color: getVipButtonTextColor(vipType, theme) }]}>
+                    <GlobalText style={[styles.buttonLabel, { color: getVipButtonTextColor(vipType, theme) }]}>
                       {vipType > 0 ? '续费会员' : '开通会员'}
-                    </Text>
+                    </GlobalText>
                   </LinearGradient>
                 ) : (
                   <View style={[
                     styles.vipButtonView, 
                     vipType > 0 ? getVipButtonStyle(vipType, theme) : { backgroundColor: theme.exit_login_bg_color }
                   ]}>
-                    <Text style={[
+                    <GlobalText style={[
                       vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel,
                       vipType > 0 ? { color: getVipButtonTextColor(vipType, theme) } : {}
                     ]}>
                       {vipType > 0 ? '续费会员' : '开通会员'}
-                    </Text>
+                    </GlobalText>
                   </View>
                 )}
               </Touch>
@@ -437,7 +440,7 @@ const MyTabUser = (props: Props) => {
                 accessibilityRole="button"
                 accessibilityHint="点击退出当前账号">
                 <View style={[styles.logoutButtonView, { backgroundColor: theme.exit_login_bg_color }]}>
-                  <Text style={styles.logoutButtonLabel}>退出登录</Text>
+                  <GlobalText style={styles.logoutButtonLabel}>退出登录</GlobalText>
                 </View>
               </Touch>
             </View>
@@ -451,7 +454,7 @@ const MyTabUser = (props: Props) => {
               accessibilityRole="button"
               accessibilityHint="点击去登录账号">
               <View style={[styles.loginButtonView, { backgroundColor: theme.login_btn_bg_color }]}>
-                <Text style={styles.logoutButtonLabel}>立即登录</Text>
+                <GlobalText style={styles.logoutButtonLabel}>立即登录</GlobalText>
               </View>
             </Touch>
           )}
@@ -514,25 +517,22 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   title: {
     fontSize: xmCarUIFont(34),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
-    color: '#131313',
-    lineHeight: xmCarUIEle(42),
-  },
-  titleNotLogin: {
-    fontSize: xmCarUIFont(34),
-    fontWeight: '500',
-    fontFamily: 'source_hans_medium',
     color: '#131313',
     lineHeight: xmCarUIEle(42),
   },
   vipIconBadge: {
     width: xmCarUIEle(61),
     height: xmCarUIEle(24),
+  },
+  vipIconContainer: {
+    height: xmCarUIEle(42),  // 与标题文本行高相同
+    justifyContent: 'center', // 垂直居中
+    alignItems: 'center',    // 水平居中
     marginLeft: xmCarUIHSpace(10),
   },
   tagWrapper: {
@@ -614,12 +614,10 @@ const styles = StyleSheet.create({
   buttonLabel: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
   },
   logoutButtonLabel: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
     color: '#444444',
     lineHeight: xmCarUIEle(34),
   },
@@ -638,12 +636,10 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(22),
     color: '#777777',
     lineHeight: xmCarUIEle(30),
-    fontFamily: 'source_hans_medium',
   },
   notLoginInfoText: {
     fontSize: xmCarUIFont(20),
     lineHeight: xmCarUIEle(30),
-    fontFamily: 'source_hans_medium',
   },
   openRecordWrapper: {
     flexDirection: 'row',
@@ -655,7 +651,6 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(22),
     color: '#777777',
     lineHeight: xmCarUIEle(30),
-    fontFamily: 'source_hans_medium',
   },
   openRecordArrow: {
     width: xmCarUIEle(12),
