@@ -9,9 +9,9 @@ import {
     NativeSyntheticEvent, NativeScrollEvent
 } from 'react-native'
 import Header from '../../components/Header'
-import React, {useState, useEffect, useRef} from 'react'
+import React, {useState, useEffect, useRef, useContext} from 'react'
 import {RouteProp, useRoute} from '@react-navigation/native'
-import {xmCarUIEle} from '../../utils/bigScreen'
+import {xmCarUIEle, xmCarUIFont, xmCarUIVSpace} from '../../utils/bigScreen'
 import {requestCategory, requestCategoryAlbum,} from "../../services/requestCategory";
 import {CategoryAlbumList, categoryDetails, SortList, TagList} from "../../types/categoryDetails";
 import {AlbumT} from "../../types/tabContent";
@@ -27,6 +27,7 @@ import {FlashList} from "@shopify/flash-list";
 import AlbumItem from "./AlbumItem";
 import ListFooter from "./ListFooter";
 import {getItemsPerRow, ListType} from "../../utils/layoutUtils";
+import {ThemeContext} from "../../context/themeContext";
 
 interface RouteParams {
     categoryId: number
@@ -38,6 +39,7 @@ type CategoryListRouteProp = RouteProp<{ CategoryList: RouteParams }, 'CategoryL
 const CategoryListPage = () => {
     const route = useRoute<CategoryListRouteProp>()
     const {categoryId, categoryName} = route.params
+    const theme = useContext(ThemeContext)
     const [activeTab, setActiveTab] = useState(0)
     const [activeSortOption, setActiveSortOption] = useState(0)
     const [sortOptions, setSortOptions] = useState<SortList[]>([])
@@ -209,8 +211,8 @@ const CategoryListPage = () => {
             <ScrollAnalyticWapper
                 viewStyle={{flex: 1}}>
                 {fetchStatus === FetchStatus.loading && (
-                    <View style={styles.content}>
-                        <Text style={{textAlign: 'center', textAlignVertical: 'center'}}>
+                    <View style={styles.loadWrapper}>
+                        <Text style={[styles.loadMore, {color: theme.album_page_sub_title_color}]}>
                             加载中...
                         </Text>
                     </View>
@@ -345,10 +347,7 @@ const CategoryListPage = () => {
     }
 
     const renderListFooter = () => {
-        if (contentList && contentList.length > 1) {
-            return <ListFooter onShow={onEndReached} hasMore={hasMore}/>
-        }
-        return null
+        return <ListFooter onShow={onEndReached} hasMore={hasMore}/>
     }
 
     return (
@@ -408,6 +407,15 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#F8F8F8',
         paddingHorizontal: xmCarUIEle(56),
+    },
+    loadMore: {
+        color: 'rgba(255, 255, 255, 0.6)',
+        fontSize: xmCarUIFont(26),
+    },
+    loadWrapper: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginVertical: xmCarUIVSpace(40),
     },
 })
 

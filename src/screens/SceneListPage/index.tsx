@@ -6,9 +6,9 @@ import {
     Image,
 } from 'react-native'
 import Header from '../../components/Header'
-import React, {useState, useEffect, useRef} from 'react'
+import React, {useState, useEffect, useRef, useContext} from 'react'
 import {useRoute, RouteProp} from '@react-navigation/native'
-import {xmCarUIEle} from '../../utils/bigScreen'
+import {xmCarUIEle, xmCarUIFont, xmCarUIVSpace} from '../../utils/bigScreen'
 import {FetchStatus} from '../../types/fetchStatus'
 import {useContainerSize} from '../../context/ContainerSizeContext'
 import {ScrollAnalyticWapper} from '@xmly/react-native-page-analytics'
@@ -22,6 +22,7 @@ import {SceneBodyItem, SceneCardList, SceneCardT} from "../../types/tabContent";
 import TrackItem from "./TrackItem";
 import AlbumItem from "./AlbumItem";
 import ListFooter from "../CategoryListPage/ListFooter";
+import {ThemeContext} from "../../context/themeContext";
 
 interface RouteParams {
     sceneId: string
@@ -34,6 +35,7 @@ type SceneListRouteProp = RouteProp<{ SceneList: RouteParams }, 'SceneList'>
 const SceneListPage = () => {
     const route = useRoute<SceneListRouteProp>()
     const {sceneId, sceneName, sceneNamespace} = route.params
+    const theme = useContext(ThemeContext)
     const [itemsPerRow, setItemsPerRow] = useState(2)
     const pageNo = useRef(1)
     const [contentList, setContentList] = useState<SceneCardT | null>(null)
@@ -83,14 +85,15 @@ const SceneListPage = () => {
                     })
                 }
                 setHasMore(resParsed.scene.data.has_more || false)
-                setFetchStatus(FetchStatus.finished)
-                if (resParsed.scene.data.body.length > 0) {
+                if (resParsed.scene.data.has_more) {
                     pageNo.current = currentPageNo + 1
                 }
+                setFetchStatus(FetchStatus.finished)
             }
         } catch (error) {
             console.error('获取场景列表失败:', error)
             setFetchStatus(FetchStatus.error)
+            throw error
         }
     }
 
@@ -98,8 +101,8 @@ const SceneListPage = () => {
         return (
             <ScrollAnalyticWapper viewStyle={{flex: 1}}>
                 {fetchStatus === FetchStatus.loading && (
-                    <View style={styles.content}>
-                        <Text style={{textAlign: 'center', textAlignVertical: 'center'}}>
+                    <View style={styles.loadWrapper}>
+                        <Text style={[styles.loadMore, {color: theme.album_page_sub_title_color}]}>
                             加载中...
                         </Text>
                     </View>
@@ -141,11 +144,12 @@ const SceneListPage = () => {
                     <View style={styles.content}>
                         <FlashList
                             data={contentList.scene.data.body}
+                            showsVerticalScrollIndicator={false}
                             renderItem={renderItem}
                             estimatedItemSize={200}
                             numColumns={itemsPerRow}
                             onEndReached={onEndReached}
-                            onEndReachedThreshold={0.5}
+                            onEndReachedThreshold={0.1}
                             ListFooterComponent={renderListFooter}
                         />
                     </View>
@@ -165,9 +169,14 @@ const SceneListPage = () => {
     const onEndReached = async () => {
         if (!hasMore || isLoadingMore) return
         setIsLoadingMore(true)
-        pageNo.current += 1
-        await fetchSceneList()
-        setIsLoadingMore(false)
+        try {
+            await fetchSceneList()
+        } catch (error) {
+            console.error('加载更多失败:', error)
+            pageNo.current = Math.max(1, pageNo.current - 1)
+        } finally {
+            setIsLoadingMore(false)
+        }
     }
 
     const handleRetry = () => {
@@ -176,10 +185,7 @@ const SceneListPage = () => {
     }
 
     const renderListFooter = () => {
-        if (contentList && contentList?.scene?.data && contentList.scene.data.body.length > 1) {
-            return <ListFooter onShow={onEndReached} hasMore={hasMore}/>
-        }
-        return null
+        return <ListFooter onShow={onEndReached} hasMore={hasMore}/>
     }
 
     return (
@@ -198,6 +204,15 @@ const styles = StyleSheet.create({
     content: {
         flex: 1,
         paddingHorizontal: xmCarUIEle(56),
+    },
+    loadMore: {
+        color: 'rgba(255, 255, 255, 0.6)',
+        fontSize: xmCarUIFont(26),
+    },
+    loadWrapper: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginVertical: xmCarUIVSpace(40),
     },
 })
 
