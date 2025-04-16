@@ -11,6 +11,8 @@ import { safetyToString } from '@xmly/rn-utils'
 import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
+import {useNavigation} from "@react-navigation/native";
+import {RootNavigationProps} from "../../../../routes/type";
 
 type Props = {
   data: TabContentListenList
@@ -18,10 +20,17 @@ type Props = {
 }
 
 const ListenList = ({ data, tabData }: Props) => {
+  const navigation = useNavigation<RootNavigationProps>()
+
   const handleJumpScenePage = () => {
-    NativeModules.Page.start(
-      `tingcar://open?msg_type=scene&scene_title=${data.module_data.name}&scene_id=${data.module_data.id}&scene_namespace=${data.module_data.namespace}`,
-    )
+    // NativeModules.Page.start(
+    //   `tingcar://open?msg_type=scene&scene_title=${data.module_data.name}&scene_id=${data.module_data.id}&scene_namespace=${data.module_data.namespace}`,
+    // )
+    navigation.navigate('SceneListPage', {
+      sceneName: data.module_data.name,
+      sceneId: safetyToString(data.module_data.id),
+      sceneNamespace: data.module_data.namespace
+    })
     if (tabData.tab_type === TabType.Recommend) {
       eventReport.recommendListenListAllClick({
         listeningListId: safetyToString(data.module_data.scene.id),

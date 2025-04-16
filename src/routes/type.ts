@@ -1,22 +1,31 @@
-import { StackNavigationProp, StackScreenProps } from '@react-navigation/stack'
+import {StackNavigationProp, StackScreenProps} from '@react-navigation/stack'
 
 // 页面跳转参数
 export type RootStackParamList = {
-  HomePage: undefined
-  AlbumListPage: {
-    title: string
-    cardId: number
-    cardSegmentId: number
-  }
-  RankListPage: {
-    title: string
-    rankId: string
-    contentType: 'TRACK' | 'ALBUM'
-  }
-  CategoryListPage: {
-    categoryId: number
-    categoryName: string
-  }
+    HomePage: undefined
+    AlbumListPage: {
+        title: string
+        cardId: number
+        cardSegmentId: number
+    }
+    RankListPage: {
+        title: string
+        rankId: string
+        contentType: 'TRACK' | 'ALBUM'
+    }
+    CategoryListPage: {
+        categoryId: number
+        categoryName: string
+    }
+    SceneListPage: {
+        sceneName?: string
+        sceneId?: string
+        sceneNamespace?: string
+    }
+    SceneDetail: {
+        sceneId: string
+        sceneName: string
+    }
 }
 
 export type RootNavigationProps = StackNavigationProp<RootStackParamList>
@@ -24,21 +33,26 @@ export type RootNavigationProps = StackNavigationProp<RootStackParamList>
 export type RootScreenProps<T extends keyof RootStackParamList> = StackScreenProps<RootStackParamList, T>
 
 export type HomePageNavigationProp = StackScreenProps<
-  RootStackParamList,
-  'HomePage'
+    RootStackParamList,
+    'HomePage'
 >
 
 export type AlbumListPageNavigationProp = StackScreenProps<
-  RootStackParamList,
-  'AlbumListPage'
+    RootStackParamList,
+    'AlbumListPage'
 >
 
 export type RankListPageNavigationProp = StackScreenProps<
-  RootStackParamList,
-  'RankListPage'
+    RootStackParamList,
+    'RankListPage'
 >
 
 export type CategoryListPageNavigationProp = StackScreenProps<
-  RootStackParamList,
-  'CategoryListPage'
+    RootStackParamList,
+    'CategoryListPage'
+>
+
+export type SceneListPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'SceneListPage'
 >
