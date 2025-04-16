@@ -11,7 +11,7 @@ import {
 import Header from '../../components/Header'
 import React, {useState, useEffect, useContext, useRef} from 'react'
 import {useRoute} from '@react-navigation/native'
-import {xmCarUIEle} from '../../utils/bigScreen'
+import {xmCarUIEle, xmCarUIHSpace} from '../../utils/bigScreen'
 import {requestCategory, requestCategoryAlbum,} from "../../services/requestCategory";
 import {CategoryAlbumList, categoryDetails, SortList, TagList} from "../../types/categoryDetails";
 import {ThemeContext} from "../../context/themeContext";
@@ -27,10 +27,10 @@ import default_none_content from "../../appImages/default_none_content";
 import {FlashList} from "@shopify/flash-list";
 import AlbumItem from "./AlbumItem";
 import ListFooter from "./ListFooter";
+import {getItemsPerRow, ListType} from "../../utils/layoutUtils";
 
 const CategoryListPage = () => {
     const route = useRoute()
-    const theme = useContext(ThemeContext)
     const {categoryId, categoryName} = route.params || {}
     const [activeTab, setActiveTab] = useState(0)
     const [activeSortOption, setActiveSortOption] = useState(0)
@@ -43,12 +43,22 @@ const CategoryListPage = () => {
         tab: null,
         sort: null
     })
+    const [itemsPerRow, setItemsPerRow] = useState(2); // 默认每行2个
     const pageNo = useRef(1)
     const [contentList, setContentList] = useState<AlbumT[]>([])
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
     const [hasMore, setHasMore] = useState(true)
     const {containerWidth, containerHeight} = useContainerSize()
     const [isLoadingMore, setIsLoadingMore] = useState(false)
+
+    useEffect(() => {
+        if (containerWidth) {
+            const count = getItemsPerRow(containerWidth, ListType.Album_Card);
+
+            setItemsPerRow(count);
+            console.log('initLayout count = ' + count)
+        }
+    }, [containerWidth]);
 
     // 监听选择状态变化
     useEffect(() => {
@@ -135,6 +145,7 @@ const CategoryListPage = () => {
                     contentContainerStyle={styles.tabsContainer}>
                     {sortOptions.map(item => item.name).map((option, index) => (
                         <TouchableOpacity
+                            activeOpacity={1}
                             key={index}
                             style={[
                                 styles.tab,
@@ -167,6 +178,7 @@ const CategoryListPage = () => {
                     style={styles.scrollView}>
                     {tabs.map(item => item.name).map((tab, index) => (
                         <TouchableOpacity
+                            activeOpacity={1}
                             key={index}
                             style={[
                                 styles.tab,
@@ -238,7 +250,7 @@ const CategoryListPage = () => {
                     <View style={styles.content}>
                         <FlashList
                             data={contentList}
-                            numColumns={5}
+                            numColumns={itemsPerRow}
                             horizontal={false}
                             bounces={false}
                             showsVerticalScrollIndicator={false}
