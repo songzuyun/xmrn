@@ -406,9 +406,9 @@ const MyTabUser = (props: Props) => {
                 {vipType === 3 ? (
                   <LinearGradient
                     colors={[
-                      theme.vip_renew_btn_bg_color_3_start,
+                      theme.vip_renew_btn_bg_color_3_end,
                       theme.vip_renew_btn_bg_color_3_middle,
-                      theme.vip_renew_btn_bg_color_3_end
+                      theme.vip_renew_btn_bg_color_3_start
                     ]}
                     start={{x: 0, y: 0}}
                     end={{x: 1, y: 1}}
@@ -499,8 +499,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   coverWrapper: {
-    borderWidth: xmCarUIEle(3.5),
-    borderColor: 'rgb(242, 243, 248)',
     borderRadius: xmCarUIEle(52),
     overflow: 'hidden',
     zIndex: 2,
@@ -653,8 +651,8 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIEle(30),
   },
   openRecordArrow: {
-    width: xmCarUIEle(12),
-    height: xmCarUIEle(15),
+    width: xmCarUIEle(16),
+    height: xmCarUIEle(32),
     tintColor: '#777777',
     alignSelf: 'center',
   },

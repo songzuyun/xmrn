@@ -128,7 +128,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
           styles.title,
           { color: theme.module_title_color }
         ]}
-        numberOfLines={1}
+        numberOfLines={2}
       >
         {safeTitle}
       </GlobalText>
