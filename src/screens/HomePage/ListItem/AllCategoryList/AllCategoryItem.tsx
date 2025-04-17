@@ -18,9 +18,10 @@ type Props = {
   width: number
   margin: number
   itemsPerRow?: number
+  totalItems?: number
 }
 
-const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props) => {
+const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4, totalItems = 0 }: Props) => {
   const theme = useContext(ThemeContext)
   const navigation = useNavigation<RootNavigationProps>()
   console.log('item', JSON.stringify(item))
@@ -40,12 +41,25 @@ const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4 }: Props)
     })
   }
 
+  // 计算当前元素是否在最后一行
+  const isLastRow = () => {
+    if (totalItems === 0) return false;
+    
+    // 计算总行数
+    const totalRows = Math.ceil(totalItems / itemsPerRow);
+    // 计算当前元素在第几行
+    const currentRow = Math.floor(index / itemsPerRow) + 1;
+    
+    // 如果当前行是最后一行，则返回true
+    return currentRow === totalRows;
+  }
+
   return (
     <View
       style={[
         { width },
         (index + 1) % itemsPerRow !== 0 ? { marginRight: margin } : null,
-        { marginBottom: margin }
+        !isLastRow() ? { marginBottom: margin } : null
       ]}>
       <Touch activeOpacity={1} onPress={handleJumpCategoryPage}>
         <View

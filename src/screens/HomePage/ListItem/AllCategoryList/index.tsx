@@ -64,10 +64,15 @@ const AllCategoryList = ({ data }: Props) => {
   if (itemWidth === 0) {
     return null
   }
+  
+  // 获取分类列表数据
+  const categoryList = data.module_data?.category_list || [];
+  const totalItems = categoryList.length;
+  
   return (
     <View style={styles.container}>
       <View style={styles.listWrapper}>
-        {data.module_data?.category_list?.map((item, index) => {
+        {categoryList.map((item, index) => {
           return (
             <AllCategoryItem 
               key={index} 
@@ -76,6 +81,7 @@ const AllCategoryList = ({ data }: Props) => {
               width={itemWidth}
               margin={itemMargin}
               itemsPerRow={itemsPerRow}
+              totalItems={totalItems}
             />
           );
         })}

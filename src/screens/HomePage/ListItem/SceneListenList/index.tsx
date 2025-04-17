@@ -164,7 +164,7 @@ const ListenItem = memo(
                 />
                 
                 <GlobalText
-                  style={[styles.title, { color: theme.titleColor }]}
+                  style={[styles.title, { color: theme.listColor }]}
                   numberOfLines={2}>
                   {item.title || ''}
                 </GlobalText>
@@ -409,7 +409,8 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(24),
     marginTop: xmCarUIEle(12),
     paddingRight: xmCarUIEle(20),
-    height: xmCarUIEle(72),
+    height: xmCarUIEle(80),
+    lineHeight: xmCarUIFont(34),
   },
   bottomRow: {
     flexDirection: 'row',

@@ -195,12 +195,12 @@ const TabContent = (props: Props) => {
               removeClippedSubviews: true,
               scrollEventThrottle: 16,
               windowSize: 10,
-              getItemLayout: (data, index) => ({
+              getItemLayout: (data:any, index:any) => ({
                 length: xmCarUIEle(387),
                 offset: xmCarUIEle(387) * index,
                 index,
               }),
-              ListFooterComponent: () => <View style={{ height: xmCarUIEle(50) }} />
+              ListFooterComponent: () => <View style={{ height: xmCarUIEle(100) }} />
             }}
           />
         )}

@@ -109,7 +109,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
         <GlobalText
           style={[
             styles.title,
-            { color: theme.titleColor }
+            { color: theme.listColor }
           ]}
           numberOfLines={2}
         >
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     flex: 1,
     marginLeft: xmCarUIHSpace(12),
-    justifyContent: 'space-between',
+    justifyContent: 'center',
   },
   title: {
     fontSize: xmCarUIFont(24),
