@@ -27,6 +27,7 @@ import banner_tag_child_vip_no from '../../../../appImages/banner_tag_child_vip_
 import banner_vip_bg from '../../../../appImages/banner_vip_bg'
 import img_default_user_cover from '../../../../appImages/img_default_user_cover'
 import img_banner_play from '../../../../appImages/img_banner_play'
+import banner_cover_mask from '../../../../appImages/banner_cover_mask'
 import { ThemeContext } from '../../../../context/themeContext'
 import isEqual from 'lodash.isequal'
 import PlayStatusContext, { PlaybackState } from '../../../../context/playStatusContext'
@@ -256,6 +257,13 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                     source={isPlaying ? banner_icon_pause : banner_icon_play}
                   />
                 </View>
+                
+                {/* 右下角封面遮罩 */}
+                <Image
+                  style={styles.coverMask}
+                  source={banner_cover_mask}
+                  resizeMode="cover"
+                />
                 
                 {/* 右下角封面图片 */}
                 <View style={styles.coverContainer}>
@@ -678,11 +686,21 @@ const styles = StyleSheet.create({
     height: xmCarUIEle(122),
     borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
+    zIndex: 2, // 添加zIndex确保封面图片显示在最上层
   },
   // 封面图片
   coverImage: {
     width: '100%',
     height: '100%',
+  },
+  // 封面遮罩
+  coverMask: {
+    position: 'absolute',
+    right: xmCarUIEle(0),
+    bottom: xmCarUIVSpace(0),
+    width: xmCarUIEle(200),
+    height: xmCarUIEle(56),
+    zIndex: 1, // 添加zIndex确保遮罩显示在封面图片后面
   },
   gradientBackground: {
     width: '100%',

@@ -30,6 +30,7 @@ import useApp from '../../../../hooks/useApp'
 import album_icon_play from '../../../../appImages/album_icon_play'
 import default_album_cover_light from '../../../../appImages/default_album_cover_light'
 import default_album_cover_dark from '../../../../appImages/default_album_cover_dark'
+import scene_listen_mask from '../../../../appImages/scene_listen_mask'
 import PlayStatusContext, { PlaybackState } from '../../../../context/playStatusContext'
 import IconFont from '../../../../components/IconFont'
 import { getItemBackgroundColor } from '../../../../utils'
@@ -158,6 +159,13 @@ const ListenItem = memo(
               style={styles.gradientBackground}
             >
               <View style={styles.contentContainer}>
+                {/* 遮罩图片 - 放在封面后面 */}
+                <Image
+                  style={styles.listenMask}
+                  source={scene_listen_mask}
+                  resizeMode="cover"
+                />
+                
                 <FastImage
                   style={styles.coverImage}
                   source={item.cover ? { uri: item.cover } : defaultSource}
@@ -400,10 +408,20 @@ const styles = StyleSheet.create({
     position: 'relative',
     marginBottom: xmCarUIEle(20),
   },
+  listenMask: {
+    position: 'absolute',
+    left: xmCarUIEle(-24),
+    top: xmCarUIEle(76),
+    width: xmCarUIEle(200),
+    height: xmCarUIEle(56),
+    zIndex: 1,
+  },
   coverImage: {
     width: xmCarUIEle(120),
     height: xmCarUIEle(120),
     borderRadius: xmCarUIEle(6),
+    position: 'relative',
+    zIndex: 2,
   },
   title: {
     fontSize: xmCarUIFont(24),

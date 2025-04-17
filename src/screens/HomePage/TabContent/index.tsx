@@ -20,7 +20,7 @@ import default_none_wifi from '../../../appImages/default_none_wifi'
 import CommonView from '../../../components/CommonView'
 import useTabs, { TabDetailItem } from '../../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
-import { TAB_HEADER_MARGIN_BOTTOM, RECOMMEND_TAB_DATA, MY_TAB_DATA } from '../../../constants'
+import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM, RECOMMEND_TAB_DATA, MY_TAB_DATA } from '../../../constants'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
 import PullToRefresh from '../../../components/PullToRefresh'
 
@@ -227,5 +227,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: -((TAB_HEADER_HEIGHT + TAB_HEADER_MARGIN_BOTTOM) / 2),
   },
 });
