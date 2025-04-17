@@ -13,6 +13,7 @@ import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import { ThemeContext } from '../../../../context/themeContext'
 import { MediaPreviewCard } from '../../../../components/MediaPreviewCard'
 import GlobalText from '../../../../components/GlobalText'
+import default_none_content from '../../../../appImages/default_none_content'
 
 type Props = {
   data: TabContentListItem<any>
@@ -158,12 +159,11 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
                     renderImage={() => {
                       return (
                         <Image
-                          style={{
-                            width: xmCarUIEle(164),
-                            height: xmCarUIEle(121),
-                            marginBottom: xmCarUIEle(12),
-                          }}
-                          source={no_subscribe}
+                        style={{
+                          width: xmCarUIEle(180),
+                          height: xmCarUIEle(180),
+                        }}
+                          source={default_none_content}
                         />
                       )
                     }}
@@ -204,11 +204,10 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
                       return (
                         <Image
                           style={{
-                            width: xmCarUIEle(164),
-                            height: xmCarUIEle(121),
-                            marginBottom: xmCarUIEle(12),
+                            width: xmCarUIEle(180),
+                            height: xmCarUIEle(180),
                           }}
-                          source={no_subscribe}
+                          source={default_none_content}
                         />
                       )
                     }}
