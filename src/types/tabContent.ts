@@ -377,7 +377,7 @@ export type TrackT = {
     is_authorized: boolean
 }
 
-interface CoverImage {
+export interface CoverImage {
     small: string | null
     middle: {
         height: number
@@ -399,7 +399,7 @@ export type Tag = {
 }
 
 
-interface Announcer {
+export interface Announcer {
     id: number
     nickname: string
     avatar_url: string
@@ -413,7 +413,7 @@ interface Announcer {
     verified: boolean
 }
 
-interface ExtraInfo {
+export interface ExtraInfo {
     ximi_album: boolean
     training_camp_album: boolean
     free_album_with_paid_track: boolean

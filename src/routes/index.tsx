@@ -73,6 +73,18 @@ const Router = ({
         </RootStack.Screen>
 
         <RootStack.Screen
+          name='RankAllPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/RankAllPage')}
+            />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
           name='CategoryListPage'
           options={{ animationEnabled: false }}>
           {(props) => (
@@ -95,18 +107,6 @@ const Router = ({
             />
           )}
         </RootStack.Screen>
-
-        {/* <RootStack.Screen
-          name='SceneDetail'
-          options={{ animationEnabled: false }}>
-          {(props) => (
-            <LazyScreen
-              {...props}
-              fallback={null}
-              factory={() => import('../screens/SceneDetail')}
-            />
-          )}
-        </RootStack.Screen> */}
       </RootStack.Navigator>
     </NavigationContainer>
   )
