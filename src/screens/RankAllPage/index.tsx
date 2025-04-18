@@ -132,11 +132,7 @@ const RankAllPage = () => {
                         contentContainerStyle={styles.groupsWrapper}
                         renderItem={({item}) => (
                             <View style={styles.groupItem}>
-                                <RankGroup
-                                    rankItemInfo={item}
-                                    onItemPress={(rankItem) => {
-                                    }}
-                                />
+                                <RankGroup rankItemInfo={item}/>
                             </View>
                         )}
                     />
