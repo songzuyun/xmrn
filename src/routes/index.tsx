@@ -107,6 +107,18 @@ const Router = ({
             />
           )}
         </RootStack.Screen>
+
+          <RootStack.Screen
+              name='PlayHistoryPage'
+              options={{ animationEnabled: false }}>
+              {(props) => (
+                  <LazyScreen
+                      {...props}
+                      fallback={null}
+                      factory={() => import('../screens/HistoryPage')}
+                  />
+              )}
+          </RootStack.Screen>
       </RootStack.Navigator>
     </NavigationContainer>
   )

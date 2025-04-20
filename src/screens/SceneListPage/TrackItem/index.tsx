@@ -31,7 +31,7 @@ const TrackItem: React.FC<Props> = ({
     console.log('defaultSource = ', defaultSource)
     const imageUrl = track?.image?.url || '';
     const title = track?.title || '';
-    const displayedAlbumTitle = track?.title || '';
+    const displayedAlbumTitle = track?.album_title || '';
     const duration = formatDuration(track?.duration || 0);
     const playerId = String(track?.id || '');
 
@@ -164,8 +164,8 @@ const styles = StyleSheet.create({
     },
     coverContainer: {
         position: 'relative',
-        width: xmCarUIEle(120),
-        height: xmCarUIEle(120),
+        width: xmCarUIEle(126),
+        height: xmCarUIEle(126),
         borderRadius: xmCarUIEle(6),
         overflow: 'hidden',
     },
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
     title: {
-        fontSize: xmCarUIFont(24),
+        fontSize: xmCarUIFont(28),
         lineHeight: xmCarUIFont(34),
         fontWeight: '500',
     },
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
         marginTop: xmCarUIVSpace(4),
     },
     albumTitle: {
-        fontSize: xmCarUIFont(22),
+        fontSize: xmCarUIFont(24),
         marginRight: xmCarUIHSpace(16),
         flexShrink: 1,
         lineHeight: xmCarUIFont(28),
@@ -219,12 +219,13 @@ const styles = StyleSheet.create({
         marginTop: -xmCarUIVSpace(3),
     },
     durationIcon: {
-        width: xmCarUIEle(24),
-        height: xmCarUIEle(24),
+        width: xmCarUIEle(26),
+        height: xmCarUIEle(26),
     },
     duration: {
-        fontSize: xmCarUIFont(22),
+        fontSize: xmCarUIFont(24),
         lineHeight: xmCarUIFont(28),
+        marginStart: xmCarUIHSpace(4),
     }
 });
 

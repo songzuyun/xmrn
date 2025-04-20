@@ -366,6 +366,7 @@ export type TrackT = {
     id: number
     title: string
     album_id: number
+    album_title: string
     intro: string | null
     image: {
         height: number

@@ -14,6 +14,8 @@ import { ThemeContext } from '../../../../context/themeContext'
 import { MediaPreviewCard } from '../../../../components/MediaPreviewCard'
 import GlobalText from '../../../../components/GlobalText'
 import default_none_content from '../../../../appImages/default_none_content'
+import {useNavigation} from "@react-navigation/native";
+import {RootNavigationProps} from "../../../../routes/type";
 
 type Props = {
   data: TabContentListItem<any>
@@ -26,19 +28,19 @@ type ModuleTitleProps = {
 
 const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
   const theme = useContext(ThemeContext)
-  
+
   return (
     <View style={styles.moduleHeader}>
-      <Touch 
-        onPress={onPress} 
+      <Touch
+        onPress={onPress}
         style={styles.titleContainer}
         accessible={true}
         accessibilityLabel={title}
         accessibilityRole="button"
         accessibilityHint={`查看全部${title}`}>
-        <GlobalText 
+        <GlobalText
           style={[
-            styles.moduleTitle, 
+            styles.moduleTitle,
             { color: theme.module_title_color }
           ]}
         >{title}</GlobalText>
@@ -52,8 +54,9 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
 
 const SubscribeAndHistoryList = ({ data }: Props) => {
   const theme = useContext(ThemeContext)
+  const navigation = useNavigation<RootNavigationProps>()
   const [itemsToShow, setItemsToShow] = useState(3) // 默认显示3个
-  
+
   // 处理容器布局变化，获取实际宽度
   const handleContainerLayout = (event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout
@@ -63,14 +66,15 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
     console.log('itemCount', itemCount)
     setItemsToShow(Math.max(1, itemCount)) // 至少显示1个
   }
-  
+
   const handleJumpSubscribePage = () => {
     NativeModules.Page.start('tingcar://open?msg_type=subscription')
     eventReport.myPageSubscriptionAllClick()
   }
 
   const handleJumpHistoryPage = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=history')
+    // NativeModules.Page.start('tingcar://open?msg_type=history')
+    navigation.navigate('PlayHistoryPage',{title:"播放历史"})
     eventReport.myPageHistoryAllClick()
   }
 
@@ -100,7 +104,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
     eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
     NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
     NativeModules.Page.start(`tingcar://open?msg_type=player`);
-    
+
   }
 
   // 获取订阅数据，确保数据结构完整性
@@ -109,14 +113,14 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   if (!subscribeData.item_list) {
     subscribeData.item_list = [];
   }
-  
+
   // 获取历史数据，确保数据结构完整性
   const historyData = data?.module_data?.history || { title: '历史播放', item_list: [] }
   // 确保item_list存在
   if (!historyData.item_list) {
     historyData.item_list = [];
   }
-  
+
   // 过滤有效的历史数据项
   const validHistoryItems = historyData.item_list.filter((item:any) => item && item.album)
 
@@ -130,7 +134,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
       <View style={styles.container}>
         <View style={styles.row}>
           {/* 历史模块 */}
-          <View 
+          <View
             style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
             onLayout={handleContainerLayout}
           >
@@ -174,7 +178,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
           </View>
           <View style={styles.spacer} />
           {/* 订阅模块 */}
-          <View 
+          <View
             style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
             onLayout={handleContainerLayout}
           >
@@ -288,4 +292,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default memo(SubscribeAndHistoryList, isEqual) 
+export default memo(SubscribeAndHistoryList, isEqual)

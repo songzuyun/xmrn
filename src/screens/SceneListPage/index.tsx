@@ -23,7 +23,6 @@ import TrackItem from "./TrackItem";
 import AlbumItem from "./AlbumItem";
 import ListFooter from "../CategoryListPage/ListFooter";
 import {ThemeContext} from "../../context/themeContext";
-import MediaCard from "../../components/MediaCard";
 
 interface RouteParams {
     sceneId: string
