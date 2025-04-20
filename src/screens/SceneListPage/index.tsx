@@ -158,7 +158,6 @@ const SceneListPage = () => {
         return <View style={styles.content}>
             <FlashList
                 data={items}
-                showsVerticalScrollIndicator={false}
                 renderItem={isAlbumItems ? renderAlbumItems : renderTrackItems}
                 estimatedItemSize={200}
                 numColumns={itemsPerRow}

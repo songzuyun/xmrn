@@ -68,13 +68,12 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   const handleJumpSubscribePage = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=subscription')
+    navigation.navigate('SubscribePage', {title: '我的订阅'})
     eventReport.myPageSubscriptionAllClick()
   }
 
   const handleJumpHistoryPage = () => {
-    // NativeModules.Page.start('tingcar://open?msg_type=history')
-    navigation.navigate('PlayHistoryPage',{title:"播放历史"})
+    navigation.navigate('PlayHistoryPage', {title: '播放历史'})
     eventReport.myPageHistoryAllClick()
   }
 
@@ -103,8 +102,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const handleTrackClick = (track: TrackT) => {
     eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
     NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
-    NativeModules.Page.start(`tingcar://open?msg_type=player`);
-
+    NativeModules.Page.start(`tingcar://open?msg_type=player`)
   }
 
   // 获取订阅数据，确保数据结构完整性

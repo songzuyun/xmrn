@@ -30,7 +30,10 @@ export type RootStackParamList = {
         sceneId: string
         sceneName: string
     }
-    PlayHistoryPage:{
+    PlayHistoryPage: {
+        title: string
+    }
+    SubscribePage: {
         title: string
     }
 }
@@ -72,4 +75,9 @@ export type SceneListPageNavigationProp = StackScreenProps<
 export type PlayHistoryPageNavigationProp = StackScreenProps<
     RootStackParamList,
     'PlayHistoryPage'
+>
+
+export type SubscribePageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'SubscribePage'
 >

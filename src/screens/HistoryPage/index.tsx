@@ -11,7 +11,7 @@ import GlobalText from '../../components/GlobalText'
 import no_subscribe from '../../appImages/no_subscribe'
 import CommonView from "../../components/CommonView"
 import {requestPlayHistory} from "../../services/requestHistoryList"
-import {HistoryItem, PlayHistoryItem} from "../../types/HistoryItem"
+import {HistoryInfo, PlayHistoryInfo} from "../../types/HistoryInfo"
 import TrackItem from "./TrackItem"
 import ListFooter from "../CategoryListPage/ListFooter"
 import {FetchStatus} from "../../types/fetchStatus"
@@ -28,7 +28,7 @@ const PlayHistoryPage = () => {
     const theme = useContext(ThemeContext)
     const route = useRoute<PlayHistoryPageRouteProp>()
     const {title} = route.params
-    const [historyList, setHistoryList] = useState<HistoryItem[]>([])
+    const [historyList, setHistoryList] = useState<HistoryInfo[]>([])
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
     const [hasMore, setHasMore] = useState(true)
     const [isLoadingMore, setIsLoadingMore] = useState(false)
@@ -46,7 +46,7 @@ const PlayHistoryPage = () => {
         try {
             const currentPageNo = pageNo.current
             const response = await requestPlayHistory(currentPageNo)
-            const resParsed: PlayHistoryItem = JSON.parse(response)
+            const resParsed: PlayHistoryInfo = JSON.parse(response)
 
             if (resParsed.items) {
                 if (currentPageNo === 1) {
@@ -88,7 +88,7 @@ const PlayHistoryPage = () => {
         fetchHistoryData()
     }
 
-    const renderHistoryItem = ({item}: { item: HistoryItem }) => {
+    const renderHistoryItem = ({item}: { item: HistoryInfo }) => {
         if (item.album) {
             return (
                 <TrackItem

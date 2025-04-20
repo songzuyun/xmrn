@@ -261,7 +261,6 @@ const CategoryListPage = () => {
                             numColumns={itemsPerRow}
                             horizontal={false}
                             bounces={false}
-                            showsVerticalScrollIndicator={false}
                             keyExtractor={(_, index) => `${index}_${_.id}`}
                             renderItem={renderItem}
                             estimatedItemSize={xmCarUIEle(240)}
