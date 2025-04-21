@@ -17,6 +17,7 @@ import eventReport from '../../../../eventReport'
 import isEqual from 'lodash.isequal'
 import { TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
 import GlobalText from '../../../../components/GlobalText'
+import { useNavigation } from '@react-navigation/native'
 
 type Props = {
   data: any
@@ -25,10 +26,10 @@ type Props = {
 const MyTabControl = (props: Props) => {
   const theme = useContext(ThemeContext)
   const { isDarkMode } = useApp()
+  const navigation = useNavigation()
 
   const handlePressPaid = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=my_purchase')
-    eventReport.myPagePaidContentClick()
+    navigation.navigate('PurchasePage', {title: '我的已购'})
   }
   
   const handlePressSettings = () => {

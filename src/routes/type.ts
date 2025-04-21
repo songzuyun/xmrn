@@ -36,6 +36,9 @@ export type RootStackParamList = {
     SubscribePage: {
         title: string
     }
+    PurchasePage: {
+        title: string
+    }
 }
 
 export type RootNavigationProps = StackNavigationProp<RootStackParamList>
@@ -80,4 +83,9 @@ export type PlayHistoryPageNavigationProp = StackScreenProps<
 export type SubscribePageNavigationProp = StackScreenProps<
     RootStackParamList,
     'SubscribePage'
+>
+
+export type PurchasePageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'PurchasePage'
 >

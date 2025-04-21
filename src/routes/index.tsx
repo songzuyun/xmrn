@@ -131,6 +131,17 @@ const Router = ({
             />
           )}
         </RootStack.Screen>
+        <RootStack.Screen
+          name='PurchasePage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/PurchasePage')}
+            />
+          )}
+        </RootStack.Screen>
       </RootStack.Navigator>
     </NavigationContainer>
   )

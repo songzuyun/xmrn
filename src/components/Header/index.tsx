@@ -8,8 +8,9 @@ import { useNavigation } from '@react-navigation/native'
 import useApp from '../../hooks/useApp'
 import GlobalText from '../GlobalText'
 
-type Props = {
-  title: string
+interface Props {
+  title: string;
+  onBack?: () => void;
 }
 
 const Header = ({ title }: Props) => {
