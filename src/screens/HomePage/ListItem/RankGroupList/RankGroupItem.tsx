@@ -10,6 +10,7 @@ import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
 import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   item: RankGroupItemData
@@ -81,7 +82,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     textAlign: 'center',
     maxWidth: xmCarUIEle(100),
-    fontFamily: 'source_hans_medium',
   },
   labelWithIcon: {
     flexDirection: 'row',

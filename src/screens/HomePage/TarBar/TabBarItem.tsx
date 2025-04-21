@@ -1,6 +1,5 @@
 import {
   View,
-  Text,
   LayoutRectangle,
   LayoutChangeEvent,
   TouchableOpacity,
@@ -11,6 +10,7 @@ import { TabItem } from '../../../types/tab'
 import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../../utils/bigScreen'
 import { ThemeContext } from '../../../context/themeContext'
 import isEqual from 'lodash.isequal'
+import GlobalText from '../../../components/GlobalText'
 
 type Props = {
   isCurrent: boolean
@@ -70,11 +70,11 @@ const TabBarItem = ({
         }}
         activeOpacity={1}
         onPress={handlePress}>
-        <Text
+        <GlobalText
           style={labelStyle}
           numberOfLines={1}>
           {tab.tab_name}
-        </Text>
+        </GlobalText>
       </TouchableOpacity>
     </View>
   )
@@ -87,13 +87,11 @@ const styles = StyleSheet.create({
   label: {
     fontSize: xmCarUIEle(36),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
     lineHeight: xmCarUIEle(42),
   },
   inactiveLabel: {
     fontSize: xmCarUIEle(32),
     fontWeight: 'normal',
-    fontFamily: 'source_hans_medium',
     lineHeight: xmCarUIEle(42),
   },
 })

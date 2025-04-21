@@ -119,8 +119,8 @@ const RankListPage = () => {
   return (
     <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
       <View style={styles.header}>
-        <Touch 
-          style={styles.backButton} 
+        <Touch
+          style={styles.backButton}
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}>
           <IconFont iconName="back" style={[styles.backIcon, { color: theme.item_title_color }]} />
@@ -136,7 +136,6 @@ const RankListPage = () => {
         keyExtractor={item => item.id.toString()}
         numColumns={itemsPerRow}
         contentContainerStyle={styles.listContainer}
-        showsVerticalScrollIndicator={false}
         onRefresh={fetchRankList}
         refreshing={loading}
       />

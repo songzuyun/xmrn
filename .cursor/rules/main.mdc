@@ -1,0 +1,38 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+
+# Your rule content
+
+- You can @ files here
+- You can use markdown but dont have to
+
+[App.tsx](mdc:App.tsx) 为App入口，新增Provider可以放到这里
+src为代码路径
+src/theme为黑白模式代码，具体颜色可以使用在react代码里使用theme = useContext(ThemeContext) 的颜色值
+[ContainerSizeContext.tsx](mdc:src/context/ContainerSizeContext.tsx) 屏幕宽高从这里取
+新增页面要放到src/screens里，可以从路径里搜索查看已有的页面
+新增网络请求接口放到src/services里
+和native相关的代码都是在src/context里
+小控件的代码尽量写到src/components里
+## 组件创建规范
+1. 新增控件必须使用文件夹+index.tsx的方式，严禁使用单独文件
+   - 禁止使用：src/components/MyComponent.tsx
+   - 必须使用：src/components/MyComponent/index.tsx
+2. 文件夹名称应使用大驼峰命名法（PascalCase）
+3. 导入组件时只需要导入到文件夹级别，不需要指定index.tsx
+   - 示例：`import MyComponent from '../components/MyComponent'`
+4. 组件样式应在同一文件夹内组织
+5. 复杂组件的子组件也可放在同一文件夹下
+6. 即使是非常简单的组件也必须遵循文件夹+index模式，不存在例外情况
+7. 当重构现有代码时，如发现单文件组件，应将其转换为文件夹+index形式
+8. 文件夹结构的好处：
+   - 便于添加相关文件（样式、测试、子组件等）
+   - 保持项目结构一致性
+   - 方便后续扩展
+   - 简化导入路径
+
+
+

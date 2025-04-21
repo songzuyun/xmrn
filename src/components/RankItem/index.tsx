@@ -1,0 +1,98 @@
+import React from 'react';
+import {StyleSheet, Text, TouchableOpacity, View, Image} from 'react-native';
+import {xmCarUIEle} from '../../utils/bigScreen';
+import {AlbumT} from "../../types/tabContent";
+import CoverImage from "./CoverImage";
+import icon_play from '../../appImages/icon_play'
+import GlobalText from "../GlobalText";
+
+interface RankItemProps {
+    rank: number;
+    album: AlbumT;
+    onPress?: () => void;
+}
+
+const RankItem: React.FC<RankItemProps> = ({
+                                               rank,
+                                               album,
+                                               onPress
+                                           }) => {
+    return (
+        <TouchableOpacity
+            activeOpacity={0.7}
+            style={styles.container}
+            onPress={onPress}>
+            <Text style={styles.rankNumber}>{rank}</Text>
+            <View style={styles.cover}>
+                <CoverImage cover={album.cover.large?.url ?? album.cover.middle?.url}
+                            tags={album.subscript_configs}/>
+            </View>
+            <View style={styles.contentContainer}>
+                <View style={styles.textContainer}>
+                    <Text style={styles.title} numberOfLines={2}>{album.title}</Text>
+                    <View style={styles.playInfoContainer}>
+                        <Image source={icon_play} style={styles.playIcon}/>
+                        <GlobalText style={styles.playCount}>{formatPlayCount(album.play_count)}</GlobalText>
+                    </View>
+                </View>
+            </View>
+        </TouchableOpacity>
+    );
+};
+
+const formatPlayCount = (count: number): string => {
+    if (count >= 100000000) {
+        return `${(count / 100000000).toFixed(1)}亿`
+    }
+    if (count >= 10000) {
+        return `${(count / 10000).toFixed(1)}万`
+    }
+    return `${count}`
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: xmCarUIEle(32),
+    },
+    rankNumber: {
+        width: xmCarUIEle(26),
+        fontSize: xmCarUIEle(38),
+        fontWeight: 'bold',
+        color: '#FF4444',
+    },
+    cover: {
+        marginStart: xmCarUIEle(16),
+    },
+    contentContainer: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginStart: xmCarUIEle(24),
+    },
+    textContainer: {
+        flex: 1,
+    },
+    title: {
+        fontSize: xmCarUIEle(28),
+        color: '#333333',
+        marginBottom: xmCarUIEle(8),
+    },
+    playCount: {
+        fontSize: xmCarUIEle(24),
+        color: '#999999',
+    },
+    playInfoContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    playIcon: {
+        width: xmCarUIEle(24),
+        height: xmCarUIEle(24),
+        marginRight: xmCarUIEle(8),
+        tintColor: '#999999',
+    },
+});
+
+export default RankItem;

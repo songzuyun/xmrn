@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { View, Image, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Image, TouchableOpacity, StyleSheet, Text } from 'react-native';
 import { BetterImage, FastImage } from '@xmly/rn-components';
 // import { useAudioPlayer } from '@/hooks/useAudioPlayer';
 // import { AudioPlayerState } from '@/models/audioPlayer';
@@ -12,6 +12,7 @@ import default_album_cover_dark from '../appImages/default_album_cover_dark';
 import useApp from '../hooks/useApp';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
 import PlayStatusContext, { PlaybackState } from '../context/playStatusContext';
+import GlobalText from './GlobalText';
 
 interface MediaPreviewCardProps {
   imageUrl: string;
@@ -40,6 +41,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
   //   playerState === AudioPlayerState.PLAYING;
   
   // 由于isCurrentPlaying被注释，这里假设为false
+  console.log('MediaPreviewCard title', title)
   const playStatus = useContext(PlayStatusContext);
   
   const defaultSource = isDarkMode
@@ -55,6 +57,30 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
   const handleLoadStart = () => {
     setIsLoaded(false);
   };
+  
+  // 图片加载错误处理
+  const handleImageError = () => {
+    console.log('MediaPreviewCard图片加载失败:', imageUrl);
+  };
+  
+  // 判断当前媒体是否正在播放
+  const isCurrentPlaying = React.useMemo(() => {
+    if (!playerId || !playStatus || playStatus.state !== PlaybackState.STATE_PLAYING) {
+      return false;
+    }
+    
+    if (!playStatus.mediaInfo) {
+      return false;
+    }
+    
+    const albumIdMatch = playStatus.mediaInfo.album_id === playerId.toString();
+    const trackIdMatch = playStatus.mediaInfo.track_id === playerId.toString();
+    
+    return albumIdMatch || trackIdMatch;
+  }, [playerId, playStatus]);
+  
+  // 防止title为undefined或null时导致的渲染错误
+  const safeTitle = title || '';
   
   return (
     <TouchableOpacity 
@@ -74,7 +100,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
         />
         
         {/* 上层实际图片 */}
-        {imageUrl && (
+        {imageUrl ? (
           <FastImage
             source={{ uri: imageUrl }}
             style={[
@@ -84,36 +110,28 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
             resizeMode="cover"
             onLoadEnd={handleLoadEnd}
             onLoadStart={handleLoadStart}
-            onError={() => console.log('MediaPreviewCard图片加载失败:', imageUrl)}
+            onError={handleImageError}
           />
-        )}
+        ) : null}
         
         {/* 播放状态图标 */}
-        {playStatus.state === PlaybackState.STATE_PLAYING && (playStatus.mediaInfo?.album_id === playerId?.toString() || playStatus.mediaInfo?.track_id === playerId?.toString()) ? (
-          <Image
-            source={album_icon_pause}
-            style={styles.playIcon}
-            resizeMode="cover"
-          />
-        ) : (
-          <Image
-            source={album_icon_play}
-            style={styles.playIcon}
-            resizeMode="cover"
-          />
-        )}
+        <Image
+          source={isCurrentPlaying ? album_icon_pause : album_icon_play}
+          style={styles.playIcon}
+          resizeMode="cover"
+        />
       </View>
 
       {/* 标题 */}
-      <Text
+      <GlobalText
         style={[
           styles.title,
           { color: theme.module_title_color }
         ]}
-        numberOfLines={1}
+        numberOfLines={2}
       >
-        {title}
-      </Text>
+        {safeTitle}
+      </GlobalText>
     </TouchableOpacity>
   );
 };

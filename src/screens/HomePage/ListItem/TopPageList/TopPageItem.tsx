@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import React, { memo } from 'react'
 import { Touch } from '@xmly/rn-components'
 import { Toast } from '@xmly/rn-sdk'
@@ -10,6 +10,7 @@ import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   item: TopPageItemData
@@ -31,7 +32,7 @@ const TopPageItem = ({ item, index, tabData }: Props) => {
 
   const renderImageInnerContent = () => (
     <View style={styles.labelWrapper}>
-      <Text style={styles.label}>{item.display_name || item.name}</Text>
+      <GlobalText style={styles.label}>{item.display_name || item.name}</GlobalText>
     </View>
   )
 
@@ -77,7 +78,6 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(30),
     color: '#fff',
     textAlign: 'center',
-    fontFamily: 'source_hans_medium',
   },
 })
 

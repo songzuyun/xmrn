@@ -10,6 +10,8 @@ import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
 import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
+import {useNavigation} from "@react-navigation/native";
+import {RootNavigationProps} from "../../../../routes/type";
 
 type Props = {
   data: TabContentRankGroupList
@@ -17,12 +19,17 @@ type Props = {
 }
 
 const RankGroupList = ({ data, tabData }: Props) => {
+  const navigation = useNavigation<RootNavigationProps>()
   const { albumCount: count, albumItemMargin } = useAlbumLayout();
 
   const handleJumpRankList = () => {
-    NativeModules.Page.start(
-      `tingcar://open?msg_type=rank_group&title=${data.title}&group_type=${data.module_data.group_type}`,
-    )
+    // NativeModules.Page.start(
+    //   `tingcar://open?msg_type=rank_group&title=${data.title}&group_type=${data.module_data.group_type}`,
+    // )
+    navigation.navigate('RankAllPage', {
+      title: data.title,
+      groupType: data.module_data.group_type,
+    })
     eventReport.recommendRankAllClick()
   }
 

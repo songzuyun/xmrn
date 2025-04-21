@@ -71,6 +71,66 @@ const Router = ({
             />
           )}
         </RootStack.Screen>
+
+        <RootStack.Screen
+          name='RankAllPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/RankAllPage')}
+            />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
+          name='CategoryListPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/CategoryListPage')}
+            />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
+          name='SceneListPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/SceneListPage')}
+            />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
+          name='PlayHistoryPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/HistoryPage')}
+            />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
+          name='SubscribePage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/SubscribePage')}
+            />
+          )}
+        </RootStack.Screen>
       </RootStack.Navigator>
     </NavigationContainer>
   )

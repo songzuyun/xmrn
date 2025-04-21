@@ -1,4 +1,4 @@
-import { Image, View, Text, StyleSheet, NativeModules } from 'react-native'
+import { Image, View, StyleSheet, NativeModules } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { FastImage, Touch } from '@xmly/rn-components'
 import {
@@ -23,6 +23,7 @@ import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
 import isEqual from 'lodash.isequal'
 import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   data: any
@@ -136,21 +137,21 @@ const MyTabHeader = (props: Props) => {
           <View style={[
             styles.infoWrapper
           ]}>
-            <Text
+            <GlobalText
               style={[styles.title, { color: theme.module_title_color }]}
               numberOfLines={1}>
               {userInfo.detailInfo?.nickName || '登录即可同步历史和订阅记录'}
-            </Text>
+            </GlobalText>
             {userInfo.detailInfo?.isLogin ? (
               <>
                 {formatVipExpireTime(userInfo.detailInfo).length > 0 ? (
                   <View style={styles.vipInfoRow}>
-                    <Text style={styles.expireTimeText}>
+                    <GlobalText style={styles.expireTimeText}>
                       {formatVipExpireTime(userInfo.detailInfo)}
-                    </Text>
+                    </GlobalText>
                     <Touch onPress={handlePressOpenRecord}>
                       <View style={styles.openRecordWrapper}>
-                        <Text style={styles.openRecordText}>开通记录 </Text>
+                        <GlobalText style={styles.openRecordText}>开通记录 </GlobalText>
                         <Image 
                           style={styles.openRecordArrow} 
                           source={icon_header_arrow} 
@@ -168,12 +169,12 @@ const MyTabHeader = (props: Props) => {
             onPress={handleButton}>
             {userInfo.detailInfo?.isLogin ? (
               <View style={styles.infoButtonView}>
-                <Text style={styles.buttonLabel}>购买会员</Text>
+                <GlobalText style={styles.buttonLabel}>购买会员</GlobalText>
                 <Image style={styles.iconPlay} source={icon_my_tab_play} />
               </View>
             ) : (
               <View style={styles.infoButtonView}>
-                <Text style={styles.buttonLabel}>立即登录</Text>
+                <GlobalText style={styles.buttonLabel}>立即登录</GlobalText>
               </View>
             )}
           </Touch>
@@ -188,9 +189,9 @@ const MyTabHeader = (props: Props) => {
               styles.toolButtonWrapper,
               { backgroundColor: theme.my_tab_tool_bg_color },
             ]}>
-            <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
+            <GlobalText style={[styles.toolLabel, { color: theme.item_title_color }]}>
               我的已购
-            </Text>
+            </GlobalText>
             <Image
               style={styles.toolIcon}
               source={isDarkMode ? icon_yigou_dark : icon_yigou}
@@ -203,9 +204,9 @@ const MyTabHeader = (props: Props) => {
               styles.toolButtonWrapper,
               { backgroundColor: theme.my_tab_tool_bg_color },
             ]}>
-            <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
+            <GlobalText style={[styles.toolLabel, { color: theme.item_title_color }]}>
               设置
-            </Text>
+            </GlobalText>
             <Image
               style={styles.toolIcon}
               source={isDarkMode ? icon_settings_dark : icon_settings}
@@ -261,8 +262,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: xmCarUIFont(34),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
-    color: '#131313',
+    lineHeight: xmCarUIEle(42),
   },
   tagWrapper: {
     flexDirection: 'row',
@@ -305,8 +305,8 @@ const styles = StyleSheet.create({
   buttonLabel: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
     color: '#FFFFFF',
+    lineHeight: xmCarUIEle(34),
   },
   iconPlay: {
     width: xmCarUIEle(19),
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   toolLabel: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
+    lineHeight: xmCarUIEle(40),
   },
   vipInfoRow: {
     flexDirection: 'row',

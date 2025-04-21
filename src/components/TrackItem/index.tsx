@@ -8,6 +8,7 @@ import { ThemeContext } from '../../context/themeContext'
 import { Touch } from '@xmly/rn-components'
 import { TabItem } from '../../types/tab'
 import { useAlbumLayout } from '../../context/AlbumlayoutContext'
+import GlobalText from '../GlobalText'
 
 type Props = {
   track: TrackT
@@ -35,11 +36,11 @@ const TrackItem = ({ track, index, tabData }: Props) => {
         }
       ]}>
         <CoverImage cover={track.image?.url} />
-        <Text
+        <GlobalText
           style={[styles.title, { color: theme.item_title_color, width: albumItemWidth > 0 ? albumItemWidth : undefined }]}
           numberOfLines={2}>
           {track.title}
-        </Text>
+        </GlobalText>
       </View>
     </Touch>
   )
@@ -54,7 +55,6 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(29),
     lineHeight: xmCarUIEle(39.5),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
     color: '#444444',
   },
 })

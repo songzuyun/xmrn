@@ -20,7 +20,7 @@ import default_none_wifi from '../../../appImages/default_none_wifi'
 import CommonView from '../../../components/CommonView'
 import useTabs, { TabDetailItem } from '../../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
-import { TAB_HEADER_MARGIN_BOTTOM, RECOMMEND_TAB_DATA, MY_TAB_DATA } from '../../../constants'
+import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM, RECOMMEND_TAB_DATA, MY_TAB_DATA } from '../../../constants'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
 import PullToRefresh from '../../../components/PullToRefresh'
 
@@ -195,12 +195,12 @@ const TabContent = (props: Props) => {
               removeClippedSubviews: true,
               scrollEventThrottle: 16,
               windowSize: 10,
-              getItemLayout: (data, index) => ({
+              getItemLayout: (data:any, index:any) => ({
                 length: xmCarUIEle(387),
                 offset: xmCarUIEle(387) * index,
                 index,
               }),
-              ListFooterComponent: () => <View style={{ height: xmCarUIEle(50) }} />
+              ListFooterComponent: () => <View style={{ height: xmCarUIEle(100) }} />
             }}
           />
         )}
@@ -227,5 +227,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: -((TAB_HEADER_HEIGHT + TAB_HEADER_MARGIN_BOTTOM) / 2),
   },
 });

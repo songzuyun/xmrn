@@ -1,18 +1,41 @@
-import { StackNavigationProp, StackScreenProps } from '@react-navigation/stack'
+import {StackNavigationProp, StackScreenProps} from '@react-navigation/stack'
 
 // 页面跳转参数
 export type RootStackParamList = {
-  HomePage: undefined
-  AlbumListPage: {
-    title: string
-    cardId: number
-    cardSegmentId: number
-  }
-  RankListPage: {
-    title: string
-    rankId: string
-    contentType: 'TRACK' | 'ALBUM'
-  }
+    HomePage: undefined
+    AlbumListPage: {
+        title: string
+        cardId: number
+        cardSegmentId: number
+    }
+    RankListPage: {
+        title: string
+        rankId: string
+        contentType: 'TRACK' | 'ALBUM'
+    }
+    RankAllPage: {
+        title: string
+        groupType: number
+    }
+    CategoryListPage: {
+        categoryId: number
+        categoryName: string
+    }
+    SceneListPage: {
+        sceneName?: string
+        sceneId?: string
+        sceneNamespace?: string
+    }
+    SceneDetail: {
+        sceneId: string
+        sceneName: string
+    }
+    PlayHistoryPage: {
+        title: string
+    }
+    SubscribePage: {
+        title: string
+    }
 }
 
 export type RootNavigationProps = StackNavigationProp<RootStackParamList>
@@ -20,16 +43,41 @@ export type RootNavigationProps = StackNavigationProp<RootStackParamList>
 export type RootScreenProps<T extends keyof RootStackParamList> = StackScreenProps<RootStackParamList, T>
 
 export type HomePageNavigationProp = StackScreenProps<
-  RootStackParamList,
-  'HomePage'
+    RootStackParamList,
+    'HomePage'
 >
 
 export type AlbumListPageNavigationProp = StackScreenProps<
-  RootStackParamList,
-  'AlbumListPage'
+    RootStackParamList,
+    'AlbumListPage'
 >
 
 export type RankListPageNavigationProp = StackScreenProps<
-  RootStackParamList,
-  'RankListPage'
+    RootStackParamList,
+    'RankListPage'
+>
+
+export type RankAllPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'RankAllPage'
+>
+
+export type CategoryListPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'CategoryListPage'
+>
+
+export type SceneListPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'SceneListPage'
+>
+
+export type PlayHistoryPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'PlayHistoryPage'
+>
+
+export type SubscribePageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'SubscribePage'
 >

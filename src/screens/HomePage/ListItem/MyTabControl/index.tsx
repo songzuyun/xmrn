@@ -1,4 +1,4 @@
-import { Image, View, Text, StyleSheet, NativeModules } from 'react-native'
+import { Image, View, StyleSheet, NativeModules } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { Touch } from '@xmly/rn-components'
 import {
@@ -16,6 +16,7 @@ import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
 import isEqual from 'lodash.isequal'
 import { TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   data: any
@@ -52,9 +53,9 @@ const MyTabControl = (props: Props) => {
               styles.toolButtonWrapper,
               { backgroundColor: theme.my_tab_info_bg_color },
             ]}>
-            <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
+            <GlobalText style={[styles.toolLabel, { color: theme.titleColor }]}>
               已购
-            </Text>
+            </GlobalText>
             <Image
               style={styles.toolIcon}
               source={isDarkMode ? icon_yigou_dark : icon_yigou}
@@ -75,9 +76,9 @@ const MyTabControl = (props: Props) => {
               styles.toolButtonWrapper,
               { backgroundColor: theme.my_tab_info_bg_color },
             ]}>
-            <Text style={[styles.toolLabel, { color: theme.item_title_color }]}>
+            <GlobalText style={[styles.toolLabel, { color: theme.titleColor }]}>
               设置
-            </Text>
+            </GlobalText>
             <Image
               style={styles.toolIcon}
               source={isDarkMode ? icon_settings_dark : icon_settings}
@@ -111,7 +112,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: xmCarUIHSpace(68),
+    paddingLeft: xmCarUIHSpace(32),
+    paddingRight: xmCarUIHSpace(56),
   },
   toolIcon: {
     width: xmCarUIEle(70),
@@ -120,7 +122,7 @@ const styles = StyleSheet.create({
   toolLabel: {
     fontSize: xmCarUIFont(32),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
+    lineHeight: xmCarUIEle(40),
   },
 })
 

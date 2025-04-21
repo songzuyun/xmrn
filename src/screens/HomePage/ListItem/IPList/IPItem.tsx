@@ -1,4 +1,4 @@
-import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
+import { Image, NativeModules, StyleSheet, View } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { IPItemData } from '../../../../types/tabContent'
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace } from '../../../../utils/bigScreen'
@@ -8,6 +8,7 @@ import { Touch } from '@xmly/rn-components'
 import eventReport from '../../../../eventReport'
 import { TabItem, TabType } from '../../../../types/tab'
 import { safetyToString } from '@xmly/rn-utils'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   item: IPItemData
@@ -39,9 +40,9 @@ const IPItem = ({ item, index, tabData }: Props) => {
           source={{ uri: item.hot_ip_icon }}
           resizeMode='stretch'
         />
-        <Text style={[styles.title, { color: theme.item_title_color }]}>
+        <GlobalText style={[styles.title, { color: theme.item_title_color }]}>
           {item.hot_ip_name}
-        </Text>
+        </GlobalText>
       </View>
     </Touch>
   )
@@ -61,7 +62,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
     color: '#444444',
   },
 })

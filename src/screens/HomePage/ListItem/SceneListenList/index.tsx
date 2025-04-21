@@ -30,11 +30,13 @@ import useApp from '../../../../hooks/useApp'
 import album_icon_play from '../../../../appImages/album_icon_play'
 import default_album_cover_light from '../../../../appImages/default_album_cover_light'
 import default_album_cover_dark from '../../../../appImages/default_album_cover_dark'
+import scene_listen_mask from '../../../../appImages/scene_listen_mask'
 import PlayStatusContext, { PlaybackState } from '../../../../context/playStatusContext'
 import IconFont from '../../../../components/IconFont'
 import { getItemBackgroundColor } from '../../../../utils'
 import { ItemType } from '../../../../utils/getItemBackgroundColor'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   data: TabContentMyRecentListenList
@@ -157,16 +159,23 @@ const ListenItem = memo(
               style={styles.gradientBackground}
             >
               <View style={styles.contentContainer}>
+                {/* 遮罩图片 - 放在封面后面 */}
+                <Image
+                  style={styles.listenMask}
+                  source={scene_listen_mask}
+                  resizeMode="cover"
+                />
+                
                 <FastImage
                   style={styles.coverImage}
                   source={item.cover ? { uri: item.cover } : defaultSource}
                 />
                 
-                <Text
-                  style={[styles.title, { color: theme.titleColor }]}
+                <GlobalText
+                  style={[styles.title, { color: theme.listColor }]}
                   numberOfLines={2}>
                   {item.title || ''}
-                </Text>
+                </GlobalText>
 
                 <View style={[styles.bottomRow, { backgroundColor: theme.scene_listen_item_bg_color || '#FFFFFF' }]}>
                   <View style={styles.iconContainer}>
@@ -175,9 +184,9 @@ const ListenItem = memo(
                       style={[styles.playIcon,{ color: theme.item_title_color }]}
                     />
                   </View>
-                  <Text style={[styles.lastListenText, { color: theme.item_title_color }]}>
+                  <GlobalText style={[styles.lastListenText, { color: theme.item_title_color }]}>
                     {item.tag || '上次听到'}
-                  </Text>
+                  </GlobalText>
                 </View>
               </View>
             </LinearGradient>
@@ -399,17 +408,27 @@ const styles = StyleSheet.create({
     position: 'relative',
     marginBottom: xmCarUIEle(20),
   },
+  listenMask: {
+    position: 'absolute',
+    left: xmCarUIEle(-24),
+    top: xmCarUIEle(76),
+    width: xmCarUIEle(200),
+    height: xmCarUIEle(56),
+    zIndex: 1,
+  },
   coverImage: {
     width: xmCarUIEle(120),
     height: xmCarUIEle(120),
     borderRadius: xmCarUIEle(6),
+    position: 'relative',
+    zIndex: 2,
   },
   title: {
     fontSize: xmCarUIFont(24),
     marginTop: xmCarUIEle(12),
     paddingRight: xmCarUIEle(20),
-    height: xmCarUIEle(72),
-    fontFamily: 'source_hans_medium'
+    height: xmCarUIEle(80),
+    lineHeight: xmCarUIFont(34),
   },
   bottomRow: {
     flexDirection: 'row',

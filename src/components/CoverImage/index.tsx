@@ -22,6 +22,7 @@ import getImageMainColor from '../../utils/getImageMainColor'
 import BlurView from '../BlurView'
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext'
 import { useAlbumLayout } from '../../context/AlbumlayoutContext'
+import GlobalText from '../GlobalText'
 
 type Props = {
   cover?: string
@@ -235,7 +236,7 @@ const CoverImage = ({
             </View>
           )}
           <Image style={styles.playIcon} source={icon_play} />
-          <Text style={styles.label}>{numberToString(playCount)}</Text>
+          <GlobalText style={styles.label}>{numberToString(playCount)}</GlobalText>
         </View>
       ) : null} */}
       
@@ -300,7 +301,6 @@ const styles = StyleSheet.create({
   // label: {
   //   fontSize: xmCarUIFont(20.78),
   //   fontWeight: '500',
-  //   fontFamily: 'HarmonyOS_Sans_SC',
   //   lineHeight: xmCarUIEle(27),
   //   color: '#FFFFFF',
   // },

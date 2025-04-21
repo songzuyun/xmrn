@@ -1,5 +1,5 @@
 import React, { memo, useEffect } from 'react'
-import { Image, View, NativeModules } from 'react-native'
+import { Image, View, NativeModules, StyleSheet } from 'react-native'
 import { NativeInfo } from './src/types/nativeInfo'
 import AppPage from './src/components/AppPage'
 import useTabs from './src/models/tabs'
@@ -11,6 +11,7 @@ import { xmCarUIEle } from './src/utils/bigScreen'
 import default_none_wifi from './src/appImages/default_none_wifi'
 import isEqual from 'lodash.isequal'
 import { ContainerSizeProvider } from './src/context/ContainerSizeContext'
+import GlobalStyleProvider from './src/context/GlobalStyleContext'
 
 type RootViewProps = NativeInfo
 
@@ -74,14 +75,16 @@ const App = (props: NativeInfo) => {
   }
 
   return (
-    <ContainerSizeProvider>
-      <AppPage
-        nativeInfo={props}
-        withoutStatusBarSetting
-        withoutFullScreenSetting>
-        {renderRootView()}
-      </AppPage>
-    </ContainerSizeProvider>
+    <GlobalStyleProvider>
+      <ContainerSizeProvider>
+        <AppPage
+          nativeInfo={props}
+          withoutStatusBarSetting
+          withoutFullScreenSetting>
+          {renderRootView()}
+        </AppPage>
+      </ContainerSizeProvider>
+    </GlobalStyleProvider>
   )
 }
 

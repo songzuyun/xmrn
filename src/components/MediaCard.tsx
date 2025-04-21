@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View, Image, Text, StyleSheet, TouchableOpacity, NativeModules } from 'react-native';
+import { View, Image, StyleSheet, TouchableOpacity, NativeModules } from 'react-native';
 import { BetterImage, FastImage } from '@xmly/rn-components';
 import { ThemeContext } from '../context/themeContext';
 import PlayStatusContext, { PlaybackState } from '../context/playStatusContext';
@@ -10,6 +10,7 @@ import default_album_cover_light from '../appImages/default_album_cover_light';
 import default_album_cover_dark from '../appImages/default_album_cover_dark';
 import useApp from '../hooks/useApp';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
+import GlobalText from './GlobalText';
 
 interface MediaCardProps {
   track: any;
@@ -105,20 +106,20 @@ const MediaCard: React.FC<MediaCardProps> = ({
 
       <View style={styles.contentContainer}>
         {/* 声音标题 */}
-        <Text
+        <GlobalText
           style={[
             styles.title,
-            { color: theme.titleColor }
+            { color: theme.listColor }
           ]}
           numberOfLines={2}
         >
           {title}
-        </Text>
+        </GlobalText>
         
         {/* 底部行 */}
         <View style={styles.bottomRow}>
           {/* 专辑标题 */}
-          <Text
+          <GlobalText
             style={[
               styles.albumTitle,
               { color: theme.regularTextColor }
@@ -127,7 +128,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
             ellipsizeMode="tail"
           >
             {displayedAlbumTitle}
-          </Text>
+          </GlobalText>
           
           {/* 时长信息 */}
           <View style={styles.durationContainer}>
@@ -141,14 +142,14 @@ const MediaCard: React.FC<MediaCardProps> = ({
                 resizeMode="contain"
               />
             </View>
-            <Text
+            <GlobalText
               style={[
                 styles.duration,
                 { color: theme.regularTextColor }
               ]}
             >
               {duration}
-            </Text>
+            </GlobalText>
           </View>
         </View>
       </View>
@@ -183,13 +184,12 @@ const styles = StyleSheet.create({
   contentContainer: {
     flex: 1,
     marginLeft: xmCarUIHSpace(12),
-    justifyContent: 'space-between',
+    justifyContent: 'center',
   },
   title: {
     fontSize: xmCarUIFont(24),
     lineHeight: xmCarUIFont(34),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium'
   },
   bottomRow: {
     flexDirection: 'row',

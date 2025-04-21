@@ -1,4 +1,4 @@
-import { Image, View, Text, StyleSheet, NativeModules } from 'react-native'
+import { Image, View, StyleSheet, NativeModules } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { Touch } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
@@ -27,9 +27,28 @@ import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
 import isEqual from 'lodash.isequal'
 import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
+import { useNavigation } from '@react-navigation/native'
+import GlobalText from '../../../../components/GlobalText'
 
 type Props = {
   data: any
+}
+
+/**
+ * 会员续费按钮文字颜色配置（日间模式）
+ */
+const VIP_RENEW_TEXT_COLORS = {
+  VIP_1: '#461717',  // 普通会员文字颜色
+  VIP_2: '#523400',  // 少儿会员文字颜色
+  VIP_3: '#FFFFFF',  // 大师课会员文字颜色
+  DEFAULT: '#FFFFFF' // 默认文字颜色
+}
+
+/**
+ * 会员续费按钮背景颜色配置（日间模式）
+ */
+const VIP_RENEW_BG_COLORS = {
+  VIP_2: 'rgba(255, 217, 82, 0.8)' // 少儿会员背景颜色
 }
 
 /**
@@ -119,7 +138,7 @@ const getVipButtonStyle = (vipType: number, theme: ThemeStyle) => {
     case 1:
       return { backgroundColor: theme.vip_renew_btn_bg_color_1 };
     case 2:
-      return { backgroundColor: theme.vip_renew_btn_bg_color_2 };
+      return { backgroundColor: VIP_RENEW_BG_COLORS.VIP_2 };
     case 3:
       // vipType为3时需要使用LinearGradient，这里返回null，在组件中特殊处理
       return null;
@@ -128,9 +147,39 @@ const getVipButtonStyle = (vipType: number, theme: ThemeStyle) => {
   }
 }
 
+/**
+ * 获取会员按钮文字颜色
+ * @param vipType VIP类型
+ * @param theme 当前主题
+ * @returns 文字颜色
+ */
+const getVipButtonTextColor = (vipType: number, theme: ThemeStyle) => {
+  // 判断是否为暗色模式（可以根据实际情况调整判断逻辑）
+  const isDarkTheme = theme.bg_color === '#131313';
+  
+  if (isDarkTheme) {
+    // 暗色模式下的颜色可以在这里定义
+    // 暂时返回默认值
+    return VIP_RENEW_TEXT_COLORS.DEFAULT;
+  }
+  
+  // 日间模式下根据会员类型返回不同的文字颜色
+  switch (vipType) {
+    case 1:
+      return VIP_RENEW_TEXT_COLORS.VIP_1;
+    case 2:
+      return VIP_RENEW_TEXT_COLORS.VIP_2;
+    case 3:
+      return theme.titleColor; // 使用主题中的titleColor
+    default:
+      return VIP_RENEW_TEXT_COLORS.DEFAULT;
+  }
+}
+
 const MyTabUser = (props: Props) => {
   const theme = useContext(ThemeContext)
   const { userInfo } = useApp()
+  const navigation = useNavigation()
   
   // 获取当前用户的VIP类型
   const vipType = getVipType(userInfo.detailInfo);
@@ -220,6 +269,18 @@ const MyTabUser = (props: Props) => {
     eventReport.myPageBuyVipClick({
       payStatus: !userInfo.detailInfo?.isVip ? '1' : '2',
     })
+
+  }
+
+  const handleLogin = () => {
+    NativeModules.Page.start(
+      `tingcar://open?msg_type=login`,
+    )
+    // navigation.navigate('AlbumListPage', {
+    //   title: '标题',
+    //   cardId: 123,
+    //   cardSegmentId: 456
+    // })
   }
 
   // 处理退出登录点击事件
@@ -282,29 +343,31 @@ const MyTabUser = (props: Props) => {
           </View>
           <View style={styles.infoWrapper}>
             <View style={styles.titleRow}>
-              <Text
+              <GlobalText
                 style={[
-                  userInfo.detailInfo?.isLogin ? styles.title : styles.titleNotLogin, 
+                  styles.title, 
                   { color: theme.my_tab_user_name_color }
                 ]}
                 numberOfLines={1}>
                 {userInfo.detailInfo?.nickName || '立即登录'}
-              </Text>
+              </GlobalText>
               {userInfo.detailInfo?.isLogin && vipType > 0 && (
-                <Image 
-                  style={styles.vipIconBadge}
-                  source={getVipIcon()}
-                  resizeMode="contain"
-                />
+                <View style={styles.vipIconContainer}>
+                  <Image 
+                    style={styles.vipIconBadge}
+                    source={getVipIcon()}
+                    resizeMode="contain"
+                  />
+                </View>
               )}
             </View>
             {userInfo.detailInfo?.isLogin ? (
               <>
                 {formatVipExpireTime(userInfo.detailInfo).length > 0 ? (
                   <View style={styles.vipInfoRow}>
-                    <Text style={[styles.expireTimeText, { color: theme.my_tab_user_sub_name_color }]}>
+                    <GlobalText style={[styles.expireTimeText, { color: theme.my_tab_user_sub_name_color }]}>
                       {formatVipExpireTime(userInfo.detailInfo)}
-                    </Text>
+                    </GlobalText>
                     <Touch 
                       onPress={handlePressOpenRecord}
                       accessible={true}
@@ -312,7 +375,7 @@ const MyTabUser = (props: Props) => {
                       accessibilityRole="button"
                       accessibilityHint="点击查看开通记录">
                       <View style={styles.openRecordWrapper}>
-                        <Text style={[styles.openRecordText, { color: theme.my_tab_user_sub_name_color }]}>开通记录 </Text>
+                        <GlobalText style={[styles.openRecordText, { color: theme.my_tab_user_sub_name_color }]}>开通记录 </GlobalText>
                         <Image 
                           style={[styles.openRecordArrow, { tintColor: theme.my_tab_user_sub_name_color }]} 
                           source={icon_header_arrow} 
@@ -324,9 +387,9 @@ const MyTabUser = (props: Props) => {
               </>
             ) : (
               <View style={styles.vipInfoRow}>
-                <Text style={[styles.notLoginInfoText, { color: theme.regularTextColor }]}>
+                <GlobalText style={[styles.notLoginInfoText, { color: theme.regularTextColor }]}>
                   登录后查看更多信息
-                </Text>
+                </GlobalText>
               </View>
             )}
           </View>
@@ -343,24 +406,29 @@ const MyTabUser = (props: Props) => {
                 {vipType === 3 ? (
                   <LinearGradient
                     colors={[
-                      theme.vip_renew_btn_bg_color_3_start,
+                      theme.vip_renew_btn_bg_color_3_end,
                       theme.vip_renew_btn_bg_color_3_middle,
-                      theme.vip_renew_btn_bg_color_3_end
+                      theme.vip_renew_btn_bg_color_3_start
                     ]}
                     start={{x: 0, y: 0}}
                     end={{x: 1, y: 1}}
                     angle={147}
                     style={styles.vipButtonView}>
-                    <Text style={styles.buttonLabel}>{vipType > 0 ? '续费会员' : '开通会员'}</Text>
+                    <GlobalText style={[styles.buttonLabel, { color: getVipButtonTextColor(vipType, theme) }]}>
+                      {vipType > 0 ? '续费会员' : '开通会员'}
+                    </GlobalText>
                   </LinearGradient>
                 ) : (
                   <View style={[
                     styles.vipButtonView, 
                     vipType > 0 ? getVipButtonStyle(vipType, theme) : { backgroundColor: theme.exit_login_bg_color }
                   ]}>
-                    <Text style={vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel}>
+                    <GlobalText style={[
+                      vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel,
+                      vipType > 0 ? { color: getVipButtonTextColor(vipType, theme) } : {}
+                    ]}>
                       {vipType > 0 ? '续费会员' : '开通会员'}
-                    </Text>
+                    </GlobalText>
                   </View>
                 )}
               </Touch>
@@ -372,7 +440,7 @@ const MyTabUser = (props: Props) => {
                 accessibilityRole="button"
                 accessibilityHint="点击退出当前账号">
                 <View style={[styles.logoutButtonView, { backgroundColor: theme.exit_login_bg_color }]}>
-                  <Text style={styles.logoutButtonLabel}>退出登录</Text>
+                  <GlobalText style={styles.logoutButtonLabel}>退出登录</GlobalText>
                 </View>
               </Touch>
             </View>
@@ -380,13 +448,13 @@ const MyTabUser = (props: Props) => {
             <Touch
               style={styles.infoButtonWrapper}
               activeOpacity={1}
-              onPress={handleButton}
+              onPress={handleLogin}
               accessible={true}
               accessibilityLabel="立即登录"
               accessibilityRole="button"
               accessibilityHint="点击去登录账号">
               <View style={[styles.loginButtonView, { backgroundColor: theme.login_btn_bg_color }]}>
-                <Text style={styles.logoutButtonLabel}>立即登录</Text>
+                <GlobalText style={styles.logoutButtonLabel}>立即登录</GlobalText>
               </View>
             </Touch>
           )}
@@ -431,8 +499,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   coverWrapper: {
-    borderWidth: xmCarUIEle(3.5),
-    borderColor: 'rgb(242, 243, 248)',
     borderRadius: xmCarUIEle(52),
     overflow: 'hidden',
     zIndex: 2,
@@ -449,22 +515,22 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   title: {
     fontSize: xmCarUIFont(34),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
     color: '#131313',
-  },
-  titleNotLogin: {
-    fontSize: xmCarUIFont(32),
-    fontWeight: '500',
-    color: '#131313',
+    lineHeight: xmCarUIEle(42),
   },
   vipIconBadge: {
     width: xmCarUIEle(61),
     height: xmCarUIEle(24),
+  },
+  vipIconContainer: {
+    height: xmCarUIEle(42),  // 与标题文本行高相同
+    justifyContent: 'center', // 垂直居中
+    alignItems: 'center',    // 水平居中
     marginLeft: xmCarUIHSpace(10),
   },
   tagWrapper: {
@@ -546,14 +612,12 @@ const styles = StyleSheet.create({
   buttonLabel: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
-    color: '#FFFFFF',
   },
   logoutButtonLabel: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    fontFamily: 'source_hans_medium',
     color: '#444444',
+    lineHeight: xmCarUIEle(34),
   },
   iconPlay: {
     width: xmCarUIEle(19),
@@ -587,8 +651,8 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIEle(30),
   },
   openRecordArrow: {
-    width: xmCarUIEle(12),
-    height: xmCarUIEle(15),
+    width: xmCarUIEle(16),
+    height: xmCarUIEle(32),
     tintColor: '#777777',
     alignSelf: 'center',
   },

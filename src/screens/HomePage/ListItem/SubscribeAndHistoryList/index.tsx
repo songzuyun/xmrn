@@ -1,4 +1,4 @@
-import { Image, NativeModules, StyleSheet, View, Text, LayoutChangeEvent } from 'react-native'
+import { Image, NativeModules, StyleSheet, View, LayoutChangeEvent } from 'react-native'
 import React, { memo, useContext, useState } from 'react'
 import { AlbumT, TabContentListItem, TrackT } from '../../../../types/tabContent'
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
@@ -12,6 +12,10 @@ import isEqual from 'lodash.isequal'
 import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import { ThemeContext } from '../../../../context/themeContext'
 import { MediaPreviewCard } from '../../../../components/MediaPreviewCard'
+import GlobalText from '../../../../components/GlobalText'
+import default_none_content from '../../../../appImages/default_none_content'
+import {useNavigation} from "@react-navigation/native";
+import {RootNavigationProps} from "../../../../routes/type";
 
 type Props = {
   data: TabContentListItem<any>
@@ -24,18 +28,25 @@ type ModuleTitleProps = {
 
 const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
   const theme = useContext(ThemeContext)
-  
+
   return (
     <View style={styles.moduleHeader}>
-      <Touch 
-        onPress={onPress} 
+      <Touch
+        onPress={onPress}
         style={styles.titleContainer}
         accessible={true}
         accessibilityLabel={title}
         accessibilityRole="button"
         accessibilityHint={`查看全部${title}`}>
-        <Text style={[styles.moduleTitle, { color: theme.module_title_color }]}>{title}</Text>
-        <Image style={styles.iconArrow} source={icon_header_arrow} />
+        <GlobalText
+          style={[
+            styles.moduleTitle,
+            { color: theme.module_title_color }
+          ]}
+        >{title}</GlobalText>
+        <View style={styles.iconContainer}>
+          <Image style={styles.iconArrow} source={icon_header_arrow} />
+        </View>
       </Touch>
     </View>
   )
@@ -43,8 +54,9 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
 
 const SubscribeAndHistoryList = ({ data }: Props) => {
   const theme = useContext(ThemeContext)
+  const navigation = useNavigation<RootNavigationProps>()
   const [itemsToShow, setItemsToShow] = useState(3) // 默认显示3个
-  
+
   // 处理容器布局变化，获取实际宽度
   const handleContainerLayout = (event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout
@@ -54,14 +66,14 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
     console.log('itemCount', itemCount)
     setItemsToShow(Math.max(1, itemCount)) // 至少显示1个
   }
-  
+
   const handleJumpSubscribePage = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=subscription')
+    navigation.navigate('SubscribePage', {title: '我的订阅'})
     eventReport.myPageSubscriptionAllClick()
   }
 
   const handleJumpHistoryPage = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=history')
+    navigation.navigate('PlayHistoryPage', {title: '播放历史'})
     eventReport.myPageHistoryAllClick()
   }
 
@@ -90,16 +102,25 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const handleTrackClick = (track: TrackT) => {
     eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
     NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
-    NativeModules.Page.start(`tingcar://open?msg_type=player`);
-    
+    NativeModules.Page.start(`tingcar://open?msg_type=player`)
   }
 
-  // 获取订阅数据
+  // 获取订阅数据，确保数据结构完整性
   const subscribeData = data?.module_data?.subscribe || { title: '我的订阅', item_list: [] }
-  // 获取历史数据
+  // 确保item_list存在
+  if (!subscribeData.item_list) {
+    subscribeData.item_list = [];
+  }
+
+  // 获取历史数据，确保数据结构完整性
   const historyData = data?.module_data?.history || { title: '历史播放', item_list: [] }
+  // 确保item_list存在
+  if (!historyData.item_list) {
+    historyData.item_list = [];
+  }
+
   // 过滤有效的历史数据项
-  const validHistoryItems = historyData.item_list.filter((item:any) => item?.album)
+  const validHistoryItems = historyData.item_list.filter((item:any) => item && item.album)
 
   return (
     <ScrollAnalyticComp
@@ -111,13 +132,13 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
       <View style={styles.container}>
         <View style={styles.row}>
           {/* 历史模块 */}
-          <View 
+          <View
             style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
             onLayout={handleContainerLayout}
           >
             <ModuleTitle title={historyData.title} onPress={handleJumpHistoryPage} />
             <View style={styles.listWrapper}>
-              {historyData.item_list.length > 0 ? (
+              {validHistoryItems.length > 0 ? (
                 validHistoryItems
                   .slice(0, Math.min(itemsToShow, validHistoryItems.length))
                   .map((item:any, index:number) => {
@@ -140,12 +161,11 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
                     renderImage={() => {
                       return (
                         <Image
-                          style={{
-                            width: xmCarUIEle(164),
-                            height: xmCarUIEle(121),
-                            marginBottom: xmCarUIEle(12),
-                          }}
-                          source={no_subscribe}
+                        style={{
+                          width: xmCarUIEle(180),
+                          height: xmCarUIEle(180),
+                        }}
+                          source={default_none_content}
                         />
                       )
                     }}
@@ -156,7 +176,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
           </View>
           <View style={styles.spacer} />
           {/* 订阅模块 */}
-          <View 
+          <View
             style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
             onLayout={handleContainerLayout}
           >
@@ -164,6 +184,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
             <View style={styles.listWrapper}>
               {subscribeData.item_list.length > 0 ? (
                 subscribeData.item_list.slice(0, Math.min(itemsToShow, subscribeData.item_list.length)).map((item:any, index:number) => {
+                  if (!item) return null;
                   const album = item as AlbumT
                   const imageUrl = album?.cover?.middle?.url || ''
                   return (
@@ -185,11 +206,10 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
                       return (
                         <Image
                           style={{
-                            width: xmCarUIEle(164),
-                            height: xmCarUIEle(121),
-                            marginBottom: xmCarUIEle(12),
+                            width: xmCarUIEle(180),
+                            height: xmCarUIEle(180),
                           }}
-                          source={no_subscribe}
+                          source={default_none_content}
                         />
                       )
                     }}
@@ -227,6 +247,7 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   moduleTitle: {
     fontSize: xmCarUIFont(32),
@@ -234,7 +255,17 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIFont(38),
     letterSpacing: 0,
     marginRight: xmCarUIHSpace(10),
-    fontFamily: 'source_hans_medium',
+    textAlignVertical: 'center',
+  },
+  iconContainer: {
+    height: xmCarUIFont(38), // 与文本的lineHeight相同
+    justifyContent: 'center',
+    alignItems: 'center',
+    display: 'flex',
+  },
+  iconArrow: {
+    width: xmCarUIEle(16),
+    height: xmCarUIEle(32),
   },
   headerRight: {
     flexDirection: 'row',
@@ -243,10 +274,6 @@ const styles = StyleSheet.create({
   labelMore: {
     fontSize: xmCarUIFont(24),
     color: '#777777',
-  },
-  iconArrow: {
-    width: xmCarUIEle(16),
-    height: xmCarUIEle(32),
   },
   listWrapper: {
     flex: 1,
@@ -263,4 +290,4 @@ const styles = StyleSheet.create({
   },
 })
 
-export default memo(SubscribeAndHistoryList, isEqual) 
+export default memo(SubscribeAndHistoryList, isEqual)
