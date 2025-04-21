@@ -1,0 +1,125 @@
+import React, {useContext, useEffect, useState, useRef} from 'react'
+import {View, StyleSheet, FlatList, Text, SafeAreaView} from 'react-native'
+import {useNavigation, useRoute, RouteProp} from '@react-navigation/native'
+import {xmCarUIEle} from '../../utils/bigScreen'
+import {ThemeContext} from '../../context/themeContext'
+import {RootNavigationProps} from '../../routes/type'
+import {requestRankDetailList} from "../../services/requestRankList";
+import {RankDetailItem, RankDetailList} from "../../types/rankInfo";
+import Header from "../../components/Header";
+import {FlashList} from "@shopify/flash-list";
+import ListFooter from "../CategoryListPage/ListFooter";
+import {FetchStatus} from '../../types/fetchStatus'
+import RankDetail from "./RankDetail";
+
+interface RouteParams {
+    title: string
+    rank_id: number
+}
+
+type RankAllRouteProp = RouteProp<{ RankDetailPage: RouteParams }, 'RankDetailPage'>
+
+const RankDetailPage = () => {
+    const navigation = useNavigation<RootNavigationProps>()
+    const route = useRoute<RankAllRouteProp>()
+    const {title, rank_id} = route.params
+    const theme = useContext(ThemeContext)
+    const [loading, setLoading] = useState(false)
+    const pageNo = useRef(1)
+    const [rankDetailList, setRankDetailList] = useState<RankDetailItem[]>([])
+    const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
+    const [hasMore, setHasMore] = useState(true)
+    const [isLoadingMore, setIsLoadingMore] = useState(false)
+
+    useEffect(() => {
+        pageNo.current = 1
+        setRankDetailList([])
+        setHasMore(true)
+        setFetchStatus(FetchStatus.loading)
+        fetchRankDetailList()
+    }, [])
+
+    const fetchRankDetailList = async () => {
+        try {
+            setLoading(true)
+            const currentPageNo = pageNo.current
+            const response = await requestRankDetailList(rank_id, currentPageNo)
+            const rankDetailList: RankDetailList = JSON.parse(response)
+
+            if (currentPageNo === 1) {
+                setRankDetailList(rankDetailList.items)
+            } else {
+                setRankDetailList(prevList => [...prevList, ...rankDetailList.items])
+            }
+
+            const hasMoreData = rankDetailList.items.length > 0 && pageNo.current < rankDetailList.pages
+            if (hasMoreData) {
+                setHasMore(true)
+                pageNo.current = currentPageNo + 1
+            } else {
+                setHasMore(false)
+            }
+            setFetchStatus(FetchStatus.finished)
+        } catch (error) {
+            console.error('获取排行榜列表失败:', error)
+            setFetchStatus(FetchStatus.error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const onEndReached = async () => {
+        if (!hasMore || isLoadingMore) return
+        setIsLoadingMore(true)
+        try {
+            await fetchRankDetailList()
+        } catch (error) {
+            console.error('加载更多失败:', error)
+            pageNo.current = Math.max(1, pageNo.current - 1)
+        } finally {
+            setIsLoadingMore(false)
+        }
+    }
+
+    const renderAlbumItems = ({item, index}: { item: RankDetailItem, index: number }) => {
+        return <RankDetail rank={index + 1} item={item}/>
+    }
+
+    function renderSceneContent() {
+        return (
+            <View style={styles.content}>
+                <FlashList
+                    data={rankDetailList}
+                    renderItem={renderAlbumItems}
+                    estimatedItemSize={200}
+                    onEndReachedThreshold={0.1}
+                    onEndReached={onEndReached}
+                    ListFooterComponent={renderListFooter}
+                />
+            </View>
+        )
+    }
+
+    const renderListFooter = () => {
+        return <ListFooter onShow={onEndReached} hasMore={hasMore}/>
+    }
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <Header title={title || '榜单详情'}/>
+            {renderSceneContent()}
+        </SafeAreaView>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
+    content: {
+        flex: 1,
+        paddingHorizontal: xmCarUIEle(56),
+    },
+})
+
+export default RankDetailPage
