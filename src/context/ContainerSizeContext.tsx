@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { getContainerWidth, getContainerHeight } from '../utils/containerSize';
+// import { useWindowDimensions } from "react-native";
+import { GlobalEventEmitter } from '@xmly/rn-sdk';
 
 interface ContainerSizeContextType {
   containerWidth: number;
@@ -43,6 +45,27 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
 
     initContainerSize();
   }, []);
+
+
+
+  useEffect(() => {
+    // 监听播放列表弹窗事件
+    GlobalEventEmitter.addListener('MultiWindowModeChanged', (isInMultiWindowMode: boolean) => {
+     console.log('MultiWindowModeChanged', isInMultiWindowMode)
+     // const window = useWindowDimensions();
+     // const { width, height } = window;
+     setContainerSize({
+       containerWidth: isInMultiWindowMode? 520 : 1400,
+       containerHeight: 700,
+       isLoading: false,
+     });
+ })
+
+ return () => {
+  GlobalEventEmitter.removeAllListeners('MultiWindowModeChanged')
+ }
+}, [])
+
 
   return (
     <ContainerSizeContext.Provider value={containerSize}>

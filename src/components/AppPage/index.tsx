@@ -29,6 +29,11 @@ import themes from '../../theme'
 import useTabs from '../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { AlbumLayoutProvider } from '../../context/AlbumlayoutContext'
+import { initDialog, destroyDialog } from '../../screens/Dialog/initDialog'
+import PlayListDialog from '../../screens/Dialog/PlayListDialog'
+import MoreSettingsDialog from '../../screens/Dialog/MoreSettings'
+import SkipSettingsDialog from '../../screens/Dialog/SkipSetting'
+
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -127,6 +132,17 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     console.log('🎵🎵🎵 播放状态更新', status)
     setPlayStatus(status)
   }
+
+
+  useEffect(() => {
+     // 初始化弹窗系统
+     initDialog()
+
+     return () => {
+       // 清理弹窗系统
+       destroyDialog()
+     }
+  }, [])
 
   useEffect(() => {
     const userInfoUpdatedListener = AccountEventEmitter.addListener(
@@ -266,7 +282,10 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                     />
                   ) : null}
                   <AlbumLayoutProvider>
-                  {children}
+                    {children}
+                    <PlayListDialog />
+                    <MoreSettingsDialog />
+                    <SkipSettingsDialog />
                   </AlbumLayoutProvider>
                 </ThemeContext.Provider>
               </DarkModeContext.Provider>

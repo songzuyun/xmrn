@@ -1,0 +1,284 @@
+import React, { memo, useState, useCallback, useEffect } from 'react'
+import { View, Text, StyleSheet, Modal, Switch, NativeModules } from 'react-native'
+import { Touch } from '@xmly/rn-components'
+import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
+import MoreSettingsManager from './MoreSettingsManager'
+import SkipSettingsManager from '../SkipSetting/SkipSettingsManager'
+
+const MoreSettingsDialog = () => {
+  const [visible, setVisible] = useState(false)
+  const [skipTail, setSkipTail] = useState(false)
+  const [aiSubtitle, setAiSubtitle] = useState(true)
+  const [aiSubtitleEnabled, setAiSubtitleEnabled] = useState(true)
+  const [skipMethod, setSkipMethod] = useState('')
+
+
+  useEffect(() => {
+    const handleChange = ({ visible }: { visible: boolean }) => {
+      setVisible(visible)
+    }
+
+    MoreSettingsManager.on('change', handleChange)
+    return () => {
+      MoreSettingsManager.removeListener('change', handleChange)
+    }
+  }, [])
+
+  const handleClose = useCallback(() => {
+    MoreSettingsManager.hide()
+  }, [])
+
+  const handleSkipMethodPress = useCallback(() => {
+    // 打开跳过设置弹窗
+    SkipSettingsManager.show({
+      skipHead: 10,
+      skipTail: 10,
+      duration: 0
+    })
+  }, [])
+
+
+  const getSkipEnable = async () => {
+    try {
+      const skipEnable = await NativeModules.RNAudioPlayer.getSkipEnable()
+      console.log('getSkipEnable', skipEnable)
+      setSkipTail(skipEnable)
+    } catch (error) {
+      console.log('getSkipEnable', error)
+    }
+  }
+  // 页面初始化配置读取
+  useEffect(() => {
+    getSkipEnable()
+    // setSkipMethod(skipEnable ? '定位到建议位置' : '定位到片头')
+  }, [])
+
+
+  function handleSkipTailChange(value: boolean) {
+    setSkipTail(value)
+    setSkipConfig(value)
+  }
+
+  const setSkipConfig = async (value: boolean) => {
+    try {
+      console.log('setSkipConfig', value ? "打开跳过片头片尾设置" : "关闭跳过片头片尾设置")
+      if (value) {
+        const skipConfig = await NativeModules.RNAudioPlayer.getSkipConfig("47207283")
+        console.log('获取到的原始配置:', skipConfig)
+
+        let skipConfigObj
+        try {
+          skipConfigObj = typeof skipConfig === 'string' ? JSON.parse(skipConfig) : skipConfig
+        } catch (parseError) {
+          console.error('JSON解析错误:', parseError)
+          return
+        }
+
+        console.log('解析后的配置对象:', skipConfigObj)
+
+        if (skipConfigObj &&
+          skipConfigObj.initIntro === 0 &&
+          skipConfigObj.initOutro === 0 &&
+          (skipConfigObj.recommendIntro !== 0 || skipConfigObj.recommendOutro !== 0)) {
+          setSkipMethod("定位到建议位置")
+          await NativeModules.RNAudioPlayer.setSkipConfig(
+            "47207283",
+            skipConfigObj.recommendIntro,
+            skipConfigObj.recommendOutro
+          )
+        } else {
+          setSkipMethod("定位到手动位置")
+        }
+      } else {
+        await NativeModules.RNAudioPlayer.setSkipConfig("47207283", 0, 0)
+      }
+    } catch (error) {
+      console.error('setSkipConfig错误:', error)
+    }
+  }
+
+
+
+
+
+  const handleSpecialPress = useCallback(() => {
+    console.log('handleSpecialPress', "关闭弹窗")
+    handleClose()
+    NativeModules.Page.start('tingcar://open?msg_type=rank')
+  }, [])
+
+  const handleMainHostPress = useCallback(() => {
+    console.log('handleSpecialPress', "关闭弹窗")
+    handleClose()
+    NativeModules.Page.start('tingcar://open?msg_type=rank')
+  }, [])
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+    >
+      <Touch
+        style={styles.container}
+        activeOpacity={1}
+        onPress={handleClose}
+      >
+        <Touch
+          style={styles.content}
+          activeOpacity={1}
+          onPress={(e: any) => e.stopPropagation()}
+        >
+          <View style={styles.header}>
+            <Touch style={styles.closeButton} onPress={handleClose}>
+              <Text style={styles.closeIcon}>✕</Text>
+            </Touch>
+            <Text style={styles.title}>更多功能</Text>
+          </View>
+
+          <View style={styles.settingsList}>
+            {/* 跳过片尾和跳过方式 */}
+            <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }]}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
+                <Text style={styles.settingLabel}>跳过片尾</Text>
+
+                <Switch
+                  value={skipTail}
+                  onValueChange={handleSkipTailChange}
+                  trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
+                  thumbColor={'#FFFFFF'}
+                  accessibilityLabel="跳过片尾"
+                />
+
+              </View>
+
+              {skipTail && (
+                <Touch style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }} onPress={handleSkipMethodPress}>
+                  <Text style={styles.settingLabel}>跳过方式</Text>
+                  <View style={styles.settingRight}>
+                    <Text style={styles.settingValue}>{skipMethod}</Text>
+                    <Text style={styles.arrow}>›</Text>
+                  </View>
+                </Touch>
+              )}
+            </View>
+
+            {/* AI文稿 */}
+            <View style={styles.settingItem}>
+              <View>
+                <Text style={styles.settingLabel}>AI文稿</Text>
+                {!aiSubtitleEnabled && (<Text style={{ fontSize: xmCarUIFont(24), color: '#999999', fontWeight: '500' }}>当前声音无AI文稿</Text>)}
+              </View>
+              <Switch
+                value={aiSubtitle}
+                onValueChange={setAiSubtitle}
+                trackColor={{ false: '#EBEDF0', true: '#FF5100' }}
+                thumbColor={'#FFFFFF'}
+                accessibilityLabel="AI文稿"
+              />
+            </View>
+
+            {/* 专辑链接 */}
+            <Touch style={styles.settingItem} onPress={handleSpecialPress}>
+              <Text style={styles.settingLabel}>专辑：忽左忽右</Text>
+              <Text style={styles.arrow}>›</Text>
+            </Touch>
+
+            {/* 主播链接 */}
+            <Touch style={[styles.settingItem, styles.lastItem]} onPress={handleMainHostPress}>
+              <Text style={styles.settingLabel}>主播：喜马读书君</Text>
+              <Text style={styles.arrow}>›</Text>
+            </Touch>
+          </View>
+        </Touch>
+      </Touch>
+    </Modal>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'rgba(250, 250, 250, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  content: {
+    backgroundColor: '#F7F9FC',
+    borderRadius: xmCarUIEle(16),
+    width: '60%',
+    height: '70%',
+    padding: xmCarUIEle(20),
+    shadowColor: '#1a000000',
+    shadowOffset: {
+      width: 0,
+      height: 2
+    },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 1, // For Android
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: xmCarUIEle(20),
+    position: 'relative',
+  },
+  title: {
+    fontSize: xmCarUIFont(32),
+    fontWeight: '600',
+    color: '#131313',
+    textAlign: 'center',
+    fontFamily: 'PingFangSC-Medium'
+  },
+  closeButton: {
+    padding: xmCarUIEle(8),
+    position: 'absolute',
+    left: 0,
+  },
+  closeIcon: {
+    fontSize: xmCarUIFont(24),
+    color: '#999999',
+  },
+  settingsList: {
+    marginHorizontal: xmCarUIEle(240),
+    marginBottom: xmCarUIEle(64),
+    marginTop: xmCarUIEle(51),
+  },
+  settingItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: xmCarUIEle(36),
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#EEEEEE',
+    backgroundColor: '#FFFFFFFF',
+    borderRadius: xmCarUIEle(8),
+    paddingHorizontal: xmCarUIEle(40),
+    marginBottom: xmCarUIEle(16)
+  },
+  lastItem: {
+    borderBottomWidth: 0,
+  },
+  settingLabel: {
+    fontSize: xmCarUIFont(28),
+    color: '#444444',
+    fontWeight: '500'
+  },
+  settingRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  settingValue: {
+    fontSize: xmCarUIFont(24),
+    color: '#999999',
+    marginRight: xmCarUIEle(8),
+  },
+  arrow: {
+    fontSize: xmCarUIFont(24),
+    color: '#999999',
+  },
+})
+
+export default memo(MoreSettingsDialog) 
