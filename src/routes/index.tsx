@@ -154,6 +154,18 @@ const Router = ({
             />
           )}
         </RootStack.Screen>
+
+        <RootStack.Screen
+          name='PlayPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/PlayerPage')}
+            />
+          )}
+        </RootStack.Screen>
       </RootStack.Navigator>
     </NavigationContainer>
   )

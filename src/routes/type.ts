@@ -43,6 +43,11 @@ export type RootStackParamList = {
     PurchasePage: {
         title: string
     }
+    PlayPage: {
+        mediaId?: string
+        albumId?: string
+        playSource?: string
+    }
 }
 
 export type RootNavigationProps = StackNavigationProp<RootStackParamList>
