@@ -1,4 +1,4 @@
-import {AlbumT, Announcer, TrackT} from "./tabContent";
+import {AlbumT, Announcer, SubscribeItemData, TrackT} from "./tabContent";
 import {PageData} from "./cardContent";
 
 export type Ranks = {
@@ -31,3 +31,7 @@ export type RankItemInfo = {
 }
 
 export type RankBatch = PageData<RankItemInfo>
+
+export type RankDetailItem = SubscribeItemData
+
+export type RankDetailList = PageData<RankDetailItem>

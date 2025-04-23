@@ -14,8 +14,6 @@ export default class CommonTabControl extends BaseControl {
     try {
       const res = await requestTabContent({ tabId: this.tabId })
       const resParsed = JSON.parse(res)
-      console.log('res = ', res)
-      console.log('resParsed', resParsed)
       if (resParsed.module_list) {
         return resParsed.module_list
       } else {

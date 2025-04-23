@@ -11,6 +11,8 @@ import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
 import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
 import GlobalText from '../../../../components/GlobalText'
+import {useNavigation} from "@react-navigation/native";
+import {RootNavigationProps} from "../../../../routes/type";
 
 type Props = {
   item: RankGroupItemData
@@ -19,18 +21,14 @@ type Props = {
 }
 
 const RankGroupItem = ({ item, index, tabData }: Props) => {
+  const navigation = useNavigation<RootNavigationProps>()
   const { albumItemWidth, albumItemMargin } = useAlbumLayout();
-  
+
   const handleJumpRankPage = () => {
-    NativeModules.Page.start(
-      `tingcar://open?msg_type=rank&rank_id=${item.rank_id}&content_type=${
-        item.content_type === 1
-          ? 'TRACK'
-          : item.content_type === 2
-          ? 'ALBUM'
-          : ''
-      }`,
-    )
+    navigation.navigate('RankDetailPage', {
+      title: item.rank_name,
+      rank_id: item.rank_id
+    })
     if (tabData.tab_type === TabType.Recommend) {
       eventReport.recommendRankItemClick({
         rankId: safetyToString(item.rank_id),
@@ -47,10 +45,10 @@ const RankGroupItem = ({ item, index, tabData }: Props) => {
       itemKey={`RankGroupItem_${item.rank_name}_${item.rank_id}`}
       onShow={handleRankGroupItemExpo}>
       <Touch activeOpacity={1} onPress={handleJumpRankPage} accessibilityLabel={item.rank_name}>
-        <View 
+        <View
           style={[
-            styles.container, 
-            { 
+            styles.container,
+            {
               width: albumItemWidth > 0 ? albumItemWidth : undefined,
               marginLeft: index === 0 ? 0 : (albumItemMargin || xmCarUIEle(28.5))
             }

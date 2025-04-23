@@ -36,6 +36,18 @@ export type RootStackParamList = {
     SubscribePage: {
         title: string
     }
+    RankDetailPage: {
+        title: string
+        rank_id: number
+    }
+    PurchasePage: {
+        title: string
+    }
+    PlayPage: {
+        mediaId?: string
+        albumId?: string
+        playSource?: string
+    }
 }
 
 export type RootNavigationProps = StackNavigationProp<RootStackParamList>
@@ -80,4 +92,19 @@ export type PlayHistoryPageNavigationProp = StackScreenProps<
 export type SubscribePageNavigationProp = StackScreenProps<
     RootStackParamList,
     'SubscribePage'
+>
+
+export type PurchasePageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'PurchasePage'
+>
+
+export type RankDetailPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'RankDetailPage'
+>
+
+export type PlayPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'PlayPage'
 >
