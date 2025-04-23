@@ -1,9 +1,12 @@
-import React, { useContext, useState, useRef } from 'react';
-import { View, StyleSheet, Animated, ActivityIndicator, Text, NativeScrollEvent, NativeSyntheticEvent, ViewToken } from 'react-native';
+import React, { useContext, useState, useRef, useEffect } from 'react';
+import { View, StyleSheet, Animated, ActivityIndicator, Text, NativeScrollEvent, NativeSyntheticEvent, ViewToken, TouchableOpacity, NativeModules } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import LinearGradient from 'react-native-linear-gradient';
+import IconFont from '../../components/IconFont';
 import { ThemeContext } from '../../context/themeContext';
 import PlayListContext from '../../context/PlayListContext';
+import PlayStatusContext from '../../context/playStatusContext';
+import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import PlayListItem from '../PlayListItem';
 import PullToRefresh from '../PullToRefresh';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
@@ -14,32 +17,82 @@ const LOADING_TIMEOUT = 3000;
 const PlayList = () => {
   const theme = useContext(ThemeContext);
   const { playList } = useContext(PlayListContext);
-  const [refreshing, setRefreshing] = useState(false);
+  const { mediaId: currentMediaId } = useContext(PlayStatusContext);
+  const { pageInfo } = useContext(PlayerPageInfoContext);
   const [loadingMore, setLoadingMore] = useState(false);
   const [canRefresh, setCanRefresh] = useState(false);
   const [isLastItemVisible, setIsLastItemVisible] = useState(false);
+  const [isCurrentItemVisible, setIsCurrentItemVisible] = useState<boolean | null>(null);
+  const [isListReady, setIsListReady] = useState(false);
   const listRef = useRef<FlashList<any>>(null);
-  const prevPlayListLength = useRef(0);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastScrollY = useRef(0);
+  const hasScrolledToCurrentItem = useRef(false);
+  const isScrolling = useRef(false);
+  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const visibilityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const positioningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isPositioning = useRef(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     return () => {
       if (loadingTimeoutRef.current) {
         clearTimeout(loadingTimeoutRef.current);
       }
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+      if (visibilityTimeoutRef.current) {
+        clearTimeout(visibilityTimeoutRef.current);
+      }
+      if (positioningTimeoutRef.current) {
+        clearTimeout(positioningTimeoutRef.current);
+      }
     };
   }, []);
 
-  if (!playList) {
-    return null;
-  }
+  const scrollToCurrentItem = () => {
+    if (playList && currentMediaId) {
+      const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+      console.log('【播放列表】尝试定位到当前播放item:', {
+        currentMediaId,
+        currentIndex,
+        totalItems: playList?.length,
+        isListReady
+      });
+      
+      if (currentIndex !== -1) {
+        // 开始定位时设置为true，因为我们知道接下来item会被滚动到可见位置
+        setIsCurrentItemVisible(true);
+        
+        listRef.current?.scrollToIndex({
+          index: currentIndex,
+          animated: false
+        });
+        
+        // 定位后延迟设置标记
+        setTimeout(() => {
+          hasScrolledToCurrentItem.current = true;
+          if (listRef.current) {
+            listRef.current.recordInteraction();
+          }
+        }, 500);
+      }
+    }
+  };
 
-  const handleViewableItemsChanged = ({ viewableItems, changed }: { viewableItems: ViewToken[]; changed: ViewToken[] }) => {
-    console.log('【上拉加载】可见items变化:', viewableItems.map(item => ({
-      index: item.index,
-      isViewable: item.isViewable
-    })));
+  const handleViewableItemsChanged = ({ viewableItems }: { viewableItems: ViewToken[]; changed: ViewToken[] }) => {
+    console.log('【播放列表】可见items变化:', {
+      viewableItems: viewableItems.map(item => ({
+        index: item.index,
+        mediaId: item.item?.mediaId,
+        isViewable: item.isViewable
+      })),
+      currentMediaId,
+      hasScrolled: hasScrolledToCurrentItem.current,
+      isListReady,
+      isCurrentItemVisible
+    });
 
     const isFirstItemVisible = viewableItems.some(
       (item) => item.index === 0 && item.isViewable
@@ -47,16 +100,9 @@ const PlayList = () => {
     setCanRefresh(isFirstItemVisible);
 
     const isLastItem = viewableItems.some(
-      (item) => item.index === playList.length - 1 && item.isViewable
+      (item) => item.index === (playList?.length || 0) - 1 && item.isViewable
     );
     
-    console.log('【上拉加载】最后一项状态:', {
-      isLastItem,
-      currentLastItemVisible: isLastItemVisible,
-      isLoading: loadingMore,
-      lastItemIndex: playList.length - 1
-    });
-
     if (isLastItem !== isLastItemVisible) {
       setIsLastItemVisible(isLastItem);
       if (isLastItem && !loadingMore) {
@@ -64,43 +110,149 @@ const PlayList = () => {
         handleLoadMore();
       }
     }
+
+    // 检查当前播放项是否可见
+    const isVisible = viewableItems.some(
+      (item) => item.item?.mediaId === currentMediaId && item.isViewable
+    );
+
+    // 只在完成首次定位后更新可见性
+    if (hasScrolledToCurrentItem.current) {
+      console.log('【播放列表】更新当前item可见性:', {
+        isVisible,
+        currentMediaId,
+        prevState: isCurrentItemVisible,
+        viewableItems: viewableItems.map(item => item.item?.mediaId),
+        hasScrolled: hasScrolledToCurrentItem.current,
+        isListReady
+      });
+      
+      // 如果可见性状态发生变化，且不是在定位过程中，才更新
+      if (isVisible !== isCurrentItemVisible && !isPositioning.current) {
+        setIsCurrentItemVisible(isVisible);
+      }
+    }
   };
+
+  // 监听列表是否准备好和播放列表数据变化
+  useEffect(() => {
+    if (isListReady && playList && currentMediaId && !hasScrolledToCurrentItem.current) {
+      console.log('【播放列表】列表已准备好，开始定位:', {
+        currentMediaId,
+        totalItems: playList?.length,
+        isListReady
+      });
+      scrollToCurrentItem();
+    }
+  }, [isListReady, playList, currentMediaId]);
+
+  // 监听列表顺序变化（从旧到新按钮点击）
+  useEffect(() => {
+    if (playList && currentMediaId) {
+      console.log('【播放列表】列表顺序变化，重新定位:', {
+        currentMediaId,
+        isAsc: pageInfo.isAsc
+      });
+      // 重新定位时，重置状态
+      setIsCurrentItemVisible(null);
+      hasScrolledToCurrentItem.current = false;
+      scrollToCurrentItem();
+    }
+  }, [pageInfo.isAsc]);
+
+  // 监听播放列表数据变化
+  useEffect(() => {
+    // 如果正在加载中且播放列表发生变化，清除loading状态
+    if (loadingTimeoutRef.current) {
+      clearTimeout(loadingTimeoutRef.current);
+      loadingTimeoutRef.current = null;
+      console.log('【播放列表】数据变化，清除loading状态');
+      setLoadingMore(false);
+    }
+  }, [playList]);
+
+  // 监听当前播放项变化
+  useEffect(() => {
+    if (playList && currentMediaId && isListReady) {
+      const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+      console.log('【播放列表】当前播放项变化，检查是否需要重新定位:', {
+        currentMediaId,
+        currentIndex,
+        totalItems: playList?.length,
+        hasScrolled: hasScrolledToCurrentItem.current
+      });
+
+      // 如果当前播放项在列表中，则重新定位
+      if (currentIndex !== -1) {
+        setIsCurrentItemVisible(null);
+        hasScrolledToCurrentItem.current = false;
+        scrollToCurrentItem();
+      }
+    }
+  }, [currentMediaId]);
+
+  if (!playList) {
+    return null;
+  }
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const currentY = event.nativeEvent.contentOffset.y;
-    const isScrollingUp = currentY > lastScrollY.current;
     
-    console.log('【上拉加载】滚动状态:', {
-      currentY,
-      lastY: lastScrollY.current,
-      isScrollingUp,
-      isLastItemVisible,
-      loadingMore
-    });
+    // 标记正在滚动
+    if (!isScrolling.current) {
+      isScrolling.current = true;
+    }
+    
+    // 清除之前的定时器
+    if (scrollTimeoutRef.current) {
+      clearTimeout(scrollTimeoutRef.current);
+    }
+    
+    // 设置新的定时器，滚动停止后再处理
+    scrollTimeoutRef.current = setTimeout(() => {
+      console.log('【播放列表】滚动停止');
+      isScrolling.current = false;
+      scrollTimeoutRef.current = null;
+    }, 150);
 
+    const isScrollingUp = currentY > lastScrollY.current;
+    lastScrollY.current = currentY;
+    
     if (isLastItemVisible && isScrollingUp && !loadingMore) {
       const contentHeight = event.nativeEvent.contentSize.height;
       const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
       const scrollOffset = currentY;
-      
-      // 当滚动到距离底部20%的位置时触发加载
       const triggerPosition = contentHeight - scrollViewHeight * 1.2;
       
       if (scrollOffset > triggerPosition) {
-        console.log('【上拉加载】滚动触发加载下一页');
+        console.log('【上拉加载】触发加载下一页');
         handleLoadMore();
       }
     }
-
-    lastScrollY.current = currentY;
   };
 
   const handleRefresh = async () => {
     if (!canRefresh) return;
     
-    setRefreshing(true);
-    await new Promise(resolve => setTimeout(resolve, LOADING_TIMEOUT));
-    setRefreshing(false);
+    console.log('【下拉刷新】开始获取上一页');
+    try {
+      setLoadingMore(true);
+      await NativeModules.RNAudioPlayer.refreshList(false);
+      
+      // 如果播放列表没有变化，等待超时后再隐藏loading
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+      }
+      
+      loadingTimeoutRef.current = setTimeout(() => {
+        console.log('【下拉刷新】超时，隐藏loading');
+        setLoadingMore(false);
+        loadingTimeoutRef.current = null;
+      }, LOADING_TIMEOUT);
+    } catch (error) {
+      console.log('【下拉刷新】获取数据失败:', error);
+      setLoadingMore(false);
+    }
   };
 
   const handleLoadMore = async () => {
@@ -109,18 +261,25 @@ const PlayList = () => {
       return;
     }
     
-    console.log('【上拉加载】开始加载下一页');
-    setLoadingMore(true);
-    
-    if (loadingTimeoutRef.current) {
-      clearTimeout(loadingTimeoutRef.current);
-    }
-    
-    loadingTimeoutRef.current = setTimeout(() => {
-      console.log('【上拉加载】加载完成');
+    console.log('【上拉加载】开始获取下一页');
+    try {
+      setLoadingMore(true);
+      await NativeModules.RNAudioPlayer.refreshList(true);
+      
+      // 如果播放列表没有变化，等待超时后再隐藏loading
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+      }
+      
+      loadingTimeoutRef.current = setTimeout(() => {
+        console.log('【上拉加载】超时，隐藏loading');
+        setLoadingMore(false);
+        loadingTimeoutRef.current = null;
+      }, LOADING_TIMEOUT);
+    } catch (error) {
+      console.log('【上拉加载】获取数据失败:', error);
       setLoadingMore(false);
-      loadingTimeoutRef.current = null;
-    }, LOADING_TIMEOUT);
+    }
   };
 
   const renderFooter = () => {
@@ -143,6 +302,35 @@ const PlayList = () => {
     );
   };
 
+  // 渲染按钮
+  const renderLocateButton = () => {
+    // 如果还未完成首次定位，或者当前item可见，不显示按钮
+    if (!isListReady || !hasScrolledToCurrentItem.current || isCurrentItemVisible) {
+      return null;
+    }
+
+    return (
+      <View style={styles.buttonContainer} pointerEvents="box-none">
+        <TouchableOpacity
+          style={styles.locateButton}
+          onPress={scrollToCurrentItem}
+        >
+          <IconFont 
+            iconName="aim" 
+            style={styles.iconText}
+          />
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  // 渲染时也打印状态
+  console.log('【播放列表】渲染:', {
+    isListReady,
+    hasScrolled: hasScrolledToCurrentItem.current,
+    isCurrentItemVisible
+  });
+
   return (
     <View style={[styles.container, { backgroundColor: 'transparent' }]}>
       <PullToRefresh
@@ -161,7 +349,7 @@ const PlayList = () => {
             bounces={false}
             maintainVisibleContentPosition={{
               minIndexForVisible: 0,
-              autoscrollToTopThreshold: null
+              autoscrollToTopThreshold: 0
             }}
             ItemSeparatorComponent={() => <View style={{ height: xmCarUIShortSpace(8) }} />}
             overrideItemLayout={(layout, item) => {
@@ -175,6 +363,10 @@ const PlayList = () => {
             onScroll={handleScroll}
             scrollEventThrottle={16}
             ListFooterComponent={renderFooter}
+            onLoad={() => {
+              console.log('【播放列表】FlashList加载完成');
+              setIsListReady(true);
+            }}
           />
           <LinearGradient
             style={styles.gradient}
@@ -182,6 +374,7 @@ const PlayList = () => {
             locations={[0, 1]}
             pointerEvents="none"
           />
+          {renderLocateButton()}
         </View>
       </PullToRefresh>
     </View>
@@ -214,6 +407,24 @@ const styles = StyleSheet.create({
     right: 0,
     height: xmCarUIShortSpace(100),
     zIndex: 1
+  },
+  buttonContainer: {
+    position: 'absolute',
+    right: xmCarUIShortSpace(50),
+    bottom: xmCarUIShortSpace(100),
+    zIndex: 2
+  },
+  locateButton: {
+    width: xmCarUIShortSpace(80),
+    height: xmCarUIShortSpace(80),
+    borderRadius: xmCarUIShortSpace(40),
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  iconText: {
+    fontSize: xmCarUIShortFont(40),
+    color: '#FFFFFF'
   }
 });
 

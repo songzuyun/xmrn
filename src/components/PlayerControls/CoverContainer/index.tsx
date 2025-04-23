@@ -10,6 +10,7 @@ import GlobalText from '../../GlobalText';
 import IconFont from '../../IconFont';
 import default_album_cover_dark from '../../../appImages/default_album_cover_dark';
 import default_album_cover_light from '../../../appImages/default_album_cover_light';
+import icon_subscribe from '../../../appImages/icon_subscribe';
 
 const CoverContainer: React.FC = () => {
   const playStatus = useContext(PlayStatusContext);
@@ -86,9 +87,9 @@ const CoverContainer: React.FC = () => {
           ) : null}
           <Touch style={styles.subscribeButton} onPress={handleSubscribe}>
             <View style={styles.subscribeButtonInner}>
-              <IconFont iconName="subscribe" style={[styles.subscribeIcon, { color: '#FFFFFF' }]} />
+              <Image source={icon_subscribe} style={[styles.subscribeIcon]} />
               <GlobalText style={styles.subscribeText}>
-                {isSubscribe ? '已订阅' : '订阅'}
+                {isSubscribe ? '已订阅' : '免费订阅'}
               </GlobalText>
             </View>
           </Touch>
@@ -165,8 +166,8 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   subscribeIcon: {
-    fontSize: xmCarUIShortFont(32),
-    lineHeight: xmCarUIShortSpace(32),
+    width: xmCarUIShortFont(24),
+    height: xmCarUIShortFont(24),
   },
   subscribeText: {
     marginLeft: xmCarUIEle(8),

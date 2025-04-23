@@ -1,8 +1,10 @@
 import React, { useContext } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Image } from 'react-native';
 import { xmCarUIEle, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import { ThemeContext } from '../../context/themeContext';
+import PlayStatusContext from '../../context/playStatusContext';
+import player_list_current_icon from '../../appImages/player_list_current_icon';
 
 interface PlayListItemProps {
   item: {
@@ -15,23 +17,38 @@ interface PlayListItemProps {
 
 const PlayListItem: React.FC<PlayListItemProps> = ({ item }) => {
   const theme = useContext(ThemeContext);
+  const { mediaId: currentMediaId } = useContext(PlayStatusContext);
+  
+  const isCurrentPlaying = item.mediaId === currentMediaId;
+  const textColor = isCurrentPlaying ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)';
+  
+  console.log('【播放列表】Item MediaId对比:', {
+    itemMediaId: item.mediaId,
+    currentMediaId,
+    isCurrentPlaying,
+    itemTitle: item.title
+  });
   
   return (
     <View style={styles.container}>
       <View style={styles.orderNumber}>
-        <GlobalText style={[styles.orderNumberText, { color: '#FFFFFF' }]}>
-          {(parseInt(item.orderNum) + 1).toString()}
-        </GlobalText>
+        {isCurrentPlaying ? (
+          <Image source={player_list_current_icon} style={styles.currentIcon} />
+        ) : (
+          <GlobalText style={[styles.orderNumberText, { color: textColor }]}>
+            {(parseInt(item.orderNum) + 1).toString()}
+          </GlobalText>
+        )}
       </View>
       <View style={styles.contentContainer}>
         <GlobalText 
-          style={[styles.title, { color: '#FFFFFF' }]} 
+          style={[styles.title, { color: textColor }]} 
           numberOfLines={1}
         >
           {item.title}
         </GlobalText>
         <GlobalText 
-          style={[styles.duration, { color: '#FFFFFF' }]}
+          style={[styles.duration, { color: textColor }]}
         >
           {item.duration}
         </GlobalText>
@@ -58,6 +75,10 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIShortFont(28),
     fontWeight: '500',
     lineHeight: xmCarUIShortFont(30),
+  },
+  currentIcon: {
+    width: xmCarUIShortFont(32),
+    height: xmCarUIShortFont(32),
   },
   contentContainer: {
     flex: 1,
