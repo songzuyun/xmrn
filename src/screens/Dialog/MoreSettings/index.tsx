@@ -1,9 +1,10 @@
-import React, { memo, useState, useCallback, useEffect } from 'react'
+import React, { memo, useState, useCallback, useEffect, useRef } from 'react'
 import { View, Text, StyleSheet, Modal, Switch, NativeModules } from 'react-native'
 import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import MoreSettingsManager from './MoreSettingsManager'
 import SkipSettingsManager from '../SkipSetting/SkipSettingsManager'
+import { SkipSettings } from '../SkipSetting/types'
 
 const MoreSettingsDialog = () => {
   const [visible, setVisible] = useState(false)
@@ -11,6 +12,7 @@ const MoreSettingsDialog = () => {
   const [aiSubtitle, setAiSubtitle] = useState(true)
   const [aiSubtitleEnabled, setAiSubtitleEnabled] = useState(true)
   const [skipMethod, setSkipMethod] = useState('')
+  const skipSettingsRef = useRef<SkipSettings | null>(null)
 
 
   useEffect(() => {
@@ -19,8 +21,15 @@ const MoreSettingsDialog = () => {
     }
 
     MoreSettingsManager.on('change', handleChange)
+    // 监听跳过设置变更
+    SkipSettingsManager.addSettingsChangedListener((settings) => {
+      skipSettingsRef.current = settings    
+      console.log('skipSettingsRef.current', skipSettingsRef.current)
+    })
+
     return () => {
       MoreSettingsManager.removeListener('change', handleChange)
+      SkipSettingsManager.removeChangedListener()
     }
   }, [])
 
@@ -31,27 +40,47 @@ const MoreSettingsDialog = () => {
   const handleSkipMethodPress = useCallback(() => {
     // 打开跳过设置弹窗
     SkipSettingsManager.show({
-      skipHead: 10,
-      skipTail: 10,
-      duration: 0
+      initIntro: skipSettingsRef.current?.initIntro || 0,
+      initOutro: skipSettingsRef.current?.initOutro || 0,
+      recommendIntro: skipSettingsRef.current?.recommendIntro || 0,
+      recommendOutro: skipSettingsRef.current?.recommendOutro || 0
     })
   }, [])
 
 
   const getSkipEnable = async () => {
     try {
-      const skipEnable = await NativeModules.RNAudioPlayer.getSkipEnable()
-      console.log('getSkipEnable', skipEnable)
-      setSkipTail(skipEnable)
+      const skipConfig = await NativeModules.AlbumConfig.getSkipConfig()
+      let skipConfigObj
+      try {
+        skipConfigObj = typeof skipConfig === 'string' ? JSON.parse(skipConfig) : skipConfig
+      } catch (parseError) {
+        console.error('JSON解析错误:', parseError)
+        return
+      }
+      skipSettingsRef.current = skipConfigObj
+      console.log('解析后的配置对象:', skipConfigObj)
+      if (skipConfigObj &&
+        (skipConfigObj.initIntro !== 0 ||
+        skipConfigObj.initOutro !== 0 )) {
+          setSkipTail(true)
+          if (skipConfigObj.initIntro === skipConfigObj.recommendIntro && skipConfigObj.initOutro === skipConfigObj.recommendOutro) {
+            setSkipMethod("已定位到建议位置")
+          } else {
+            setSkipMethod("点击设置定位位置")
+          }
+      } else {
+        setSkipTail(false)
+      }
     } catch (error) {
       console.log('getSkipEnable', error)
     }
   }
-  // 页面初始化配置读取
+  // 页面初始化跳过片头片尾配置读取
   useEffect(() => {
     getSkipEnable()
-    // setSkipMethod(skipEnable ? '定位到建议位置' : '定位到片头')
-  }, [])
+    //这里会请求两次
+  }, [visible])
 
 
   function handleSkipTailChange(value: boolean) {
@@ -63,42 +92,28 @@ const MoreSettingsDialog = () => {
     try {
       console.log('setSkipConfig', value ? "打开跳过片头片尾设置" : "关闭跳过片头片尾设置")
       if (value) {
-        const skipConfig = await NativeModules.RNAudioPlayer.getSkipConfig("47207283")
-        console.log('获取到的原始配置:', skipConfig)
-
-        let skipConfigObj
-        try {
-          skipConfigObj = typeof skipConfig === 'string' ? JSON.parse(skipConfig) : skipConfig
-        } catch (parseError) {
-          console.error('JSON解析错误:', parseError)
-          return
-        }
-
-        console.log('解析后的配置对象:', skipConfigObj)
-
-        if (skipConfigObj &&
-          skipConfigObj.initIntro === 0 &&
-          skipConfigObj.initOutro === 0 &&
-          (skipConfigObj.recommendIntro !== 0 || skipConfigObj.recommendOutro !== 0)) {
-          setSkipMethod("定位到建议位置")
-          await NativeModules.RNAudioPlayer.setSkipConfig(
-            "47207283",
-            skipConfigObj.recommendIntro,
-            skipConfigObj.recommendOutro
+        if (skipSettingsRef.current &&
+          skipSettingsRef.current?.initIntro === 0 &&
+          skipSettingsRef.current?.initOutro === 0 &&
+          (skipSettingsRef.current?.recommendIntro !== 0 || skipSettingsRef.current?.recommendOutro !== 0)) {
+          setSkipMethod("已定位到建议位置")
+          skipSettingsRef.current.initIntro = skipSettingsRef.current.recommendIntro
+          skipSettingsRef.current.initOutro = skipSettingsRef.current.recommendOutro
+          await NativeModules.AlbumConfig.setSkipConfig(
+            skipSettingsRef.current.recommendIntro,
+            skipSettingsRef.current.recommendOutro
           )
         } else {
-          setSkipMethod("定位到手动位置")
+          setSkipMethod("点击设置定位位置")
         }
       } else {
-        await NativeModules.RNAudioPlayer.setSkipConfig("47207283", 0, 0)
+        //"47207283",
+        await NativeModules.AlbumConfig.setSkipConfig(0, 0)
       }
     } catch (error) {
       console.error('setSkipConfig错误:', error)
     }
   }
-
-
-
 
 
   const handleSpecialPress = useCallback(() => {
@@ -143,6 +158,7 @@ const MoreSettingsDialog = () => {
                 <Text style={styles.settingLabel}>跳过片尾</Text>
 
                 <Switch
+            
                   value={skipTail}
                   onValueChange={handleSkipTailChange}
                   trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
@@ -209,7 +225,7 @@ const styles = StyleSheet.create({
     width: '60%',
     height: '70%',
     padding: xmCarUIEle(20),
-    shadowColor: '#1a000000',
+    shadowColor: '#2e000000',
     shadowOffset: {
       width: 0,
       height: 2

@@ -50,14 +50,13 @@ class DialogManager {
     }
 
     // 初始化时不应该直接显示弹窗
-    MoreSettingsManager.show() // 先弹出来看样式，后续再改为用户交互触发
+    // 先弹出来看样式，后续再改为用户交互触发
     // 这里只需要初始化 MoreSettingsManager
-  
-    // PlayListManager.show({
-    //   title: '播放列表',
-    //   data: [],
-    //   currentIndex: 0
-    // })
+    GlobalEventEmitter.addListener('show_more_settings', () => {
+      // 如果需要更新播放列表状态，可以在这里处理
+      MoreSettingsManager.show()
+    })
+
 
     // 监听播放列表弹窗事件
     AudioPlayerEventEmitter.addListener('play_list_dialog', (data: PlayListEventData) => {
@@ -95,6 +94,7 @@ class DialogManager {
     AudioPlayerEventEmitter.removeAllListeners('play_list_dialog')
     // GlobalEventEmitter.removeAllListeners('play_list_dialog')
     GlobalEventEmitter.removeAllListeners('onPlayStatusChanged')
+    GlobalEventEmitter.removeAllListeners('show_more_settings')
     this.initialized = false
   }
 }

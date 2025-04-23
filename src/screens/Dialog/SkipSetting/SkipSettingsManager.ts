@@ -9,12 +9,13 @@ export const SKIP_SETTINGS_CHANGED = 'SKIP_SETTINGS_CHANGED'
 export class SkipSettingsManager {
   private static instance: SkipSettingsManager
   private settings: SkipSettings = {
-    skipHead: 20,
-    skipTail: 80,
-    duration: 120
+    initIntro: 0,
+    initOutro: 0,
+    recommendIntro: 0,
+    recommendOutro: 0
   }
 
-  private constructor() {}
+  private constructor() { }
 
   public static getInstance(): SkipSettingsManager {
     if (!SkipSettingsManager.instance) {
@@ -65,10 +66,19 @@ export class SkipSettingsManager {
     DeviceEventEmitter.addListener(SKIP_SETTINGS_CHANGED, listener)
   }
 
+
   // 移除事件监听器
-  public removeListeners() {
+  // public removeListeners() {
+  //   //暂时用不到，要分开remove
+  // }
+  // 移除事件监听器
+  public removeVisibleListeners() {
     DeviceEventEmitter.removeAllListeners(SHOW_SKIP_SETTINGS)
     DeviceEventEmitter.removeAllListeners(HIDE_SKIP_SETTINGS)
+  }
+
+  // 移除事件监听器
+  public removeChangedListener() {
     DeviceEventEmitter.removeAllListeners(SKIP_SETTINGS_CHANGED)
   }
 }

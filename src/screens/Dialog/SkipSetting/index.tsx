@@ -1,23 +1,32 @@
 import React, { memo, useState, useCallback, useEffect } from 'react'
-import { View, Text, StyleSheet, Modal, Slider } from 'react-native'
+import { View, Text, StyleSheet, Modal, Image, NativeModules } from 'react-native'
+import Slider from "react-native-slider";
 import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import SkipSettingsManager from './SkipSettingsManager'
+import { SkipSettings } from './types'
+import { ThemeContext } from '../../../context/themeContext'
 
-interface SkipSettings {
-  skipHead?: number
-  skipTail?: number
-  duration?: number
-}
 
 const SkipSettingsDialog = () => {
+  const theme = React.useContext(ThemeContext)
   const [visible, setVisible] = useState(false)
-  const [settings, setSettings] = useState<SkipSettings>({})
+  const [recommendButtonVisible, setRecommendButtonVisible] = useState(false)
+  const [settings, setSettings] = useState<SkipSettings>({
+    initIntro: 0,
+    initOutro: 0,
+    recommendIntro: 0,
+    recommendOutro: 0
+  })
+
+  console.log('settings', settings)
 
   useEffect(() => {
     SkipSettingsManager.addShowListener((settings: SkipSettings) => {
       setVisible(true)
+      console.log('SkipSettingsManager.addShowListener', settings)
       setSettings(settings)
+      setRecommendButtonVisible(settings.initIntro !== 0 || settings.initOutro !== 0)
     })
 
     SkipSettingsManager.addHideListener(() => {
@@ -25,7 +34,7 @@ const SkipSettingsDialog = () => {
     })
 
     return () => {
-      SkipSettingsManager.removeListeners()
+      SkipSettingsManager.removeVisibleListeners()
     }
   }, [])
 
@@ -34,15 +43,33 @@ const SkipSettingsDialog = () => {
     SkipSettingsManager.hide()
   }, [])
 
+  const setSkipConfig = async () => {
+    try {
+      console.log('setSkipConfig', `设置跳过片头片尾 ${settings.initIntro} --- ${settings.initOutro}`)
+      await NativeModules.AlbumConfig.setSkipConfig(
+        settings.initIntro,
+        settings.initOutro
+      )
+    } catch (error) {
+      console.error('setSkipConfig错误:', error)
+    }
+  }
+
   const handleSave = useCallback(() => {
-    // TODO: 保存设置到本地或后端
+    setSkipConfig()
+    SkipSettingsManager.updateSettings(settings)
     SkipSettingsManager.hide()
-  }, [])
+  }, [settings])
+
 
   const handleResetToRecommended = useCallback(() => {
+    console.log('handleResetToRecommended', settings)
     // 重置到推荐位置
-    const recommendedSettings = SkipSettingsManager.getSettings()
-    setSettings(recommendedSettings)
+    setSettings((prev) => ({
+      ...prev,
+      initIntro: settings.recommendIntro,
+      initOutro: settings.recommendOutro
+    }))
   }, [])
 
   const formatTime = (seconds: number) => {
@@ -67,7 +94,7 @@ const SkipSettingsDialog = () => {
         >
           <View style={styles.header}>
             <Touch style={styles.backButton} onPress={handleClose}>
-              <Text style={styles.backIcon}>‹</Text>
+              <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={require('../../../images/ic_back.webp')} />
             </Touch>
             <Text style={styles.title}>跳过头尾</Text>
           </View>
@@ -76,44 +103,68 @@ const SkipSettingsDialog = () => {
             style={styles.recommendButton}
             onPress={handleResetToRecommended}
           >
-            <Text style={styles.recommendText}>定位到建议位置</Text>
+            {recommendButtonVisible ? <Text style={styles.recommendText}>定位到建议位置</Text> : null}
           </Touch>
 
           <View style={styles.sliderContainer}>
             <View style={styles.sliderSection}>
-              <Text style={styles.sliderLabel}>跳过片头 ({formatTime(Math.floor(settings.skipHead || 0))})</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={styles.timeText}>0s</Text>
+              <Text style={styles.timeText}>0s</Text>
+              <View style={{ flexDirection: 'column', flex: 1, paddingHorizontal: xmCarUIEle(15) }}>
+                <Text style={styles.sliderLabel}>跳过片头 ({formatTime(Math.floor(settings.initIntro/1000 || 0))})</Text>
                 <Slider
-                  style={{ flex: 1, marginHorizontal: xmCarUIEle(10) }}
+                  style={styles.slider}
                   minimumValue={0}
-                  maximumValue={settings.duration || 120}
-                  value={settings.skipHead || 0}
-                  onValueChange={(value) => setSettings(prev => ({ ...prev, skipHead: value }))}
-                  minimumTrackTintColor="#FF5100"
-                  maximumTrackTintColor="#EEEEEE"
-                  thumbTintColor="#FF5100"
+                  maximumValue={120*1000}
+                  step={1000}
+                  value={settings.initIntro || 0}
+                  onValueChange={(value: number) => setSettings(prev => ({ ...prev, initIntro: value }))}
+                  minimumTrackTintColor={theme.slider_active_color}
+                  maximumTrackTintColor={theme.slider_inactive_color}
+                  thumbTintColor={theme.slider_thumb_color}
+                  trackStyle={{
+                    height: xmCarUIEle(16),
+                    borderRadius: xmCarUIEle(30)
+                  }}
+                  thumbStyle={{
+                    width: xmCarUIEle(24),
+                    height: xmCarUIEle(24),
+                    borderRadius: xmCarUIEle(12)
+                  }}
                 />
-                <Text style={styles.timeText}>{formatTime(settings.duration || 120)}</Text>
+                <Text style={[styles.suggestText, { width: '50%' }]}>建议位置</Text>
               </View>
+              <Text style={styles.timeText}>{formatTime(120)}</Text>
+
             </View>
 
             <View style={styles.sliderSection}>
-              <Text style={styles.sliderLabel}>跳过片尾 ({formatTime(Math.floor(settings.skipTail || 0))})</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={styles.timeText}>0s</Text>
+              <Text style={styles.timeText}>0s</Text>
+              <View style={{ flexDirection: 'column', flex: 1, paddingHorizontal: xmCarUIEle(15) }}>
+                <Text style={styles.sliderLabel}>跳过片尾 ({formatTime(Math.floor(settings.initOutro/1000 || 0))})</Text>
                 <Slider
-                  style={{ flex: 1, marginHorizontal: xmCarUIEle(10) }}
+                  style={styles.slider}
                   minimumValue={0}
-                  maximumValue={settings.duration || 120}
-                  value={settings.skipTail || 0}
-                  onValueChange={(value) => setSettings(prev => ({ ...prev, skipTail: value }))}
-                  minimumTrackTintColor="#FF5100"
-                  maximumTrackTintColor="#EEEEEE"
-                  thumbTintColor="#FF5100"
+                  maximumValue={120*1000}
+                  step={1000}
+                  value={settings.initOutro || 0}
+                  onValueChange={(value: number) => setSettings(prev => ({ ...prev, initOutro: value }))}
+                  minimumTrackTintColor={theme.slider_active_color}
+                  maximumTrackTintColor={theme.slider_inactive_color}
+                  thumbTintColor={theme.slider_thumb_color}
+                  trackStyle={{
+                    height: xmCarUIEle(16),
+                    borderRadius: xmCarUIEle(30)
+                  }}
+                  thumbStyle={{
+                    width: xmCarUIEle(24),
+                    height: xmCarUIEle(24),
+                    borderRadius: xmCarUIEle(12)
+                  }}
                 />
-                <Text style={styles.timeText}>{formatTime(settings.duration || 120)}</Text>
+                <Text style={[styles.suggestText, { width: '50%' }]}>建议位置</Text>
               </View>
+              <Text style={styles.timeText}>{formatTime(120)}</Text>
+
             </View>
           </View>
 
@@ -159,10 +210,7 @@ const styles = StyleSheet.create({
     marginBottom: xmCarUIEle(20),
   },
   backButton: {
-    width: xmCarUIEle(32),
-    height: xmCarUIEle(32),
     padding: xmCarUIEle(8),
-    position: 'absolute',
     left: 0,
   },
   backIcon: {
@@ -192,18 +240,32 @@ const styles = StyleSheet.create({
   },
   sliderContainer: {
     marginBottom: xmCarUIEle(30),
+    paddingHorizontal: xmCarUIEle(120),
   },
   sliderSection: {
-    marginBottom: xmCarUIEle(30),
+    width: '100%',
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginVertical: xmCarUIEle(30),
   },
   sliderLabel: {
     fontSize: xmCarUIFont(28),
     color: '#444444',
-    marginBottom: xmCarUIEle(20),
+    marginBottom: xmCarUIEle(17),
   },
   slider: {
     width: '100%',
-    height: xmCarUIEle(40),
+    height: xmCarUIEle(20),
+    alignSelf: 'center', // 纵向居中
+  },
+  suggestText: {
+    height: xmCarUIEle(50),
+    fontSize: xmCarUIFont(28),
+    fontWeight: '500',
+    fontFamily: 'PingFangSC-Medium',
+    color: '#444444',
+    marginTop: xmCarUIEle(20)
   },
   timeRange: {
     flexDirection: 'row',
@@ -211,16 +273,20 @@ const styles = StyleSheet.create({
     marginTop: xmCarUIEle(8),
   },
   timeText: {
-    fontSize: xmCarUIFont(24),
-    color: '#999999',
+    fontSize: xmCarUIFont(28),
+    fontWeight: '500',
+    fontFamily: 'PingFangSC-Medium',
+    color: '#444444',
   },
   footer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     marginTop: xmCarUIEle(20),
+    alignItems: 'center',
+    paddingHorizontal: xmCarUIEle(120),
   },
   cancelButton: {
-    flex: 0.4,
+    flex: 0.3,
     backgroundColor: '#F5F5F5',
     borderRadius: xmCarUIEle(8),
     paddingVertical: xmCarUIEle(12),
@@ -232,7 +298,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   saveButton: {
-    flex: 0.4,
+    flex: 0.3,
     backgroundColor: '#FF5100',
     borderRadius: xmCarUIEle(8),
     paddingVertical: xmCarUIEle(12),
