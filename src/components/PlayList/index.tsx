@@ -62,6 +62,8 @@ const PlayList = () => {
       });
       
       if (currentIndex !== -1) {
+        // 开始定位时设置标记
+        isPositioning.current = true;
         // 开始定位时设置为true，因为我们知道接下来item会被滚动到可见位置
         setIsCurrentItemVisible(true);
         
@@ -71,8 +73,12 @@ const PlayList = () => {
         });
         
         // 定位后延迟设置标记
-        setTimeout(() => {
+        if (positioningTimeoutRef.current) {
+          clearTimeout(positioningTimeoutRef.current);
+        }
+        positioningTimeoutRef.current = setTimeout(() => {
           hasScrolledToCurrentItem.current = true;
+          isPositioning.current = false;
           if (listRef.current) {
             listRef.current.recordInteraction();
           }
@@ -154,8 +160,9 @@ const PlayList = () => {
         isAsc: pageInfo.isAsc
       });
       // 重新定位时，重置状态
-      setIsCurrentItemVisible(null);
       hasScrolledToCurrentItem.current = false;
+      isPositioning.current = true;
+      setIsCurrentItemVisible(true);
       scrollToCurrentItem();
     }
   }, [pageInfo.isAsc]);
@@ -304,8 +311,8 @@ const PlayList = () => {
 
   // 渲染按钮
   const renderLocateButton = () => {
-    // 如果还未完成首次定位，或者当前item可见，不显示按钮
-    if (!isListReady || !hasScrolledToCurrentItem.current || isCurrentItemVisible) {
+    // 如果还未完成首次定位，或者当前item可见，或者正在定位中，不显示按钮
+    if (!isListReady || !hasScrolledToCurrentItem.current || isCurrentItemVisible || isPositioning.current) {
       return null;
     }
 
