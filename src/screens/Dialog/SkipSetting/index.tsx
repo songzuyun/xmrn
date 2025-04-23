@@ -1,11 +1,12 @@
 import React, { memo, useState, useCallback, useEffect } from 'react'
-import { View, Text, StyleSheet, Modal, Image, NativeModules } from 'react-native'
-import Slider from "react-native-slider";
+import { View, Text, StyleSheet, Modal, Image, NativeModules, Slider, TouchableWithoutFeedback } from 'react-native'
+// import Slider from "react-native-slider"
 import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import SkipSettingsManager from './SkipSettingsManager'
 import { SkipSettings } from './types'
 import { ThemeContext } from '../../../context/themeContext'
+import CustomSlider from '../../../components/CustomSlider'
 
 
 const SkipSettingsDialog = () => {
@@ -63,7 +64,6 @@ const SkipSettingsDialog = () => {
 
 
   const handleResetToRecommended = useCallback(() => {
-    console.log('handleResetToRecommended', settings)
     // 重置到推荐位置
     setSettings((prev) => ({
       ...prev,
@@ -94,77 +94,117 @@ const SkipSettingsDialog = () => {
         >
           <View style={styles.header}>
             <Touch style={styles.backButton} onPress={handleClose}>
-              <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={require('../../../images/ic_back.webp')} />
+              <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={require('../../../images/icon_dialog_back.webp')} />
             </Touch>
-            <Text style={styles.title}>跳过头尾</Text>
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={styles.title}>跳过头尾</Text>
+            </View>
+            <View style={{ width: xmCarUIEle(48) }} />
           </View>
 
-          <Touch
+          {recommendButtonVisible && <Touch
             style={styles.recommendButton}
-            onPress={handleResetToRecommended}
-          >
-            {recommendButtonVisible ? <Text style={styles.recommendText}>定位到建议位置</Text> : null}
-          </Touch>
+            onPress={handleResetToRecommended}>
+            <Text style={styles.recommendText}>定位到建议位置</Text>
+          </Touch>}
 
           <View style={styles.sliderContainer}>
+            {/* 片头 */}
             <View style={styles.sliderSection}>
-              <Text style={styles.timeText}>0s</Text>
-              <View style={{ flexDirection: 'column', flex: 1, paddingHorizontal: xmCarUIEle(15) }}>
-                <Text style={styles.sliderLabel}>跳过片头 ({formatTime(Math.floor(settings.initIntro/1000 || 0))})</Text>
-                <Slider
-                  style={styles.slider}
-                  minimumValue={0}
-                  maximumValue={120*1000}
-                  step={1000}
-                  value={settings.initIntro || 0}
-                  onValueChange={(value: number) => setSettings(prev => ({ ...prev, initIntro: value }))}
-                  minimumTrackTintColor={theme.slider_active_color}
-                  maximumTrackTintColor={theme.slider_inactive_color}
-                  thumbTintColor={theme.slider_thumb_color}
-                  trackStyle={{
-                    height: xmCarUIEle(16),
-                    borderRadius: xmCarUIEle(30)
-                  }}
-                  thumbStyle={{
-                    width: xmCarUIEle(24),
-                    height: xmCarUIEle(24),
-                    borderRadius: xmCarUIEle(12)
-                  }}
-                />
-                <Text style={[styles.suggestText, { width: '50%' }]}>建议位置</Text>
+              <Text style={styles.sliderLabel}>跳过片头 ({formatTime(Math.floor(settings.initIntro / 1000 || 0))})</Text>
+              <View style={{
+                width: '100%',
+                flexDirection: 'row',
+              }}>
+                <Text style={styles.timeText}>0s</Text>
+                <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
+                  <View style={{ width: '100%', position: 'relative', top: '0%' }}>
+                    <CustomSlider 
+                      style={styles.slider}
+                      minimumValue={0}
+                      maximumValue={120 * 1000}
+                      step={1000}
+                      value={settings.initIntro || 0}
+                      onValueChange={(value: number) => setSettings(prev => ({ ...prev, initIntro: value }))}
+                      minimumTrackTintColor={theme.slider_active_color}
+                      maximumTrackTintColor={theme.slider_inactive_color}
+                      thumbTintColor={theme.slider_thumb_color}
+                      trackStyle={{
+                        height: xmCarUIEle(16),
+                        borderRadius: xmCarUIEle(30)
+                      }}
+                      thumbStyle={{
+                        width: xmCarUIEle(24),
+                        height: xmCarUIEle(24),
+                        borderRadius: xmCarUIEle(12),
+                        shadowColor: '#000',
+                        shadowOffset: {
+                          width: 0,
+                          height: 2,
+                        },
+                        shadowOpacity: 0.25,
+                        shadowRadius: 3.84,
+                        elevation: 5,
+                      }}
+                    />
+                    {recommendButtonVisible && <View style={{ position: 'relative', left: `${(settings.recommendIntro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
+                      <Image style={{ width: xmCarUIEle(140) }} source={require('../../../images/skip_location.webp')} />
+                      <Text style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8) }]}>建议位置</Text>
+                    </View>}
+                  </View>
+                </View>
+                <Text style={styles.timeText}>{formatTime(120)}</Text>
               </View>
-              <Text style={styles.timeText}>{formatTime(120)}</Text>
-
             </View>
 
+            {/* 片尾 */}
             <View style={styles.sliderSection}>
-              <Text style={styles.timeText}>0s</Text>
-              <View style={{ flexDirection: 'column', flex: 1, paddingHorizontal: xmCarUIEle(15) }}>
-                <Text style={styles.sliderLabel}>跳过片尾 ({formatTime(Math.floor(settings.initOutro/1000 || 0))})</Text>
-                <Slider
-                  style={styles.slider}
-                  minimumValue={0}
-                  maximumValue={120*1000}
-                  step={1000}
-                  value={settings.initOutro || 0}
-                  onValueChange={(value: number) => setSettings(prev => ({ ...prev, initOutro: value }))}
-                  minimumTrackTintColor={theme.slider_active_color}
-                  maximumTrackTintColor={theme.slider_inactive_color}
-                  thumbTintColor={theme.slider_thumb_color}
-                  trackStyle={{
-                    height: xmCarUIEle(16),
-                    borderRadius: xmCarUIEle(30)
-                  }}
-                  thumbStyle={{
-                    width: xmCarUIEle(24),
-                    height: xmCarUIEle(24),
-                    borderRadius: xmCarUIEle(12)
-                  }}
-                />
-                <Text style={[styles.suggestText, { width: '50%' }]}>建议位置</Text>
+              <Text style={styles.sliderLabel}>跳过片尾 ({formatTime(Math.floor(settings.initOutro / 1000 || 0))})</Text>
+              <View style={{
+                width: '100%',
+                flexDirection: 'row',
+              }}>
+                <Text style={styles.timeText}>0s</Text>
+                <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
+                  <View style={{ width: '100%', position: 'relative', top: '0%' }}>
+                    <CustomSlider
+                      style={styles.slider}
+                      minimumValue={0}
+                      maximumValue={120 * 1000}
+                      step={1000}
+                      value={settings.initOutro || 0}
+                      onValueChange={(value: number) => {
+                        setSettings(prev => ({ ...prev, initOutro: value }))
+                      }}
+                      minimumTrackTintColor={theme.slider_active_color}
+                      maximumTrackTintColor={theme.slider_inactive_color}
+                      thumbTintColor={theme.slider_thumb_color}
+                      trackStyle={{
+                        height: xmCarUIEle(16),
+                        borderRadius: xmCarUIEle(30)
+                      }}
+                      thumbStyle={{
+                        width: xmCarUIEle(24),
+                        height: xmCarUIEle(24),
+                        borderRadius: xmCarUIEle(12),
+                        shadowColor: '#000',
+                        shadowOffset: {
+                          width: 0,
+                          height: 2,
+                        },
+                        shadowOpacity: 0.25,
+                        shadowRadius: 3.84,
+                        elevation: 5,
+                      }}
+                    />
+                    {recommendButtonVisible && <View style={{ position: 'relative', left: `${(settings.recommendOutro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
+                      <Image style={{ width: xmCarUIEle(140) }} source={require('../../../images/skip_location.webp')} />
+                      <Text style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8) }]}>建议位置</Text>
+                    </View>}
+                  </View>
+                </View>
+                <Text style={styles.timeText}>{formatTime(120)}</Text>
               </View>
-              <Text style={styles.timeText}>{formatTime(120)}</Text>
-
             </View>
           </View>
 
@@ -218,9 +258,8 @@ const styles = StyleSheet.create({
     color: '#999999',
   },
   title: {
-    flex: 1,
     fontSize: xmCarUIFont(32),
-    fontWeight: '600',
+    fontWeight: 'bold',
     color: '#131313',
     textAlign: 'center',
     fontFamily: 'PingFangSC-Medium',
@@ -230,7 +269,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
     borderRadius: xmCarUIEle(8),
     paddingVertical: xmCarUIEle(12),
-    marginBottom: xmCarUIEle(30),
     alignSelf: 'center', // 添加居中对齐
   },
   recommendText: {
@@ -239,33 +277,37 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   sliderContainer: {
-    marginBottom: xmCarUIEle(30),
-    paddingHorizontal: xmCarUIEle(120),
+    flexDirection: 'column',
+    marginTop: xmCarUIEle(30),
+    marginBottom: xmCarUIEle(10),
+    paddingHorizontal: xmCarUIEle(110),
+    alignSelf: 'center'
   },
   sliderSection: {
     width: '100%',
-    alignItems: 'center',
-    flexDirection: 'row',
+    alignItems: 'flex-start',
+    flexDirection: 'column',
     justifyContent: 'space-between',
-    marginVertical: xmCarUIEle(30),
+    marginBottom: xmCarUIEle(50),
   },
   sliderLabel: {
-    fontSize: xmCarUIFont(28),
-    color: '#444444',
-    marginBottom: xmCarUIEle(17),
-  },
-  slider: {
-    width: '100%',
-    height: xmCarUIEle(20),
-    alignSelf: 'center', // 纵向居中
-  },
-  suggestText: {
-    height: xmCarUIEle(50),
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
     fontFamily: 'PingFangSC-Medium',
     color: '#444444',
-    marginTop: xmCarUIEle(20)
+    marginStart: xmCarUIEle(100),
+  },
+  slider: {
+    width: '100%',
+    alignSelf: 'center', // 纵向居中
+    // marginTop: xmCarUIEle(17)
+  },
+  suggestText: {
+    fontSize: xmCarUIFont(28),
+    fontWeight: '500',
+    fontFamily: 'PingFangSC-Medium',
+    color: '#444444',
+    backgroundColor: '#EAEDF2',
   },
   timeRange: {
     flexDirection: 'row',
@@ -273,10 +315,13 @@ const styles = StyleSheet.create({
     marginTop: xmCarUIEle(8),
   },
   timeText: {
+    width: xmCarUIEle(80),
+    height: '100%',
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
     fontFamily: 'PingFangSC-Medium',
     color: '#444444',
+    textAlign: 'center'
   },
   footer: {
     flexDirection: 'row',
@@ -291,6 +336,7 @@ const styles = StyleSheet.create({
     borderRadius: xmCarUIEle(8),
     paddingVertical: xmCarUIEle(12),
     marginRight: xmCarUIEle(10),
+    marginStart: xmCarUIEle(80),
   },
   cancelText: {
     fontSize: xmCarUIFont(28),

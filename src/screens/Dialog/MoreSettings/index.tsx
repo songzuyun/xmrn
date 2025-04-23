@@ -1,5 +1,5 @@
 import React, { memo, useState, useCallback, useEffect, useRef } from 'react'
-import { View, Text, StyleSheet, Modal, Switch, NativeModules } from 'react-native'
+import { View, Text, StyleSheet, Modal, Switch, NativeModules, Image } from 'react-native'
 import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import MoreSettingsManager from './MoreSettingsManager'
@@ -23,7 +23,7 @@ const MoreSettingsDialog = () => {
     MoreSettingsManager.on('change', handleChange)
     // 监听跳过设置变更
     SkipSettingsManager.addSettingsChangedListener((settings) => {
-      skipSettingsRef.current = settings    
+      skipSettingsRef.current = settings
       console.log('skipSettingsRef.current', skipSettingsRef.current)
     })
 
@@ -62,13 +62,13 @@ const MoreSettingsDialog = () => {
       console.log('解析后的配置对象:', skipConfigObj)
       if (skipConfigObj &&
         (skipConfigObj.initIntro !== 0 ||
-        skipConfigObj.initOutro !== 0 )) {
-          setSkipTail(true)
-          if (skipConfigObj.initIntro === skipConfigObj.recommendIntro && skipConfigObj.initOutro === skipConfigObj.recommendOutro) {
-            setSkipMethod("已定位到建议位置")
-          } else {
-            setSkipMethod("点击设置定位位置")
-          }
+          skipConfigObj.initOutro !== 0)) {
+        setSkipTail(true)
+        if (skipConfigObj.initIntro === skipConfigObj.recommendIntro && skipConfigObj.initOutro === skipConfigObj.recommendOutro) {
+          setSkipMethod("已定位到建议位置")
+        } else {
+          setSkipMethod("点击设置定位位置")
+        }
       } else {
         setSkipTail(false)
       }
@@ -97,17 +97,24 @@ const MoreSettingsDialog = () => {
           skipSettingsRef.current?.initOutro === 0 &&
           (skipSettingsRef.current?.recommendIntro !== 0 || skipSettingsRef.current?.recommendOutro !== 0)) {
           setSkipMethod("已定位到建议位置")
-          skipSettingsRef.current.initIntro = skipSettingsRef.current.recommendIntro
-          skipSettingsRef.current.initOutro = skipSettingsRef.current.recommendOutro
-          await NativeModules.AlbumConfig.setSkipConfig(
-            skipSettingsRef.current.recommendIntro,
-            skipSettingsRef.current.recommendOutro
-          )
+          if (skipSettingsRef.current) {
+            skipSettingsRef.current.initIntro = skipSettingsRef.current.recommendIntro
+            skipSettingsRef.current.initOutro = skipSettingsRef.current.recommendOutro
+            await NativeModules.AlbumConfig.setSkipConfig(
+              skipSettingsRef.current.recommendIntro,
+              skipSettingsRef.current.recommendOutro
+            )
+          } else {
+            console.log('error :skipSettingsRef.current() ', skipSettingsRef.current)
+          }
         } else {
           setSkipMethod("点击设置定位位置")
         }
       } else {
-        //"47207283",
+        if (skipSettingsRef.current) {
+          skipSettingsRef.current.initIntro = 0
+          skipSettingsRef.current.initOutro = 0
+        }
         await NativeModules.AlbumConfig.setSkipConfig(0, 0)
       }
     } catch (error) {
@@ -119,7 +126,7 @@ const MoreSettingsDialog = () => {
   const handleSpecialPress = useCallback(() => {
     console.log('handleSpecialPress', "关闭弹窗")
     handleClose()
-    NativeModules.Page.start('tingcar://open?msg_type=rank')
+    // NativeModules.Page.start('tingcar://open?msg_type=rank')
   }, [])
 
   const handleMainHostPress = useCallback(() => {
@@ -146,7 +153,7 @@ const MoreSettingsDialog = () => {
         >
           <View style={styles.header}>
             <Touch style={styles.closeButton} onPress={handleClose}>
-              <Text style={styles.closeIcon}>✕</Text>
+              <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={require('../../../images/icon_dialog_close.webp')} />
             </Touch>
             <Text style={styles.title}>更多功能</Text>
           </View>
@@ -158,7 +165,7 @@ const MoreSettingsDialog = () => {
                 <Text style={styles.settingLabel}>跳过片尾</Text>
 
                 <Switch
-            
+
                   value={skipTail}
                   onValueChange={handleSkipTailChange}
                   trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
@@ -225,14 +232,14 @@ const styles = StyleSheet.create({
     width: '60%',
     height: '70%',
     padding: xmCarUIEle(20),
-    shadowColor: '#2e000000',
+    shadowColor: '#1a000000',
     shadowOffset: {
       width: 0,
       height: 2
     },
     shadowOpacity: 1,
     shadowRadius: 0,
-    elevation: 1, // For Android
+    elevation: 1,
   },
   header: {
     flexDirection: 'row',
@@ -243,10 +250,10 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: xmCarUIFont(32),
-    fontWeight: '600',
+    fontWeight: 'bold',
     color: '#131313',
     textAlign: 'center',
-    fontFamily: 'PingFangSC-Medium'
+    fontFamily: 'PingFangSC-Medium',
   },
   closeButton: {
     padding: xmCarUIEle(8),
