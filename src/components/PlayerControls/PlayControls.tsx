@@ -1,57 +1,73 @@
-import React, { useContext } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import React, { useContext, useMemo } from 'react';
+import { View, StyleSheet, Pressable, Image } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIShortFont, xmCarUIEle } from '../../utils/bigScreen';
 import IconFont from '../IconFont';
 import album_icon_play from '../../appImages/album_icon_play';
 import album_icon_pause from '../../appImages/album_icon_pause';
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
+import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { NativeModules } from 'react-native';
 
 const PlayControls: React.FC = () => {
   const playStatus = useContext(PlayStatusContext);
+  const { pageInfo } = useContext(PlayerPageInfoContext);
+  
+  const { hasPrevious, hasNext } = useMemo(() => ({
+    hasPrevious: pageInfo.hasPrevious,
+    hasNext: pageInfo.hasNext
+  }), [pageInfo.hasPrevious, pageInfo.hasNext]);
 
   const handlePlayPause = () => {
-    NativeModules.RNAudioPlayer.playOrPause();
+    NativeModules.RNAudioPlayer.playPause();
   };
 
   const handlePrevious = () => {
-    NativeModules.RNAudioPlayer.skipToPrevious();
+    if (!hasPrevious) return;
+    NativeModules.RNAudioPlayer.playPre();
   };
 
   const handleNext = () => {
-    NativeModules.RNAudioPlayer.skipToNext();
+    if (!hasNext) return;
+    NativeModules.RNAudioPlayer.playNext();
   };
 
   const handleBackward = () => {
-    NativeModules.RNAudioPlayer.seekBackward();
+    NativeModules.RNAudioPlayer.playBack15();
   };
 
   const handleForward = () => {
-    NativeModules.RNAudioPlayer.seekForward();
+    NativeModules.RNAudioPlayer.playForward15();
+  };
+
+  const controlHitSlop = {
+    top: 20,
+    bottom: 20,
+    left: 20,
+    right: 20
   };
 
   return (
     <View style={styles.playControls}>
-      <TouchableOpacity onPress={handleBackward} style={styles.sideButton}>
+      <Pressable onPress={handleBackward} style={styles.sideButton} hitSlop={controlHitSlop}>
         <IconFont iconName="back_15" style={styles.playControlIcon} />
-      </TouchableOpacity>
+      </Pressable>
       <View style={styles.centerControls}>
-        <TouchableOpacity onPress={handlePrevious}>
-          <IconFont iconName="play_pre" style={styles.playControlIcon} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.playButton} onPress={handlePlayPause}>
+        <Pressable onPress={handlePrevious} hitSlop={controlHitSlop}>
+          <IconFont iconName="play_pre" style={[styles.playControlIcon, !hasPrevious && styles.disabledButton]} />
+        </Pressable>
+        <Pressable style={styles.playButton} onPress={handlePlayPause}>
           <Image 
             source={playStatus.state === PlaybackState.STATE_PLAYING ? album_icon_pause : album_icon_play}
             style={styles.playButtonImage}
           />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={handleNext}>
-          <IconFont iconName="play_next" style={styles.playControlIcon} />
-        </TouchableOpacity>
+        </Pressable>
+        <Pressable onPress={handleNext} hitSlop={controlHitSlop}>
+          <IconFont iconName="play_next" style={[styles.playControlIcon, !hasNext && styles.disabledButton]} />
+        </Pressable>
       </View>
-      <TouchableOpacity onPress={handleForward} style={styles.sideButton}>
+      <Pressable onPress={handleForward} style={styles.sideButton} hitSlop={controlHitSlop}>
         <IconFont iconName="forward_15" style={styles.playControlIcon} />
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };
@@ -86,6 +102,9 @@ const styles = StyleSheet.create({
   playButtonImage: {
     width: xmCarUIShortSpace(88),
     height: xmCarUIShortSpace(88),
+  },
+  disabledButton: {
+    opacity: 0.4,
   },
 });
 

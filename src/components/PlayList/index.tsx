@@ -23,6 +23,14 @@ const PlayList = () => {
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastScrollY = useRef(0);
 
+  React.useEffect(() => {
+    return () => {
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+      }
+    };
+  }, []);
+
   if (!playList) {
     return null;
   }
@@ -114,14 +122,6 @@ const PlayList = () => {
       loadingTimeoutRef.current = null;
     }, LOADING_TIMEOUT);
   };
-
-  React.useEffect(() => {
-    return () => {
-      if (loadingTimeoutRef.current) {
-        clearTimeout(loadingTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const renderFooter = () => {
     const shouldShowLoading = isLastItemVisible && loadingMore;

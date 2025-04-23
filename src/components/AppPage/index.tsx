@@ -31,6 +31,7 @@ import useTabs from '../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { AlbumLayoutProvider } from '../../context/AlbumlayoutContext'
 import { PlayProgressProvider } from '../../context/playProgressContext'
+import { PlayerPageInfoProvider } from '../../context/playerPageInfoContext'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -250,6 +251,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
           <PlayStatusContext.Provider value={playStatus}>
             <PlayListContext.Provider value={playList}>
               <PlayProgressProvider>
+                <PlayerPageInfoProvider>
                 <UserInfoContext.Provider value={userInfoContextValue}>
                   <DarkModeContext.Provider value={isDarkMode}>
                     <ThemeContext.Provider
@@ -273,6 +275,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                     </ThemeContext.Provider>
                   </DarkModeContext.Provider>
                 </UserInfoContext.Provider>
+                </PlayerPageInfoProvider>
               </PlayProgressProvider>
             </PlayListContext.Provider>
           </PlayStatusContext.Provider>

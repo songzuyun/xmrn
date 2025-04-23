@@ -1,27 +1,36 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions, Image } from 'react-native';
 import { PlayPageNavigationProp } from '../../routes/type';
 import PlayList from '../../components/PlayList';
 import PlayListControl from '../../components/PlayListControl';
 import { ThemeContext } from '../../context/themeContext';
-import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
+import { xmCarUIEle, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import icon_arrow_right from '../../appImages/icon_arrow_right';
 import PlayStatusContext from '../../context/playStatusContext';
 import { NativeModules } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import useApp from '../../hooks/useApp';
-import { Touch } from '@xmly/rn-components';
+import { Touch, FastImage, BetterImage } from '@xmly/rn-components';
 import PlayerControls from '../../components/PlayerControls';
-import CoverImage from '../../components/CoverImage';
 import scene_listen_mask from '../../appImages/scene_listen_mask';
 import GlobalText from '../../components/GlobalText';
 import IconFont from '../../components/IconFont';
+import default_album_cover_dark from '../../appImages/default_album_cover_dark';
+import default_album_cover_light from '../../appImages/default_album_cover_light';
+import CoverContainer from '../../components/PlayerControls/CoverContainer';
 
 const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => {
   const { width } = useWindowDimensions();
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
-  const { nativeInfo } = useApp();
+  const { nativeInfo, isDarkMode } = useApp();
+  console.log('PlayerPage playStatus', playStatus);
+  useEffect(() => {
+    NativeModules.RNAudioPlayer.isEntryPlayer(true);
+    return () => {
+      NativeModules.RNAudioPlayer.isEntryPlayer(false);
+    };
+  }, []);
 
   const handleBack = () => {
     navigation.goBack();
@@ -47,46 +56,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           </Touch>
           <View style={styles.leftContentInner}>
             <PlayerControls />
-            <View style={styles.coverContainer}>
-              <View style={styles.coverWrapper}>
-                <CoverImage
-                  cover={playStatus.mediaInfo?.cover}
-                  playerId={playStatus.mediaInfo?.album_id}
-                  style={{ height: xmCarUIShortSpace(360), width: xmCarUIShortSpace(400) }}
-                />
-                <Image 
-                  source={scene_listen_mask}
-                  style={styles.maskImage}
-                  resizeMode="stretch"
-                />
-              </View>
-              <View style={styles.titleContainer}>
-                <GlobalText
-                  style={styles.title}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {playStatus.mediaInfo?.title || ''}
-                </GlobalText>
-                <View style={styles.albumRow}>
-                  <GlobalText 
-                    style={styles.albumTitle}
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                  >
-                    专辑: 喜马讲书
-                  </GlobalText>
-                  <Touch style={styles.subscribeButton}>
-                    <View style={styles.subscribeButtonInner}>
-                      <IconFont iconName="subscribe" style={[styles.subscribeIcon, { color: '#FFFFFF' }]} />
-                      <GlobalText style={styles.subscribeText}>
-                        订阅
-                      </GlobalText>
-                    </View>
-                  </Touch>
-                </View>
-              </View>
-            </View>
+            <CoverContainer />
           </View>
         </View>
         <View style={[styles.content, { backgroundColor: '#000000'}]}>
@@ -145,6 +115,10 @@ const styles = StyleSheet.create({
   coverWrapper: {
     position: 'relative',
   },
+  cover: {
+    borderRadius: xmCarUIEle(6),
+    overflow: 'hidden',
+  },
   maskImage: {
     position: 'absolute',
     bottom: 0,
@@ -194,17 +168,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: '100%',
-    paddingTop: 1,
   },
   subscribeIcon: {
-    fontSize: xmCarUIEle(24),
-    lineHeight: xmCarUIEle(24),
+    fontSize: xmCarUIShortFont(32),
+    lineHeight: xmCarUIShortSpace(32),
   },
   subscribeText: {
     marginLeft: xmCarUIEle(8),
-    fontSize: xmCarUIEle(24),
+    fontSize: xmCarUIShortFont(24),
     color: 'rgba(255, 255, 255, 0.8)',
-    lineHeight: xmCarUIEle(34),
+    lineHeight: xmCarUIShortSpace(32),
   },
 });
 

@@ -4,11 +4,13 @@ import { NativeEventEmitter, NativeModules } from 'react-native';
 export interface PlayProgressContextType {
   currentTime: number;
   duration: number;
+  updateProgress: (currentTime: number, duration: number) => void;
 }
 
 const defaultValue: PlayProgressContextType = {
   currentTime: 0,
   duration: 0,
+  updateProgress: () => {},
 };
 
 const PlayProgressContext = createContext<PlayProgressContextType>(defaultValue);
@@ -20,16 +22,21 @@ interface PlayProgressProviderProps {
 export const PlayProgressProvider: React.FC<PlayProgressProviderProps> = ({ children }) => {
   const [progress, setProgress] = useState<PlayProgressContextType>(defaultValue);
   
+  const updateProgress = (currentTime: number, duration: number) => {
+    setProgress(prev => ({
+      ...prev,
+      currentTime,
+      duration,
+    }));
+  };
+
   useEffect(() => {
-    const eventEmitter = new NativeEventEmitter(NativeModules.PlaybackManager);
+    const eventEmitter = new NativeEventEmitter(NativeModules.RNAudioPlayer);
     
     const timeUpdateSubscription = eventEmitter.addListener(
       'onPlaybackTimeUpdate',
       (event: { currentTime: number; duration: number }) => {
-        setProgress({
-          currentTime: event.currentTime,
-          duration: event.duration,
-        });
+        updateProgress(event.currentTime, event.duration);
       }
     );
 
@@ -39,7 +46,10 @@ export const PlayProgressProvider: React.FC<PlayProgressProviderProps> = ({ chil
   }, []);
 
   return (
-    <PlayProgressContext.Provider value={progress}>
+    <PlayProgressContext.Provider value={{
+      ...progress,
+      updateProgress,
+    }}>
       {children}
     </PlayProgressContext.Provider>
   );

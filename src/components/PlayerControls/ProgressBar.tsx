@@ -1,30 +1,68 @@
-import React, { useEffect } from 'react';
-import { View, StyleSheet, NativeModules } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { View, StyleSheet, NativeModules, PanResponder, GestureResponderEvent, PanResponderGestureState } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIShortFont, xmCarUIEle } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import { usePlayProgress } from '../../context/playProgressContext';
 
 const ProgressBar: React.FC = () => {
-  const { currentTime, duration } = usePlayProgress();
+  const { currentTime, duration, updateProgress } = usePlayProgress();
+  const [isDragging, setIsDragging] = useState(false);
+  const [tempProgress, setTempProgress] = useState(0);
+  const progressBarRef = useRef<View>(null);
+  const progressBarWidth = useRef(0);
+  const startX = useRef(0);
+  const currentProgress = useRef(0);
 
-  useEffect(() => {
-    const initTimeStatus = async () => {
-      try {
-        const timeStatus = await NativeModules.RNAudioPlayer.getTimeStatus();
-        if (timeStatus) {
-          // Native 方法返回的数据会包含 currentTime 和 duration
-          const { currentTime: initialTime, duration: totalDuration } = timeStatus;
-          // 这里不需要手动设置状态，因为这些值会通过 context 自动更新
-          console.log('currentTime', initialTime);
-          console.log('duration', totalDuration);
-        }
-      } catch (error) {
-        console.error('获取播放进度失败:', error);
-      }
-    };
+  const hitSlop = {
+    top: xmCarUIShortSpace(20),
+    bottom: xmCarUIShortSpace(20),
+    left: xmCarUIShortSpace(20),
+    right: xmCarUIShortSpace(20),
+  };
 
-    initTimeStatus();
-  }, []);
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (e: GestureResponderEvent) => {
+        setIsDragging(true);
+        startX.current = e.nativeEvent.locationX;
+        const progress = e.nativeEvent.locationX / progressBarWidth.current;
+        currentProgress.current = progress;
+        setTempProgress(progress);
+      },
+      onPanResponderMove: (e: GestureResponderEvent, gestureState: PanResponderGestureState) => {
+        setIsDragging(true);
+        const newX = startX.current + gestureState.dx;
+        const progress = Math.max(0, Math.min(newX / progressBarWidth.current, 1));
+        currentProgress.current = progress;
+        setTempProgress(progress);
+        console.log('onPanResponderMove progress:', progress);
+      },
+      onPanResponderRelease: () => {
+        setIsDragging(false);
+        console.log('onPanResponderRelease');
+        console.log('currentProgress.current', currentProgress.current);
+        const newPosition = Math.max(0, Math.min(currentProgress.current * duration, duration));
+        console.log('newPosition', newPosition);
+        updateProgress(newPosition, duration);
+        NativeModules.RNAudioPlayer.seekTo(newPosition * 1000);
+      },
+    })
+  ).current;
+
+  const calculateProgress = (x: number) => {
+    if (progressBarWidth.current === 0) return;
+    const progress = Math.max(0, Math.min(x / progressBarWidth.current, 1));
+    currentProgress.current = progress;
+    setTempProgress(progress);
+    console.log('calculateProgress progress', progress);
+  };
+
+  console.log('currentTime', currentTime);
+
+  const displayProgress = isDragging ? tempProgress : (currentTime / (duration || 1));
+  const displayTime = isDragging ? tempProgress * duration : currentTime;
 
   const formatTime = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
@@ -35,12 +73,20 @@ const ProgressBar: React.FC = () => {
 
   return (
     <View style={styles.progressContainer}>
-      <GlobalText style={[styles.timeText, styles.timeTextLeft]}>{formatTime(currentTime)}</GlobalText>
-      <View style={styles.progressBarContainer}>
+      <GlobalText style={[styles.timeText, styles.timeTextLeft]}>{formatTime(displayTime)}</GlobalText>
+      <View 
+        style={styles.progressBarContainer}
+        ref={progressBarRef}
+        onLayout={(event) => {
+          progressBarWidth.current = event.nativeEvent.layout.width;
+        }}
+        {...panResponder.panHandlers}
+        hitSlop={hitSlop}
+      >
         <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${(currentTime / (duration || 1)) * 100}%` }]} />
+          <View style={[styles.progressFill, { width: `${displayProgress * 100}%` }]} />
         </View>
-        <View style={[styles.progressThumb, { left: `${(currentTime / (duration || 1)) * 100}%` }]} />
+        <View style={[styles.progressThumb, { left: `${displayProgress * 100}%` }]} />
       </View>
       <GlobalText style={[styles.timeText, styles.timeTextRight]}>{formatTime(duration)}</GlobalText>
     </View>
