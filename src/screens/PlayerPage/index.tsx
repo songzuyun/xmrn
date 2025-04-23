@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, View, useWindowDimensions, Image } from 'react-native';
 import { PlayPageNavigationProp } from '../../routes/type';
 import PlayList from '../../components/PlayList';
@@ -6,7 +6,7 @@ import PlayListControl from '../../components/PlayListControl';
 import { ThemeContext } from '../../context/themeContext';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import icon_arrow_right from '../../appImages/icon_arrow_right';
-import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
+import PlayStatusContext from '../../context/playStatusContext';
 import { NativeModules } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import useApp from '../../hooks/useApp';
@@ -22,43 +22,9 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
   const { nativeInfo } = useApp();
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
 
   const handleBack = () => {
     navigation.goBack();
-    if (
-      nativeInfo.initData?.title &&
-      nativeInfo.initData?.cardid &&
-      nativeInfo.initData?.cardSegmentId
-    ) {
-      // 直接打开二级页，需销毁RN容器
-      NativeModules.Page.finish(1, null);
-    }
-  };
-
-  const handlePlayPause = () => {
-    if (playStatus.state === PlaybackState.STATE_PLAYING) {
-      NativeModules.RNAudioPlayer.pause();
-    } else {
-      NativeModules.RNAudioPlayer.play();
-    }
-  };
-
-  const handlePrevious = () => {
-    NativeModules.RNAudioPlayer.skipToPrevious();
-  };
-
-  const handleNext = () => {
-    NativeModules.RNAudioPlayer.skipToNext();
-  };
-
-  const handleBackward = () => {
-    NativeModules.RNAudioPlayer.seekTo(Math.max(0, currentTime - 15));
-  };
-
-  const handleForward = () => {
-    NativeModules.RNAudioPlayer.seekTo(Math.min(duration, currentTime + 15));
   };
 
   return (
@@ -80,15 +46,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
             />
           </Touch>
           <View style={styles.leftContentInner}>
-            <PlayerControls
-              currentTime={currentTime}
-              duration={duration}
-              onPlayPause={handlePlayPause}
-              onPrevious={handlePrevious}
-              onNext={handleNext}
-              onBackward={handleBackward}
-              onForward={handleForward}
-            />
+            <PlayerControls />
             <View style={styles.coverContainer}>
               <View style={styles.coverWrapper}>
                 <CoverImage
@@ -164,10 +122,6 @@ const styles = StyleSheet.create({
   content: {
     flex: 0.27,
   },
-  listContainer: {
-    flex: 1,
-    marginBottom: xmCarUIShortSpace(104),
-  },
   backButton: {
     position: 'absolute',
     top: xmCarUIShortSpace(56),
@@ -178,6 +132,10 @@ const styles = StyleSheet.create({
     width: xmCarUIShortSpace(48),
     height: xmCarUIShortSpace(48),
   },
+  listContainer: {
+    flex: 1,
+    marginBottom: xmCarUIShortSpace(104),
+  },
   coverContainer: {
     height: xmCarUIEle(368),
     marginTop: xmCarUIEle(78),
@@ -186,6 +144,14 @@ const styles = StyleSheet.create({
   },
   coverWrapper: {
     position: 'relative',
+  },
+  maskImage: {
+    position: 'absolute',
+    bottom: 0,
+    left: xmCarUIEle(-100),
+    width: xmCarUIEle(600),
+    height: xmCarUIEle(120),
+    zIndex: 0,
   },
   titleContainer: {
     marginLeft: xmCarUIEle(10),
@@ -239,14 +205,6 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIEle(24),
     color: 'rgba(255, 255, 255, 0.8)',
     lineHeight: xmCarUIEle(34),
-  },
-  maskImage: {
-    position: 'absolute',
-    bottom: 0,
-    left: xmCarUIEle(-100),
-    width: xmCarUIEle(600),
-    height: xmCarUIEle(120),
-    zIndex: 0,
   },
 });
 

@@ -103,3 +103,8 @@ export type RankDetailPageNavigationProp = StackScreenProps<
     RootStackParamList,
     'RankDetailPage'
 >
+
+export type PlayPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'PlayPage'
+>

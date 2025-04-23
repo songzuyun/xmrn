@@ -30,6 +30,7 @@ import themes from '../../theme'
 import useTabs from '../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { AlbumLayoutProvider } from '../../context/AlbumlayoutContext'
+import { PlayProgressProvider } from '../../context/playProgressContext'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -248,29 +249,31 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
         <PlayBarHeightContext.Provider value={playBarHeight}>
           <PlayStatusContext.Provider value={playStatus}>
             <PlayListContext.Provider value={playList}>
-            <UserInfoContext.Provider value={userInfoContextValue}>
-              <DarkModeContext.Provider value={isDarkMode}>
-                <ThemeContext.Provider
-                  value={isDarkMode ? themes.dark : themes.light}>
-                  {isIOS && !withoutStatusBarSetting ? (
-                    <StatusBar
-                      barStyle={
-                        statusBarStyleReverse
-                          ? isDarkMode
-                            ? statusBarStyleForLight
-                            : statusBarStyleForDark
-                          : isDarkMode
-                          ? statusBarStyleForDark
-                          : statusBarStyleForLight
-                      }
-                    />
-                  ) : null}
-                  <AlbumLayoutProvider>
-                  {children}
-                  </AlbumLayoutProvider>
-                </ThemeContext.Provider>
-              </DarkModeContext.Provider>
-            </UserInfoContext.Provider>
+              <PlayProgressProvider>
+                <UserInfoContext.Provider value={userInfoContextValue}>
+                  <DarkModeContext.Provider value={isDarkMode}>
+                    <ThemeContext.Provider
+                      value={isDarkMode ? themes.dark : themes.light}>
+                      {isIOS && !withoutStatusBarSetting ? (
+                        <StatusBar
+                          barStyle={
+                            statusBarStyleReverse
+                              ? isDarkMode
+                                ? statusBarStyleForLight
+                                : statusBarStyleForDark
+                              : isDarkMode
+                              ? statusBarStyleForDark
+                              : statusBarStyleForLight
+                          }
+                        />
+                      ) : null}
+                      <AlbumLayoutProvider>
+                        {children}
+                      </AlbumLayoutProvider>
+                    </ThemeContext.Provider>
+                  </DarkModeContext.Provider>
+                </UserInfoContext.Provider>
+              </PlayProgressProvider>
             </PlayListContext.Provider>
           </PlayStatusContext.Provider>
         </PlayBarHeightContext.Provider>
