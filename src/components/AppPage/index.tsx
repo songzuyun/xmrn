@@ -21,6 +21,7 @@ import { xmCarUIEle } from '../../utils/bigScreen'
 import { UserInfoContext } from '../../context/userInfoContext'
 import { PlayBarHeightContext } from '../../context/playBarHeightContext'
 import PlayStatusContext, { PlaybackState, PlayStatusContextType } from '../../context/playStatusContext'
+import PlayListContext, { PlayListContextType } from '../../context/PlayListContext'
 import UserLoginStatus from '../../types/userLoginStatus'
 import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
@@ -76,6 +77,11 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     mediaId: '',
     mediaInfo: null,
   })
+
+  const [playList, setPlayList] = useState<PlayListContextType>({
+    playList: null,
+  })
+
   const { updateUserTabDetail } = useTabs()
   const getUserLoginStatus = async () => {
     try {
@@ -128,6 +134,11 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     setPlayStatus(status)
   }
 
+  const handlePlayListChange = (list: PlayListContextType): void => {
+    console.log('🎵🎵🎵 播放列表更新', list)
+    setPlayList(list)
+  }
+
   useEffect(() => {
     const userInfoUpdatedListener = AccountEventEmitter.addListener(
       'onUserInfoUpdated',
@@ -146,6 +157,17 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
 
     return () => {
       playStatusChangeListener.remove()
+    }
+  }, [])
+
+  useEffect(() => {
+    const playListChangeListener = GlobalEventEmitter.addListener(
+      'onPlayListChanged',
+      handlePlayListChange,
+    )
+
+    return () => {
+      playListChangeListener.remove()
     }
   }, [])
 
@@ -225,6 +247,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
         ]}>
         <PlayBarHeightContext.Provider value={playBarHeight}>
           <PlayStatusContext.Provider value={playStatus}>
+            <PlayListContext.Provider value={playList}>
             <UserInfoContext.Provider value={userInfoContextValue}>
               <DarkModeContext.Provider value={isDarkMode}>
                 <ThemeContext.Provider
@@ -248,6 +271,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                 </ThemeContext.Provider>
               </DarkModeContext.Provider>
             </UserInfoContext.Provider>
+            </PlayListContext.Provider>
           </PlayStatusContext.Provider>
         </PlayBarHeightContext.Provider>
       </SafeAreaProvider>

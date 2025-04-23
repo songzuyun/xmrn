@@ -8,6 +8,8 @@ export enum XMUIScaleType {
   kHSpace = 4,
   kVSpace = 5,
   kEle = 6,
+  kShortFont = 7,
+  kShortSpace = 8,
 }
 let myScale = 0
 class XMUIScaleMng {
@@ -37,9 +39,14 @@ function xmUI_FixedScale() {
   // return 1 / pixelRatio
 }
 
-function xmUI_FixedHeightScale() {
-  const screenWidth = Dimensions.get('screen').height
-  return screenWidth / 1080
+function xmUI_FixedShortScale() {
+  const screenWidth = Dimensions.get('window').width
+  const screenHeight = Dimensions.get('window').height
+  if (screenWidth > screenHeight) {
+    return screenHeight / 1080
+  } else {
+    return screenWidth / 1080
+  }
   // const pixelRatio = PixelRatio.get();
   // return 1 / pixelRatio
 }
@@ -53,7 +60,7 @@ function xmUI_FontScale(fixed: boolean) {
 }
 
 function xmUI_IconScale(fixed: boolean) {
-  return fixed ? xmUI_FixedHeightScale() : XMUIScaleMng.scaleFactor
+  return fixed ? xmUI_FixedScale() : XMUIScaleMng.scaleFactor
 }
 
 function xmUI_HSpaceScale(fixed: boolean) {
@@ -68,6 +75,13 @@ function xmUI_EleScale(fixed: boolean) {
   return fixed ? xmUI_FixedScale() : XMUIScaleMng.scaleFactor
 }
 
+function xmUI_ShortFontScale(fixed: boolean) {
+  return fixed ? xmUI_FixedShortScale() : XMUIScaleMng.scaleFactor
+}
+
+function xmUI_ShortSpaceScale(fixed: boolean) {
+  return fixed ? xmUI_FixedShortScale() : XMUIScaleMng.scaleFactor
+}
 function spaceFor(space: number, fixed: boolean, type: XMUIScaleType) {
   // if (Platform.OS === 'android') return space
 
@@ -86,6 +100,10 @@ function spaceFor(space: number, fixed: boolean, type: XMUIScaleType) {
       return space * Number(xmUI_VSpaceScale(fixed))
     case XMUIScaleType.kEle:
       return space * Number(xmUI_EleScale(fixed))
+    case XMUIScaleType.kShortFont:
+      return space * Number(xmUI_ShortFontScale(fixed))
+    case XMUIScaleType.kShortSpace:
+      return space * Number(xmUI_ShortSpaceScale(fixed))
     default:
       return space
   }
@@ -117,4 +135,12 @@ export function xmCarUIVSpace(space: number) {
 
 export function xmCarUIEle(space: number) {
   return spaceFor(space, true, XMUIScaleType.kEle) ?? space
+}
+
+export function xmCarUIShortFont(space: number) {
+  return spaceFor(space, true, XMUIScaleType.kShortFont) ?? space
+}
+
+export function xmCarUIShortSpace(space: number) {
+  return spaceFor(space, true, XMUIScaleType.kShortSpace) ?? space
 }

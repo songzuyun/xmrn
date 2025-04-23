@@ -1,5 +1,5 @@
 import React, { memo, useContext, useEffect, useRef, useState } from 'react'
-import { findNodeHandle, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { findNodeHandle, Image, StyleSheet, Text, TouchableOpacity, View, StyleProp, ViewStyle } from 'react-native'
 import { FastImage, BetterImage } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
 import isEqual from 'lodash.isequal'
@@ -25,7 +25,7 @@ import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 import GlobalText from '../GlobalText'
 
 type Props = {
-  cover?: string
+  cover?: string | null | undefined
   playCount?: number
   tags?: Tag[] | null | undefined
   withRankNumber?: boolean
@@ -33,8 +33,9 @@ type Props = {
   withLineGradient?: boolean
   colors?: string[]
   renderImageInnerContent?: () => JSX.Element | null
-  playerId?: string
+  playerId?: string | null | undefined
   onPress?: () => void
+  style?: StyleProp<ViewStyle>
 }
 
 const CoverImage = ({
@@ -48,6 +49,7 @@ const CoverImage = ({
   renderImageInnerContent,
   playerId,
   onPress,
+  style,
 }: Props) => {
   const imageRef = useRef<any>(null)
   const [viewNode, setViewNode] = useState<any>(null)
@@ -68,8 +70,9 @@ const CoverImage = ({
 
   const [mainColor, setMainColor] = useState<string>('')
   
-  const picSize = albumItemWidth * 0.9
-
+  const picSize = Number((style as ViewStyle)?.height) || albumItemWidth * 0.9
+  const picWidth = Number((style as ViewStyle)?.width) || picSize
+  const picSmallSide = Math.min(picSize, picWidth)
   // 添加调试用的useEffect，监控状态变化
   useEffect(() => {
     if (playerId) {
@@ -78,19 +81,21 @@ const CoverImage = ({
     }
   }, [playerId, playStatus.state, isCurrentMedia])
 
-  const getMainColor = async () => {
-    if (
-      withRankNumber &&
-      rankNumber !== undefined &&
-      rankNumber <= 3 &&
-      cover
-    ) {
-      try {
-        const res = await getImageMainColor(cover)
-        setMainColor(`rgb(${res.r}, ${res.g}, ${res.b})`)
-      } catch (error) {}
+  useEffect(() => {
+    let isMounted = true;
+    
+    if (withRankNumber && rankNumber !== undefined && rankNumber <= 3 && cover) {
+      getImageMainColor(cover).then(res => {
+        if (isMounted) {
+          setMainColor(`rgb(${res.r}, ${res.g}, ${res.b})`);
+        }
+      }).catch(() => {});
     }
-  }
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [cover, withRankNumber, rankNumber]);
 
   const renderTag = () => {
     if (tags && tags.length > 0) {
@@ -168,9 +173,9 @@ const CoverImage = ({
       {withLineGradient && colors && colors.length > 0 ? (
         <LinearGradient style={styles.cover} colors={colors} />
       ) : (
-        <View style={[styles.cover, { width: picSize, height: picSize }]}>
+        <View style={[styles.cover, { width: picWidth, height: picSize }]}>
           <FastImage 
-            style={[styles.cover, { width: picSize, height: picSize, position: 'absolute' }]}
+            style={[styles.cover, { width: picSmallSide, height: picSmallSide, position: 'absolute' }]}
             source={defaultSource}
             resizeMode="cover"
           />
@@ -182,20 +187,20 @@ const CoverImage = ({
               style={[
                 styles.cover, 
                 { 
-                  width: picSize, 
-                  height: picSize,
+                  width: picSmallSide, 
+                  height: picSmallSide,
                 }
               ]} 
               source={{ uri: cover }}
               resizeMode="cover"
               onError={() => console.log('图片加载失败: ', cover)}
-              imgWidth={picSize}
-              imgHeight={picSize}
+              imgWidth={picSmallSide}
+              imgHeight={picSmallSide}
             />
           )}
         </View>
       )}
-      <View style={[styles.innerContent, { width: picSize, height: picSize}]}>
+      <View style={[styles.innerContent, { width: picSmallSide, height: picSmallSide}]}>
         {typeof renderImageInnerContent === 'function'
           ? renderImageInnerContent()
           : null}
@@ -205,7 +210,7 @@ const CoverImage = ({
   );
   
   return (
-    <View style={[styles.container, { width: albumItemWidth, height: picSize}]}>
+    <View style={[styles.container, style]}>
       {onPress ? (
         <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
           {coverContent}
@@ -217,11 +222,11 @@ const CoverImage = ({
         style={[
           styles.coverMask,
           {
-            tintColor: theme.cover_mask_color,
-            width: albumItemWidth * 0.16
+            width: picSmallSide * 0.172,
+            height: picSmallSide,
           }
         ]}
-        resizeMode='cover'
+        resizeMode='stretch'
         source={icon_cover_light}
       />
       {/* {typeof playCount === 'number' ? (
@@ -278,7 +283,6 @@ const styles = StyleSheet.create({
     zIndex: 1,
     height: '100%',
     right: 0,
-    // resizeMode: 'stretch'
   },
   // playCountWrapper: {
   //   flexDirection: 'row',
