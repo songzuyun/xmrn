@@ -30,6 +30,11 @@ import themes from '../../theme'
 import useTabs from '../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { AlbumLayoutProvider } from '../../context/AlbumlayoutContext'
+import { initDialog, destroyDialog } from '../../screens/Dialog/initDialog'
+import PlayListDialog from '../../screens/Dialog/PlayListDialog'
+import MoreSettingsDialog from '../../screens/Dialog/MoreSettings'
+import SkipSettingsDialog from '../../screens/Dialog/SkipSetting'
+
 import { PlayProgressProvider } from '../../context/playProgressContext'
 import { PlayerPageInfoProvider } from '../../context/playerPageInfoContext'
 
@@ -128,7 +133,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
         res.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
       )
       updateUserTabDetail()
-    } catch (err) {}
+    } catch (err) { }
   }
 
   const handlePlayStatusChange = (status: PlayStatusContextType): void => {
@@ -140,6 +145,17 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     console.log('🎵🎵🎵 播放列表更新', list)
     setPlayList(list)
   }
+
+
+  useEffect(() => {
+    // 初始化弹窗系统
+    initDialog()
+
+    return () => {
+      // 清理弹窗系统
+      destroyDialog()
+    }
+  }, [])
 
   useEffect(() => {
     const userInfoUpdatedListener = AccountEventEmitter.addListener(
@@ -182,14 +198,14 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
         console.log(err)
       }
       const colorScheme: 'light' | 'dark' = Appearance.getColorScheme() ?? 'light'
-  
+
       const isDarkModeFromRN = colorScheme === 'dark' ? true : false
-  
+
       const isDarkModeFinal =
         isDarkModeFromNative !== isDarkModeFromRN
           ? isDarkModeFromNative
           : isDarkModeFromRN
-  
+
       // 先写死light
       setIsDarkMode(false)
     }
@@ -214,21 +230,21 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
         console.log('初始化播放状态模块失败', error);
       }
     };
-    
+
     initPlayStatus();
-    
+
     // 事件监听已经在你的代码中设置了：
     // const playStatusChangeListener = GlobalEventEmitter.addListener(
     //   'onPlayStatusChange',
     //   handlePlayStatusChange,
     // );
-    
+
     // 返回清理函数
     return () => {
-      
+
     };
   }, []);
-  
+
 
   const userInfoContextValue = useMemo(
     () => ({ loginStatus, detailInfo: userInfo }),
@@ -252,29 +268,32 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
             <PlayListContext.Provider value={playList}>
               <PlayProgressProvider>
                 <PlayerPageInfoProvider>
-                <UserInfoContext.Provider value={userInfoContextValue}>
-                  <DarkModeContext.Provider value={isDarkMode}>
-                    <ThemeContext.Provider
-                      value={isDarkMode ? themes.dark : themes.light}>
-                      {isIOS && !withoutStatusBarSetting ? (
-                        <StatusBar
-                          barStyle={
-                            statusBarStyleReverse
-                              ? isDarkMode
-                                ? statusBarStyleForLight
-                                : statusBarStyleForDark
-                              : isDarkMode
-                              ? statusBarStyleForDark
-                              : statusBarStyleForLight
-                          }
-                        />
-                      ) : null}
-                      <AlbumLayoutProvider>
-                        {children}
-                      </AlbumLayoutProvider>
-                    </ThemeContext.Provider>
-                  </DarkModeContext.Provider>
-                </UserInfoContext.Provider>
+                  <UserInfoContext.Provider value={userInfoContextValue}>
+                    <DarkModeContext.Provider value={isDarkMode}>
+                      <ThemeContext.Provider
+                        value={isDarkMode ? themes.dark : themes.light}>
+                        {isIOS && !withoutStatusBarSetting ? (
+                          <StatusBar
+                            barStyle={
+                              statusBarStyleReverse
+                                ? isDarkMode
+                                  ? statusBarStyleForLight
+                                  : statusBarStyleForDark
+                                : isDarkMode
+                                  ? statusBarStyleForDark
+                                  : statusBarStyleForLight
+                            }
+                          />
+                        ) : null}
+                        <AlbumLayoutProvider>
+                          {children}
+                          <PlayListDialog />
+                          <MoreSettingsDialog />
+                          <SkipSettingsDialog />
+                        </AlbumLayoutProvider>
+                      </ThemeContext.Provider>
+                    </DarkModeContext.Provider>
+                  </UserInfoContext.Provider>
                 </PlayerPageInfoProvider>
               </PlayProgressProvider>
             </PlayListContext.Provider>

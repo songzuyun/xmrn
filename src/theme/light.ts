@@ -29,7 +29,13 @@ const light: ThemeStyle = {
   vip_renew_btn_bg_color_3_middle: '#DBE7FA',
   vip_renew_btn_bg_color_3_end: '#CBDEFA',
   scene_listen_item_bg_color: '#FFFFFF',
-  
+
+  //弹窗相关
+  slider_active_color: '#393942',
+  slider_inactive_color: '#EBEDF0',
+  slider_thumb_color: '#FFFFFF',
+
+
   // 新增主题色系
   titleColor: '#131313',         // 大标题、底部导航选中图标、线性icon
   listColor: '#393942',          // 一级文字
