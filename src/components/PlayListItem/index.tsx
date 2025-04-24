@@ -15,7 +15,8 @@ interface PlayListItemProps {
   };
 }
 
-const PlayListItem: React.FC<PlayListItemProps> = ({ item }) => {
+// 使用 React.memo 包裹组件以优化性能
+const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item }) => {
   const theme = useContext(ThemeContext);
   const { mediaId: currentMediaId } = useContext(PlayStatusContext);
   
@@ -61,7 +62,7 @@ const PlayListItem: React.FC<PlayListItemProps> = ({ item }) => {
       </View>
     </TouchableOpacity>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {
