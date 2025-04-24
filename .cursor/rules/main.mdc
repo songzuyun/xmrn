@@ -1,17 +1,64 @@
----
-description: 
-globs: 
-alwaysApply: true
----
-
 # Your rule content
 
 - You can @ files here
 - You can use markdown but dont have to
 
+## TouchableOpacity使用规范
+1. TouchableOpacity组件必须设置activeOpacity={1}以移除默认的点击动效
+2. 示例代码：
+```tsx
+// 正确用法
+<TouchableOpacity 
+  activeOpacity={1}
+  onPress={handlePress}
+>
+  <View>...</View>
+</TouchableOpacity>
+
+// 错误用法
+<TouchableOpacity onPress={handlePress}>
+  <View>...</View>
+</TouchableOpacity>
+```
+
 [App.tsx](mdc:App.tsx) 为App入口，新增Provider可以放到这里
 src为代码路径
-src/theme为黑白模式代码，具体颜色可以使用在react代码里使用theme = useContext(ThemeContext) 的颜色值
+## 黑白模式主题
+- 主题相关代码位于`src/theme`文件夹
+- 在组件中获取主题：`const theme = useContext(ThemeContext)`
+- 必须从ThemeContext导入：`import { ThemeContext } from '../theme/themeContext'`
+- 然后可以使用theme对象中的颜色值：`color: theme.text_color`
+- 每个UI元素都应使用主题色值而非硬编码的颜色值
+- 切换主题的逻辑在ThemeProvider中
+
+## 文本组件使用规范
+1. 所有组件中需要显示文本时，必须使用 `GlobalText` 组件而非原生 `Text` 组件
+   - 禁止使用：`import { Text } from 'react-native'`
+   - 必须使用：`import GlobalText from '../../components/GlobalText'`（根据实际路径调整）
+2. GlobalText组件的优势：
+   - 统一管理字体样式和字体家族
+   - 支持主题切换和全局样式调整
+   - 确保在不同设备上文本显示的一致性
+   - 移除了fontFamily: 'source_hans_medium'的硬编码依赖
+3. 当重构现有代码时，需要：
+   - 移除React Native的Text导入
+   - 添加GlobalText导入
+   - 替换所有Text组件为GlobalText
+   - 移除样式中的fontFamily设置
+4. 示例代码：
+```tsx
+// 错误用法
+import { Text, View } from 'react-native'
+...
+<Text style={styles.title}>标题</Text>
+
+// 正确用法
+import { View } from 'react-native'
+import GlobalText from '../../components/GlobalText'
+...
+<GlobalText style={styles.title}>标题</GlobalText>
+```
+
 [ContainerSizeContext.tsx](mdc:src/context/ContainerSizeContext.tsx) 屏幕宽高从这里取
 新增页面要放到src/screens里，可以从路径里搜索查看已有的页面
 新增网络请求接口放到src/services里
@@ -33,6 +80,169 @@ src/theme为黑白模式代码，具体颜色可以使用在react代码里使用
    - 保持项目结构一致性
    - 方便后续扩展
    - 简化导入路径
+
+## React Native样式规范
+1. 样式属性应当分类管理：
+   - 静态样式（不变的）应放在StyleSheet中定义
+   - 动态颜色样式应通过内联方式传递
+2. 文本样式原则：
+   - 所有非主题颜色相关的样式（如fontSize、fontWeight、lineHeight等）应放在StyleSheet中
+   - 主题相关的颜色属性（如color、backgroundColor等）应通过内联方式传递
+3. 垂直居中处理：
+   - 文本垂直居中应在样式表中设置textAlignVertical: 'center'属性
+   - 禁止使用行内方式添加textAlignVertical属性
+4. 视图容器规范：
+   - 容器类元素的尺寸、间距、边框等固定属性应定义在StyleSheet中
+   - 主题相关的背景色、边框色等应通过内联方式传递
+5. 组件样式使用范例：
+```tsx
+// 正确示例
+<GlobalText 
+  style={[
+    styles.title, 
+    { color: theme.titleColor }
+  ]}
+>
+  标题文本
+</GlobalText>
+
+// 错误示例
+<GlobalText 
+  style={[
+    styles.title, 
+    { 
+      color: theme.titleColor,
+      fontSize: 16, // 应放在styles.title中
+      textAlignVertical: 'center' // 应放在styles.title中
+    }
+  ]}
+>
+  标题文本
+</GlobalText>
+
+// StyleSheet定义
+const styles = StyleSheet.create({
+  title: {
+    fontSize: 16,
+    fontWeight: '500',
+    lineHeight: 24,
+    textAlignVertical: 'center',
+    includeFontPadding: false
+  }
+})
+```
+6. 例外情况：
+   - 当样式需要动态计算时（如基于屏幕尺寸），可使用内联样式
+   - 这种情况下应添加注释说明为何使用内联方式
+
+## 播放页面适配规则
+PlayerPage和播放页相关的控件需要遵循以下适配规则：
+
+1. 短边适配原则
+   - 横屏模式：以屏幕高度为基准进行适配
+   - 竖屏模式：以屏幕宽度为基准进行适配
+
+2. 适配方法使用规范
+   - 字体大小：必须使用 `xmCarUIShortFont`
+   - 控件宽高：必须使用 `xmCarUIShortSpace`
+   - 间距使用：保持使用 `xmCarUIHSpace`（水平）和 `xmCarUIVSpace`（垂直）
+
+3. 其他页面或组件
+   - 如果需求描述中未特别说明需要短边适配
+   - 字体使用：`xmCarUIFont`
+   - 控件宽高：`xmCarUIEle`
+   - 间距使用：`xmCarUIHSpace`（水平）和 `xmCarUIVSpace`（垂直）
+
+4. 使用示例
+   ```typescript
+   // PlayerPage中的示例
+   const styles = StyleSheet.create({
+     container: {
+       width: xmCarUIShortSpace(100),
+       height: xmCarUIShortSpace(50),
+       marginLeft: xmCarUIHSpace(10),  // 水平间距使用默认的HSpace
+       marginBottom: xmCarUIVSpace(10), // 垂直间距使用默认的VSpace
+     },
+     text: {
+       fontSize: xmCarUIShortFont(16),
+     }
+   });
+
+   // 普通页面示例
+   const styles = StyleSheet.create({
+     container: {
+       width: xmCarUIEle(100),
+       height: xmCarUIEle(50),
+       marginLeft: xmCarUIHSpace(10),
+       marginBottom: xmCarUIVSpace(10),
+     },
+     text: {
+       fontSize: xmCarUIFont(16),
+     }
+   });
+   ```
+
+注意：此规则的目的是确保在不同屏幕方向下，播放页面的UI元素保持合适的比例和布局。间距始终使用默认的间距适配方法，这样可以保持整体布局的一致性。
+
+## PlayerPage播放页面适配规则
+播放页面（PlayerPage）由于不支持滚动，需要特别注意短边适配，以确保在不同屏幕方向下内容都能完整显示。
+
+1. 横屏模式下的适配规则：
+   - 宽度相关尺寸使用 `xmCarUIShortSpace`：
+     - 控件宽度
+     - padding-left/right
+     - margin-left/right
+   - 高度相关尺寸使用 `xmCarUIEle`：
+     - 控件高度
+     - padding-top/bottom
+     - margin-top/bottom
+
+2. 竖屏模式下的适配规则：
+   - 宽度相关尺寸使用 `xmCarUIEle`：
+     - 控件宽度
+     - padding-left/right
+     - margin-left/right
+   - 高度相关尺寸使用 `xmCarUIShortSpace`：
+     - 控件高度
+     - padding-top/bottom
+     - margin-top/bottom
+
+3. 使用示例：
+```typescript
+// PlayerPage中的示例
+const { width, height } = useWindowDimensions();
+const isPortrait = height > width;
+
+const styles = StyleSheet.create({
+  container: {
+    // 宽度相关
+    width: isPortrait ? xmCarUIEle(100) : xmCarUIShortSpace(100),
+    paddingHorizontal: isPortrait ? xmCarUIEle(16) : xmCarUIShortSpace(16),
+    marginHorizontal: isPortrait ? xmCarUIEle(10) : xmCarUIShortSpace(10),
+    
+    // 高度相关
+    height: isPortrait ? xmCarUIShortSpace(50) : xmCarUIEle(50),
+    paddingVertical: isPortrait ? xmCarUIShortSpace(8) : xmCarUIEle(8),
+    marginVertical: isPortrait ? xmCarUIShortSpace(10) : xmCarUIEle(10),
+  }
+});
+```
+
+4. 原理说明：
+   - 横屏时，屏幕高度是短边，所以水平方向用短边适配（xmCarUIShortSpace）
+   - 竖屏时，屏幕宽度是短边，所以垂直方向用短边适配（xmCarUIShortSpace）
+   - 这样可以确保无论屏幕如何旋转，内容都能完整显示且保持合适的比例
+
+5. 注意事项：
+   - 这个规则仅适用于播放页面（PlayerPage）及其子组件
+   - 其他可滚动页面仍然使用常规的适配方式
+   - 字体大小统一使用 `xmCarUIShortFont` 进行适配
+   - 需要在组件中维护屏幕方向状态（isPortrait）
+
+
+
+
+   - 这种情况下应添加注释说明为何使用内联方式
 
 
 
