@@ -123,7 +123,7 @@ const PlayList = () => {
     );
 
     // 只在完成首次定位后更新可见性
-    if (hasScrolledToCurrentItem.current) {
+    if (hasScrolledToCurrentItem.current && !isPositioning.current) {
       console.log('【播放列表】更新当前item可见性:', {
         isVisible,
         currentMediaId,
@@ -132,9 +132,18 @@ const PlayList = () => {
         hasScrolled: hasScrolledToCurrentItem.current,
         isListReady
       });
+
+      // 如果当前播放项是最后一个，且正在显示最后一个item，强制设置为可见
+      if (playList && currentMediaId) {
+        const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+        if (currentIndex === playList.length - 1 && isLastItem) {
+          setIsCurrentItemVisible(true);
+          return;
+        }
+      }
       
-      // 如果可见性状态发生变化，且不是在定位过程中，才更新
-      if (isVisible !== isCurrentItemVisible && !isPositioning.current) {
+      // 如果可见性状态发生变化，才更新
+      if (isVisible !== isCurrentItemVisible) {
         setIsCurrentItemVisible(isVisible);
       }
     }
@@ -282,6 +291,15 @@ const PlayList = () => {
         console.log('【上拉加载】超时，隐藏loading');
         setLoadingMore(false);
         loadingTimeoutRef.current = null;
+
+        // 如果当前播放项是最后一个，强制设置为可见
+        if (playList && currentMediaId) {
+          const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+          if (currentIndex === playList.length - 1) {
+            console.log('【上拉加载】当前播放项是最后一个，强制设置为可见');
+            setIsCurrentItemVisible(true);
+          }
+        }
       }, LOADING_TIMEOUT);
     } catch (error) {
       console.log('【上拉加载】获取数据失败:', error);

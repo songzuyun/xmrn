@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, StyleSheet, NativeModules, PanResponder, GestureResponderEvent, PanResponderGestureState } from 'react-native';
+import { View, StyleSheet, NativeModules, PanResponder, GestureResponderEvent, PanResponderGestureState, useWindowDimensions } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIShortFont, xmCarUIEle } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import { usePlayProgress } from '../../context/playProgressContext';
@@ -12,6 +12,16 @@ const ProgressBar: React.FC = () => {
   const progressBarWidth = useRef(0);
   const startX = useRef(0);
   const currentProgress = useRef(0);
+  const { width, height } = useWindowDimensions();
+  const isLandscape = width > height;
+
+  const getSpacing = (value: number) => {
+    return isLandscape ? xmCarUIShortSpace(value) : xmCarUIEle(value);
+  };
+
+  const getMarginSpacing = (value: number) => {
+    return isLandscape ? xmCarUIEle(value) : xmCarUIShortSpace(value);
+  };
 
   const hitSlop = {
     top: xmCarUIShortSpace(20),
@@ -72,10 +82,26 @@ const ProgressBar: React.FC = () => {
   };
 
   return (
-    <View style={styles.progressContainer}>
-      <GlobalText style={[styles.timeText, styles.timeTextLeft]}>{formatTime(displayTime)}</GlobalText>
+    <View style={[
+      styles.progressContainer,
+      {
+        height: getSpacing(44),
+        marginBottom: getSpacing(40),
+      }
+    ]}>
+      <GlobalText style={[
+        styles.timeText,
+        styles.timeTextLeft,
+        { fontSize: xmCarUIShortFont(24) }
+      ]}>{formatTime(displayTime)}</GlobalText>
       <View 
-        style={styles.progressBarContainer}
+        style={[
+          styles.progressBarContainer,
+          {
+            height: getSpacing(44),
+            marginHorizontal: getMarginSpacing(16),
+          }
+        ]}
         ref={progressBarRef}
         onLayout={(event) => {
           progressBarWidth.current = event.nativeEvent.layout.width;
@@ -83,12 +109,28 @@ const ProgressBar: React.FC = () => {
         {...panResponder.panHandlers}
         hitSlop={hitSlop}
       >
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${displayProgress * 100}%` }]} />
+        <View style={[styles.progressBar, { height: getSpacing(4), borderRadius: getSpacing(2) }]}>
+          <View style={[styles.progressFill, { width: `${displayProgress * 100}%`, borderRadius: getSpacing(2) }]} />
         </View>
-        <View style={[styles.progressThumb, { left: `${displayProgress * 100}%` }]} />
+        <View 
+          style={[
+            styles.progressThumb, 
+            { 
+              left: `${displayProgress * 100}%`,
+              width: getSpacing(12),
+              height: getSpacing(12),
+              borderRadius: getSpacing(6),
+              marginLeft: getSpacing(-6),
+              marginTop: getSpacing(-6)
+            }
+          ]} 
+        />
       </View>
-      <GlobalText style={[styles.timeText, styles.timeTextRight]}>{formatTime(duration)}</GlobalText>
+      <GlobalText style={[
+        styles.timeText,
+        styles.timeTextRight,
+        { fontSize: xmCarUIShortFont(24) }
+      ]}>{formatTime(duration)}</GlobalText>
     </View>
   );
 };
@@ -97,14 +139,10 @@ const styles = StyleSheet.create({
   progressContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: xmCarUIShortSpace(44),
-    marginBottom: xmCarUIShortSpace(40),
     paddingHorizontal: 0,
   },
   timeText: {
-    fontSize: xmCarUIShortFont(24),
     color: '#FFFFFF',
-    width: xmCarUIShortSpace(120),
   },
   timeTextLeft: {
     textAlign: 'left',
@@ -114,30 +152,20 @@ const styles = StyleSheet.create({
   },
   progressBarContainer: {
     flex: 1,
-    height: xmCarUIShortSpace(44),
     justifyContent: 'center',
     position: 'relative',
-    marginHorizontal: xmCarUIEle(16),
   },
   progressBar: {
-    height: xmCarUIShortSpace(4),
     backgroundColor: 'rgba(255, 255, 255, 0.3)',
-    borderRadius: xmCarUIShortSpace(2),
   },
   progressFill: {
     height: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: xmCarUIShortSpace(2),
   },
   progressThumb: {
     position: 'absolute',
-    width: xmCarUIShortSpace(12),
-    height: xmCarUIShortSpace(12),
-    borderRadius: xmCarUIShortSpace(6),
     backgroundColor: '#FFFFFF',
     top: '50%',
-    marginLeft: xmCarUIShortSpace(-6),
-    marginTop: xmCarUIShortSpace(-6),
   },
 });
 

@@ -1,6 +1,6 @@
 import React, { useContext, useMemo } from 'react';
-import { View, StyleSheet, Image, Text } from 'react-native';
-import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
+import { View, StyleSheet, Image, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { xmCarUIShortSpace, xmCarUIShortFont, xmCarUIEle } from '../../utils/bigScreen';
 import IconFont from '../IconFont';
 import GlobalText from '../GlobalText';
 import player_page_speed_bg from '../../appImages/player_page_speed_bg';
@@ -9,6 +9,8 @@ import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 
 const TopControls: React.FC = () => {
   const { pageInfo } = useContext(PlayerPageInfoContext);
+  const { width, height } = useWindowDimensions();
+  const isPortrait = height > width;
   
   const { speed, hasSoundEffect } = useMemo(() => ({
     speed: pageInfo.speed,
@@ -19,26 +21,77 @@ const TopControls: React.FC = () => {
     return Number.isInteger(speed) ? `${speed}.0x` : `${speed}x`;
   };
   
+  const handleSpeedPress = () => {
+    // TODO: 实现倍速点击逻辑
+    console.log('Speed pressed');
+  };
+  
+  const handleSoundEffectPress = () => {
+    // TODO: 实现音效点击逻辑
+    console.log('Sound effect pressed');
+  };
+  
+  const handleMorePress = () => {
+    // TODO: 实现更多点击逻辑
+    console.log('More pressed');
+  };
+
+  const handleListPress = () => {
+    // TODO: 实现列表点击逻辑
+    console.log('List pressed');
+  };
+  
   return (
-    <View style={styles.topControls}>
-      <View style={styles.controlItem}>
+    <View style={[styles.topControls, { marginBottom: xmCarUIEle(40) }]}>
+      <TouchableOpacity style={styles.controlItem} onPress={handleSpeedPress} activeOpacity={0.7}>
         <View style={styles.speedContainer}>
-          <Image source={player_page_speed_bg} style={styles.imageIcon} />
-          <Text style={styles.speedText}>{formatSpeed(speed)}</Text>
+          <Image 
+            source={player_page_speed_bg} 
+            style={[styles.imageIcon, { 
+              width: xmCarUIShortFont(48), 
+              height: xmCarUIShortFont(48),
+              marginBottom: xmCarUIShortSpace(4)
+            }]} 
+          />
+          <Text style={[styles.speedText, { fontSize: xmCarUIShortFont(18) }]}>{formatSpeed(speed)}</Text>
         </View>
-        <GlobalText style={styles.controlText}>倍速</GlobalText>
-      </View>
-      <View style={styles.controlItem}>
+        <GlobalText style={[styles.controlText, { fontSize: xmCarUIShortFont(24) }]}>倍速</GlobalText>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.controlItem} onPress={handleSoundEffectPress} activeOpacity={0.7}>
         <IconFont 
           iconName={hasSoundEffect ? "sound_effect_on" : "sound_effect_off"} 
-          style={styles.iconFontStyle} 
+          style={[styles.iconFontStyle, { 
+            fontSize: xmCarUIShortFont(48),
+            marginBottom: xmCarUIShortSpace(4)
+          }]} 
         />
-        <GlobalText style={styles.controlText}>音效</GlobalText>
-      </View>
-      <View style={styles.controlItem}>
-        <Image source={player_page_more} style={styles.imageIcon} />
-        <GlobalText style={styles.controlText}>更多</GlobalText>
-      </View>
+        <GlobalText style={[styles.controlText, { fontSize: xmCarUIShortFont(24) }]}>音效</GlobalText>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.controlItem} onPress={handleMorePress} activeOpacity={0.7}>
+        <Image 
+          source={player_page_more} 
+          style={[styles.imageIcon, { 
+            width: xmCarUIShortFont(48), 
+            height: xmCarUIShortFont(48),
+            marginBottom: xmCarUIShortSpace(4)
+          }]} 
+        />
+        <GlobalText style={[styles.controlText, { fontSize: xmCarUIShortFont(24) }]}>更多</GlobalText>
+      </TouchableOpacity>
+
+      {/* 列表 (仅竖屏显示) */}
+      {isPortrait && (
+        <TouchableOpacity style={styles.controlItem} onPress={handleListPress} activeOpacity={0.7}>
+          <IconFont
+            iconName="play_list"
+            style={[styles.iconFontStyle, {
+              fontSize: xmCarUIShortFont(48),
+              marginBottom: xmCarUIShortSpace(4)
+            }]}
+          />
+          <GlobalText style={[styles.controlText, { fontSize: xmCarUIShortFont(24) }]}>列表</GlobalText>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -47,24 +100,16 @@ const styles = StyleSheet.create({
   topControls: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: xmCarUIShortSpace(40),
     width: '100%',
   },
   controlItem: {
     alignItems: 'center',
   },
-  imageIcon: {
-    width: xmCarUIShortFont(48),
-    height: xmCarUIShortFont(48),
-    marginBottom: xmCarUIShortSpace(4),
-  },
+  imageIcon: {},
   iconFontStyle: {
-    fontSize: xmCarUIShortFont(48),
     color: '#FFFFFF',
-    marginBottom: xmCarUIShortSpace(4),
   },
   controlText: {
-    fontSize: xmCarUIShortFont(24),
     color: '#FFFFFF',
   },
   speedContainer: {
@@ -75,7 +120,6 @@ const styles = StyleSheet.create({
   speedText: {
     position: 'absolute',
     fontFamily: 'xmly_number',
-    fontSize: xmCarUIShortFont(18),
     color: '#FFFFFF',
     fontWeight: 'bold',
   },

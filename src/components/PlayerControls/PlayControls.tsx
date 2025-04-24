@@ -48,25 +48,64 @@ const PlayControls: React.FC = () => {
 
   return (
     <View style={styles.playControls}>
-      <Pressable onPress={handleBackward} style={styles.sideButton} hitSlop={controlHitSlop}>
-        <IconFont iconName="back_15" style={styles.playControlIcon} />
+      <Pressable 
+        onPress={handleBackward} 
+        hitSlop={controlHitSlop}
+      >
+        <IconFont 
+          iconName="back_15" 
+          style={[styles.playControlIcon, { fontSize: xmCarUIShortFont(40) }]} 
+        />
       </Pressable>
       <View style={styles.centerControls}>
         <Pressable onPress={handlePrevious} hitSlop={controlHitSlop}>
-          <IconFont iconName="play_pre" style={[styles.playControlIcon, !hasPrevious && styles.disabledButton]} />
+          <IconFont 
+            iconName="play_pre" 
+            style={[
+              styles.playControlIcon, 
+              !hasPrevious && styles.disabledButton,
+              { fontSize: xmCarUIShortFont(40) }
+            ]} 
+          />
         </Pressable>
-        <Pressable style={styles.playButton} onPress={handlePlayPause}>
+        <Pressable 
+          style={[
+            styles.playButton,
+            {
+              width: xmCarUIShortSpace(88),
+              height: xmCarUIShortSpace(88),
+              marginHorizontal: xmCarUIEle(80)
+            }
+          ]} 
+          onPress={handlePlayPause}
+        >
           <Image 
             source={playStatus.state === PlaybackState.STATE_PLAYING ? album_icon_pause : album_icon_play}
-            style={styles.playButtonImage}
+            style={{
+              width: xmCarUIShortSpace(88),
+              height: xmCarUIShortSpace(88)
+            }}
           />
         </Pressable>
         <Pressable onPress={handleNext} hitSlop={controlHitSlop}>
-          <IconFont iconName="play_next" style={[styles.playControlIcon, !hasNext && styles.disabledButton]} />
+          <IconFont 
+            iconName="play_next" 
+            style={[
+              styles.playControlIcon,
+              !hasNext && styles.disabledButton,
+              { fontSize: xmCarUIShortFont(40) }
+            ]} 
+          />
         </Pressable>
       </View>
-      <Pressable onPress={handleForward} style={styles.sideButton} hitSlop={controlHitSlop}>
-        <IconFont iconName="forward_15" style={styles.playControlIcon} />
+      <Pressable 
+        onPress={handleForward} 
+        hitSlop={controlHitSlop}
+      >
+        <IconFont 
+          iconName="forward_15" 
+          style={[styles.playControlIcon, { fontSize: xmCarUIShortFont(40) }]} 
+        />
       </Pressable>
     </View>
   );
@@ -85,23 +124,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sideButton: {
-    width: xmCarUIShortSpace(40),
     alignItems: 'center',
   },
   playControlIcon: {
-    fontSize: xmCarUIShortFont(40),
     color: '#FFFFFF',
   },
   playButton: {
-    width: xmCarUIShortSpace(88),
-    height: xmCarUIShortSpace(88),
-    marginHorizontal: xmCarUIEle(80),
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  playButtonImage: {
-    width: xmCarUIShortSpace(88),
-    height: xmCarUIShortSpace(88),
   },
   disabledButton: {
     opacity: 0.4,
