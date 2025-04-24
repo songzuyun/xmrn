@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { StyleSheet, View, Image } from 'react-native';
+import { StyleSheet, View, Image, TouchableOpacity, NativeModules } from 'react-native';
 import { xmCarUIEle, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import { ThemeContext } from '../../context/themeContext';
@@ -28,32 +28,38 @@ const PlayListItem: React.FC<PlayListItemProps> = ({ item }) => {
     isCurrentPlaying,
     itemTitle: item.title
   });
+
+  const handlePress = () => {
+    NativeModules.RNAudioPlayer.playWithMediaId(item.mediaId);
+  };
   
   return (
-    <View style={styles.container}>
-      <View style={styles.orderNumber}>
-        {isCurrentPlaying ? (
-          <Image source={player_list_current_icon} style={styles.currentIcon} />
-        ) : (
-          <GlobalText style={[styles.orderNumberText, { color: textColor }]}>
-            {(parseInt(item.orderNum) + 1).toString()}
+    <TouchableOpacity onPress={handlePress} activeOpacity={1}>
+      <View style={styles.container}>
+        <View style={styles.orderNumber}>
+          {isCurrentPlaying ? (
+            <Image source={player_list_current_icon} style={styles.currentIcon} />
+          ) : (
+            <GlobalText style={[styles.orderNumberText, { color: textColor }]}>
+              {(parseInt(item.orderNum) + 1).toString()}
+            </GlobalText>
+          )}
+        </View>
+        <View style={styles.contentContainer}>
+          <GlobalText 
+            style={[styles.title, { color: textColor }]} 
+            numberOfLines={1}
+          >
+            {item.title}
           </GlobalText>
-        )}
+          <GlobalText 
+            style={[styles.duration, { color: textColor }]}
+          >
+            {item.duration}
+          </GlobalText>
+        </View>
       </View>
-      <View style={styles.contentContainer}>
-        <GlobalText 
-          style={[styles.title, { color: textColor }]} 
-          numberOfLines={1}
-        >
-          {item.title}
-        </GlobalText>
-        <GlobalText 
-          style={[styles.duration, { color: textColor }]}
-        >
-          {item.duration}
-        </GlobalText>
-      </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
