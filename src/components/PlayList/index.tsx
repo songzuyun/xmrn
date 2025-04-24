@@ -14,6 +14,14 @@ import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
 // 定义统一的超时时间
 const LOADING_TIMEOUT = 3000;
 
+// 辅助函数，用于从 mediaId 字符串提取 track_id
+const getTrackId = (mediaId: string | undefined): string | null => {
+  if (!mediaId) return null;
+  // 尝试匹配两种可能的格式：/track?track_id=... 或 /track?album_id=...&track_id=...
+  const match = mediaId.match(/track_id=(\d+)/);
+  return match ? match[1] : null;
+};
+
 const PlayList = () => {
   const theme = useContext(ThemeContext);
   const { playList } = useContext(PlayListContext);
@@ -53,19 +61,22 @@ const PlayList = () => {
 
   const scrollToCurrentItem = () => {
     if (playList && currentMediaId) {
-      const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+      const currentTrackId = getTrackId(currentMediaId);
+      const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
       console.log('【播放列表】尝试定位到当前播放item:', {
-        currentMediaId,
+        currentMediaId, // 来自 PlayStatusContext
+        currentTrackId, // 提取的 Track ID
         currentIndex,
         totalItems: playList?.length,
         isListReady
       });
       
       if (currentIndex !== -1) {
+        console.log('【播放列表】定位匹配到的Item MediaId:', playList[currentIndex].mediaId); // 打印匹配项的 mediaId
         // 开始定位时设置标记
         isPositioning.current = true;
         // 开始定位时设置为true，因为我们知道接下来item会被滚动到可见位置
-        setIsCurrentItemVisible(true);
+        // setIsCurrentItemVisible(true); // 移除这里，减少一次渲染
         
         listRef.current?.scrollToIndex({
           index: currentIndex,
@@ -103,13 +114,17 @@ const PlayList = () => {
     const isFirstItemVisible = viewableItems.some(
       (item) => item.index === 0 && item.isViewable
     );
-    setCanRefresh(isFirstItemVisible);
+    // 只在未定位时更新可刷新状态
+    if (!isPositioning.current && isFirstItemVisible !== canRefresh) {
+      setCanRefresh(isFirstItemVisible);
+    }
 
     const isLastItem = viewableItems.some(
       (item) => item.index === (playList?.length || 0) - 1 && item.isViewable
     );
     
-    if (isLastItem !== isLastItemVisible) {
+    // 只在未定位时更新最后一个item可见状态
+    if (!isPositioning.current && isLastItem !== isLastItemVisible) {
       setIsLastItemVisible(isLastItem);
       if (isLastItem && !loadingMore) {
         console.log('【上拉加载】触发加载下一页');
@@ -118,8 +133,9 @@ const PlayList = () => {
     }
 
     // 检查当前播放项是否可见
+    const currentTrackId = getTrackId(currentMediaId);
     const isVisible = viewableItems.some(
-      (item) => item.item?.mediaId === currentMediaId && item.isViewable
+      (item) => getTrackId(item.item?.mediaId) === currentTrackId && currentTrackId !== null && item.isViewable
     );
 
     // 只在完成首次定位后更新可见性
@@ -205,6 +221,11 @@ const PlayList = () => {
         scrollToCurrentItem();
       }
     }
+  }, [currentMediaId]);
+
+  // 新增: 监听 currentMediaId 变化并打印
+  useEffect(() => {
+    console.log('【播放列表】Context中的currentMediaId变化:', currentMediaId);
   }, [currentMediaId]);
 
   if (!playList) {
@@ -330,6 +351,12 @@ const PlayList = () => {
   // 渲染按钮
   const renderLocateButton = () => {
     // 如果还未完成首次定位，或者当前item可见，或者正在定位中，不显示按钮
+    console.log('【定位按钮】渲染检查:', {
+      isListReady:isListReady,
+      hasScrolled: hasScrolledToCurrentItem.current,
+      isCurrentItemVisible,
+      isPositioning: isPositioning.current
+    });
     if (!isListReady || !hasScrolledToCurrentItem.current || isCurrentItemVisible || isPositioning.current) {
       return null;
     }
