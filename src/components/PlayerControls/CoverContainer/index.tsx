@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useCallback } from 'react';
+import React, { useContext, useMemo, useCallback, useState, useEffect } from 'react';
 import { StyleSheet, View, Image, NativeModules, useWindowDimensions, ViewStyle, ImageStyle, TextStyle } from 'react-native';
 import { xmCarUIEle, xmCarUIShortFont, xmCarUIShortSpace } from '../../../utils/bigScreen';
 import { FastImage, BetterImage, Touch } from '@xmly/rn-components';
@@ -77,6 +77,7 @@ const CoverContainer: React.FC = () => {
     title: {
       fontSize: isLandscape ? xmCarUIShortFont(40) : xmCarUIEle(40),
       lineHeight: isLandscape ? xmCarUIShortFont(48) : xmCarUIEle(48),
+      textAlign: isLandscape ? 'left' : 'center',
     } as TextStyle,
     albumRow: {
       marginTop: isLandscape ? xmCarUIShortSpace(16) : xmCarUIEle(16),
@@ -260,7 +261,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#FFFFFF',
     minWidth: 0,
-    textAlign: 'center',
   },
   albumRow: {
     flexDirection: 'row',
