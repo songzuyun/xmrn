@@ -37,6 +37,7 @@ import { getItemBackgroundColor } from '../../../../utils'
 import { ItemType } from '../../../../utils/getItemBackgroundColor'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
 import GlobalText from '../../../../components/GlobalText'
+import MediaTypes from '../../../../constants/mediaTypes'
 
 type Props = {
   data: TabContentMyRecentListenList
@@ -271,7 +272,7 @@ const SceneListenList = ({ data }: Props) => {
     // 只显示一行，数量由 itemsPerRow 决定
     let displayItems = items.slice(0, itemsPerRow)
     const newDisplayItems = [...displayItems]
-    if (playStatus.mediaInfo && playStatus.mediaInfo.kind !== 'card' && displayItems.length > 0) {
+    if (playStatus.mediaInfo && playStatus.mediaInfo.kind !== MediaTypes.TYPE_CARD && displayItems.length > 0) {
       // 创建一个新的数组，避免直接修改原始数据
      
       

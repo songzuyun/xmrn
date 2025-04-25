@@ -36,25 +36,46 @@ const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item }) => {
   
   return (
     <TouchableOpacity onPress={handlePress} activeOpacity={1}>
-      <View style={styles.container}>
-        <View style={styles.orderNumber}>
+      <View style={[styles.container, { height: xmCarUIShortSpace(120) }]}>
+        <View style={[styles.orderNumber, { 
+          width: xmCarUIEle(64), 
+          height: xmCarUIEle(64), 
+          marginLeft: xmCarUIEle(32) 
+        }]}>
           {isCurrentPlaying ? (
-            <Image source={player_list_current_icon} style={styles.currentIcon} />
+            <Image source={player_list_current_icon} style={{ 
+              width: xmCarUIShortFont(32), 
+              height: xmCarUIShortFont(32) 
+            }} />
           ) : (
-            <GlobalText style={[styles.orderNumberText, { color: textColor }]}>
+            <GlobalText style={[styles.orderNumberText, { 
+              color: textColor,
+              fontSize: xmCarUIShortFont(28),
+              lineHeight: xmCarUIShortFont(30)
+            }]}>
               {(parseInt(item.orderNum) + 1).toString()}
             </GlobalText>
           )}
         </View>
-        <View style={styles.contentContainer}>
+        <View style={[styles.contentContainer, { 
+          marginLeft: xmCarUIEle(16), 
+          marginRight: xmCarUIEle(32) 
+        }]}>
           <GlobalText 
-            style={[styles.title, { color: textColor }]} 
+            style={[styles.title, { 
+              color: textColor,
+              fontSize: xmCarUIShortFont(28),
+              marginBottom: xmCarUIShortSpace(8)
+            }]} 
             numberOfLines={1}
           >
             {item.title}
           </GlobalText>
           <GlobalText 
-            style={[styles.duration, { color: textColor }]}
+            style={[styles.duration, { 
+              color: textColor,
+              fontSize: xmCarUIShortFont(24)
+            }]}
           >
             {item.duration}
           </GlobalText>
@@ -66,41 +87,25 @@ const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item }) => {
 
 const styles = StyleSheet.create({
   container: {
-    height: xmCarUIShortSpace(120),
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'transparent',
   },
   orderNumber: {
-    width: xmCarUIEle(64),
-    height: xmCarUIEle(64),
-    marginLeft: xmCarUIEle(32),
     justifyContent: 'center',
     alignItems: 'center',
   },
   orderNumberText: {
-    fontSize: xmCarUIShortFont(28),
     fontWeight: '500',
-    lineHeight: xmCarUIShortFont(30),
-  },
-  currentIcon: {
-    width: xmCarUIShortFont(32),
-    height: xmCarUIShortFont(32),
   },
   contentContainer: {
     flex: 1,
-    marginLeft: xmCarUIEle(16),
-    marginRight: xmCarUIEle(32),
     justifyContent: 'center',
   },
   title: {
-    fontSize: xmCarUIShortFont(28),
     fontWeight: '500',
-    marginBottom: xmCarUIShortSpace(8),
   },
-  duration: {
-    fontSize: xmCarUIShortFont(24),
-  },
+  duration: {},
 });
 
 export default PlayListItem; 

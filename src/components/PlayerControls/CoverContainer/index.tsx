@@ -45,9 +45,13 @@ const CoverContainer: React.FC = () => {
   }, [isLoggedIn]);
 
   const dynamicStyles = useMemo(() => ({
-    coverContainer: {
-      height: isLandscape ? xmCarUIShortSpace(368) : xmCarUIEle(368),
-      marginTop: isLandscape ? xmCarUIShortSpace(78) : xmCarUIEle(78),
+    coverContainer: isLandscape ? {
+      flex: 1,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+    } : {
+      height: xmCarUIEle(368),
+      marginTop: xmCarUIEle(78),
       flexDirection: 'row' as const,
       alignItems: 'flex-start' as const,
     } as ViewStyle,
@@ -117,7 +121,7 @@ const CoverContainer: React.FC = () => {
     ]}>
       {isLandscape ? (
         // 横屏布局
-        <>
+        <View style={{flexDirection: 'row'}}>
           <View style={styles.coverWrapper}>
             <FastImage
               style={[styles.cover, dynamicStyles.cover]}
@@ -166,7 +170,7 @@ const CoverContainer: React.FC = () => {
               </Touch>
             </View>
           </View>
-        </>
+        </View>
       ) : (
         // 竖屏布局
         <>

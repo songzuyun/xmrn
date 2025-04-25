@@ -1,17 +1,15 @@
 import React, { useContext, useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { PlayPageNavigationProp } from '../../routes/type';
-import PlayList from '../../components/PlayList';
-import PlayListControl from '../../components/PlayListControl';
 import { ThemeContext } from '../../context/themeContext';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import PlayStatusContext from '../../context/playStatusContext';
 import { NativeModules } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import useApp from '../../hooks/useApp';
 import PlayerControls from '../../components/PlayerControls';
 import CoverContainer from '../../components/PlayerControls/CoverContainer';
 import HeaderRow from '../../components/HeaderRow';
+import PlayListContainer from '../../components/PlayListContainer';
 
 const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -61,12 +59,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           flex: isLandscape ? 0.27 : 0,
           display: isLandscape ? 'flex' : 'none'
         }]}>
-          <View style={styles.listContainer}>
-            <View style={{ height: xmCarUIShortSpace(104) }} />
-            <PlayList />
-            <View style={{ height: xmCarUIShortSpace(72) }} />
-            <PlayListControl />
-          </View>
+          <PlayListContainer />
         </View>
       </View>
     </View>
@@ -90,10 +83,6 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 0.27,
-  },
-  listContainer: {
-    flex: 1,
-    marginBottom: xmCarUIShortSpace(104),
   },
 });
 

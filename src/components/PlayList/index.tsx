@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef, useEffect } from 'react';
+import React, { useContext, useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { View, StyleSheet, Animated, ActivityIndicator, Text, NativeScrollEvent, NativeSyntheticEvent, ViewToken, TouchableOpacity, NativeModules } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import LinearGradient from 'react-native-linear-gradient';
@@ -7,6 +7,7 @@ import { ThemeContext } from '../../context/themeContext';
 import PlayListContext from '../../context/PlayListContext';
 import PlayStatusContext from '../../context/playStatusContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
+import { usePlayListLocate } from '../../context/PlayListLocateContext';
 import PlayListItem from '../PlayListItem';
 import PullToRefresh from '../PullToRefresh';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
@@ -22,25 +23,34 @@ const getTrackId = (mediaId: string | undefined): string | null => {
   return match ? match[1] : null;
 };
 
-const PlayList = () => {
+export interface PlayListRef {
+  scrollToCurrentItem: () => void;
+}
+
+const PlayList = forwardRef<PlayListRef>((props, ref) => {
   const theme = useContext(ThemeContext);
   const { playList } = useContext(PlayListContext);
   const { mediaId: currentMediaId } = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
+  const { 
+    isListReady, 
+    setIsListReady,
+    isCurrentItemVisible,
+    setIsCurrentItemVisible,
+    hasScrolledToCurrentItem,
+    isPositioning,
+    scrollToCurrentItem 
+  } = usePlayListLocate();
   const [loadingMore, setLoadingMore] = useState(false);
   const [canRefresh, setCanRefresh] = useState(false);
   const [isLastItemVisible, setIsLastItemVisible] = useState(false);
-  const [isCurrentItemVisible, setIsCurrentItemVisible] = useState<boolean | null>(null);
-  const [isListReady, setIsListReady] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
   const listRef = useRef<FlashList<any>>(null);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastScrollY = useRef(0);
-  const hasScrolledToCurrentItem = useRef(false);
-  const isScrolling = useRef(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const visibilityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const positioningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const isPositioning = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -59,44 +69,39 @@ const PlayList = () => {
     };
   }, []);
 
-  const scrollToCurrentItem = () => {
-    if (playList && currentMediaId) {
-      const currentTrackId = getTrackId(currentMediaId);
-      const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
-      console.log('【播放列表】尝试定位到当前播放item:', {
-        currentMediaId, // 来自 PlayStatusContext
-        currentTrackId, // 提取的 Track ID
-        currentIndex,
-        totalItems: playList?.length,
-        isListReady
-      });
-      
-      if (currentIndex !== -1) {
-        console.log('【播放列表】定位匹配到的Item MediaId:', playList[currentIndex].mediaId); // 打印匹配项的 mediaId
-        // 开始定位时设置标记
-        isPositioning.current = true;
-        // 开始定位时设置为true，因为我们知道接下来item会被滚动到可见位置
-        // setIsCurrentItemVisible(true); // 移除这里，减少一次渲染
+  useImperativeHandle(ref, () => ({
+    scrollToCurrentItem: () => {
+      if (playList && currentMediaId) {
+        const currentTrackId = getTrackId(currentMediaId);
+        const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
         
-        listRef.current?.scrollToIndex({
-          index: currentIndex,
-          animated: false
+        console.log('【定位】开始定位到当前播放项:', {
+          currentTrackId,
+          currentIndex,
+          currentMediaId,
+          isPositioning: isPositioning.current
         });
-        
-        // 定位后延迟设置标记
-        if (positioningTimeoutRef.current) {
-          clearTimeout(positioningTimeoutRef.current);
-        }
-        positioningTimeoutRef.current = setTimeout(() => {
-          hasScrolledToCurrentItem.current = true;
-          isPositioning.current = false;
-          if (listRef.current) {
-            listRef.current.recordInteraction();
+
+        if (currentIndex !== -1) {
+          isPositioning.current = true;
+          listRef.current?.scrollToIndex({
+            index: currentIndex,
+            animated: false
+          });
+          
+          // 设置定位完成的延时器
+          if (positioningTimeoutRef.current) {
+            clearTimeout(positioningTimeoutRef.current);
           }
-        }, 500);
+          positioningTimeoutRef.current = setTimeout(() => {
+            console.log('【定位】定位完成，更新状态');
+            isPositioning.current = false;
+            hasScrolledToCurrentItem.current = true;
+          }, 500);
+        }
       }
     }
-  };
+  }));
 
   const handleViewableItemsChanged = ({ viewableItems }: { viewableItems: ViewToken[]; changed: ViewToken[] }) => {
     console.log('【播放列表】可见items变化:', {
@@ -236,8 +241,8 @@ const PlayList = () => {
     const currentY = event.nativeEvent.contentOffset.y;
     
     // 标记正在滚动
-    if (!isScrolling.current) {
-      isScrolling.current = true;
+    if (!isScrolling) {
+      setIsScrolling(true);
     }
     
     // 清除之前的定时器
@@ -248,7 +253,7 @@ const PlayList = () => {
     // 设置新的定时器，滚动停止后再处理
     scrollTimeoutRef.current = setTimeout(() => {
       console.log('【播放列表】滚动停止');
-      isScrolling.current = false;
+      setIsScrolling(false);
       scrollTimeoutRef.current = null;
     }, 150);
 
@@ -339,39 +344,11 @@ const PlayList = () => {
     if (!shouldShowLoading) return null;
 
     return (
-      <View style={styles.loadingFooter}>
+      <View style={[styles.loadingFooter, { height: xmCarUIShortSpace(60), paddingVertical: xmCarUIShortSpace(8) }]}>
         <ActivityIndicator size="small" color={theme.textColor} />
-        <Text style={[styles.loadingText, { color: theme.textColor }]}>
+        <Text style={[styles.loadingText, { fontSize: xmCarUIShortFont(14), marginLeft: xmCarUIShortSpace(8), color: theme.textColor }]}>
           正在加载下一页...
         </Text>
-      </View>
-    );
-  };
-
-  // 渲染按钮
-  const renderLocateButton = () => {
-    // 如果还未完成首次定位，或者当前item可见，或者正在定位中，不显示按钮
-    console.log('【定位按钮】渲染检查:', {
-      isListReady:isListReady,
-      hasScrolled: hasScrolledToCurrentItem.current,
-      isCurrentItemVisible,
-      isPositioning: isPositioning.current
-    });
-    if (!isListReady || !hasScrolledToCurrentItem.current || isCurrentItemVisible || isPositioning.current) {
-      return null;
-    }
-
-    return (
-      <View style={styles.buttonContainer} pointerEvents="box-none">
-        <TouchableOpacity
-          style={styles.locateButton}
-          onPress={scrollToCurrentItem}
-        >
-          <IconFont 
-            iconName="aim" 
-            style={styles.iconText}
-          />
-        </TouchableOpacity>
       </View>
     );
   };
@@ -421,17 +398,16 @@ const PlayList = () => {
             }}
           />
           <LinearGradient
-            style={styles.gradient}
+            style={[styles.gradient, { height: xmCarUIShortSpace(100) }]}
             colors={['transparent', '#000000']}
             locations={[0, 1]}
             pointerEvents="none"
           />
-          {renderLocateButton()}
         </View>
       </PullToRefresh>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -442,41 +418,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   loadingFooter: {
-    height: xmCarUIShortSpace(60),
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: xmCarUIShortSpace(8),
   },
   loadingText: {
-    fontSize: xmCarUIShortFont(14),
-    marginLeft: xmCarUIShortSpace(8),
+    color: '#FFFFFF',
   },
   gradient: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    height: xmCarUIShortSpace(100),
     zIndex: 1
-  },
-  buttonContainer: {
-    position: 'absolute',
-    right: xmCarUIShortSpace(50),
-    bottom: xmCarUIShortSpace(100),
-    zIndex: 2
-  },
-  locateButton: {
-    width: xmCarUIShortSpace(80),
-    height: xmCarUIShortSpace(80),
-    borderRadius: xmCarUIShortSpace(40),
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    justifyContent: 'center',
-    alignItems: 'center'
-  },
-  iconText: {
-    fontSize: xmCarUIShortFont(40),
-    color: '#FFFFFF'
   }
 });
 

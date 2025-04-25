@@ -5,10 +5,17 @@ import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
 import IconFont from '../IconFont';
 import GlobalText from '../GlobalText';
+import PlayStatusContext from '../../context/playStatusContext';
+import MediaTypes from '../../constants/mediaTypes';
 
 const PlayListControl = () => {
   const theme = useContext(ThemeContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
+  const playStatus = useContext(PlayStatusContext);
+  // 如果不是专辑类型，不展示UI
+  if (playStatus.mediaInfo?.kind !== MediaTypes.TYPE_ALBUM) {
+    return <View style={{ height: xmCarUIShortSpace(40) }}></View>;
+  }
 
   const { isAsc, recordDesc, isRandom } = useMemo(() => ({
     isAsc: pageInfo.isAsc,
@@ -55,33 +62,33 @@ const PlayListControl = () => {
 
   return (
     <View style={[styles.container, { backgroundColor: '#000000' }]}>
-      <View style={styles.buttonContainer}>
+      <View style={[styles.buttonContainer, { height: xmCarUIShortSpace(40) }]}>
         <TouchableOpacity 
-          style={styles.button} 
+          style={[styles.button, { paddingHorizontal: xmCarUIShortSpace(16) }]} 
           onPress={handlePlayModePress}
           hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
           activeOpacity={1}
         >
           <IconFont 
             iconName={playModeInfo.iconName}
-            style={[styles.icon, { color: '#FFFFFF' }]} 
+            style={[styles.icon, { color: '#FFFFFF', fontSize: xmCarUIShortFont(32), marginRight: xmCarUIShortSpace(8) }]} 
           />
-          <GlobalText style={[styles.text, { color: '#FFFFFF' }]}>
+          <GlobalText style={[styles.text, { color: '#FFFFFF', fontSize: xmCarUIShortFont(24) }]}>
             {playModeInfo.text}
           </GlobalText>
         </TouchableOpacity>
-        <View style={[styles.divider, { backgroundColor: theme.regularTextColor }]} />
+        <View style={[styles.divider, { backgroundColor: theme.regularTextColor, height: xmCarUIShortSpace(32) }]} />
         <TouchableOpacity 
-          style={styles.button} 
+          style={[styles.button, { paddingHorizontal: xmCarUIShortSpace(16) }]} 
           onPress={handleOrderPress}
           hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
           activeOpacity={1}
         >
           <IconFont 
             iconName={orderInfo.iconName}
-            style={[styles.icon, { color: '#FFFFFF' }]} 
+            style={[styles.icon, { color: '#FFFFFF', fontSize: xmCarUIShortFont(32), marginRight: xmCarUIShortSpace(8) }]} 
           />
-          <GlobalText style={[styles.text, { color: '#FFFFFF' }]}>
+          <GlobalText style={[styles.text, { color: '#FFFFFF', fontSize: xmCarUIShortFont(24) }]}>
             {orderInfo.text}
           </GlobalText>
         </TouchableOpacity>
@@ -98,23 +105,17 @@ const styles = StyleSheet.create({
   buttonContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: xmCarUIShortSpace(40)
   },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: xmCarUIShortSpace(16),
   },
   icon: {
-    fontSize: xmCarUIShortFont(32),
-    marginRight: xmCarUIShortSpace(8),
   },
   text: {
-    fontSize: xmCarUIShortFont(24),
   },
   divider: {
     width: 1,
-    height: xmCarUIShortSpace(32),
     alignSelf: 'center',
   },
 });
