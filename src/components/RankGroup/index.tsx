@@ -16,11 +16,10 @@ const RankGroup: React.FC<RankGroupProps> = ({rankItemInfo}) => {
     const navigation = useNavigation<RootNavigationProps>()
 
     const handleJumpRankList=(album: AlbumT) => {
-        let url = `tingcar://open?msg_type=album&album_id=${album.id}`
-        if (album.play_source !== null) {
-            url += `&play_source=${album.play_source}`
-        }
-        NativeModules.Page.start(url,)
+        navigation.navigate('AlbumDetailPage', {
+            title: album.title,
+            albumId: album.id,
+        })
     }
 
     const handleJumpRankGroup = () => {

@@ -391,6 +391,45 @@ export type PurchaseItemData = {
     track_update_at: number // Unix时间戳
 }
 
+export type AlbumDetailData = {
+    play_source: string
+    id: number
+    title: string
+    announcer: Announcer
+    category_id: number
+    tags: string
+    intro: string
+    custom_title: string
+    updated_at: number // Unix时间戳
+    created_at: number // Unix时间戳
+    play_count: number
+    include_track_count: number
+    is_finished: number
+    is_records_desc: boolean
+    is_paid: boolean
+    cover: CoverImage
+    description: string
+    last_updated_track_id: number
+    is_subscribed: boolean
+    vip_first_status: number
+    authorized_type_id: number
+    left_time: number
+    is_sample: boolean
+    is_vip_free: boolean
+    is_vip_only: boolean
+    price_infos: string | null // 可能为null
+    is_authorized: boolean
+    is_child_vip_only: boolean
+    is_child_vip_free: boolean
+    is_master_class_vip_only: boolean
+    is_master_class_vip_free: boolean
+    subscript_configs?: Tag[] | null
+    extra_info: ExtraInfo
+    updated_tracks_count: number
+    timeline: string | null // 可能为null
+    track_update_at: number // Unix时间戳
+}
+
 // -----------------
 // 通用子属性
 export type AlbumT = {

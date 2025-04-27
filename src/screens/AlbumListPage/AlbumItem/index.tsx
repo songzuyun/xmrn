@@ -1,4 +1,4 @@
-import { Image, NativeModules, StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, Text, View } from 'react-native'
 import React, { useContext } from 'react'
 import { AlbumT } from '../../../types/tabContent'
 import {
@@ -11,6 +11,8 @@ import icon_play2 from '../../../appImages/icon_play2'
 import { numberToString } from '@xmly/rn-utils'
 import { ThemeContext } from '../../../context/themeContext'
 import { Touch } from '@xmly/rn-components'
+import { useNavigation } from '@react-navigation/native'
+import { RootNavigationProps } from '../../../routes/type'
 
 type Props = {
   album: AlbumT
@@ -18,15 +20,13 @@ type Props = {
 
 const AlbumItem = ({ album }: Props) => {
   const theme = useContext(ThemeContext)
+  const navigation = useNavigation<RootNavigationProps>()
 
   const handlePress = () => {
-    let url = `tingcar://open?msg_type=album&album_id=${album.id}`
-    if (album.play_source !== null) {
-      url += `&play_source=${album.play_source}`
-    }
-    NativeModules.Page.start(
-      url,
-    )
+    navigation.navigate('AlbumDetailPage', {
+      title: album.title,
+      albumId: album.id,
+    })
   }
   return (
     <Touch

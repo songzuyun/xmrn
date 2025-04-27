@@ -6,6 +6,8 @@ import {xmCarUIEle} from '../../../utils/bigScreen'
 import {RankDetailItem} from '../../../types/rankInfo'
 import icon_play from '../../../appImages/icon_play'
 import CoverImage from '../CoverImage'
+import {useNavigation} from "@react-navigation/native";
+import {RootNavigationProps} from "../../../routes/type";
 
 type Props = {
     rank: number
@@ -14,13 +16,13 @@ type Props = {
 
 const RankDetail = ({rank, item}: Props) => {
     const theme = useContext(ThemeContext)
+    const navigation = useNavigation<RootNavigationProps>()
 
     const handleJumpAlbumPage = () => {
-        let url = `tingcar://open?msg_type=album&album_id=${item.id}`
-        if (item.play_source !== null) {
-            url += `&play_source=${item.play_source}`
-        }
-        NativeModules.Page.start(url)
+        navigation.navigate('AlbumDetailPage', {
+            title: item.title,
+            albumId: item.id,
+        })
     }
 
     // 格式化播放量
@@ -37,11 +39,11 @@ const RankDetail = ({rank, item}: Props) => {
             style={styles.container}
             onPress={handleJumpAlbumPage}>
             <View style={styles.rankContainer}>
-                <Text 
+                <Text
                     style={[
                         styles.rankNumber,
                         {color: rank <= 3 ? '#FF4444' : '#BBBBBB'}
-                    ]} 
+                    ]}
                     numberOfLines={1}
                 >
                     {rank}

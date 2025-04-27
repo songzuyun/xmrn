@@ -9,7 +9,7 @@ import useApp from '../../hooks/useApp'
 import GlobalText from '../GlobalText'
 
 interface Props {
-  title: string;
+  title?: string;
   onBack?: () => void;
 }
 

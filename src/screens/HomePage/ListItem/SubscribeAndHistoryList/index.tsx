@@ -14,8 +14,8 @@ import { ThemeContext } from '../../../../context/themeContext'
 import { MediaPreviewCard } from '../../../../components/MediaPreviewCard'
 import GlobalText from '../../../../components/GlobalText'
 import default_none_content from '../../../../appImages/default_none_content'
-import {useNavigation} from "@react-navigation/native";
-import {RootNavigationProps} from "../../../../routes/type";
+import { useNavigation } from '@react-navigation/native'
+import { RootNavigationProps } from '../../../../routes/type'
 
 type Props = {
   data: TabContentListItem<any>
@@ -90,13 +90,10 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
       albumId: safetyToString(album.id),
     })
     console.log('handleAlbumClick album = ', JSON.stringify(album))
-    let url = `tingcar://open?msg_type=album&album_id=${album.id}`
-    if (album.play_source !== null) {
-      url += `&play_source=${album.play_source}`
-    }
-    NativeModules.Page.start(
-      url,
-    )
+    navigation.navigate('AlbumDetailPage', {
+      title: album.title,
+      albumId: album.id,
+    })
   }
 
   const handleTrackClick = (track: TrackT) => {

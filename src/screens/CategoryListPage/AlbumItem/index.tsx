@@ -1,4 +1,4 @@
-import {View, StyleSheet, NativeModules, Image} from 'react-native'
+import {View, StyleSheet, NativeModules, Image, Text} from 'react-native'
 import React, {memo, useContext} from 'react'
 import isEqual from 'lodash.isequal'
 import {Touch} from '@xmly/rn-components'
@@ -10,6 +10,8 @@ import CoverImage from "../../../components/CoverImage";
 import icon_play2 from "../../../appImages/icon_play2";
 import {xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace} from "../../../utils/bigScreen";
 import GlobalText from "../../../components/GlobalText";
+import {useNavigation} from '@react-navigation/native'
+import {RootNavigationProps} from '../../../routes/type'
 
 type Props = {
     album: AlbumT
@@ -20,16 +22,13 @@ const AlbumItem = ({
 }: Props) => {
     const theme = useContext(ThemeContext)
     const {albumItemWidth} = useAlbumLayout();
-    if (!album) {
-        return null
-    }
+    const navigation = useNavigation<RootNavigationProps>()
 
     const handleJumpAlbumPage = () => {
-        let url = `tingcar://open?msg_type=album&album_id=${album.id}`
-        if (album.play_source !== null) {
-            url += `&play_source=${album.play_source}`
-        }
-        NativeModules.Page.start(url)
+        navigation.navigate('AlbumDetailPage', {
+            title: album.title,
+            albumId: album.id,
+        })
     }
 
     return (
