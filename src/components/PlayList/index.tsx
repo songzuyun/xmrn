@@ -27,7 +27,11 @@ export interface PlayListRef {
   scrollToCurrentItem: () => void;
 }
 
-const PlayList = forwardRef<PlayListRef>((props, ref) => {
+interface PlayListProps {
+  backgroundColor: string;
+}
+
+const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, ref) => {
   const theme = useContext(ThemeContext);
   const { playList } = useContext(PlayListContext);
   const { mediaId: currentMediaId } = useContext(PlayStatusContext);
@@ -399,7 +403,7 @@ const PlayList = forwardRef<PlayListRef>((props, ref) => {
           />
           <LinearGradient
             style={[styles.gradient, { height: xmCarUIShortSpace(100) }]}
-            colors={['transparent', '#000000']}
+            colors={['transparent', backgroundColor]}
             locations={[0, 1]}
             pointerEvents="none"
           />

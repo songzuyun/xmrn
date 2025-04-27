@@ -1,0 +1,1 @@
+export default require('../images/buytips_child_vip.webp'); 

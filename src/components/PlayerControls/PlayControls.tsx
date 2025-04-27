@@ -7,6 +7,7 @@ import album_icon_pause from '../../appImages/album_icon_pause';
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { NativeModules } from 'react-native';
+import { IconMap } from '../../constants/iconMap';
 
 const PlayControls: React.FC = () => {
   const playStatus = useContext(PlayStatusContext);
@@ -53,14 +54,14 @@ const PlayControls: React.FC = () => {
         hitSlop={controlHitSlop}
       >
         <IconFont 
-          iconName="back_15" 
+          iconName={IconMap.back_15} 
           style={[styles.playControlIcon, { fontSize: xmCarUIShortFont(40) }]} 
         />
       </Pressable>
       <View style={styles.centerControls}>
         <Pressable onPress={handlePrevious} hitSlop={controlHitSlop}>
           <IconFont 
-            iconName="play_pre" 
+            iconName={IconMap.play_pre} 
             style={[
               styles.playControlIcon, 
               !hasPrevious && styles.disabledButton,
@@ -89,7 +90,7 @@ const PlayControls: React.FC = () => {
         </Pressable>
         <Pressable onPress={handleNext} hitSlop={controlHitSlop}>
           <IconFont 
-            iconName="play_next" 
+            iconName={IconMap.play_next} 
             style={[
               styles.playControlIcon,
               !hasNext && styles.disabledButton,
@@ -103,7 +104,7 @@ const PlayControls: React.FC = () => {
         hitSlop={controlHitSlop}
       >
         <IconFont 
-          iconName="forward_15" 
+          iconName={IconMap.forward_15}
           style={[styles.playControlIcon, { fontSize: xmCarUIShortFont(40) }]} 
         />
       </Pressable>

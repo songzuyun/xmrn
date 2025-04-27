@@ -1,0 +1,50 @@
+import React from 'react';
+import { View, Image } from 'react-native';
+import GlobalText from '../GlobalText';
+import play_loop from '../../appImages/play_loop';
+import useApp from '../../hooks/useApp';
+import { useWindowDimensions } from 'react-native';
+import { xmCarUIEle, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
+
+const SyncInfoBar: React.FC = () => {
+  const { isDarkMode } = useApp();
+  const { width, height } = useWindowDimensions();
+  const isLandscape = width > height;
+
+  // 横屏：高度/圆角/paddingTop/paddingBottom用xmCarUIShortSpace，fontSize用xmCarUIShortFont，其他用xmCarUIEle
+  // 竖屏：高度/圆角/paddingTop/paddingBottom用xmCarUIEle，fontSize用xmCarUIEle，其他用xmCarUIShortSpace
+  const containerStyle = {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    // justifyContent: 'center' as const,
+    height: isLandscape ? xmCarUIShortSpace(40) : xmCarUIEle(40),
+    paddingLeft: isLandscape ? xmCarUIEle(16) : xmCarUIShortSpace(16),
+    paddingRight: isLandscape ? xmCarUIEle(16) : xmCarUIShortSpace(16),
+    borderRadius: isLandscape ? xmCarUIShortSpace(40) / 2 : xmCarUIEle(40) / 2,
+    // alignSelf: 'center' as const,
+    backgroundColor: '#3E677D',
+    // position: 'absolute' as const,
+    // left: isLandscape ? xmCarUIEle(180) : xmCarUIShortSpace(180),
+    // transform: [{ translateX: -90 }], // 向左偏移自身宽度的一半
+  };
+  const iconStyle = {
+    width: xmCarUIShortSpace(20),
+    height: xmCarUIShortSpace(20),
+    marginRight: isLandscape ? xmCarUIEle(8) : xmCarUIShortSpace(8),
+  };
+  const textStyle = {
+    fontSize: isLandscape ? xmCarUIShortFont(24) : xmCarUIEle(24),
+    color: '#fff',
+    lineHeight: isLandscape ? xmCarUIShortFont(34) : xmCarUIEle(34),
+    textAlign: 'center' as const,
+  };
+
+  return (
+    <View style={containerStyle}>
+      <Image source={play_loop} style={iconStyle} />
+      <GlobalText style={textStyle}>音频同步自 · iPhone</GlobalText>
+    </View>
+  );
+};
+
+export default SyncInfoBar; 
