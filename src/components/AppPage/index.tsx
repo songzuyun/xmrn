@@ -291,6 +291,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                           <PlayListDialog />
                           <MoreSettingsDialog />
                           <SkipSettingsDialog />
+                          <AiAgent></AiAgent>
                         </AlbumLayoutProvider>
                       </ThemeContext.Provider>
                     </DarkModeContext.Provider>
@@ -298,30 +299,6 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                 </PlayerPageInfoProvider>
               </PlayProgressProvider>
             </PlayListContext.Provider>
-            <UserInfoContext.Provider value={userInfoContextValue}>
-              <DarkModeContext.Provider value={isDarkMode}>
-                <ThemeContext.Provider
-                  value={isDarkMode ? themes.dark : themes.light}>
-                  {isIOS && !withoutStatusBarSetting ? (
-                    <StatusBar
-                      barStyle={
-                        statusBarStyleReverse
-                          ? isDarkMode
-                            ? statusBarStyleForLight
-                            : statusBarStyleForDark
-                          : isDarkMode
-                          ? statusBarStyleForDark
-                          : statusBarStyleForLight
-                      }
-                    />
-                  ) : null}
-                  <AlbumLayoutProvider>
-                  {children}
-                  <AiAgent></AiAgent>
-                  </AlbumLayoutProvider>
-                </ThemeContext.Provider>
-              </DarkModeContext.Provider>
-            </UserInfoContext.Provider>
           </PlayStatusContext.Provider>
         </PlayBarHeightContext.Provider>
       </SafeAreaProvider>
