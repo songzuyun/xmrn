@@ -12,6 +12,7 @@ import GlobalText from "../../../components/GlobalText";
 import listen_history_tag from "../../../appImages/listen_history_tag";
 import {xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace} from "../../../utils/bigScreen";
 import {TrackT} from "../../../types/tabContent";
+import { useNavigation } from '@react-navigation/native';
 
 type Props = {
     track?: TrackT | null;
@@ -41,7 +42,7 @@ const TrackItem: React.FC<Props> = ({
             playStatus.mediaInfo?.track_id === playerId.toString());
 
     const isPlaying = isCurrentMedia && playStatus.state === PlaybackState.STATE_PLAYING;
-
+    const navigation = useNavigation()
     // 添加 useEffect 监听播放状态变化
     useEffect(() => {
         if (playerId) {
@@ -62,7 +63,7 @@ const TrackItem: React.FC<Props> = ({
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
             NativeModules.RNAudioPlayer.playWithTrack(track.id, track.album_id, track.play_source || null)
-            NativeModules.Page.start(`tingcar://open?msg_type=player`);
+            navigation.navigate('PlayPage')
         }
     };
 

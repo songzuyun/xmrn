@@ -24,8 +24,8 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     NativeModules.RNAudioPlayer.isEntryPlayer(true);
     NativeModules.Page.fullScreen(true);
     return () => {
-      NativeModules.RNAudioPlayer.isEntryPlayer(false);
       NativeModules.Page.fullScreen(false);
+      NativeModules.RNAudioPlayer.isEntryPlayer(false);
     };
   }, []);
 
@@ -54,9 +54,6 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
             style={{
               marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44),
             }}
-            albumId={playStatus.mediaInfo?.album_id}
-            trackId={playStatus.mediaInfo?.track_id}
-            priorLogin={userInfo?.loginStatus === 1}
           />
           <View style={[styles.leftContentInner,{
             marginHorizontal: isLandscape ? xmCarUIEle(144) : xmCarUIShortSpace(88),

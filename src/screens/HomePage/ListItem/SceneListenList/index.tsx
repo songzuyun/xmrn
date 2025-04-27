@@ -38,6 +38,7 @@ import { ItemType } from '../../../../utils/getItemBackgroundColor'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
 import GlobalText from '../../../../components/GlobalText'
 import MediaTypes from '../../../../constants/mediaTypes'
+import { useNavigation } from '@react-navigation/native'
 
 type Props = {
   data: TabContentMyRecentListenList
@@ -219,7 +220,7 @@ const SceneListenList = ({ data }: Props) => {
     : 'rgba(240, 240, 240, 0.7)'
   const playStatus = useContext(PlayStatusContext)
   const { containerWidth, isLoading } = useContainerSize()
-
+  const navigation = useNavigation()
   useEffect(() => {
     if (!isLoading && containerWidth) {
       // 直接使用containerWidth计算布局
@@ -262,7 +263,7 @@ const SceneListenList = ({ data }: Props) => {
   // 跳转到专辑页面
   const handleJumpAlbumPage = useCallback((itemData: MyRecentListenItemData) => {
     NativeModules.RNAudioPlayer.playWithAlbum(itemData.album_id, itemData.play_source || null)
-    NativeModules.Page.start(`tingcar://open?msg_type=player`);
+    navigation.navigate('PlayPage')
     handleAlbumClickEventReport(itemData.album_id)
   }, [])
   

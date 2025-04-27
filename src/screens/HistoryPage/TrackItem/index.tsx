@@ -12,6 +12,7 @@ import GlobalText from "../../../components/GlobalText";
 import listen_history_tag from "../../../appImages/listen_history_tag";
 import {xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace} from "../../../utils/bigScreen";
 import {TrackT} from "../../../types/tabContent";
+import { useNavigation } from '@react-navigation/native';
 
 type Props = {
     track?: TrackT | null;
@@ -37,7 +38,7 @@ const TrackItem: React.FC<Props> = ({
     const position = played_secs || 0;
     const progress = track?.duration ? Math.floor((position / track.duration) * 100) : 0;
     const progressText = progress >= 100 ? '已播完' : `已播${progress}%`;
-
+    const navigation = useNavigation()
     // 计算是否是当前播放的曲目
     const isCurrentMedia = playerId &&
         (playStatus.mediaInfo?.album_id === playerId.toString() ||
@@ -65,7 +66,7 @@ const TrackItem: React.FC<Props> = ({
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
             NativeModules.RNAudioPlayer.playWithTrack(track.id, track.album_id, track.play_source || null)
-            NativeModules.Page.start(`tingcar://open?msg_type=player`);
+            navigation.navigate('PlayPage')
         }
     };
 

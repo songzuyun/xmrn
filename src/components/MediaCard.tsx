@@ -11,6 +11,7 @@ import default_album_cover_dark from '../appImages/default_album_cover_dark';
 import useApp from '../hooks/useApp';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
 import GlobalText from './GlobalText';
+import { useNavigation } from '@react-navigation/native';
 
 interface MediaCardProps {
   track: any;
@@ -24,7 +25,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
   const { isDarkMode } = useApp();
-
+  const navigation = useNavigation()
   const defaultSource = isDarkMode
     ? default_album_cover_dark
     : default_album_cover_light;
@@ -62,7 +63,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
     if (track && track.album_id) {
       console.log('handlePress title = ' + track.title)
       NativeModules.RNAudioPlayer.playWithTrack(track.id ,track.album_id, track.play_source || null)
-      NativeModules.Page.start(`tingcar://open?msg_type=player`);
+      navigation.navigate('PlayPage')
     }
   };
   
@@ -228,4 +229,4 @@ const styles = StyleSheet.create({
   }
 });
 
-export default MediaCard; 
+export default MediaCard;

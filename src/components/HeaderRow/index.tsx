@@ -131,7 +131,9 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
             buyTipsObj = null;
           }
         }
-        setBuyTipsResult(buyTipsObj as BuyTipsResult);
+        if (buyTipsObj.buy_vip_desc || buyTipsObj.buy_album_desc) { 
+          setBuyTipsResult(buyTipsObj as BuyTipsResult);
+        }
       } catch (error) {
         console.error('获取购买提示失败', error)
       }    
