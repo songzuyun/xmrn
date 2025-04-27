@@ -11,12 +11,13 @@ import GlobalText from '../../components/GlobalText'
 import no_subscribe from '../../appImages/no_subscribe'
 import CommonView from "../../components/CommonView"
 import {requestPlayHistory} from "../../services/requestHistoryList"
-import {HistoryInfo, PlayHistoryInfo} from "../../types/HistoryInfo"
+import {PlayHistoryInfo} from "../../types/HistoryInfo"
 import TrackItem from "./TrackItem"
 import ListFooter from "../CategoryListPage/ListFooter"
 import {FetchStatus} from "../../types/fetchStatus"
 import Header from "../../components/Header";
 import {RouteProp, useRoute} from "@react-navigation/native";
+import {HistoryItemData} from "../../types/tabContent";
 
 interface RouteParams {
     title: string
@@ -28,7 +29,7 @@ const PlayHistoryPage = () => {
     const theme = useContext(ThemeContext)
     const route = useRoute<PlayHistoryPageRouteProp>()
     const {title} = route.params
-    const [historyList, setHistoryList] = useState<HistoryInfo[]>([])
+    const [historyList, setHistoryList] = useState<HistoryItemData[]>([])
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
     const [hasMore, setHasMore] = useState(true)
     const [isLoadingMore, setIsLoadingMore] = useState(false)
@@ -88,7 +89,7 @@ const PlayHistoryPage = () => {
         fetchHistoryData()
     }
 
-    const renderHistoryItem = ({item}: { item: HistoryInfo }) => {
+    const renderHistoryItem = ({item}: { item: HistoryItemData }) => {
         if (item.album) {
             return (
                 <TrackItem
