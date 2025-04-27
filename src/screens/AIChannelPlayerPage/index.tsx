@@ -126,6 +126,9 @@ const AIChannelPlayerPage: React.FC = () => {
 
   useEffect(() => {
     NativeModules.Page.fullScreen(true);
+    return () => {
+      NativeModules.Page.fullScreen(false);
+    };
   }, [isLandscape]);
 
   const handleAddPress = (item: ChannelItem) => {
