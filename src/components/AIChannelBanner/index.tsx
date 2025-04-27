@@ -1,0 +1,131 @@
+import React, { useRef, useMemo, useState, useCallback } from 'react';
+import {
+  View,
+  ScrollView,
+  StyleSheet,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+  Animated,
+  Platform,
+} from 'react-native';
+import { xmCarUIEle } from '../../utils/bigScreen';
+import bg_aichannel_banner_item from '../../appImages/bg_aichannel_banner_item';
+
+interface BannerProps {
+  data: Array<any>;
+  renderItem: (
+    item: any, 
+    index: number, 
+    options?: {
+      backgroundImage?: any;
+    }
+  ) => React.ReactNode;
+  screenWidth: number;
+}
+
+const ITEM_SPACING = xmCarUIEle(0);
+const ITEM_COUNT = 3;
+
+const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth }) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  console.log('banner 被重新绘制。。。。');
+  
+  const { ITEM_WIDTH, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH } = useMemo(() => {
+    const ITEM_WIDTH = (screenWidth - (ITEM_COUNT - 1) * ITEM_SPACING) / (ITEM_COUNT - 2 + 0.16);
+    const HALF_ITEM_WIDTH = ITEM_WIDTH / 2;
+    const PARTIAL_ITEM_WIDTH = ITEM_WIDTH * 0.08;
+    return { ITEM_WIDTH, HALF_ITEM_WIDTH, PARTIAL_ITEM_WIDTH };
+  }, [screenWidth]);
+
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  const handleScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetX = event.nativeEvent.contentOffset.x;
+    const itemFullWidth = ITEM_WIDTH + ITEM_SPACING;
+    
+    let currentStartIndex = Math.floor((offsetX - PARTIAL_ITEM_WIDTH - ITEM_SPACING) / itemFullWidth);
+    if (currentStartIndex < 0) {
+      currentStartIndex = 0;
+    }
+    
+    const firstItemOffset = (offsetX - PARTIAL_ITEM_WIDTH - ITEM_SPACING) % itemFullWidth;
+    const firstItemVisibleWidth = ITEM_WIDTH - firstItemOffset;
+    
+    let targetIndex = currentStartIndex;
+    let scrollToX = 0;
+
+    if (firstItemVisibleWidth < HALF_ITEM_WIDTH) {
+      targetIndex = currentStartIndex + 1;
+      scrollToX = targetIndex * itemFullWidth;
+    } else {
+      if (targetIndex !== 0) {
+        scrollToX = targetIndex * itemFullWidth;
+      }
+    }
+
+    setCurrentIndex(targetIndex);
+
+    requestAnimationFrame(() => {
+      scrollViewRef.current?.scrollTo({
+        x: scrollToX,
+        animated: true,
+      });
+    });
+  }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH]);
+
+  const renderBannerItem = useCallback((item: any, index: number) => {
+    return (
+      <View
+        key={index}
+        style={{ 
+          width: ITEM_WIDTH,
+          marginRight: index === data.length - 1 ? 0 : ITEM_SPACING 
+        }}
+      >
+        {renderItem(
+          item, 
+          index,
+          index === currentIndex ? {
+            backgroundImage: bg_aichannel_banner_item,
+          } : undefined
+        )}
+      </View>
+    );
+  }, [ITEM_WIDTH, ITEM_SPACING, currentIndex, renderItem]);
+
+  return (
+    <View style={styles.container}>
+      <ScrollView
+        ref={scrollViewRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        decelerationRate={0.95}
+        scrollEventThrottle={16}
+        bounces={false}
+        overScrollMode='never'
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingLeft: PARTIAL_ITEM_WIDTH + ITEM_SPACING,
+            paddingRight: PARTIAL_ITEM_WIDTH + ITEM_SPACING,
+          }
+        ]}
+        onMomentumScrollEnd={handleScrollEnd}
+      >
+        {data.map(renderBannerItem)}
+      </ScrollView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+  },
+  scrollContent: {
+    alignItems: 'center',
+  },
+});
+
+export default Banner; 

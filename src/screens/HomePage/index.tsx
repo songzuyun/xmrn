@@ -1,4 +1,4 @@
-import { Image, NativeModules, StyleSheet, View } from 'react-native'
+import { Image, NativeModules, StyleSheet, View, Text } from 'react-native'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
@@ -19,6 +19,8 @@ import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
 import { hitSlop, safetyToString } from '@xmly/rn-utils'
+import { useNavigation } from '@react-navigation/native'
+import { RootNavigationProps } from '../../routes/type'
 
 const contentProps: any = {
   bounces: false,
@@ -30,6 +32,7 @@ const HomePage = () => {
   const { tabs, tabDetails } = useTabs()
   const [currentPage, setCurrentPage] = useState(0)
   const mainTabScrollValue = useValue(0)
+  const navigation = useNavigation<RootNavigationProps>()
 
   useEffect(() => {
     eventReport.pageViewExpo({
@@ -94,6 +97,10 @@ const HomePage = () => {
     eventReport.searchEntryClick()
   }
 
+  const handleTestButtonPress = () => {
+    navigation.navigate('AIChannelListPage')
+  }
+
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
@@ -102,6 +109,17 @@ const HomePage = () => {
             currentPage={currentPage}
             onTabBarItemPress={handleTabItemPress}
           />
+          <Touch
+            activeOpacity={1}
+            hitSlop={hitSlop(5)}
+            onPress={handleTestButtonPress}>
+            <View style={styles.testButton}>
+              <Text style={[styles.testButtonText, { color: theme.tab_icon_color }]}>
+                Test Button
+              </Text>
+            </View>
+          </Touch>
+
           {/* 搜索按钮暂时注释掉
           <Touch
             activeOpacity={1}
@@ -115,12 +133,13 @@ const HomePage = () => {
             </View>
           </Touch>
           */}
+
         </View>
         <ScrollableTabView
           ref={mainTabRef}
           contentProps={contentProps}
           page={currentPage}
-          prerenderingSiblingsNumber={Infinity} // 预渲染所有子tab
+          prerenderingSiblingsNumber={Infinity}
           initialPage={0}
           onChangeTab={handleChangeTab}
           withoutTabBar
@@ -148,7 +167,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingTop: xmCarUIVSpace(44),
-    // paddingBottom: xmUIVSpace(44),
   },
   tabHeader: {
     height: xmCarUIEle(96),
@@ -156,6 +174,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: xmCarUIVSpace(45),
     marginBottom: xmCarUIVSpace(30),
+  },
+  testButton: {
+    padding: xmCarUIEle(8),
+    marginRight: xmCarUIHSpace(16),
+  },
+  testButtonText: {
+    fontSize: xmCarUIEle(14),
+    fontWeight: '500',
   },
   // searchWrapper: {
   //   width: xmUIEle(SearchEntryWidth),
