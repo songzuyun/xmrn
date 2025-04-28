@@ -6,7 +6,7 @@ import { NativeModules, Dimensions } from 'react-native';
  */
 export const getContainerWidth = async (): Promise<number> => {
   try {
-    const width = await NativeModules.Business.getContainerWidth();
+    const width = await NativeModules.ActivityConfig.getContainerWidth();
     return width;
   } catch (error) {
     console.log('getContainerWidth error', error);
@@ -21,7 +21,7 @@ export const getContainerWidth = async (): Promise<number> => {
  */
 export const getContainerHeight = async (): Promise<number> => {
   try {
-    const height = await NativeModules.Business.getContainerHeight();
+    const height = await NativeModules.ActivityConfig.getContainerHeight();
     return height;
   } catch (error) {
     console.log('getContainerHeight error', error);
@@ -29,3 +29,22 @@ export const getContainerHeight = async (): Promise<number> => {
     return Dimensions.get('window').height;
   }
 }; 
+
+/**
+ * 从原生端获取页面布局方向，默认横屏
+ * 0: 未定义
+ * 1: 竖屏
+ * 2: 横屏
+ */
+export const getLayoutOrientation = async (): Promise<number> => {
+  try {
+    const orientation = await NativeModules.ActivityConfig.getLayoutOrientation();
+    return orientation;
+  } catch (error) {
+    console.log('getLayoutOrientation error', error);
+    // 调用失败时回退到使用Dimensions
+    return 2;
+  }
+}; 
+
+

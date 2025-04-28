@@ -7,6 +7,8 @@ import SkipSettingsManager from './SkipSettingsManager'
 import { SkipSettings } from './types'
 import { ThemeContext } from '../../../context/themeContext'
 import CustomSlider from '../../../components/CustomSlider'
+import { useContainerSize } from '../../../context/ContainerSizeContext'
+
 
 
 const SkipSettingsDialog = () => {
@@ -19,6 +21,7 @@ const SkipSettingsDialog = () => {
     recommendIntro: 0,
     recommendOutro: 0
   })
+  const { layoutOrientation} = useContainerSize();
 
   console.log('settings', settings)
 
@@ -75,7 +78,7 @@ const SkipSettingsDialog = () => {
   const formatTime = (seconds: number) => {
     return `${seconds}s`
   }
-
+  const isPortrait = layoutOrientation === 1
   return (
     <Modal
       visible={visible}
@@ -88,7 +91,7 @@ const SkipSettingsDialog = () => {
         onPress={handleClose}
       >
         <Touch
-          style={styles.content}
+           style={[styles.content, isPortrait ? { width: '80%', height: '40%' } : { width: '60%', height: '70%' }]}
           activeOpacity={1}
           onPress={(e: any) => e.stopPropagation()}
         >

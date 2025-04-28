@@ -1,15 +1,17 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { getContainerWidth, getContainerHeight } from '../utils/containerSize';
+import { getContainerWidth, getContainerHeight, getLayoutOrientation } from '../utils/containerSize';
 // import { useWindowDimensions } from "react-native";
 import { GlobalEventEmitter } from '@xmly/rn-sdk';
 
 interface ContainerSizeContextType {
+  layoutOrientation: number;
   containerWidth: number;
   containerHeight: number;
   isLoading: boolean;
 }
 
 const defaultValue: ContainerSizeContextType = {
+  layoutOrientation: 2,
   containerWidth: 0,
   containerHeight: 0,
   isLoading: true,
@@ -25,14 +27,16 @@ interface ContainerSizeProviderProps {
 
 export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) => {
   const [containerSize, setContainerSize] = useState<ContainerSizeContextType>(defaultValue);
-
+  //RN 初始化时获取容器尺寸
   useEffect(() => {
     const initContainerSize = async () => {
       try {
         const width = await getContainerWidth();
         const height = await getContainerHeight();
-        
+        const orientation = await getLayoutOrientation();
+
         setContainerSize({
+          layoutOrientation: orientation,
           containerWidth: width,
           containerHeight: height,
           isLoading: false,
@@ -48,23 +52,27 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
 
 
 
-  useEffect(() => {
-    // 监听播放列表弹窗事件
-    GlobalEventEmitter.addListener('MultiWindowModeChanged', (isInMultiWindowMode: boolean) => {
-     console.log('MultiWindowModeChanged', isInMultiWindowMode)
-     // const window = useWindowDimensions();
-     // const { width, height } = window;
-     setContainerSize({
-       containerWidth: isInMultiWindowMode? 520 : 1400,
-       containerHeight: 700,
-       isLoading: false,
-     });
- })
+  //Native变更主动通知RN更新容器尺寸
+  const handleLayoutSizeChange = (containerSize: ContainerSizeContextType): void => {
+    console.log('🎨🎨🎨 布局大小或方向更新', containerSize)
+    setContainerSize({
+      layoutOrientation: containerSize.layoutOrientation,
+      containerWidth: containerSize.containerWidth,
+      containerHeight: containerSize.containerHeight,
+      isLoading: false,
+    });
+  }
 
- return () => {
-  GlobalEventEmitter.removeAllListeners('MultiWindowModeChanged')
- }
-}, [])
+  // 监听布局大小变化（屏幕旋转、切换分屏）
+  useEffect(() => {
+    const layoutSizeChangedListener = GlobalEventEmitter.addListener(
+      'CONFIG_LAYOUT_SIZE_CHANGED',
+      handleLayoutSizeChange,
+    )
+    return () => {
+      layoutSizeChangedListener.remove()
+    }
+  }, [])
 
 
   return (
