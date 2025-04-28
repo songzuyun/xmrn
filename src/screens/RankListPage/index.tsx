@@ -12,6 +12,7 @@ import CoverImage from '../../components/CoverImage'
 import requestRankList from '../../services/requestRankList'
 import { RootNavigationProps } from '../../routes/type'
 import { AlbumT } from '../../types/tabContent'
+import { IconMap } from '../../constants/iconMap'
 
 // 定义导航类型
 
@@ -123,7 +124,7 @@ const RankListPage = () => {
           style={styles.backButton}
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}>
-          <IconFont iconName="back" style={[styles.backIcon, { color: theme.item_title_color }]} />
+          <IconFont iconName={IconMap.back} style={[styles.backIcon, { color: theme.item_title_color }]} />
         </Touch>
         <Text style={[styles.headerTitle, { color: theme.item_title_color }]}>
           {route.params?.title || '排行榜'}

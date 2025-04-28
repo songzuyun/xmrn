@@ -39,6 +39,7 @@ import { useContainerSize } from '../../../../context/ContainerSizeContext'
 import GlobalText from '../../../../components/GlobalText'
 import MediaTypes from '../../../../constants/mediaTypes'
 import { useNavigation } from '@react-navigation/native'
+import { IconMap } from '../../../../constants/iconMap'
 
 type Props = {
   data: TabContentMyRecentListenList
@@ -182,7 +183,7 @@ const ListenItem = memo(
                 <View style={[styles.bottomRow, { backgroundColor: theme.scene_listen_item_bg_color || '#FFFFFF' }]}>
                   <View style={styles.iconContainer}>
                     <IconFont 
-                      iconName={isPlaying ? 'pause' : 'play'} 
+                      iconName={isPlaying ? IconMap.pause : IconMap.play} 
                       style={[styles.playIcon,{ color: theme.item_title_color }]}
                     />
                   </View>

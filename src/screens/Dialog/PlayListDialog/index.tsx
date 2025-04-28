@@ -178,7 +178,7 @@ const PlayListDialog = () => {
               onPress={toggleListOrder}
             >
               <IconFont 
-                iconName={isReverse ? 'arrow-down' : 'arrow-up'} 
+                iconName={isReverse ? IconMap.new_to_old : IconMap.old_to_new} 
                 style={styles.footerIcon} 
               />
               <Text style={styles.footerIcon}>正序</Text>

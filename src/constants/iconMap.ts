@@ -16,5 +16,6 @@ export enum IconMap {
   subscribe = '\ue68a',
   aim = '\ue6af',
   play_list = '\ue6a5',
-  close = '\ue6b4'
+  close = '\ue6b4',
+  back = '\ue668',
 } 
