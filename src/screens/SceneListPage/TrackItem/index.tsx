@@ -84,7 +84,7 @@ const TrackItem: React.FC<Props> = ({
                 />
 
                 {/* 上层实际图片 */}
-                {imageUrl && (
+                {imageUrl ? (
                     <FastImage
                         source={{uri: imageUrl}}
                         style={[
@@ -94,7 +94,7 @@ const TrackItem: React.FC<Props> = ({
                         resizeMode="cover"
                         onError={() => console.log('MediaCard图片加载失败:', imageUrl)}
                     />
-                )}
+                ) : null}
 
                 {/* 播放状态图标 */}
                 <Image

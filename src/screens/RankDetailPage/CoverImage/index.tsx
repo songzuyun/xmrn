@@ -56,7 +56,7 @@ const CoverImage = ({
                 source={defaultSource}
                 resizeMode="cover"/>
 
-            {cover && (
+            {cover ? (
                 <FastImage
                     ref={imageRef}
                     key={`${cover}-${picSize}`}
@@ -71,7 +71,7 @@ const CoverImage = ({
                     resizeMode="cover"
                     onError={() => console.log('图片加载失败: ', cover)}
                 />
-            )}
+            ) : null}
         </View>
     );
 

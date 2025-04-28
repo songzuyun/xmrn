@@ -56,7 +56,7 @@ const CoverImage = ({
                 source={defaultSource}
                 resizeMode="cover"/>
 
-            {cover && (
+            {cover ? (
                 <BetterImage
                     ref={imageRef}
                     key={`${cover}-${picSize}`}
@@ -73,7 +73,7 @@ const CoverImage = ({
                     imgWidth={picSize}
                     imgHeight={picSize}
                 />
-            )}
+            ) : null}
         </View>
     );
 
