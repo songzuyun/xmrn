@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, Image, ViewStyle, ImageStyle, Text } from 'react-native';
+import { StyleSheet, View, Image, ViewStyle, ImageStyle, Text, NativeModules } from 'react-native';
 import { Touch } from '@xmly/rn-components';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import icon_arrow_right from '../../appImages/icon_arrow_right';
@@ -25,6 +25,7 @@ interface BuyTipsResult {
   buy_album_desc: string;
   sub_vip_tab_type: number;
   button_text: string;
+  jump_pay_h5_params: string;
 }
 
 interface HeaderRowProps {
@@ -175,6 +176,11 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
 
   const handleBuyPress = () => {
     // TODO: 处理购买按钮点击
+    if (buyTipsResult?.jump_pay_h5_params) {
+      NativeModules.Page.start(`tingcar://open?msg_type=purchase_dialog&extra=${buyTipsResult?.jump_pay_h5_params}`)
+    } else {
+      NativeModules.Page.start(`tingcar://open?msg_type=purchase_dialog&extra=${''}`)
+    }
   };
   const tipsImageWidth = getTipsImageWidth(buyTipsResult);
   return (

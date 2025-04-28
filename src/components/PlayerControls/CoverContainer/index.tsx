@@ -11,6 +11,7 @@ import IconFont from '../../IconFont';
 import default_album_cover_dark from '../../../appImages/default_album_cover_dark';
 import default_album_cover_light from '../../../appImages/default_album_cover_light';
 import icon_subscribe from '../../../appImages/icon_subscribe';
+import player_cover_mask from '../../../appImages/player_cover_mask';
 
 const CoverContainer: React.FC = () => {
   const playStatus = useContext(PlayStatusContext);
@@ -140,7 +141,7 @@ const CoverContainer: React.FC = () => {
                   />
                 )}
                 <Image
-                  source={scene_listen_mask}
+                  source={player_cover_mask}
                   style={[styles.maskImage, dynamicStyles.maskImage]}
                   resizeMode="stretch"
                 />
