@@ -7,9 +7,41 @@ import {
   Platform,
   DeviceEventEmitter,
   TouchableWithoutFeedback,
-  NativeModules
+  NativeModules,
+  TouchableOpacity,
+  Image
 } from 'react-native';
 import { useContainerSize } from '../../context/ContainerSizeContext';
+import ai_icon from '../../appImages/ai_icon';
+import ListeningIndicator from './components/ListeningIndicator';
+import ThinkingIndicator from './components/ThinkingIndicator';
+import TrackRecommendationList, { Track, TrackActionButton } from './components/TrackRecommendationList';
+import AlbumRecommendationList, { ActionButton, Album } from './components/AlbumRecommendationList';
+import SuggestionIndicator from './components/SuggestionIndicator';
+import tracksData from '../../mocks/agent_search_tracks.json';
+import albumsData from '../../mocks/agent_search_albums.json';
+import AiRecommendationList from './components/AiRecommendationList';
+
+// 定义 tracks.json 中数据的类型
+interface TrackData {
+  id: number;
+  cover: string;
+  title: string;
+  album: string;
+  duration: string;
+  category: string;
+  isVip?: boolean;
+  showPlay?: boolean;
+}
+
+// 定义 albums.json 中数据的类型
+interface AlbumData {
+  id: number;
+  cover: string;
+  title: string;
+  isVip?: boolean;
+  showPlay?: boolean;
+}
 
 export const AI_AGENT_EVENTS = {
   SHOW: 'showAiAgentDialog',
@@ -44,13 +76,34 @@ interface DirectiveMessage {
   directive: Directive;
 }
 
-
 const AiAgent = () => {
   const [visible, setVisible] = useState(false);
-  const [state, setState] = useState<string>('');
-  const [message, setMessage] = useState<string>('');
+  const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'album' | 'track' | 'aiSearch'>('aiSearch');
+  const [message, setMessage] = useState<string>('理财如何入门');
   const [dialogParams, setDialogParams] = useState<DialogParams>({ scene: "2" });
   const { containerWidth } = useContainerSize();
+
+  // 使用src/mocks/agent_search_tracks.json 中的数据
+  const mockTracks: Track[] = tracksData.tracks.map((track: TrackData) => ({
+    ...track,
+    cover: require('../../images/img_album.png'),
+  }));
+
+  const mockTrackActions: TrackActionButton[] = [
+    { label: '简单快速进入1的推荐专辑', onPress: () => { } },
+    { label: '股市投资相关的专辑', onPress: () => { } },
+  ];
+
+  // 使用 src/mocks/agent_search_albums.json 中的数据
+  const mockAlbums: Album[] = albumsData.albums.map((album: AlbumData) => ({
+    ...album,
+    cover: require('../../images/img_album.png'),
+  }));
+
+  const mockAlbumActions: ActionButton[] = [
+    { label: '简单快速进入1的推荐专辑', onPress: () => { } },
+    { label: '股市投资相关的专辑', onPress: () => { } },
+  ];
 
   useEffect(() => {
     // 用于存储消息片段的引用
@@ -95,7 +148,7 @@ const AiAgent = () => {
     });
 
     // ai agent 连接失败监听器
-    const connectErrorListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_ERROR, (errCode: int) => {
+    const connectErrorListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_ERROR, (errCode: number) => {
       console.log('ai agent connect error', errCode);
     });
 
@@ -187,18 +240,32 @@ const AiAgent = () => {
     setVisible(false);
   };
 
+  // 开始录音事件处理
+  const handleStartRecording = () => {
+    // TODO: 实现录音逻辑
+    console.log('开始录音');
+    NativeModules.AiAgent.startRecord();
+  }
+
+  // 结束录音事件处理
+  const handleStopRecording = () => {
+    console.log('结束录音');
+    NativeModules.AiAgent.stopRecord();
+  }
+
   const renderContent = () => {
     switch (state) {
       case 'thinking':
         return (
-          <>
-            <Text style={styles.message}>{message}</Text>
-            <Text style={styles.text}>思考中...</Text>
-          </>
+          <ThinkingIndicator icon={ai_icon} text={message} subtitle="思考中..." />
         );
       case 'listening':
+        return (
+          <ListeningIndicator icon={ai_icon} text="聆听中..." />
+        );
+      // 其他状态...
       default:
-        return <Text style={styles.text}>聆听中...</Text>;
+        return <></>;
     }
   };
 
@@ -210,16 +277,70 @@ const AiAgent = () => {
       statusBarTranslucent
       onRequestClose={() => setVisible(false)}
     >
-      <TouchableWithoutFeedback onPress={handleBackdropPress}>
-        <View style={styles.backdrop}>
-          <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
-            <View style={[styles.content, { width: containerWidth * 0.3, height: containerWidth * 0.3 }]}>
-              {renderContent()}
-              <Text style={styles.text}>内容反馈区</Text>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
+      <View style={styles.backdrop}>
+        <TouchableWithoutFeedback onPress={handleBackdropPress}>
+          <View style={styles.backdropTouchable}>
+            {state === 'thinking' && (
+              <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
+                <ThinkingIndicator icon={ai_icon} text={message} subtitle="思考中..." />
+              </TouchableWithoutFeedback>
+            )}
+            {state === 'listening' && (
+              <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
+                <ListeningIndicator icon={ai_icon} text="聆听中..." />
+              </TouchableWithoutFeedback>
+            )}
+            {state === 'suggestion' && (
+              <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
+                <SuggestionIndicator
+                  icon={ai_icon}
+                  subtitle="试着说"
+                  titleList={[
+                    '推荐一些悬疑小说',
+                    '推荐一些科幻小说',
+                    '推荐一些言情小说',
+                  ]}
+                />
+              </TouchableWithoutFeedback>
+            )}
+            {state === 'album' && (
+              <View onStartShouldSetResponder={() => true} onTouchEnd={e => e.stopPropagation()}>
+                <AlbumRecommendationList
+                  icon={ai_icon}
+                  title="推荐一些悬疑小说"
+                  albums={mockAlbums}
+                  actions={mockAlbumActions}
+                />
+              </View>
+            )}
+            {state === 'track' && (
+              <View onStartShouldSetResponder={() => true} onTouchEnd={e => e.stopPropagation()}>
+                <TrackRecommendationList
+                  icon={ai_icon}
+                  title="推荐一些播客节目"
+                  tracks={mockTracks}
+                  actions={mockTrackActions}
+                />
+              </View>
+            )}
+            {state === 'aiSearch' && (
+              <View onStartShouldSetResponder={() => true} onTouchEnd={e => e.stopPropagation()}>
+                <AiRecommendationList
+                  icon={ai_icon}
+                  title="理财如何入门"
+                  info="理财入门需要​​系统学习+实践​​，从底层逻辑到具体操作逐步掌握。以下是一份适合新手的​​零基础理财入门指南​​，涵盖核心概念、步骤和避坑建议，帮你少走弯路！
+明确目标，建立正确的金钱观​​​​：
+ 短期（1年内）：比如存够3-6个月应急金。
+ 中期（3-5年）：买房首付、教育基金。
+ 长期（10年以上）：养老、财富增值。"
+                  albums={mockAlbums}
+                  actions={mockAlbumActions}
+                />
+              </View>
+            )}
+          </View>
+        </TouchableWithoutFeedback>
+      </View>
     </Modal>
   );
 }
@@ -234,6 +355,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  backdropTouchable: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
   },
   content: {
     backgroundColor: '#FFFFFF',
@@ -265,6 +393,13 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
     marginBottom: 16,
+  },
+  button: {
+    fontSize: 30,
+    color: '#333',
+    fontWeight: '600',
+    textAlign: 'center',
+    marginBottom: 20,
   },
 });
 

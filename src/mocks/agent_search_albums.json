@@ -1,0 +1,52 @@
+{
+  "albums": [
+    {
+      "id": 1,
+      "cover": "img_album.png",
+      "title": "这么多年",
+      "isVip": true,
+      "showPlay": true
+    },
+    {
+      "id": 2,
+      "cover": "img_album.png",
+      "title": "沉香如屑",
+      "showPlay": true
+    },
+    {
+      "id": 3,
+      "cover": "img_album.png",
+      "title": "沉默的真相",
+      "showPlay": true
+    },
+    {
+      "id": 4,
+      "cover": "img_album.png",
+      "title": "斗罗大陆IV",
+      "showPlay": true
+    },
+    {
+      "id": 5,
+      "cover": "img_album.png",
+      "title": "睡前故事"
+    },
+    {
+      "id": 6,
+      "cover": "img_album.png",
+      "title": "少年歌行",
+      "isVip": true,
+      "showPlay": true
+    },
+    {
+      "id": 7,
+      "cover": "img_album.png",
+      "title": "北纬路甲壹号",
+      "showPlay": true
+    },
+    {
+      "id": 8,
+      "cover": "img_album.png",
+      "title": "小月姐姐"
+    }
+  ]
+} 
