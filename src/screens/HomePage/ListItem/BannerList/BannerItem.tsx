@@ -149,7 +149,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
               // 没有二级页，可点播，那么有播放按钮，点击可播放
               NativeModules.RNAudioPlayer.play(item?.card?.id)
             }
-            navigation.navigate('PlayPage')
+            navigation.navigate('PlayPage',{cardId: item?.card?.id})
           }
           return
         }

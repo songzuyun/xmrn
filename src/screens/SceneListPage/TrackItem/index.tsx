@@ -63,7 +63,7 @@ const TrackItem: React.FC<Props> = ({
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
             NativeModules.RNAudioPlayer.playWithTrack(track.id, track.album_id, track.play_source || null)
-            navigation.navigate('PlayPage')
+            navigation.navigate('PlayPage',{trackId: track.id})
         }
     };
 

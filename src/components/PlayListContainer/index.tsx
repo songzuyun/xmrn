@@ -35,7 +35,7 @@ const LocateButton = () => {
   }
 
   return (
-    <View style={[styles.buttonContainer, { right: xmCarUIShortSpace(50), bottom: xmCarUIShortSpace(100) }]} pointerEvents="box-none">
+    <View style={[styles.buttonContainer, { right: xmCarUIShortSpace(50), bottom: xmCarUIShortSpace(200) }]} pointerEvents="box-none">
       <TouchableOpacity
         style={[styles.locateButton, { 
           width: xmCarUIShortSpace(80), 

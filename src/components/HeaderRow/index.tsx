@@ -11,6 +11,7 @@ import GlobalText from '../GlobalText';
 import requestBuyTips from '../../services/requestBuyTips';
 import useApp from '../../hooks/useApp';
 import PlayStatusContext from '../../context/playStatusContext';
+import { getParamsFromMediaId } from '../../utils';
 
 interface BuyTipsResult {
   id: number;
@@ -90,30 +91,17 @@ const getBuyDesc = (buyTipsResult: BuyTipsResult | null) => {
   }
 };
 
-function getAlbumIdFromMediaId(mediaId: string): string | undefined {
-  if (!mediaId) return undefined;
-  const queryIndex = mediaId.indexOf('?');
-  if (queryIndex === -1) return undefined;
-  const query = mediaId.slice(queryIndex + 1);
-  const paramsArr = query.split('&');
-  for (const param of paramsArr) {
-    const [key, value] = param.split('=');
-    if (key === 'album_id') {
-      return value;
-    }
-  }
-  return undefined;
-}
-
 const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, style }) => {
   const { userInfo } = useApp();
   const playStatus = React.useContext(PlayStatusContext);
 
   let albumId = playStatus.mediaInfo?.album_id;
-  if (!albumId && playStatus.mediaId) {
-    albumId = getAlbumIdFromMediaId(playStatus.mediaId);
+  let trackId = playStatus.mediaInfo?.track_id;
+  if ((!albumId || !trackId) && playStatus.mediaId) {
+    const params = getParamsFromMediaId(playStatus.mediaId);
+    if (!albumId) albumId = params['album_id'];
+    if (!trackId) trackId = params['track_id'];
   }
-  const trackId = playStatus.mediaInfo?.track_id;
   const [buyTipsResult, setBuyTipsResult] = React.useState<BuyTipsResult | null>(null);
   const getBuyTips = async (albumId: number| null,trackId: number| null,islogin: boolean) => {
     if (albumId) {

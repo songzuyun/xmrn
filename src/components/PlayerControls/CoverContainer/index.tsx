@@ -26,12 +26,12 @@ const CoverContainer: React.FC = () => {
     cover: playStatus.mediaInfo?.cover,
     albumTitle: pageInfo.albumTitle || '',
     isSubscribe: pageInfo.isSubscribe || false
-  }), [playStatus.mediaInfo?.title, playStatus.mediaInfo?.cover, pageInfo.albumTitle, pageInfo.isSubscribe]);
+  }), [playStatus.mediaInfo, pageInfo.albumTitle, pageInfo.isSubscribe]);
 
   const displayAlbumTitle = useMemo(() => {
     return albumTitle || '';
   }, [albumTitle]);
-
+  console.log('cover = ', cover);
   // Check if user is logged in using detailInfo.isLogin
   const isLoggedIn = useMemo(() => !!userInfo.detailInfo?.isLogin, [userInfo.detailInfo?.isLogin]);
 
@@ -44,6 +44,17 @@ const CoverContainer: React.FC = () => {
       NativeModules.RNAudioPlayer.subscribe();
     }
   }, [isLoggedIn]);
+
+  const [imgLoaded, setImgLoaded] = useState(false);
+
+  // cover变化时重置imgLoaded
+  useEffect(() => {
+    setImgLoaded(false);
+    const timer = setTimeout(() => {
+      setImgLoaded(true);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [cover]);
 
   const dynamicStyles = useMemo(() => ({
     coverContainer: isLandscape ? {
@@ -133,11 +144,19 @@ const CoverContainer: React.FC = () => {
                   resizeMode="cover"
                 />
                 {cover && (
-                  <BetterImage
-                    style={[styles.cover, dynamicStyles.cover, styles.coverOverlay]}
+                  <FastImage
+                    key={cover}
+                    style={[
+                      styles.cover,
+                      dynamicStyles.cover,
+                      styles.coverOverlay,
+                      // { opacity: imgLoaded ? 1 : 0 }
+                    ]}
                     source={{ uri: cover }}
                     resizeMode="cover"
-                    onError={() => console.log('图片加载失败: ', cover)}
+                    onLoadStart={() => { setImgLoaded(false); console.log('图片开始加载: ', cover); }}
+                    onLoadEnd={() => { setImgLoaded(true); console.log('图片加载结束: ', cover); }}
+                    onError={() => { setImgLoaded(false); console.log('图片加载失败: ', cover); }}
                   />
                 )}
                 <Image
@@ -186,11 +205,19 @@ const CoverContainer: React.FC = () => {
                 resizeMode="cover"
               />
               {cover && (
-                <BetterImage
-                  style={[styles.cover, dynamicStyles.cover, styles.coverOverlay]}
+                <FastImage
+                  key={cover}
+                  style={[
+                    styles.cover,
+                    dynamicStyles.cover,
+                    styles.coverOverlay,
+                    { opacity: imgLoaded ? 1 : 0 }
+                  ]}
                   source={{ uri: cover }}
                   resizeMode="cover"
-                  onError={() => console.log('图片加载失败: ', cover)}
+                  onLoadStart={() => { setImgLoaded(false); console.log('图片开始加载: ', cover); }}
+                  onLoadEnd={() => { setImgLoaded(true); console.log('图片加载结束: ', cover); }}
+                  onError={() => { setImgLoaded(false); console.log('图片加载失败: ', cover); }}
                 />
               )}
             </View>

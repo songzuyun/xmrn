@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions, Text, ActivityIndicator } from 'react-native';
 import { PlayPageNavigationProp } from '../../routes/type';
 import { ThemeContext } from '../../context/themeContext';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
@@ -12,6 +12,8 @@ import CoverContainer from '../../components/PlayerControls/CoverContainer';
 import HeaderRow from '../../components/HeaderRow';
 import PlayListContainer from '../../components/PlayListContainer';
 import SyncInfoBar from '../../components/PlayerControls/SyncInfoBar';
+import { getParamsFromMediaId } from '../../utils';
+import GlobalText from '../../components/GlobalText';
 
 const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -39,6 +41,47 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     return pageInfo.spatialdominantColor || '#000000';
   }, [pageInfo.spatialdominantColor]);
 
+  // 获取当前mediaId参数
+  let albumId = playStatus.mediaInfo?.album_id;
+  let trackId = playStatus.mediaInfo?.track_id;
+  let cardId = playStatus.mediaInfo?.card_id;
+  if ((!albumId || !trackId || !cardId) && playStatus.mediaId) {
+    const params = getParamsFromMediaId(playStatus.mediaId);
+    if (!albumId) albumId = params['album_id'];
+    if (!trackId) trackId = params['track_id'];
+    if (!cardId) cardId = params['card_id'];
+  }
+  console.log('PlayerPage albumId', albumId);
+  console.log('PlayerPage trackId', trackId);
+  console.log('PlayerPage cardId', cardId);
+  console.log('PlayerPage route.params', route.params);
+  console.log('PlayerPage albumId is equal ', (route.params?.albumId && String(route.params.albumId) === String(albumId)));
+  console.log('PlayerPage result =  ', !((route.params?.albumId && String(route.params.albumId) === String(albumId)) ||
+  (route.params?.trackId && route.params.trackId === trackId) ||
+  (route.params?.cardId && route.params.cardId === cardId)))
+  // 参数一致性校验
+  if (
+    route.params &&
+    !(
+      (route.params.albumId && String(route.params.albumId) === String(albumId)) ||
+      (route.params.trackId && String(route.params.trackId) === String(trackId)) ||
+      (route.params.cardId && String(route.params.cardId) === String(cardId))
+    )
+  ) {
+    return (
+      <View style={{flex:1,backgroundColor:'#000'}}>
+        <HeaderRow
+          onPressBack={handleBack}
+          isLandscape={isLandscape}
+          style={{marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44)}}
+        />
+        <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+          <ActivityIndicator size="large" color="#fff" />
+        </View>
+      </View>
+    );
+  }
+  console.log('PlayerPage 参数一致性校验通过');
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View style={styles.mainContent}>
@@ -75,7 +118,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           position: 'relative',
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />
-          <PlayListContainer backgroundColor={backgroundColor} />
+          <PlayListContainer backgroundColor={'rgba(0, 0, 0, 0.2)'} />
         </View>
       </View>
     </View>

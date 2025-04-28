@@ -264,7 +264,7 @@ const SceneListenList = ({ data }: Props) => {
   // 跳转到专辑页面
   const handleJumpAlbumPage = useCallback((itemData: MyRecentListenItemData) => {
     NativeModules.RNAudioPlayer.playWithAlbum(itemData.album_id, itemData.play_source || null)
-    navigation.navigate('PlayPage')
+    navigation.navigate('PlayPage',{albumId: itemData.album_id})
     handleAlbumClickEventReport(itemData.album_id)
   }, [])
   

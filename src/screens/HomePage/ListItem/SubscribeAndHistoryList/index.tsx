@@ -102,7 +102,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const handleTrackClick = (track: TrackT) => {
     eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
     NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
-    navigation.navigate('PlayPage')
+    navigation.navigate('PlayPage',{albumId: track.album_id})
   }
 
   // 获取订阅数据，确保数据结构完整性
