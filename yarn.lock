@@ -1671,10 +1671,10 @@
   dependencies:
     tslib "^1.10.0"
 
-"@xmly/rn-components@^1.0.23":
-  version "1.0.23"
-  resolved "http://xnpm.ximalaya.com/@xmly/rn-components/download/@xmly/rn-components-1.0.23.tgz#815902f8b910aa821ffb5ae8071df4a6de474946"
-  integrity sha1-gVkC+LkQqoIf+1roBx30pt5HSUY=
+"@xmly/rn-components@^1.0.24":
+  version "1.0.24"
+  resolved "http://xnpm.ximalaya.com/@xmly/rn-components/download/@xmly/rn-components-1.0.24.tgz#001db8b5f917c95671723e370c199628026bd8b2"
+  integrity sha1-AB24tfkXyVZxcj43DBmWKAJr2LI=
   dependencies:
     "@react-native-community/masked-view" "0.1.10"
     "@react-native-community/picker" "1.8.0"
@@ -7076,6 +7076,11 @@ react-native-slider@^0.11.0:
   integrity sha512-jV9K87eu9uWr0uJIyrSpBLnCKvVlOySC2wynq9TFCdV9oGgjt7Niq8Q1A8R8v+5GHsuBw/s8vEj1AAkkUi+u+w==
   dependencies:
     prop-types "^15.5.6"
+
+react-native-spring-scrollview@2.0.23:
+  version "2.0.23"
+  resolved "https://registry.npmmirror.com/react-native-spring-scrollview/-/react-native-spring-scrollview-2.0.23.tgz#23febfc0d28c63b87dcb260ac3b6d1ad886de3ae"
+  integrity sha512-2PTj07oqsYG0p8BMd4NzG0kKEEKqvPlI0NlQqVckhIxg7UiH4zZGG+2tn6oRg4O65F+ZsU68HNzFYE9cyCGkOQ==
 
 react-native-view-shot@3.1.2:
   version "3.1.2"

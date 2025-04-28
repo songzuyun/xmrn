@@ -15,7 +15,7 @@
     "@shopify/flash-list": "1.4.1",
     "@xmly/react-native-launch-performance": "^0.1.13",
     "@xmly/react-native-page-analytics": "^0.4.7",
-    "@xmly/rn-components": "^1.0.23",
+    "@xmly/rn-components": "^1.0.24",
     "@xmly/rn-scrollable-tab-view": "^0.7.1",
     "@xmly/rn-sdk": "^0.0.28",
     "@xmly/rn-utils": "^0.0.30-alpha.0",

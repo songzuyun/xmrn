@@ -160,7 +160,8 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
 
       // 如果当前播放项是最后一个，且正在显示最后一个item，强制设置为可见
       if (playList && currentMediaId) {
-        const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+        const currentTrackId = getTrackId(currentMediaId);
+        const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
         if (currentIndex === playList.length - 1 && isLastItem) {
           setIsCurrentItemVisible(true);
           return;
@@ -215,7 +216,8 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
   // 监听当前播放项变化
   useEffect(() => {
     if (playList && currentMediaId && isListReady) {
-      const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+      const currentTrackId = getTrackId(currentMediaId);
+      const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
       console.log('【播放列表】当前播放项变化，检查是否需要重新定位:', {
         currentMediaId,
         currentIndex,
@@ -324,7 +326,8 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
 
         // 如果当前播放项是最后一个，强制设置为可见
         if (playList && currentMediaId) {
-          const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+          const currentTrackId = getTrackId(currentMediaId);
+          const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
           if (currentIndex === playList.length - 1) {
             console.log('【上拉加载】当前播放项是最后一个，强制设置为可见');
             setIsCurrentItemVisible(true);
