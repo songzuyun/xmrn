@@ -163,9 +163,7 @@ const MoreSettingsDialog = () => {
             <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
                 <Text style={styles.settingLabel}>跳过片尾</Text>
-
                 <Switch
-
                   value={skipTail}
                   onValueChange={handleSkipTailChange}
                   trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
