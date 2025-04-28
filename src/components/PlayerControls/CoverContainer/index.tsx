@@ -164,9 +164,9 @@ const CoverContainer: React.FC = () => {
                       {displayAlbumTitle}
                     </GlobalText>
                   ) : null}
-                  <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe}>
+                  <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                     <View style={styles.subscribeButtonInner}>
-                      <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
+                      {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                       <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                         {isSubscribe ? '已订阅' : '免费订阅'}
                       </GlobalText>
@@ -212,7 +212,7 @@ const CoverContainer: React.FC = () => {
                     {displayAlbumTitle}
                   </GlobalText>
                 ) : null}
-                <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe}>
+                <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                   <View style={styles.subscribeButtonInner}>
                     <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
                     <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
