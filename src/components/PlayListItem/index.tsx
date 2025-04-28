@@ -13,14 +13,21 @@ interface PlayListItemProps {
     duration: string;
     mediaId: string;
   };
+  currentMediaId: string;
 }
 
+// 辅助函数，用于从 mediaId 字符串提取 track_id
+const getTrackId = (mediaId: string | undefined): string | null => {
+  if (!mediaId) return null;
+  const match = mediaId.match(/track_id=(\d+)/);
+  return match ? match[1] : null;
+};
+
 // 使用 React.memo 包裹组件以优化性能
-const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item }) => {
+const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item, currentMediaId }) => {
   const theme = useContext(ThemeContext);
-  const { mediaId: currentMediaId } = useContext(PlayStatusContext);
   
-  const isCurrentPlaying = item.mediaId === currentMediaId;
+  const isCurrentPlaying = getTrackId(item.mediaId) === getTrackId(currentMediaId);
   const textColor = isCurrentPlaying ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)';
   
   console.log('【播放列表】Item MediaId对比:', {

@@ -1,0 +1,77 @@
+import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
+import { NativeEventEmitter, NativeModules } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { navigationRef } from '../utils/navigationService';
+
+export interface OnJumpToPageChangedData {
+  page: number;
+  params?: Record<string, any>;
+}
+
+interface OnJumpToPageChangedContextType {
+  data: OnJumpToPageChangedData | null;
+  updateData: (data: OnJumpToPageChangedData) => void;
+}
+
+const defaultValue: OnJumpToPageChangedContextType = {
+  data: null,
+  updateData: () => {},
+};
+
+const OnJumpToPageChangedContext = createContext<OnJumpToPageChangedContextType>(defaultValue);
+
+interface OnJumpToPageChangedProviderProps {
+  children: ReactNode;
+}
+
+export const OnJumpToPageChangedProvider: React.FC<OnJumpToPageChangedProviderProps> = ({ children }) => {
+  const [data, setData] = useState<OnJumpToPageChangedData | null>(null);
+
+  const updateData = (newData: OnJumpToPageChangedData) => {
+    console.log('OnJumpToPageChangedProvider updateData', newData);
+    setData(newData);
+  };
+
+  useEffect(() => {
+    const eventEmitter = new NativeEventEmitter(NativeModules.Page);
+    const subscription = eventEmitter.addListener(
+      'onJumpToPageChanged',
+      (event: OnJumpToPageChangedData) => {
+        updateData(event);
+        // 跳转逻辑
+        console.log('onJumpToPageChanged', event);
+        const pageIndexToRoute: Record<number, string> = {
+          0: 'HomePage',
+          1: 'PlayPage',
+          // 如有更多页面，继续补充
+        };
+        const routeName = pageIndexToRoute[event.page];
+        console.log('routeName', routeName);
+        console.log('navigationRef.current', navigationRef.current);
+        if (routeName && navigationRef.current) {
+          navigationRef.current.navigate(routeName, event.params || undefined);
+        }
+      }
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
+  return (
+    <OnJumpToPageChangedContext.Provider value={{ data, updateData }}>
+      {children}
+    </OnJumpToPageChangedContext.Provider>
+  );
+};
+
+export const useOnJumpToPageChanged = () => {
+  const context = useContext(OnJumpToPageChangedContext);
+  console.log('useOnJumpToPageChanged context', context);
+  if (context === undefined) {
+    throw new Error('useOnJumpToPageChanged must be used within a OnJumpToPageChangedProvider');
+  }
+  return context;
+};
+
+export default OnJumpToPageChangedContext; 

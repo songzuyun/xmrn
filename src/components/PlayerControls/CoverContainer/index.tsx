@@ -11,6 +11,7 @@ import IconFont from '../../IconFont';
 import default_album_cover_dark from '../../../appImages/default_album_cover_dark';
 import default_album_cover_light from '../../../appImages/default_album_cover_light';
 import icon_subscribe from '../../../appImages/icon_subscribe';
+import player_cover_mask from '../../../appImages/player_cover_mask';
 
 const CoverContainer: React.FC = () => {
   const playStatus = useContext(PlayStatusContext);
@@ -25,12 +26,12 @@ const CoverContainer: React.FC = () => {
     cover: playStatus.mediaInfo?.cover,
     albumTitle: pageInfo.albumTitle || '',
     isSubscribe: pageInfo.isSubscribe || false
-  }), [playStatus.mediaInfo?.title, playStatus.mediaInfo?.cover, pageInfo.albumTitle, pageInfo.isSubscribe]);
+  }), [playStatus.mediaInfo, pageInfo.albumTitle, pageInfo.isSubscribe]);
 
   const displayAlbumTitle = useMemo(() => {
     return albumTitle || '';
   }, [albumTitle]);
-
+  console.log('cover = ', cover);
   // Check if user is logged in using detailInfo.isLogin
   const isLoggedIn = useMemo(() => !!userInfo.detailInfo?.isLogin, [userInfo.detailInfo?.isLogin]);
 
@@ -44,19 +45,29 @@ const CoverContainer: React.FC = () => {
     }
   }, [isLoggedIn]);
 
+  const [imgLoaded, setImgLoaded] = useState(false);
+
+  // cover变化时重置imgLoaded
+  useEffect(() => {
+    setImgLoaded(false);
+    const timer = setTimeout(() => {
+      setImgLoaded(true);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [cover]);
+
   const dynamicStyles = useMemo(() => ({
     coverContainer: isLandscape ? {
-      flex: 1,
-      justifyContent: 'center' as const,
+      // flex: 1,
+      justifyContent: 'flex-start' as const,
       alignItems: 'center' as const,
+      flexDirection: 'column' as const,
+      height: xmCarUIShortSpace(392),
     } : {
-      height: xmCarUIEle(368),
+      height: xmCarUIEle(800),
       marginTop: xmCarUIEle(78),
       flexDirection: 'row' as const,
-      alignItems: 'flex-start' as const,
-    } as ViewStyle,
-    coverContainerPortrait: {
-        height: xmCarUIEle(800),
+      alignItems: 'center' as const,
     } as ViewStyle,
     coverWrapperPortrait: {
         marginBottom: xmCarUIEle(40),
@@ -66,16 +77,16 @@ const CoverContainer: React.FC = () => {
         width: isLandscape ? xmCarUIShortSpace(360) : xmCarUIEle(360),
         height: isLandscape ? xmCarUIShortSpace(360) : xmCarUIEle(360),
     } as ImageStyle,
-    // coverOverlay: {
-    //     marginTop: isLandscape ? xmCarUIShortSpace(-360) : xmCarUIEle(-360),
-    // } as ImageStyle,
     maskImage: {
+      position: 'absolute',
+      bottom: 0,
       left: isLandscape ? xmCarUIEle(-100) : xmCarUIShortSpace(-100),
       width: isLandscape ? xmCarUIEle(600) : xmCarUIShortSpace(600),
       height: isLandscape ? xmCarUIShortSpace(120) : xmCarUIEle(120),
+      zIndex: 0,
     } as ImageStyle,
     titleContainer: {
-      marginLeft: isLandscape ? xmCarUIEle(10) : xmCarUIShortSpace(10),
+      marginLeft: isLandscape ? xmCarUIEle(32) : xmCarUIShortSpace(32),
       marginTop: isLandscape ? xmCarUIShortSpace(20) : xmCarUIEle(20),
     } as ViewStyle,
     title: {
@@ -110,128 +121,149 @@ const CoverContainer: React.FC = () => {
       fontSize: isLandscape ? xmCarUIShortFont(24) : xmCarUIEle(24),
       lineHeight: isLandscape ? xmCarUIShortFont(32) : xmCarUIEle(32),
     } as TextStyle,
+    coverColumn: {
+      flexDirection: 'column',
+      alignItems: 'center',
+    },
   }), [isLandscape]);
 
   return (
-    <View style={[
-      styles.coverContainer,
-      isLandscape ? dynamicStyles.coverContainer : {},
-      !isLandscape && styles.coverContainerPortrait,
-      !isLandscape && dynamicStyles.coverContainerPortrait
-    ]}>
-      {isLandscape ? (
-        // 横屏布局
-        <View style={{flexDirection: 'row'}}>
-          <View style={styles.coverWrapper}>
-            <FastImage
-              style={[styles.cover, dynamicStyles.cover]}
-              source={isDarkMode ? default_album_cover_dark : default_album_cover_light}
-              resizeMode="cover"
-            />
-            {cover && (
-              <BetterImage
-                style={[styles.cover, dynamicStyles.cover, styles.coverOverlay]}
-                source={{ uri: cover }}
-                resizeMode="cover"
-                onError={() => console.log('图片加载失败: ', cover)}
-              />
-            )}
-            <Image
-              source={scene_listen_mask}
-              style={[styles.maskImage, dynamicStyles.maskImage]}
-              resizeMode="stretch"
-            />
-          </View>
-          <View style={[styles.titleContainer, dynamicStyles.titleContainer]}>
-            <GlobalText
-              style={[styles.title, dynamicStyles.title]}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              {title}
-            </GlobalText>
-            <View style={[styles.albumRow, dynamicStyles.albumRow]}>
-              {displayAlbumTitle ? (
+    <>
+      <View style={[
+        styles.coverContainer,
+        dynamicStyles.coverContainer
+      ]}>
+        {isLandscape ? (
+          // 横屏布局
+          <>
+            <View style={{flexDirection: 'row'}}>
+              <View style={styles.coverColumn}>
+                <FastImage
+                  style={[styles.cover, dynamicStyles.cover]}
+                  source={isDarkMode ? default_album_cover_dark : default_album_cover_light}
+                  resizeMode="cover"
+                />
+                {cover && (
+                  <FastImage
+                    key={cover}
+                    style={[
+                      styles.cover,
+                      dynamicStyles.cover,
+                      styles.coverOverlay,
+                      // { opacity: imgLoaded ? 1 : 0 }
+                    ]}
+                    source={{ uri: cover }}
+                    resizeMode="cover"
+                    onLoadStart={() => { setImgLoaded(false); console.log('图片开始加载: ', cover); }}
+                    onLoadEnd={() => { setImgLoaded(true); console.log('图片加载结束: ', cover); }}
+                    onError={() => { setImgLoaded(false); console.log('图片加载失败: ', cover); }}
+                  />
+                )}
+                <Image
+                  source={player_cover_mask}
+                  style={[styles.maskImage, dynamicStyles.maskImage]}
+                  resizeMode="stretch"
+                />
+              </View>
+              <View style={[styles.titleContainer, dynamicStyles.titleContainer]}>
                 <GlobalText
-                  style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                  style={[styles.title, dynamicStyles.title]}
                   numberOfLines={1}
                   ellipsizeMode="tail"
                 >
-                  {displayAlbumTitle}
+                  {title}
                 </GlobalText>
-              ) : null}
-              <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe}>
-                <View style={styles.subscribeButtonInner}>
-                  <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
-                  <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
-                    {isSubscribe ? '已订阅' : '免费订阅'}
-                  </GlobalText>
+                <View style={[styles.albumRow, dynamicStyles.albumRow]}>
+                  {displayAlbumTitle ? (
+                    <GlobalText
+                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {displayAlbumTitle}
+                    </GlobalText>
+                  ) : null}
+                  <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                    <View style={styles.subscribeButtonInner}>
+                      {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
+                      <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
+                        {isSubscribe ? '已订阅' : '免费订阅'}
+                      </GlobalText>
+                    </View>
+                  </Touch>
                 </View>
-              </Touch>
+              </View>
             </View>
-          </View>
-        </View>
-      ) : (
-        // 竖屏布局
-        <>
-          <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
-             <FastImage
-              style={[styles.cover, dynamicStyles.cover]}
-              source={isDarkMode ? default_album_cover_dark : default_album_cover_light}
-              resizeMode="cover"
-            />
-            {cover && (
-              <BetterImage
-                style={[styles.cover, dynamicStyles.cover, styles.coverOverlay]}
-                source={{ uri: cover }}
+          </>
+        ) : (
+          // 竖屏布局
+          <>
+            <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
+               <FastImage
+                style={[styles.cover, dynamicStyles.cover]}
+                source={isDarkMode ? default_album_cover_dark : default_album_cover_light}
                 resizeMode="cover"
-                onError={() => console.log('图片加载失败: ', cover)}
               />
-            )}
-          </View>
-          <View style={styles.titleContainerPortrait}>
-            <GlobalText
-              style={[styles.title, dynamicStyles.title]}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              {title}
-            </GlobalText>
-            <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
-              {displayAlbumTitle ? (
-                <GlobalText
-                  style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {displayAlbumTitle}
-                </GlobalText>
-              ) : null}
-              <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe}>
-                <View style={styles.subscribeButtonInner}>
-                  <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
-                  <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
-                    {isSubscribe ? '已订阅' : '免费订阅'}
-                  </GlobalText>
-                </View>
-              </Touch>
+              {cover && (
+                <FastImage
+                  key={cover}
+                  style={[
+                    styles.cover,
+                    dynamicStyles.cover,
+                    styles.coverOverlay,
+                    { opacity: imgLoaded ? 1 : 0 }
+                  ]}
+                  source={{ uri: cover }}
+                  resizeMode="cover"
+                  onLoadStart={() => { setImgLoaded(false); console.log('图片开始加载: ', cover); }}
+                  onLoadEnd={() => { setImgLoaded(true); console.log('图片加载结束: ', cover); }}
+                  onError={() => { setImgLoaded(false); console.log('图片加载失败: ', cover); }}
+                />
+              )}
             </View>
-          </View>
-        </>
-      )}
-    </View>
+            <View style={styles.titleContainerPortrait}>
+              <GlobalText
+                style={[styles.title, dynamicStyles.title]}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {title}
+              </GlobalText>
+              <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
+                {displayAlbumTitle ? (
+                  <GlobalText
+                    style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {displayAlbumTitle}
+                  </GlobalText>
+                ) : null}
+                <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                  <View style={styles.subscribeButtonInner}>
+                    <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
+                    <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
+                      {isSubscribe ? '已订阅' : '免费订阅'}
+                    </GlobalText>
+                  </View>
+                </Touch>
+              </View>
+            </View>
+          </>
+        )}
+      </View>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   coverContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
     width: '100%',
+    // backgroundColor: 'red',
   },
-  coverContainerPortrait: {
-    flexDirection: 'column',
-    alignItems: 'center',
+  landscapeContainer: {
+    // justifyContent: 'center',
+    // alignItems: 'center',
   },
   coverWrapper: {
     position: 'relative',
@@ -298,6 +330,10 @@ const styles = StyleSheet.create({
   },
   subscribeText: {
     color: 'rgba(255, 255, 255, 0.8)',
+  },
+  coverColumn: {
+    flexDirection: 'column',
+    alignItems: 'center',
   },
 });
 

@@ -6,6 +6,7 @@ import { RootStackParamList } from './type'
 import Theme from '../constants/theme'
 import useApp from '../hooks/useApp'
 import isEqual from 'lodash.isequal'
+import { navigationRef } from '../utils/navigationService'
 
 let RootStack = createStackNavigator<RootStackParamList>()
 
@@ -21,7 +22,7 @@ const Router = ({
     : 'AlbumListPage'
 
   return (
-    <NavigationContainer theme={Theme}>
+    <NavigationContainer theme={Theme} ref={navigationRef}>
       <RootStack.Navigator
         headerMode='none'
         mode='card'
@@ -163,6 +164,30 @@ const Router = ({
               {...props}
               fallback={null}
               factory={() => import('../screens/PlayerPage')}
+            />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
+          name='AIChannelPlayerPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/AIChannelPlayerPage')}
+            />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
+          name='AIChannelListPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/AIChannelListPage')}
             />
           )}
         </RootStack.Screen>

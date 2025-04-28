@@ -6,6 +6,7 @@ import GlobalText from '../GlobalText';
 import player_page_speed_bg from '../../appImages/player_page_speed_bg';
 import player_page_more from '../../appImages/player_page_more';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
+import { IconMap } from '../../constants/iconMap';
 
 const TopControls: React.FC = () => {
   const { pageInfo } = useContext(PlayerPageInfoContext);
@@ -59,7 +60,7 @@ const TopControls: React.FC = () => {
       </TouchableOpacity>
       <TouchableOpacity style={styles.controlItem} onPress={handleSoundEffectPress} activeOpacity={0.7}>
         <IconFont 
-          iconName={hasSoundEffect ? "sound_effect_on" : "sound_effect_off"} 
+          iconName={hasSoundEffect ? IconMap.sound_effect_on : IconMap.sound_effect_off} 
           style={[styles.iconFontStyle, { 
             fontSize: xmCarUIShortFont(48),
             marginBottom: xmCarUIShortSpace(4)
@@ -83,7 +84,7 @@ const TopControls: React.FC = () => {
       {isPortrait && (
         <TouchableOpacity style={styles.controlItem} onPress={handleListPress} activeOpacity={0.7}>
           <IconFont
-            iconName="play_list"
+            iconName={IconMap.play_list}
             style={[styles.iconFontStyle, {
               fontSize: xmCarUIShortFont(48),
               marginBottom: xmCarUIShortSpace(4)

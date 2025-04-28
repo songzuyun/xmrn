@@ -11,6 +11,8 @@ export interface PlayerPageInfo {
   hasSoundEffect: boolean;
   isRandom: number;
   albumTitle: string;
+  mediaId: string | undefined;
+  spatialdominantColor: string | undefined
 }
 
 export interface PlayerPageInfoContextType {
@@ -28,6 +30,8 @@ const defaultPageInfo: PlayerPageInfo = {
   hasSoundEffect: false,
   isRandom: 0,
   albumTitle: '',
+  mediaId: undefined,
+  spatialdominantColor: undefined
 };
 
 const defaultValue: PlayerPageInfoContextType = {

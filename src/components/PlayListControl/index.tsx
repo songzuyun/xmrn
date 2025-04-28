@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useMemo, useState, useEffect } from 'react';
 import { View, StyleSheet, NativeModules, TouchableOpacity } from 'react-native';
 import { ThemeContext } from '../../context/themeContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
@@ -7,11 +7,14 @@ import IconFont from '../IconFont';
 import GlobalText from '../GlobalText';
 import PlayStatusContext from '../../context/playStatusContext';
 import MediaTypes from '../../constants/mediaTypes';
+import { IconMap } from '../../constants/iconMap';
 
 const PlayListControl = () => {
   const theme = useContext(ThemeContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
   const playStatus = useContext(PlayStatusContext);
+  const [isOrderButtonDisabled, setIsOrderButtonDisabled] = useState(false);
+  
   // 如果不是专辑类型，不展示UI
   if (playStatus.mediaInfo?.kind !== MediaTypes.TYPE_ALBUM) {
     return <View style={{ height: xmCarUIShortSpace(40) }}></View>;
@@ -24,14 +27,14 @@ const PlayListControl = () => {
   }), [pageInfo.isAsc, pageInfo.recordDesc, pageInfo.isRandom]);
 
   const playModeInfo = useMemo(() => {
-    let iconName = 'order_play';
+    let iconName = IconMap.order_play;
     let text = '顺序播放';
 
     if (isRandom === 1) {
-      iconName = 'random_play';
+      iconName = IconMap.random_play;
       text = '随机播放';
     } else if (isRandom === 2) {
-      iconName = 'single_play';
+      iconName = IconMap.single_play;
       text = '单曲循环';
     }
 
@@ -47,7 +50,7 @@ const PlayListControl = () => {
     }
 
     return {
-      iconName: isNewToOld ? 'new_to_old' : 'old_to_new',
+      iconName: isNewToOld ? IconMap.new_to_old : IconMap.old_to_new,
       text: isNewToOld ? '从新到旧' : '从旧到新'
     };
   }, [isAsc, recordDesc]);
@@ -57,16 +60,30 @@ const PlayListControl = () => {
   };
 
   const handleOrderPress = () => {
+    if (isOrderButtonDisabled) return;
+    
+    setIsOrderButtonDisabled(true);
     NativeModules.RNAudioPlayer.setPlayOrder();
+    
+    const timer = setTimeout(() => {
+      setIsOrderButtonDisabled(false);
+    }, 500);
+
+    return () => clearTimeout(timer);
   };
 
+  // 监听isAsc变化，如果变化了就立即解除禁用状态
+  useEffect(() => {
+    setIsOrderButtonDisabled(false);
+  }, [isAsc]);
+
   return (
-    <View style={[styles.container, { backgroundColor: '#000000' }]}>
+    <View style={[styles.container]}>
       <View style={[styles.buttonContainer, { height: xmCarUIShortSpace(40) }]}>
         <TouchableOpacity 
           style={[styles.button, { paddingHorizontal: xmCarUIShortSpace(16) }]} 
           onPress={handlePlayModePress}
-          hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
+          hitSlop={{ top: 20, bottom: 20, left: 10, right: 10 }}
           activeOpacity={1}
         >
           <IconFont 
@@ -81,14 +98,24 @@ const PlayListControl = () => {
         <TouchableOpacity 
           style={[styles.button, { paddingHorizontal: xmCarUIShortSpace(16) }]} 
           onPress={handleOrderPress}
-          hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
+          hitSlop={{ top: 20, bottom: 20, left: 10, right: 10 }}
           activeOpacity={1}
+          disabled={isOrderButtonDisabled}
         >
           <IconFont 
             iconName={orderInfo.iconName}
-            style={[styles.icon, { color: '#FFFFFF', fontSize: xmCarUIShortFont(32), marginRight: xmCarUIShortSpace(8) }]} 
+            style={[styles.icon, { 
+              color: '#FFFFFF', 
+              fontSize: xmCarUIShortFont(32), 
+              marginRight: xmCarUIShortSpace(8),
+              opacity: isOrderButtonDisabled ? 0.4 : 1
+            }]} 
           />
-          <GlobalText style={[styles.text, { color: '#FFFFFF', fontSize: xmCarUIShortFont(24) }]}>
+          <GlobalText style={[styles.text, { 
+            color: '#FFFFFF', 
+            fontSize: xmCarUIShortFont(24),
+            opacity: isOrderButtonDisabled ? 0.4 : 1
+          }]}>
             {orderInfo.text}
           </GlobalText>
         </TouchableOpacity>

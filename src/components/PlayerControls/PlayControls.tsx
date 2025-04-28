@@ -2,11 +2,14 @@ import React, { useContext, useMemo } from 'react';
 import { View, StyleSheet, Pressable, Image } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIShortFont, xmCarUIEle } from '../../utils/bigScreen';
 import IconFont from '../IconFont';
-import album_icon_play from '../../appImages/album_icon_play';
-import album_icon_pause from '../../appImages/album_icon_pause';
+import playerPagePlay from '../../appImages/player_page_play';
+import playerPagePause from '../../appImages/player_page_pause';
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { NativeModules } from 'react-native';
+import { IconMap } from '../../constants/iconMap';
+import playerPageBack15 from '../../appImages/player_page_back15';
+import playerPageForward15 from '../../appImages/player_page_forward15';
 
 const PlayControls: React.FC = () => {
   const playStatus = useContext(PlayStatusContext);
@@ -52,15 +55,15 @@ const PlayControls: React.FC = () => {
         onPress={handleBackward} 
         hitSlop={controlHitSlop}
       >
-        <IconFont 
-          iconName="back_15" 
-          style={[styles.playControlIcon, { fontSize: xmCarUIShortFont(40) }]} 
+        <Image
+          source={playerPageBack15}
+          style={{ width: xmCarUIShortFont(40), height: xmCarUIShortFont(40) }}
         />
       </Pressable>
       <View style={styles.centerControls}>
         <Pressable onPress={handlePrevious} hitSlop={controlHitSlop}>
           <IconFont 
-            iconName="play_pre" 
+            iconName={IconMap.play_pre} 
             style={[
               styles.playControlIcon, 
               !hasPrevious && styles.disabledButton,
@@ -80,16 +83,17 @@ const PlayControls: React.FC = () => {
           onPress={handlePlayPause}
         >
           <Image 
-            source={playStatus.state === PlaybackState.STATE_PLAYING ? album_icon_pause : album_icon_play}
+            source={playStatus.state === PlaybackState.STATE_PLAYING ?  playerPagePause : playerPagePlay}
             style={{
-              width: xmCarUIShortSpace(88),
-              height: xmCarUIShortSpace(88)
+              width: '100%',
+              height: '100%'
             }}
+            resizeMode="contain"
           />
         </Pressable>
         <Pressable onPress={handleNext} hitSlop={controlHitSlop}>
           <IconFont 
-            iconName="play_next" 
+            iconName={IconMap.play_next} 
             style={[
               styles.playControlIcon,
               !hasNext && styles.disabledButton,
@@ -102,9 +106,9 @@ const PlayControls: React.FC = () => {
         onPress={handleForward} 
         hitSlop={controlHitSlop}
       >
-        <IconFont 
-          iconName="forward_15" 
-          style={[styles.playControlIcon, { fontSize: xmCarUIShortFont(40) }]} 
+        <Image
+          source={playerPageForward15}
+          style={{ width: xmCarUIShortFont(40), height: xmCarUIShortFont(40) }}
         />
       </Pressable>
     </View>

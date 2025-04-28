@@ -5,6 +5,8 @@ import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../../../
 import IconFont from '../../../components/IconFont'
 import { ThemeContext } from '../../../context/themeContext'
 import PlayListManager from './PlayListManager'
+import { IconMap } from '../../../constants/iconMap'
+
 
 interface MediaItem {
   id: number
@@ -125,14 +127,12 @@ const PlayListDialog = () => {
   }
 
   const getPlayModeIcon = () => {
-    switch (playMode) {
-      case 'single':
-        return 'repeat-one'
-      case 'random':
-        return 'shuffle'
-      default:
-        return 'repeat'
+    if (playMode === 'random') {
+      return IconMap.random_play;
+    } else if (playMode === 'single') {
+      return IconMap.single_play;
     }
+    return IconMap.order_play;
   }
 
   return (
@@ -155,7 +155,7 @@ const PlayListDialog = () => {
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
             <Touch style={styles.closeButton} onPress={handleClose}>
-              <IconFont iconName="close" style={styles.closeIcon} />
+              <IconFont iconName={IconMap.close} style={styles.closeIcon} />
             </Touch>
           </View>
 
@@ -178,7 +178,7 @@ const PlayListDialog = () => {
               onPress={toggleListOrder}
             >
               <IconFont 
-                iconName={isReverse ? 'arrow-down' : 'arrow-up'} 
+                iconName={isReverse ? IconMap.new_to_old : IconMap.old_to_new} 
                 style={styles.footerIcon} 
               />
               <Text style={styles.footerIcon}>正序</Text>

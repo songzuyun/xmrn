@@ -6,6 +6,7 @@ import PlayList from '../PlayList';
 import PlayListControl from '../PlayListControl';
 import { PlayListLocateProvider, usePlayListLocate } from '../../context/PlayListLocateContext';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
+import { IconMap } from '../../constants/iconMap';
 
 // 定位按钮组件
 const LocateButton = () => {
@@ -34,7 +35,7 @@ const LocateButton = () => {
   }
 
   return (
-    <View style={[styles.buttonContainer, { right: xmCarUIShortSpace(50), bottom: xmCarUIShortSpace(100) }]} pointerEvents="box-none">
+    <View style={[styles.buttonContainer, { right: xmCarUIShortSpace(50), bottom: xmCarUIShortSpace(200) }]} pointerEvents="box-none">
       <TouchableOpacity
         style={[styles.locateButton, { 
           width: xmCarUIShortSpace(80), 
@@ -44,7 +45,7 @@ const LocateButton = () => {
         onPress={scrollToCurrentItem}
       >
         <IconFont 
-          iconName="aim" 
+          iconName={IconMap.aim} 
           style={[styles.iconText, { fontSize: xmCarUIShortFont(40) }]}
         />
       </TouchableOpacity>
@@ -52,7 +53,11 @@ const LocateButton = () => {
   );
 };
 
-const PlayListContainer = () => {
+interface PlayListContainerProps {
+  backgroundColor: string;
+}
+
+const PlayListContainer = ({ backgroundColor }: PlayListContainerProps) => {
   const theme = useContext(ThemeContext);
   const listRef = useRef<any>(null);
 
@@ -66,7 +71,7 @@ const PlayListContainer = () => {
     <PlayListLocateProvider scrollToCurrentItem={handleScrollToCurrentItem}>
       <View style={[styles.listContainer, { marginBottom: xmCarUIShortSpace(104) }]}>
         <View style={{ height: xmCarUIShortSpace(104) }} />
-        <PlayList ref={listRef} />
+        <PlayList ref={listRef} backgroundColor={backgroundColor} />
         <View style={{ height: xmCarUIShortSpace(72) }} />
         <PlayListControl />
         <LocateButton />

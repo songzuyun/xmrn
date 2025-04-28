@@ -27,11 +27,15 @@ export interface PlayListRef {
   scrollToCurrentItem: () => void;
 }
 
-const PlayList = forwardRef<PlayListRef>((props, ref) => {
+interface PlayListProps {
+  backgroundColor: string;
+}
+
+const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, ref) => {
   const theme = useContext(ThemeContext);
   const { playList } = useContext(PlayListContext);
-  const { mediaId: currentMediaId } = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
+  const currentMediaId = pageInfo.mediaId;
   const { 
     isListReady, 
     setIsListReady,
@@ -97,7 +101,15 @@ const PlayList = forwardRef<PlayListRef>((props, ref) => {
             console.log('【定位】定位完成，更新状态');
             isPositioning.current = false;
             hasScrolledToCurrentItem.current = true;
-          }, 500);
+            // 主动触发一次可见性判断
+            if (playList && currentMediaId) {
+              const currentTrackId = getTrackId(currentMediaId);
+              const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
+              if (currentIndex !== -1) {
+                setIsCurrentItemVisible(true);
+              }
+            }
+          }, 100);
         }
       }
     }
@@ -119,7 +131,6 @@ const PlayList = forwardRef<PlayListRef>((props, ref) => {
     const isFirstItemVisible = viewableItems.some(
       (item) => item.index === 0 && item.isViewable
     );
-    // 只在未定位时更新可刷新状态
     if (!isPositioning.current && isFirstItemVisible !== canRefresh) {
       setCanRefresh(isFirstItemVisible);
     }
@@ -127,8 +138,6 @@ const PlayList = forwardRef<PlayListRef>((props, ref) => {
     const isLastItem = viewableItems.some(
       (item) => item.index === (playList?.length || 0) - 1 && item.isViewable
     );
-    
-    // 只在未定位时更新最后一个item可见状态
     if (!isPositioning.current && isLastItem !== isLastItemVisible) {
       setIsLastItemVisible(isLastItem);
       if (isLastItem && !loadingMore) {
@@ -137,13 +146,26 @@ const PlayList = forwardRef<PlayListRef>((props, ref) => {
       }
     }
 
-    // 检查当前播放项是否可见
     const currentTrackId = getTrackId(currentMediaId);
     const isVisible = viewableItems.some(
       (item) => getTrackId(item.item?.mediaId) === currentTrackId && currentTrackId !== null && item.isViewable
     );
 
-    // 只在完成首次定位后更新可见性
+    // 新增详细log
+    console.log('【播放列表】当前item可见性判断:', {
+      currentTrackId,
+      isVisible,
+      currentMediaId,
+      viewableItems: viewableItems.map(item => ({
+        index: item.index,
+        mediaId: item.item?.mediaId,
+        isViewable: item.isViewable
+      })),
+      hasScrolled: hasScrolledToCurrentItem.current,
+      isPositioning: isPositioning.current,
+      prevIsCurrentItemVisible: isCurrentItemVisible
+    });
+
     if (hasScrolledToCurrentItem.current && !isPositioning.current) {
       console.log('【播放列表】更新当前item可见性:', {
         isVisible,
@@ -154,17 +176,17 @@ const PlayList = forwardRef<PlayListRef>((props, ref) => {
         isListReady
       });
 
-      // 如果当前播放项是最后一个，且正在显示最后一个item，强制设置为可见
       if (playList && currentMediaId) {
-        const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+        const currentTrackId = getTrackId(currentMediaId);
+        const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
         if (currentIndex === playList.length - 1 && isLastItem) {
+          console.log('【播放列表】当前播放项是最后一个且可见，强制设置isCurrentItemVisible为true');
           setIsCurrentItemVisible(true);
           return;
         }
       }
-      
-      // 如果可见性状态发生变化，才更新
       if (isVisible !== isCurrentItemVisible) {
+        console.log('【播放列表】设置isCurrentItemVisible:', { from: isCurrentItemVisible, to: isVisible });
         setIsCurrentItemVisible(isVisible);
       }
     }
@@ -211,7 +233,8 @@ const PlayList = forwardRef<PlayListRef>((props, ref) => {
   // 监听当前播放项变化
   useEffect(() => {
     if (playList && currentMediaId && isListReady) {
-      const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+      const currentTrackId = getTrackId(currentMediaId);
+      const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
       console.log('【播放列表】当前播放项变化，检查是否需要重新定位:', {
         currentMediaId,
         currentIndex,
@@ -320,7 +343,8 @@ const PlayList = forwardRef<PlayListRef>((props, ref) => {
 
         // 如果当前播放项是最后一个，强制设置为可见
         if (playList && currentMediaId) {
-          const currentIndex = playList.findIndex(item => item.mediaId === currentMediaId);
+          const currentTrackId = getTrackId(currentMediaId);
+          const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
           if (currentIndex === playList.length - 1) {
             console.log('【上拉加载】当前播放项是最后一个，强制设置为可见');
             setIsCurrentItemVisible(true);
@@ -371,7 +395,7 @@ const PlayList = forwardRef<PlayListRef>((props, ref) => {
           <FlashList
             ref={listRef}
             data={playList}
-            renderItem={({ item }) => <PlayListItem item={item} />}
+            renderItem={({ item }) => <PlayListItem item={item} currentMediaId={currentMediaId || ''} />}
             keyExtractor={(item) => `${item.mediaId}-${item.orderNum}`}
             estimatedItemSize={xmCarUIShortSpace(128)}
             showsVerticalScrollIndicator={false}
@@ -399,7 +423,7 @@ const PlayList = forwardRef<PlayListRef>((props, ref) => {
           />
           <LinearGradient
             style={[styles.gradient, { height: xmCarUIShortSpace(100) }]}
-            colors={['transparent', '#000000']}
+            colors={['transparent', backgroundColor]}
             locations={[0, 1]}
             pointerEvents="none"
           />

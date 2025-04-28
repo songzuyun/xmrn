@@ -37,6 +37,8 @@ import SkipSettingsDialog from '../../screens/Dialog/SkipSetting'
 
 import { PlayProgressProvider } from '../../context/playProgressContext'
 import { PlayerPageInfoProvider } from '../../context/playerPageInfoContext'
+import AiAgent from '../../screens/AiAgent'
+import { OnJumpToPageChangedProvider } from '../../context/onJumpToPageChangedContext'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -245,7 +247,6 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     };
   }, []);
 
-
   const userInfoContextValue = useMemo(
     () => ({ loginStatus, detailInfo: userInfo }),
     [loginStatus, userInfo],
@@ -254,53 +255,56 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   const [statusBarStyleForDark, statusBarStyleForLight] = statusBarStyleConfig
 
   return (
-    <NativeInfoContext.Provider value={nativeInfo}>
-      <SafeAreaProvider
-        initialMetrics={initialWindowMetrics}
-        style={[
-          { marginTop: xmCarUIEle(-15) },
-          typeof onSetSafeAreaContainerStyle === 'function'
-            ? onSetSafeAreaContainerStyle({ isDarkMode })
-            : undefined
-        ]}>
-        <PlayBarHeightContext.Provider value={playBarHeight}>
-          <PlayStatusContext.Provider value={playStatus}>
-            <PlayListContext.Provider value={playList}>
-              <PlayProgressProvider>
-                <PlayerPageInfoProvider>
-                  <UserInfoContext.Provider value={userInfoContextValue}>
-                    <DarkModeContext.Provider value={isDarkMode}>
-                      <ThemeContext.Provider
-                        value={isDarkMode ? themes.dark : themes.light}>
-                        {isIOS && !withoutStatusBarSetting ? (
-                          <StatusBar
-                            barStyle={
-                              statusBarStyleReverse
-                                ? isDarkMode
-                                  ? statusBarStyleForLight
-                                  : statusBarStyleForDark
-                                : isDarkMode
-                                  ? statusBarStyleForDark
-                                  : statusBarStyleForLight
-                            }
-                          />
-                        ) : null}
-                        <AlbumLayoutProvider>
-                          {children}
-                          <PlayListDialog />
-                          <MoreSettingsDialog />
-                          <SkipSettingsDialog />
-                        </AlbumLayoutProvider>
-                      </ThemeContext.Provider>
-                    </DarkModeContext.Provider>
-                  </UserInfoContext.Provider>
-                </PlayerPageInfoProvider>
-              </PlayProgressProvider>
-            </PlayListContext.Provider>
-          </PlayStatusContext.Provider>
-        </PlayBarHeightContext.Provider>
-      </SafeAreaProvider>
-    </NativeInfoContext.Provider>
+    <OnJumpToPageChangedProvider>
+      <NativeInfoContext.Provider value={nativeInfo}>
+        <SafeAreaProvider
+          initialMetrics={initialWindowMetrics}
+          style={[
+            { marginTop: xmCarUIEle(-15) },
+            typeof onSetSafeAreaContainerStyle === 'function'
+              ? onSetSafeAreaContainerStyle({ isDarkMode })
+              : undefined
+          ]}>
+          <PlayBarHeightContext.Provider value={playBarHeight}>
+            <PlayStatusContext.Provider value={playStatus}>
+              <PlayListContext.Provider value={playList}>
+                <PlayProgressProvider>
+                  <PlayerPageInfoProvider>
+                    <UserInfoContext.Provider value={userInfoContextValue}>
+                      <DarkModeContext.Provider value={isDarkMode}>
+                        <ThemeContext.Provider
+                          value={isDarkMode ? themes.dark : themes.light}>
+                          {isIOS && !withoutStatusBarSetting ? (
+                            <StatusBar
+                              barStyle={
+                                statusBarStyleReverse
+                                  ? isDarkMode
+                                    ? statusBarStyleForLight
+                                    : statusBarStyleForDark
+                                  : isDarkMode
+                                    ? statusBarStyleForDark
+                                    : statusBarStyleForLight
+                              }
+                            />
+                          ) : null}
+                          <AlbumLayoutProvider>
+                            {children}
+                            <PlayListDialog />
+                            <MoreSettingsDialog />
+                            <SkipSettingsDialog />
+                            <AiAgent></AiAgent>
+                          </AlbumLayoutProvider>
+                        </ThemeContext.Provider>
+                      </DarkModeContext.Provider>
+                    </UserInfoContext.Provider>
+                  </PlayerPageInfoProvider>
+                </PlayProgressProvider>
+              </PlayListContext.Provider>
+            </PlayStatusContext.Provider>
+          </PlayBarHeightContext.Provider>
+        </SafeAreaProvider>
+      </NativeInfoContext.Provider>
+    </OnJumpToPageChangedProvider>
   )
 }
 

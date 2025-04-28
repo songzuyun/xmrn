@@ -1,0 +1,81 @@
+// -------------------- Directive 消息相关模型定义
+
+// 基础的Payload接口
+export interface Payload {
+
+}
+
+export interface EmptyPayload extends Payload {
+}
+
+// 基础的Directive接口
+export interface Directive<T extends Payload> {
+    dialogId: string;
+    messageId: string;
+    name: string;
+    namespace: string;
+    payload: T;
+    timestamp: number;
+}
+
+// 识别结果payload
+export interface SpeechRecognizeResultPayload extends Payload {
+    text: string;
+    end_type: string
+    end_flag: number
+}
+// 识别结果Directive
+export interface SpeechRecognizeResultDirective extends Directive<SpeechRecognizeResultPayload> {
+    namespace: 'Speech';
+    name: 'RecognizeResult';
+}
+
+// TTS payload
+export interface SpeechTtsPayload extends Payload {
+    token: string
+    text: string
+    playSpeed: number
+    contentType: string
+    contentId: string
+}
+//  TTS开始Directive
+export interface TTSStartDirective extends Directive<SpeechTtsPayload> {
+    namespace: 'Speech';
+    name: 'ttsStart';
+}
+
+//  TTS结束Directive
+export interface SpeechTtsEndDirective extends Directive<SpeechTtsPayload> {
+    namespace: 'Speech';
+    name: 'ttsEnd';
+}
+
+// 语音开始录音Directive
+export interface SpeechStartCaptureDirective extends Directive<EmptyPayload> {
+    namespace: 'Speech';
+    name: 'StartCapture';
+}
+
+// 语音结束录音Directive
+export interface SpeechEndCaptureDirective extends Directive<EmptyPayload> {
+    namespace: 'Speech';
+    name: 'StopCapture';
+}
+
+// 语音播放url payload
+export interface SpeechPlayUrlPayload extends Payload {
+    token: string;
+    url: string;
+    text: string;
+}
+// 语音播放url Directive
+export interface SpeechPlayUrlDirective extends Directive<SpeechPlayUrlPayload> {
+    namespace: 'Speech';
+    name: 'PlayUrl';
+}
+
+
+
+
+
+

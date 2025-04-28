@@ -54,7 +54,7 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
 
 const SubscribeAndHistoryList = ({ data }: Props) => {
   const theme = useContext(ThemeContext)
-  const navigation = useNavigation<RootNavigationProps>()
+  const navigation = useNavigation()
   const [itemsToShow, setItemsToShow] = useState(3) // 默认显示3个
 
   // 处理容器布局变化，获取实际宽度
@@ -102,7 +102,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const handleTrackClick = (track: TrackT) => {
     eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
     NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
-    NativeModules.Page.start(`tingcar://open?msg_type=player`)
+    navigation.navigate('PlayPage',{albumId: track.album_id})
   }
 
   // 获取订阅数据，确保数据结构完整性

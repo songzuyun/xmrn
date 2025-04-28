@@ -1,0 +1,191 @@
+import React, { useContext, useState } from 'react';
+import { View, Text, StyleSheet, Image, TouchableOpacity, ViewStyle, TextStyle, ImageStyle } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace, xmCarUIVSpace } from '../../utils/bigScreen';
+import banner_icon_play from '../../appImages/banner_icon_play';
+import GlobalText from '../GlobalText';
+import { ThemeContext } from '../../context/themeContext';
+import { Touch } from '@xmly/rn-components';
+import banner_cover_mask from '../../appImages/banner_cover_mask';
+
+interface AIChannelCardProps {
+  /** 主标题 */
+  title: string;
+  /** 副标题或描述 */
+  description: string;
+  /** 封面图片地址 */
+  imageUrl: string;
+  /** 点击卡片事件 */
+  onPress?: () => void;
+  /** 点击播放按钮事件 */
+  onPlayPress?: () => void;
+  width?: number;
+  /** 自定义样式 */
+  style?: ViewStyle;
+}
+
+/**
+ * AIChannelCard - AI频道卡片组件
+ * @param props 组件属性
+ */
+const AIChannelCard: React.FC<AIChannelCardProps> = ({
+  title,
+  description,
+  imageUrl,
+  onPress,
+  onPlayPress,
+  width,
+  style,
+}) => {
+
+  // 修改状态变量，存储渐变需要的颜色值
+  const [gradientColors, setGradientColors] = useState({
+    topLeft: 'rgba(0, 0, 0, 0.5)',
+    bottomRight: 'rgba(0, 0, 0, 0.5)'
+  })
+
+  const theme = useContext(ThemeContext)
+
+  return (
+    <Touch activeOpacity={1} onPress={onPress}>
+      <View
+        style={[
+          styles.container, 
+          width ? { width } : null,
+          style
+        ]}>
+        {/* 使用LinearGradient替换背景色 */}
+        <LinearGradient
+          colors={[gradientColors.topLeft, gradientColors.bottomRight]}
+          start={{x: 0, y: 0}}
+          end={{x: 1, y: 1}}
+          style={styles.gradientBackground}
+        >
+          <View style={styles.cardContent}>
+            {/* 左上标题 */}
+            <View style={styles.titleContainer}>
+              <GlobalText 
+                style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]} 
+                numberOfLines={1} ellipsizeMode='tail'>
+                {title}
+              </GlobalText>
+              
+              <GlobalText 
+                style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
+                numberOfLines={1} ellipsizeMode='tail'>
+                {description}
+              </GlobalText>
+              
+            </View>
+            
+            {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
+            <View style={styles.playButtonContainer}>
+              <Image
+                style={styles.playPauseIcon}
+                source={banner_icon_play}
+              />
+            </View>
+            
+            {/* 右下角封面遮罩 */}
+            <Image
+              style={styles.coverMask}
+              source={banner_cover_mask}
+              resizeMode="cover"
+            />
+            
+            {/* 右下角封面图片 */}
+            <View style={styles.coverContainer}>
+              <Image
+                style={styles.coverImage}
+                source={{ uri: imageUrl }}
+                resizeMode="cover"
+              />
+            </View>
+          </View>
+        </LinearGradient>
+      </View>
+    </Touch>
+  )
+};
+
+const styles = StyleSheet.create({
+  container: {
+    // width: xmCarUIEle(587),
+    height: xmCarUIEle(220),
+    borderRadius: xmCarUIEle(6),
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  // 卡片内容布局
+  cardContent: {
+    flex: 1,
+    position: 'relative',
+    width: '100%',
+    height: '100%',
+    padding: xmCarUIEle(24),
+  },
+  // 标题容器
+  titleContainer: {
+  },
+  // 卡片标题
+  cardTitle: {
+    fontSize: xmCarUIFont(32),
+    lineHeight: xmCarUIFont(46),
+    paddingRight: xmCarUIHSpace(2), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
+    overflow: 'hidden',
+    fontWeight: '600',
+    color: 'white', // 将在使用时动态设置为theme.module_title_color
+    marginBottom: xmCarUIVSpace(8),
+  },
+  // 卡片副标题
+  cardSubTitle: {
+    fontSize: xmCarUIFont(24),
+    lineHeight: xmCarUIFont(34),
+    color: 'rgba(255, 255, 255, 0.8)', // 将在使用时动态设置theme的相关颜色
+    paddingRight: xmCarUIHSpace(140), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
+    overflow: 'hidden'
+  },
+  // 播放按钮容器
+  playButtonContainer: {
+    position: 'absolute',
+    left: xmCarUIHSpace(24),
+    bottom: xmCarUIVSpace(32),
+    zIndex: 10,
+  },
+  // 播放/暂停图标
+  playPauseIcon: {
+    width: xmCarUIEle(40),
+    height: xmCarUIEle(40),
+  },
+  // 封面容器
+  coverContainer: {
+    position: 'absolute',
+    right: xmCarUIEle(20),
+    bottom: xmCarUIVSpace(14),
+    width: xmCarUIEle(122),
+    height: xmCarUIEle(122),
+    borderRadius: xmCarUIEle(6),
+    overflow: 'hidden',
+    zIndex: 2, // 添加zIndex确保封面图片显示在最上层
+  },
+  // 封面图片
+  coverImage: {
+    width: '100%',
+    height: '100%',
+  },
+  // 封面遮罩
+  coverMask: {
+    position: 'absolute',
+    right: xmCarUIEle(0),
+    bottom: xmCarUIVSpace(0),
+    width: xmCarUIEle(200),
+    height: xmCarUIEle(56),
+    zIndex: 1, // 添加zIndex确保遮罩显示在封面图片后面
+  },
+  gradientBackground: {
+    width: '100%',
+    height: '100%',
+  },
+});
+
+export default AIChannelCard; 

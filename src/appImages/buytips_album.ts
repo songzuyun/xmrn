@@ -1,0 +1,1 @@
+export default require('../images/buytips_album.webp'); 
