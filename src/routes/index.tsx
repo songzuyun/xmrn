@@ -169,6 +169,18 @@ const Router = ({
         </RootStack.Screen>
 
         <RootStack.Screen
+          name='AlbumDetailPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/AlbumDetailPage')}
+            />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
           name='AIChannelPlayerPage'
           options={{ animationEnabled: false }}>
           {(props) => (

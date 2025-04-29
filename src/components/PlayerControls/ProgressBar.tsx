@@ -12,8 +12,13 @@ const ProgressBar: React.FC = () => {
   const progressBarWidth = useRef(0);
   const startX = useRef(0);
   const currentProgress = useRef(0);
+  const durationRef = useRef(duration);
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
+
+  useEffect(() => {
+    durationRef.current = duration;
+  }, [duration]);
 
   const getSpacing = (value: number) => {
     return isLandscape ? xmCarUIShortSpace(value) : xmCarUIEle(value);
@@ -53,9 +58,10 @@ const ProgressBar: React.FC = () => {
         setIsDragging(false);
         console.log('onPanResponderRelease');
         console.log('currentProgress.current', currentProgress.current);
-        const newPosition = Math.max(0, Math.min(currentProgress.current * duration, duration));
+        const newPosition = Math.max(0, Math.min(currentProgress.current * durationRef.current, durationRef.current));
         console.log('newPosition', newPosition);
-        updateProgress(newPosition, duration);
+        console.log('newPosition duration', durationRef.current);
+        updateProgress(newPosition, durationRef.current);
         NativeModules.RNAudioPlayer.seekTo(newPosition * 1000);
       },
     })
@@ -69,8 +75,8 @@ const ProgressBar: React.FC = () => {
     console.log('calculateProgress progress', progress);
   };
 
-  console.log('currentTime', currentTime);
-
+  console.log('calculateProgress currentTime', currentTime);
+  console.log('calculateProgress duration', duration);
   const displayProgress = isDragging ? tempProgress : (currentTime / (duration || 1));
   const displayTime = isDragging ? tempProgress * duration : currentTime;
 

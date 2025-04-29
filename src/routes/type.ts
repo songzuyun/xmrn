@@ -48,6 +48,10 @@ export type RootStackParamList = {
         albumId?: string
         playSource?: string
     }
+    AlbumDetailPage: {
+        title: string
+        albumId: number
+    }
     AIChannelPlayerPage: undefined
     AIChannelListPage: undefined
 }
@@ -109,6 +113,11 @@ export type RankDetailPageNavigationProp = StackScreenProps<
 export type PlayPageNavigationProp = StackScreenProps<
     RootStackParamList,
     'PlayPage'
+>
+
+export type AlbumDetailPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'AlbumDetailPage'
 >
 
 export type AIChannelPlayerPageNavigationProp = StackScreenProps<

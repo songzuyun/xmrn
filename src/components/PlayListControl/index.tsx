@@ -30,10 +30,10 @@ const PlayListControl = () => {
     let iconName = IconMap.order_play;
     let text = '顺序播放';
 
-    if (isRandom === 1) {
+    if (isRandom === 2) {
       iconName = IconMap.random_play;
       text = '随机播放';
-    } else if (isRandom === 2) {
+    } else if (isRandom === 3) {
       iconName = IconMap.single_play;
       text = '单曲循环';
     }
