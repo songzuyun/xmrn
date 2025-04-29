@@ -13,7 +13,7 @@ import PullToRefresh from '../PullToRefresh';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
 
 // 定义统一的超时时间
-const LOADING_TIMEOUT = 3000;
+const LOADING_TIMEOUT = 5000;
 
 // 辅助函数，用于从 mediaId 字符串提取 track_id
 const getTrackId = (mediaId: string | undefined): string | null => {
@@ -55,6 +55,9 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const visibilityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const positioningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const firstVisibleMediaIdRef = useRef<string | null>(null);
+  const isLockingFirstVisibleMediaId = useRef<boolean>(false);
+  const loadingMoreRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -227,6 +230,20 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
 
     // 新增log：打印所有viewableItems的index
     console.log('【定位按钮LOG】viewableItems所有index:', viewableItems.map(item => item.index));
+
+    // 更新第一个可见项的mediaId
+    if (viewableItems.length > 0 && !isLockingFirstVisibleMediaId.current) {
+      const prevFirstVisibleMediaId = firstVisibleMediaIdRef.current;
+      firstVisibleMediaIdRef.current = viewableItems[0].item?.mediaId || null;
+      console.log('【播放列表】更新第一个可见项mediaId:', {
+        prevMediaId: prevFirstVisibleMediaId,
+        newMediaId: firstVisibleMediaIdRef.current,
+        isPositioning: isPositioning.current,
+        isScrolling: isScrolling,
+        hasScrolled: hasScrolledToCurrentItem.current,
+        isLocking: isLockingFirstVisibleMediaId.current
+      });
+    }
   };
 
   // 监听列表是否准备好和播放列表数据变化
@@ -258,14 +275,74 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
 
   // 监听播放列表数据变化
   useEffect(() => {
-    // 如果正在加载中且播放列表发生变化，清除loading状态
-    if (loadingTimeoutRef.current) {
-      clearTimeout(loadingTimeoutRef.current);
-      loadingTimeoutRef.current = null;
-      console.log('【播放列表】数据变化，清除loading状态');
-      setLoadingMore(false);
+    if (!playList || !isListReady) return;
+
+    console.log('【播放列表】数据变化，检查滚动位置:', {
+      loadingMore: loadingMoreRef.current,
+      firstVisibleMediaId: firstVisibleMediaIdRef.current,
+      currentMediaId,
+      playListLength: playList.length
+    });
+
+    // 如果是下拉刷新，优先滚动到之前记录的第一个可见项
+    if (loadingMoreRef.current && firstVisibleMediaIdRef.current) {
+      const newIndex = playList.findIndex(item => item.mediaId === firstVisibleMediaIdRef.current);
+      console.log('【播放列表】尝试滚动到之前的位置:', {
+        targetMediaId: firstVisibleMediaIdRef.current,
+        foundIndex: newIndex,
+        loadingMore: loadingMoreRef.current,
+        playListItems: playList.map(item => item.mediaId)
+      });
+      if (newIndex !== -1) {
+        console.log('【播放列表】找到之前的位置，准备滚动:', newIndex);
+        // 延迟执行滚动，确保列表已准备好
+        if (listRef.current) {
+          listRef.current.scrollToIndex({
+            index: newIndex,
+            animated: false
+          });
+        }
+        if (loadingTimeoutRef.current) {
+          clearTimeout(loadingTimeoutRef.current);
+          loadingTimeoutRef.current = null;
+          console.log('【播放列表】数据变化，清除loading状态');
+          loadingMoreRef.current = false;
+          setLoadingMore(false);
+        }
+        return;
+      } else {
+        console.log('【播放列表】未找到之前的位置，将尝试滚动到当前播放项');
+      }
+    } else {
+      console.log('【播放列表】不满足滚动到之前位置的条件:', {
+        loadingMore: loadingMoreRef.current,
+        hasFirstVisibleMediaId: !!firstVisibleMediaIdRef.current
+      });
     }
-  }, [playList]);
+
+    // 如果不是下拉刷新，或者没有找到之前记录的位置，则滚动到当前播放项
+    if (currentMediaId) {
+      const currentTrackId = getTrackId(currentMediaId);
+      const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
+      console.log('【播放列表】尝试滚动到当前播放项:', {
+        currentMediaId,
+        currentTrackId,
+        foundIndex: currentIndex,
+        loadingMore: loadingMoreRef.current,
+        playListItems: playList.map(item => item.mediaId)
+      });
+      if (currentIndex !== -1) {
+        console.log('【播放列表】找到当前播放项，准备滚动:', currentIndex);
+        // 延迟执行滚动，确保列表已准备好
+        if (listRef.current) {
+          listRef.current.scrollToIndex({
+            index: currentIndex,
+            animated: false
+          });
+        }
+      }
+    }
+  }, [playList, currentMediaId, isListReady]);
 
   // 监听当前播放项变化
   useEffect(() => {
@@ -338,7 +415,18 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
     
     console.log('【下拉刷新】开始获取上一页');
     try {
+      console.log('【下拉刷新】设置loadingMore为true');
+      loadingMoreRef.current = true;
       setLoadingMore(true);
+      // 记录当前第一个可见项
+      if (firstVisibleMediaIdRef.current && playList) {
+        const firstVisibleItem = playList.find(item => item.mediaId === firstVisibleMediaIdRef.current);
+        console.log('【下拉刷新】记录当前第一个可见项:', {
+          mediaId: firstVisibleMediaIdRef.current,
+          item: firstVisibleItem,
+          loadingMore: true
+        });
+      }
       await NativeModules.RNAudioPlayer.refreshList(false);
       
       // 如果播放列表没有变化，等待超时后再隐藏loading
@@ -347,24 +435,28 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
       }
       
       loadingTimeoutRef.current = setTimeout(() => {
-        console.log('【下拉刷新】超时，隐藏loading');
+        console.log('【下拉刷新】超时，设置loadingMore为false');
+        loadingMoreRef.current = false;
         setLoadingMore(false);
         loadingTimeoutRef.current = null;
       }, LOADING_TIMEOUT);
     } catch (error) {
-      console.log('【下拉刷新】获取数据失败:', error);
+      console.log('【下拉刷新】获取数据失败，设置loadingMore为false:', error);
+      loadingMoreRef.current = false;
       setLoadingMore(false);
     }
   };
 
   const handleLoadMore = async () => {
-    if (loadingMore) {
+    if (loadingMoreRef.current) {
       console.log('【上拉加载】正在加载中，忽略重复请求');
       return;
     }
     
     console.log('【上拉加载】开始获取下一页');
     try {
+      console.log('【上拉加载】设置loadingMore为true');
+      loadingMoreRef.current = true;
       setLoadingMore(true);
       await NativeModules.RNAudioPlayer.refreshList(true);
       
@@ -374,7 +466,8 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
       }
       
       loadingTimeoutRef.current = setTimeout(() => {
-        console.log('【上拉加载】超时，隐藏loading');
+        console.log('【上拉加载】超时，设置loadingMore为false');
+        loadingMoreRef.current = false;
         setLoadingMore(false);
         loadingTimeoutRef.current = null;
 
@@ -389,7 +482,8 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
         }
       }, LOADING_TIMEOUT);
     } catch (error) {
-      console.log('【上拉加载】获取数据失败:', error);
+      console.log('【上拉加载】获取数据失败，设置loadingMore为false:', error);
+      loadingMoreRef.current = false;
       setLoadingMore(false);
     }
   };
