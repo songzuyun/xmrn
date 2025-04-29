@@ -7,6 +7,8 @@ import player_page_speed_bg from '../../appImages/player_page_speed_bg';
 import player_page_more from '../../appImages/player_page_more';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { IconMap } from '../../constants/iconMap';
+import MoreSettingsManager from '../../screens/Dialog/MoreSettings/MoreSettingsManager';
+import SpeedManager from '../../screens/Dialog/Speed/SpeedManager';
 
 const TopControls: React.FC = () => {
   const { pageInfo } = useContext(PlayerPageInfoContext);
@@ -25,6 +27,7 @@ const TopControls: React.FC = () => {
   const handleSpeedPress = () => {
     // TODO: 实现倍速点击逻辑
     console.log('Speed pressed');
+    SpeedManager.show();
   };
   
   const handleSoundEffectPress = () => {
@@ -33,8 +36,8 @@ const TopControls: React.FC = () => {
   };
   
   const handleMorePress = () => {
-    // TODO: 实现更多点击逻辑
     console.log('More pressed');
+    MoreSettingsManager.show();
   };
 
   const handleListPress = () => {

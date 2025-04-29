@@ -31,9 +31,7 @@ import useTabs from '../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { AlbumLayoutProvider } from '../../context/AlbumlayoutContext'
 import { initDialog, destroyDialog } from '../../screens/Dialog/initDialog'
-import PlayListDialog from '../../screens/Dialog/PlayListDialog'
-import MoreSettingsDialog from '../../screens/Dialog/MoreSettings'
-import SkipSettingsDialog from '../../screens/Dialog/SkipSetting'
+import Dialog from '../Dialog'
 
 import { PlayProgressProvider } from '../../context/playProgressContext'
 import { PlayerPageInfoProvider } from '../../context/playerPageInfoContext'
@@ -289,9 +287,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                           ) : null}
                           <AlbumLayoutProvider>
                             {children}
-                            <PlayListDialog />
-                            <MoreSettingsDialog />
-                            <SkipSettingsDialog />
+                            <Dialog />
                             <AiAgent></AiAgent>
                           </AlbumLayoutProvider>
                         </ThemeContext.Provider>

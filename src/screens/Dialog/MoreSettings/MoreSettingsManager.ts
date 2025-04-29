@@ -20,12 +20,8 @@ class MoreSettingsManager extends EventEmitter {
   }
 
   public show() {
-    console.log('MoreSettingsManager show')
-    console.log('MoreSettingsManager visible before:', this.visible)
     this.visible = true
-    console.log('MoreSettingsManager visible after:', this.visible)
     this.emit('change', { visible: true })
-    console.log('MoreSettingsManager emitted change event')
   }
 
   public hide() {

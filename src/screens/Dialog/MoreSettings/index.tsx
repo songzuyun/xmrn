@@ -1,16 +1,18 @@
-import React, { memo, useState, useCallback, useEffect, useRef } from 'react'
-import { View, Text, StyleSheet, Modal, Switch, NativeModules, Image } from 'react-native'
+import React, { memo, useState, useCallback, useEffect, useRef, useContext } from 'react'
+import { View, Text, StyleSheet, Modal, Switch, NativeModules, Image, EventEmitter } from 'react-native'
 import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import MoreSettingsManager from './MoreSettingsManager'
 import SkipSettingsManager from '../SkipSetting/SkipSettingsManager'
 import { SkipSettings } from '../SkipSetting/types'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
+import { ThemeContext } from '../../../context/themeContext'
+import themes from '../../../theme'
 
 const MoreSettingsDialog = () => {
   const [visible, setVisible] = useState(false)
-  const [skipTail, setSkipTail] = useState(false)
-  const [aiSubtitle, setAiSubtitle] = useState(true)
+  const [skipTailEnabled, setSkipTailEnabled] = useState(false)
+  const [aiSubtitleSupport, setAiSubtitleSupport] = useState(true)
   const [aiSubtitleEnabled, setAiSubtitleEnabled] = useState(true)
   const [skipMethod, setSkipMethod] = useState('')
   const skipSettingsRef = useRef<SkipSettings | null>(null)
@@ -49,7 +51,7 @@ const MoreSettingsDialog = () => {
     })
   }, [])
 
-
+  // 获取跳过片头片尾配置
   const getSkipEnable = async () => {
     try {
       const skipConfig = await NativeModules.AlbumConfig.getSkipConfig()
@@ -65,30 +67,42 @@ const MoreSettingsDialog = () => {
       if (skipConfigObj &&
         (skipConfigObj.initIntro !== 0 ||
           skipConfigObj.initOutro !== 0)) {
-        setSkipTail(true)
+        setSkipTailEnabled(true)
         if (skipConfigObj.initIntro === skipConfigObj.recommendIntro && skipConfigObj.initOutro === skipConfigObj.recommendOutro) {
           setSkipMethod("已定位到建议位置")
         } else {
           setSkipMethod("点击设置定位位置")
         }
       } else {
-        setSkipTail(false)
+        setSkipTailEnabled(false)
       }
     } catch (error) {
       console.log('getSkipEnable', error)
     }
   }
+
+  // 获取 AI 文稿信息
+  const getAiSubtitleInfo = async () => {
+    try {
+      const isSupport = await NativeModules.AlbumConfig.isSupportAISubtitle()
+      setAiSubtitleSupport(isSupport)
+
+      const enable = await NativeModules.AlbumConfig.getAISubtitleEnable()
+      setAiSubtitleEnabled(enable)
+
+    } catch (error) {
+      console.log('getAiSubtitleEnabled', error)
+    }
+  }
+
   // 页面初始化跳过片头片尾配置读取
+  //  AI文稿是否支持
   useEffect(() => {
     getSkipEnable()
+    getAiSubtitleInfo()
     //这里会请求两次
   }, [visible])
 
-
-  function handleSkipTailChange(value: boolean) {
-    setSkipTail(value)
-    setSkipConfig(value)
-  }
 
   const setSkipConfig = async (value: boolean) => {
     try {
@@ -124,21 +138,39 @@ const MoreSettingsDialog = () => {
     }
   }
 
-
-  const handleSpecialPress = useCallback(() => {
-    console.log('handleSpecialPress', "关闭弹窗")
-    handleClose()
-    // NativeModules.Page.start('tingcar://open?msg_type=rank')
+  //修改跳过片尾开关状态
+  const handleSkipTailSwitchChange = useCallback((value: boolean) => {
+    setSkipTailEnabled(value)
+    setSkipConfig(value)
   }, [])
 
-  const handleMainHostPress = useCallback(() => {
+  //修改AI字幕开关状态
+  const handleAiSubtitleSwitchChange = useCallback((value: boolean) => {
+    setAiSubtitleEnabled(value)
+    // 发送AI字幕开关状态变更事件
+    NativeModules.AlbumConfig.setAiSubtitleConfig(value)
+    MoreSettingsManager.emit('aiSubtitleChange', value)
+  }, [])
+
+
+  const handleAlbumPagePress = useCallback(() => {
     console.log('handleSpecialPress', "关闭弹窗")
     handleClose()
-    NativeModules.Page.start('tingcar://open?msg_type=rank')
+
+  }, [])
+
+  const handleAnnouncerPagePress = useCallback(() => {
+    console.log('handleSpecialPress', "关闭弹窗")
+    handleClose()
+
   }, [])
 
   const isPortrait = layoutOrientation === 1
   console.log('🎨🎨🎨 布局方向', layoutOrientation)
+
+  const isDarkMode = useContext(ThemeContext)
+  console.log('🎨🎨🎨 主题', isDarkMode)
+
   return (
     <Modal
       visible={visible}
@@ -146,12 +178,12 @@ const MoreSettingsDialog = () => {
       animationType="fade"
     >
       <Touch
-        style={styles.container}
+        style={[styles.container, { backgroundColor: isDarkMode ? themes.dark.dialog_mask_color : themes.light.dialog_mask_color }]}
         activeOpacity={1}
         onPress={handleClose}
       >
         <Touch
-          style={[styles.content, isPortrait ? { width: '80%', height: '40%' } : { width: '60%', height: '70%' }]}
+          style={[styles.content, isPortrait ? { width: '80%', height: '40%' } : { width: '60%', height: '70%' }, { backgroundColor: isDarkMode ? themes.dark.dialog_content_bg_color : themes.light.dialog_content_bg_color }]}
           activeOpacity={1}
           onPress={(e: any) => e.stopPropagation()}
         >
@@ -159,17 +191,17 @@ const MoreSettingsDialog = () => {
             <Touch style={styles.closeButton} onPress={handleClose}>
               <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={require('../../../images/icon_dialog_close.webp')} />
             </Touch>
-            <Text style={styles.title}>更多功能</Text>
+            <Text style={[styles.title, { color: isDarkMode ? themes.dark.titleColor : themes.light.titleColor }]}>更多功能</Text>
           </View>
 
           <View style={styles.settingsList}>
             {/* 跳过片尾和跳过方式 */}
-            <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }]}>
+            <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }, { backgroundColor: isDarkMode ? '#3B3B3C' : '#FFFFFF' }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
-                <Text style={styles.settingLabel}>跳过片尾</Text>
+                <Text style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>跳过片尾</Text>
                 <Switch
-                  value={skipTail}
-                  onValueChange={handleSkipTailChange}
+                  value={skipTailEnabled}
+                  onValueChange={handleSkipTailSwitchChange}
                   trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
                   thumbColor={'#FFFFFF'}
                   accessibilityLabel="跳过片尾"
@@ -177,9 +209,9 @@ const MoreSettingsDialog = () => {
 
               </View>
 
-              {skipTail && (
+              {skipTailEnabled && (
                 <Touch style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }} onPress={handleSkipMethodPress}>
-                  <Text style={styles.settingLabel}>跳过方式</Text>
+                  <Text style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>跳过方式</Text>
                   <View style={styles.settingRight}>
                     <Text style={styles.settingValue}>{skipMethod}</Text>
                     <Text style={styles.arrow}>›</Text>
@@ -189,14 +221,14 @@ const MoreSettingsDialog = () => {
             </View>
 
             {/* AI文稿 */}
-            <View style={styles.settingItem}>
+            <View style={[styles.settingItem, { backgroundColor: isDarkMode ? '#3B3B3C' : '#FFFFFF' }]}>
               <View>
-                <Text style={styles.settingLabel}>AI文稿</Text>
-                {!aiSubtitleEnabled && (<Text style={{ fontSize: xmCarUIFont(24), color: '#999999', fontWeight: '500' }}>当前声音无AI文稿</Text>)}
+                <Text style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>AI文稿</Text>
+                {!aiSubtitleSupport && (<Text style={{ fontSize: xmCarUIFont(24), color: '#999999', fontWeight: '500' }}>当前声音无AI文稿</Text>)}
               </View>
               <Switch
-                value={aiSubtitle}
-                onValueChange={setAiSubtitle}
+                value={aiSubtitleEnabled}
+                onValueChange={handleAiSubtitleSwitchChange}
                 trackColor={{ false: '#EBEDF0', true: '#FF5100' }}
                 thumbColor={'#FFFFFF'}
                 accessibilityLabel="AI文稿"
@@ -204,14 +236,14 @@ const MoreSettingsDialog = () => {
             </View>
 
             {/* 专辑链接 */}
-            <Touch style={styles.settingItem} onPress={handleSpecialPress}>
-              <Text style={styles.settingLabel}>专辑：忽左忽右</Text>
+            <Touch style={[styles.settingItem, { backgroundColor: isDarkMode ? '#3B3B3C' : '#FFFFFF' }]} onPress={handleAlbumPagePress}>
+              <Text style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>专辑：忽左忽右</Text>
               <Text style={styles.arrow}>›</Text>
             </Touch>
 
             {/* 主播链接 */}
-            <Touch style={[styles.settingItem, styles.lastItem]} onPress={handleMainHostPress}>
-              <Text style={styles.settingLabel}>主播：喜马读书君</Text>
+            <Touch style={[styles.settingItem, { backgroundColor: isDarkMode ? '#3B3B3C' : '#FFFFFF' }]} onPress={handleAnnouncerPagePress}>
+              <Text style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>主播：喜马读书君</Text>
               <Text style={styles.arrow}>›</Text>
             </Touch>
           </View>
@@ -224,7 +256,6 @@ const MoreSettingsDialog = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'rgba(250, 250, 250, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -274,15 +305,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: xmCarUIEle(36),
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#EEEEEE',
-    backgroundColor: '#FFFFFFFF',
     borderRadius: xmCarUIEle(8),
     paddingHorizontal: xmCarUIEle(40),
     marginBottom: xmCarUIEle(16)
-  },
-  lastItem: {
-    borderBottomWidth: 0,
   },
   settingLabel: {
     fontSize: xmCarUIFont(28),

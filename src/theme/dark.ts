@@ -30,6 +30,14 @@ const dark: ThemeStyle = {
   vip_renew_btn_bg_color_3_end: '#CBDEFA',
   scene_listen_item_bg_color: '#FFFFFF',
   
+  //弹窗相关
+  dialog_mask_color: 'rgba(0, 0, 0, 0.8)',
+  dialog_content_bg_color: '#282828',
+  slider_active_color: '#393942',
+  slider_inactive_color: '#EBEDF0',
+  slider_thumb_color: '#FFFFFF',
+
+
   // 新增主题色系
   titleColor: '#FFFFFF',         // 大标题、底部导航选中图标、线性icon
   listColor: '#DCDCDC',          // 一级文字

@@ -31,6 +31,8 @@ const light: ThemeStyle = {
   scene_listen_item_bg_color: '#FFFFFF',
 
   //弹窗相关
+  dialog_mask_color: 'rgba(250, 250, 250, 0.8)',
+  dialog_content_bg_color: '#FFFFFF',
   slider_active_color: '#393942',
   slider_inactive_color: '#EBEDF0',
   slider_thumb_color: '#FFFFFF',

@@ -36,6 +36,8 @@ export interface ThemeStyle {
   scene_listen_item_bg_color: string
 
   //弹窗相关
+  dialog_mask_color: string
+  dialog_content_bg_color: string
   slider_active_color: string
   slider_inactive_color: string
   slider_thumb_color: string
