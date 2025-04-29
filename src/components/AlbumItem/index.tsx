@@ -33,10 +33,17 @@ const AlbumItem = ({
   }
 
   const handleJumpAlbumPage = () => {
-    navigation.navigate('AlbumDetailPage', {
-      title: album.title,
-      albumId: album.id
-    })
+    // navigation.navigate('AlbumDetailPage', {
+    //   title: album.title,
+    //   albumId: album.id
+    // })
+    let url = `tingcar://open?msg_type=album&album_id=${album.id}`
+    if (album.play_source !== null) {
+      url += `&play_source=${album.play_source}`
+    }
+    NativeModules.Page.start(
+        url,
+    )
     if (
       handleClickEventReport &&
       typeof handleClickEventReport === 'function'
