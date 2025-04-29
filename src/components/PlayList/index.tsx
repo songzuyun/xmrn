@@ -116,6 +116,17 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
   }));
 
   const handleViewableItemsChanged = ({ viewableItems }: { viewableItems: ViewToken[]; changed: ViewToken[] }) => {
+    const currentTrackId = getTrackId(currentMediaId);
+    console.log('【定位按钮LOG】currentMediaId:', currentMediaId);
+    console.log('【定位按钮LOG】currentTrackId:', currentTrackId);
+    console.log('【定位按钮LOG】viewableItems:', viewableItems.map(item => ({
+      index: item.index,
+      mediaId: item.item?.mediaId,
+      trackId: getTrackId(item.item?.mediaId),
+      isViewable: item.isViewable
+    })));
+    console.log('【定位按钮LOG】isCurrentItemVisible:', isCurrentItemVisible);
+
     console.log('【播放列表】可见items变化:', {
       viewableItems: viewableItems.map(item => ({
         index: item.index,
@@ -146,7 +157,6 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
       }
     }
 
-    const currentTrackId = getTrackId(currentMediaId);
     const isVisible = viewableItems.some(
       (item) => getTrackId(item.item?.mediaId) === currentTrackId && currentTrackId !== null && item.isViewable
     );
@@ -190,6 +200,33 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
         setIsCurrentItemVisible(isVisible);
       }
     }
+
+    // 新增log：打印所有播放列表item
+    if (playList && playList.length > 0) {
+      console.log('【定位按钮LOG】playList所有item:', playList.map((item, idx) => ({
+        index: idx,
+        mediaId: item.mediaId,
+        trackId: getTrackId(item.mediaId)
+      })));
+      if (viewableItems.length > 0) {
+        const firstViewable = viewableItems[0];
+        const firstPlayList = playList[0];
+        console.log('【定位按钮LOG】viewableItems第一个item:', {
+          index: firstViewable.index,
+          mediaId: firstViewable.item?.mediaId,
+          trackId: getTrackId(firstViewable.item?.mediaId),
+          isViewable: firstViewable.isViewable
+        });
+        console.log('【定位按钮LOG】playList第一个item:', {
+          index: 0,
+          mediaId: firstPlayList.mediaId,
+          trackId: getTrackId(firstPlayList.mediaId)
+        });
+      }
+    }
+
+    // 新增log：打印所有viewableItems的index
+    console.log('【定位按钮LOG】viewableItems所有index:', viewableItems.map(item => item.index));
   };
 
   // 监听列表是否准备好和播放列表数据变化
@@ -410,7 +447,7 @@ const PlayList = forwardRef<PlayListRef, PlayListProps>(({ backgroundColor }, re
             }}
             onViewableItemsChanged={handleViewableItemsChanged}
             viewabilityConfig={{
-              viewAreaCoveragePercentThreshold: 50,
+              viewAreaCoveragePercentThreshold: 10,
               minimumViewTime: 100
             }}
             onScroll={handleScroll}
