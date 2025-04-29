@@ -5,6 +5,7 @@ import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import MoreSettingsManager from './MoreSettingsManager'
 import SkipSettingsManager from '../SkipSetting/SkipSettingsManager'
 import { SkipSettings } from '../SkipSetting/types'
+import { useContainerSize } from '../../../context/ContainerSizeContext'
 
 const MoreSettingsDialog = () => {
   const [visible, setVisible] = useState(false)
@@ -13,6 +14,7 @@ const MoreSettingsDialog = () => {
   const [aiSubtitleEnabled, setAiSubtitleEnabled] = useState(true)
   const [skipMethod, setSkipMethod] = useState('')
   const skipSettingsRef = useRef<SkipSettings | null>(null)
+  const { layoutOrientation } = useContainerSize();
 
 
   useEffect(() => {
@@ -135,6 +137,8 @@ const MoreSettingsDialog = () => {
     NativeModules.Page.start('tingcar://open?msg_type=rank')
   }, [])
 
+  const isPortrait = layoutOrientation === 1
+  console.log('🎨🎨🎨 布局方向', layoutOrientation)
   return (
     <Modal
       visible={visible}
@@ -147,7 +151,7 @@ const MoreSettingsDialog = () => {
         onPress={handleClose}
       >
         <Touch
-          style={styles.content}
+          style={[styles.content, isPortrait ? { width: '80%', height: '40%' } : { width: '60%', height: '70%' }]}
           activeOpacity={1}
           onPress={(e: any) => e.stopPropagation()}
         >
@@ -163,9 +167,7 @@ const MoreSettingsDialog = () => {
             <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
                 <Text style={styles.settingLabel}>跳过片尾</Text>
-
                 <Switch
-
                   value={skipTail}
                   onValueChange={handleSkipTailChange}
                   trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
@@ -229,8 +231,6 @@ const styles = StyleSheet.create({
   content: {
     backgroundColor: '#F7F9FC',
     borderRadius: xmCarUIEle(16),
-    width: '60%',
-    height: '70%',
     padding: xmCarUIEle(20),
     shadowColor: '#1a000000',
     shadowOffset: {

@@ -12,7 +12,7 @@ import GlobalText from "../../../components/GlobalText";
 import listen_history_tag from "../../../appImages/listen_history_tag";
 import {xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace} from "../../../utils/bigScreen";
 import {TrackT} from "../../../types/tabContent";
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 
 type Props = {
     track?: TrackT | null;
@@ -66,7 +66,7 @@ const TrackItem: React.FC<Props> = ({
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
             NativeModules.RNAudioPlayer.playWithTrack(track.id, track.album_id, track.play_source || null)
-            navigation.navigate('PlayPage',{trackId: track.id})
+            navigation.navigate('PlayPage', {trackId: track.id})
         }
     };
 
@@ -87,7 +87,8 @@ const TrackItem: React.FC<Props> = ({
                 />
 
                 {/* 上层实际图片 */}
-                {imageUrl && (
+
+                {imageUrl ? (
                     <FastImage
                         source={{uri: imageUrl}}
                         style={[
@@ -97,7 +98,7 @@ const TrackItem: React.FC<Props> = ({
                         resizeMode="cover"
                         onError={() => console.log('MediaCard图片加载失败:', imageUrl)}
                     />
-                )}
+                ) : null}
 
                 {/* 播放状态图标 */}
                 <Image

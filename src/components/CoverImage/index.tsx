@@ -58,10 +58,10 @@ const CoverImage = ({
   const { isDarkMode } = useApp()
   const playStatus = useContext(PlayStatusContext)
   const { albumItemWidth } = useAlbumLayout()
-  
+
   // 计算是否是当前播放的曲目或专辑
-  const isCurrentMedia = playerId && 
-    (playStatus.mediaInfo?.album_id === playerId.toString() || 
+  const isCurrentMedia = playerId &&
+    (playStatus.mediaInfo?.album_id === playerId.toString() ||
      playStatus.mediaInfo?.track_id === playerId.toString())
 
   const defaultSource = isDarkMode
@@ -69,7 +69,7 @@ const CoverImage = ({
     : default_album_cover_light
 
   const [mainColor, setMainColor] = useState<string>('')
-  
+
   const picSize = Number((style as ViewStyle)?.height) || albumItemWidth * 0.9
   const picWidth = Number((style as ViewStyle)?.width) || picSize
   const picSmallSide = Math.min(picSize, picWidth)
@@ -83,7 +83,7 @@ const CoverImage = ({
 
   useEffect(() => {
     let isMounted = true;
-    
+
     if (withRankNumber && rankNumber !== undefined && rankNumber <= 3 && cover) {
       getImageMainColor(cover).then(res => {
         if (isMounted) {
@@ -91,7 +91,7 @@ const CoverImage = ({
         }
       }).catch(() => {});
     }
-    
+
     return () => {
       isMounted = false;
     };
@@ -174,20 +174,20 @@ const CoverImage = ({
         <LinearGradient style={styles.cover} colors={colors} />
       ) : (
         <View style={[styles.cover, { width: picWidth, height: picSize }]}>
-          <FastImage 
+          <FastImage
             style={[styles.cover, { width: picSmallSide, height: picSmallSide, position: 'absolute' }]}
             source={defaultSource}
             resizeMode="cover"
           />
-          
-          {cover && (
+
+            {cover ? (
             <FastImage
               ref={imageRef}
               key={`${cover}-${picSize}`}
               style={[
-                styles.cover, 
-                { 
-                  width: picSmallSide, 
+                styles.cover,
+                {
+                  width: picSmallSide,
                   height: picSmallSide,
                 }
               ]}
@@ -195,7 +195,7 @@ const CoverImage = ({
               resizeMode="cover"
               onError={() => console.log('图片加载失败: ', cover)}
             />
-          )}
+            ) : null}
         </View>
       )}
       <View style={[styles.innerContent, { width: picSmallSide, height: picSmallSide}]}>
@@ -206,7 +206,7 @@ const CoverImage = ({
       </View>
     </View>
   );
-  
+
   return (
     <View style={[styles.container, style]}>
       {onPress ? (
@@ -242,14 +242,14 @@ const CoverImage = ({
           <GlobalText style={styles.label}>{numberToString(playCount)}</GlobalText>
         </View>
       ) : null} */}
-      
+
       {/* 播放状态图标 */}
       {playerId && (
         <View style={styles.playerIconWrapper}>
           <Image
             source={
               playStatus.state === PlaybackState.STATE_PLAYING && isCurrentMedia
-                ? album_icon_pause 
+                ? album_icon_pause
                 : album_icon_play
             }
             style={styles.playerIcon}
@@ -257,7 +257,7 @@ const CoverImage = ({
           />
         </View>
       )}
-      
+
       {renderTag()}
     </View>
   )

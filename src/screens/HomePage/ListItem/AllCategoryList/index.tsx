@@ -25,7 +25,7 @@ const AllCategoryList = ({ data }: Props) => {
         let rowItems = 4
         // 根据屏幕类型决定每行显示个数
         try {
-          const screenType = await NativeModules.Business.getScreenType();
+          const screenType = await NativeModules.ActivityConfig.getScreenType();
           console.log('🖥️🖥️🖥️获取屏幕类型', screenType);
           // 如果返回的值小于1右移4位(16)，则显示4个，否则显示3个
           rowItems = screenType < (1 << 4) ? 4 : 3;
