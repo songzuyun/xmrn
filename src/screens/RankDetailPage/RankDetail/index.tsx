@@ -19,15 +19,10 @@ const RankDetail = ({rank, item}: Props) => {
     const navigation = useNavigation<RootNavigationProps>()
 
     const handleJumpAlbumPage = () => {
-        // navigation.navigate('AlbumDetailPage', {
-        //     title: item.title,
-        //     albumId: item.id,
-        // })
-        let url = `tingcar://open?msg_type=album&album_id=${item.id}`
-        if (item.play_source !== null) {
-            url += `&play_source=${item.play_source}`
-        }
-        NativeModules.Page.start(url)
+        navigation.navigate('AlbumDetailPage', {
+            title: item.title,
+            albumId: item.id,
+        })
     }
 
     // 格式化播放量

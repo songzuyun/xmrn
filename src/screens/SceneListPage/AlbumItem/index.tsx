@@ -26,15 +26,10 @@ const AlbumItem = ({album}: Props) => {
     const navigation = useNavigation<RootNavigationProps>()
 
     const handleJumpAlbumPage = () => {
-        // navigation.navigate('AlbumDetailPage', {
-        //     title: album.title,
-        //     albumId: album.id,
-        // })
-        let url = `tingcar://open?msg_type=album&album_id=${album.id}`
-        if (album.play_source !== null) {
-            url += `&play_source=${album.play_source}`
-        }
-        NativeModules.Page.start(url)
+        navigation.navigate('AlbumDetailPage', {
+            title: album.title,
+            albumId: album.id,
+        })
     }
 
     return (

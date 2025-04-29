@@ -90,17 +90,10 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
       albumId: safetyToString(album.id),
     })
     console.log('handleAlbumClick album = ', JSON.stringify(album))
-    // navigation.navigate('AlbumDetailPage', {
-    //   title: album.title,
-    //   albumId: album.id,
-    // })
-    let url = `tingcar://open?msg_type=album&album_id=${album.id}`
-    if (album.play_source !== null) {
-      url += `&play_source=${album.play_source}`
-    }
-    NativeModules.Page.start(
-        url,
-    )
+    navigation.navigate('AlbumDetailPage', {
+      title: album.title,
+      albumId: album.id,
+    })
   }
 
   const handleTrackClick = (track: TrackT) => {
