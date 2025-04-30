@@ -1,52 +1,54 @@
 {
-  "albums": [
+  "items": [
     {
+      "itemType": "album",
       "id": 1,
-      "cover": "img_album.png",
+      "cover": "",
       "title": "这么多年",
-      "isVip": true,
-      "showPlay": true
+      "isVip": true
     },
     {
+      "itemType": "album",
       "id": 2,
-      "cover": "img_album.png",
+      "cover": "",
       "title": "沉香如屑",
-      "showPlay": true
+      "isVip": false
     },
     {
+      "itemType": "album",
       "id": 3,
-      "cover": "img_album.png",
-      "title": "沉默的真相",
-      "showPlay": true
+      "cover": "",
+      "title": "沉默的真相"
     },
     {
+      "itemType": "album",
       "id": 4,
-      "cover": "img_album.png",
-      "title": "斗罗大陆IV",
-      "showPlay": true
+      "cover": "",
+      "title": "斗罗大陆IV"
     },
     {
+      "itemType": "album",
       "id": 5,
-      "cover": "img_album.png",
+      "cover": "",
       "title": "睡前故事"
     },
     {
       "id": 6,
-      "cover": "img_album.png",
+      "cover": "",
       "title": "少年歌行",
-      "isVip": true,
-      "showPlay": true
+      "isVip": true
     },
     {
+      "itemType": "album",
       "id": 7,
-      "cover": "img_album.png",
-      "title": "北纬路甲壹号",
-      "showPlay": true
+      "cover": "",
+      "title": "北纬路甲壹号"
     },
     {
+      "itemType": "album",
       "id": 8,
-      "cover": "img_album.png",
+      "cover": "",
       "title": "小月姐姐"
     }
   ]
-} 
+}

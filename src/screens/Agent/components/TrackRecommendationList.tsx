@@ -9,20 +9,22 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-// Track类型定义
-export interface Track {
-  id: string | number;
-  cover: any; // require 图片
+
+export interface Item {
+  itemType: string;
+  id: string;
   title: string;
-  album: string
-  duration: string; // 时长，如 "88分钟"
-  category: string; // 声音类型
-  isVip?: boolean;
-  showPlay?: boolean;
+  cover: string;
+  albumId: string;
+  albumTitle: string;
+  trackId: string;
+  trackTitle: string;
+  duration: string;
+  isVip: boolean;
 }
 
 // 底部操作按钮类型
-export interface TrackActionButton {
+export interface ItemActionButton {
   label: string;
   onPress: () => void;
 }
@@ -31,11 +33,11 @@ export interface TrackActionButton {
 export interface TrackRecommendationListProps {
   icon: any;
   title: string;
-  tracks: Track[];
-  actions?: TrackActionButton[];
+  items: Item[];
+  actions?: ItemActionButton[];
 }
 
-const TrackRecommendationList: React.FC<TrackRecommendationListProps> = ({ icon, title, tracks, actions }) => {
+const TrackRecommendationList: React.FC<TrackRecommendationListProps> = ({ icon, title, items, actions }) => {
   const { height: windowHeight } = useWindowDimensions();
   const POPUP_WIDTH = 900;
   const POPUP_HEIGHT = Math.round(windowHeight * 0.8);
@@ -48,10 +50,10 @@ const TrackRecommendationList: React.FC<TrackRecommendationListProps> = ({ icon,
   }), []);
 
   // 性能优化: keyExtractor
-  const keyExtractor = useCallback((item: Track) => String(item.id), []);
+  const keyExtractor = useCallback((item: Item) => String(item.id), []);
 
   // 渲染Track项
-  const renderItem = useCallback(({ item, index }: { item: Track; index: number }) => (
+  const renderItem = useCallback(({ item, index }: { item: Item; index: number }) => (
     <View style={styles.itemContainer}>
       {/* 序号 */}
       <View style={styles.indexBox}>
@@ -59,9 +61,9 @@ const TrackRecommendationList: React.FC<TrackRecommendationListProps> = ({ icon,
       </View>
       {/* 封面+角标+播放按钮 */}
       <View style={styles.coverWrapper}>
-        <Image 
-          source={item.cover} 
-          style={styles.cover} 
+        <Image
+          source={require('../../../images/img_album.png')}
+          style={styles.cover}
           resizeMode="cover"
           fadeDuration={0} // 禁用图片淡入效果
         />
@@ -70,19 +72,17 @@ const TrackRecommendationList: React.FC<TrackRecommendationListProps> = ({ icon,
             <Text style={styles.vipCornerText}>VIP</Text>
           </View>
         )}
-        {item.showPlay && (
-          <TouchableOpacity style={styles.playOverlayBtn} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.playOverlayBtn} activeOpacity={0.7}>
             <View style={styles.playCircle}>
               <Text style={styles.playIcon}>▶</Text>
             </View>
           </TouchableOpacity>
-        )}
       </View>
       {/* 信息区 */}
       <View style={styles.infoBox}>
         <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
         <View style={styles.metaRow}>
-          <Text style={styles.albumText} numberOfLines={1}>专辑：{item.album}</Text>
+          <Text style={styles.albumText} numberOfLines={1}>专辑：{item.albumTitle}</Text>
           <Text style={styles.timeRow} numberOfLines={1}>
             <Text style={styles.clockIcon}>⏱</Text> {item.duration}
           </Text>
@@ -100,7 +100,7 @@ const TrackRecommendationList: React.FC<TrackRecommendationListProps> = ({ icon,
       </View>
       {/* Track列表 */}
       <FlatList
-        data={tracks}
+        data={items}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         getItemLayout={getItemLayout}
@@ -303,5 +303,5 @@ const styles = StyleSheet.create({
   },
 });
 
-// “找声音”意图的反馈结果列表组件
+// "找声音"意图的反馈结果列表组件
 export default React.memo(TrackRecommendationList); 

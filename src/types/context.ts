@@ -122,17 +122,3 @@ export interface Context {
     app: AppConfig;
 }
 
-// 创建默认的上下文
-export const createContext = (): Context => {
-    return {
-        app: {
-            package: 'com.ximalaya.iox',
-            page: '',
-            params: {
-                outputMode: OutputMode.Audio
-            },
-        },
-    };
-};
-
-

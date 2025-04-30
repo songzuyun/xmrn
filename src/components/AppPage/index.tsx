@@ -7,6 +7,7 @@ import {
 } from 'react-native-safe-area-context'
 import {
   Appearance,
+  DeviceEventEmitter,
   NativeEventEmitter,
   NativeModules,
   Platform,
@@ -35,8 +36,9 @@ import Dialog from '../Dialog'
 
 import { PlayProgressProvider } from '../../context/playProgressContext'
 import { PlayerPageInfoProvider } from '../../context/playerPageInfoContext'
-import AiAgent from '../../screens/AiAgent'
 import { OnJumpToPageChangedProvider } from '../../context/onJumpToPageChangedContext'
+
+import Agent from '../../screens/Agent'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -146,6 +148,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     setPlayList(list)
   }
 
+  const [showAgent, setShowAgent] = useState(false);
+
 
   useEffect(() => {
     // 初始化弹窗系统
@@ -244,6 +248,20 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
 
     };
   }, []);
+  useEffect(() => {
+    // 监听显示事件
+    const showListener = DeviceEventEmitter.addListener('showAgentDialog', () => {
+      setShowAgent(true);
+    });
+    // 监听隐藏事件
+    const hideListener = DeviceEventEmitter.addListener('hideAgentDialog', () => {
+      setShowAgent(false);
+    });
+    return () => {
+      showListener.remove();
+      hideListener.remove();
+    };
+  }, []);
 
   const userInfoContextValue = useMemo(
     () => ({ loginStatus, detailInfo: userInfo }),
@@ -287,8 +305,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                           ) : null}
                           <AlbumLayoutProvider>
                             {children}
-                            <Dialog />
-                            <AiAgent></AiAgent>
+                            {showAgent && <Agent />}
                           </AlbumLayoutProvider>
                         </ThemeContext.Provider>
                       </DarkModeContext.Provider>
@@ -300,8 +317,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
           </PlayBarHeightContext.Provider>
         </SafeAreaProvider>
       </NativeInfoContext.Provider>
-    </OnJumpToPageChangedProvider>
-  )
+    </OnJumpToPageChangedProvider>)
 }
 
 export default React.memo(AppPage, isEqual)

@@ -1,58 +1,54 @@
 {
-  "tracks": [
+  "items": [
     {
+      "itemType": "track",
       "id": 1,
-      "cover": "../../images/img_album.png",
+      "cover": "",
       "title": "白夜行|东野圭吾巅峰之作|韩雪&朱亚文领衔超级精品有声剧|白夜行",
-      "album": "东野圭吾",
+      "albumTitle": "东野圭吾",
       "duration": "88分钟",
-      "category": "有声书",
-      "isVip": true,
-      "showPlay": true
+      "isVip": true
     },
     {
+      "itemType": "track",
       "id": 2,
-      "cover": "../../images/img_album.png",
+      "cover": "",
       "title": "凤起龙城｜伪戒著",
-      "album": "东野圭吾",
-      "duration": "88分钟",
-      "category": "有声书",
-      "showPlay": true
+      "albumTitle": "东野圭吾",
+      "duration": "88分钟"
     },
     {
+      "itemType": "track",
       "id": 3,
-      "cover": "../../images/img_album.png",
+      "cover": "",
       "title": "从《电软》到《电电》",
-      "album": "东野圭吾",
-      "duration": "88分钟",
-      "category": "播客",
-      "showPlay": true
+      "albumTitle": "东野圭吾",
+      "duration": "88分钟"
     },
     {
+      "itemType": "track",
       "id": 4,
-      "cover": "../../images/img_album.png",
+      "cover": "",
       "title": "白夜行东野圭吾巅峰之作",
-      "album": "东野圭吾",
+      "albumTitle": "东野圭吾",
       "duration": "88分钟",
-      "category": "有声书",
-      "isVip": true,
-      "showPlay": true
+      "isVip": true
     },
     {
+      "itemType": "track",
       "id": 5,
-      "cover": "../../images/img_album.png",
+      "cover": "",
       "title": "风起龙城｜伪戒著",
-      "album": "东野圭吾",
-      "duration": "88分钟",
-      "category": "有声书"
+      "albumTitle": "东野圭吾",
+      "duration": "88分钟"
     },
     {
+      "itemType": "track",
       "id": 6,
-      "cover": "../../images/img_album.png",
+      "cover": "",
       "title": "从《电软》到《电电》",
-      "album": "东野圭吾",
-      "duration": "88分钟",
-      "category": "播客"
+      "albumTitle": "东野圭吾",
+      "duration": "88分钟"
     }
   ]
-} 
+}
