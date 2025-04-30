@@ -26,12 +26,12 @@ interface SuggestionProps extends BaseIndicatorProps {
   interval?: number;
 }
 
-type StatusIndicatorProps = ListeningProps | ThinkingProps | SuggestionProps;
+type ChatComponentProps = ListeningProps | ThinkingProps | SuggestionProps;
 
 const BAR_COUNT = 3;
 const BAR_ANIMATION_DURATION = 500;
 
-const StatusIndicator: React.FC<StatusIndicatorProps> = (props) => {
+const ChatComponent: React.FC<ChatComponentProps> = (props) => {
   const { icon, type } = props;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [nextIndex, setNextIndex] = useState(1);
@@ -241,4 +241,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default React.memo(StatusIndicator); 
+export default React.memo(ChatComponent); 

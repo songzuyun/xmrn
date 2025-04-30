@@ -30,14 +30,14 @@ export interface ItemActionButton {
 }
 
 // 组件Props
-export interface TrackRecommendationListProps {
+export interface OneKeyListenCompontProps {
   icon: any;
   title: string;
   items: Item[];
   actions?: ItemActionButton[];
 }
 
-const TrackRecommendationList: React.FC<TrackRecommendationListProps> = ({ icon, title, items, actions }) => {
+const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, items, actions }) => {
   const { height: windowHeight } = useWindowDimensions();
   const POPUP_WIDTH = 900;
   const POPUP_HEIGHT = Math.round(windowHeight * 0.8);
@@ -303,5 +303,5 @@ const styles = StyleSheet.create({
   },
 });
 
-// "找声音"意图的反馈结果列表组件
-export default React.memo(TrackRecommendationList); 
+// "找声音"意图的反馈的一键听声音列表组件
+export default React.memo(OneKeyListenCompont); 

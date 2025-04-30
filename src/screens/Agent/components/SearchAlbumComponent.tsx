@@ -1,10 +1,5 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, ImageSourcePropType } from 'react-native';
-
-// 添加图片资源声明
-const IMAGES = {
-  albumCover: require('../../../images/img_album.png') as ImageSourcePropType,
-} as const;
+import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions } from 'react-native';
 
 export interface Item {
   itemType: string;
@@ -24,22 +19,21 @@ export interface ActionButton {
   onPress: () => void;
 }
 
-interface AiRecommendationListProps {
+interface SearchAlbumComponentProps {
   icon: any;
   title: string;
-  info: string;
   items: Item[];
   actions?: ActionButton[];
 }
 
-const AiRecommendationList: React.FC<AiRecommendationListProps> = ({ icon, title, info, items, actions }) => {
+const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title, items, actions }) => {
   const { height: windowHeight } = useWindowDimensions();
   const NUM_COLUMNS = 4;
   const CARD_GAP = 30;
   const CONTAINER_PADDING = 20;
   const CARD_SIZE = 180; // 固定卡片宽度
   const SEQ_OVERFLOW = 22;
-
+  
   // 计算实际每个卡片占用的总宽度（包括序号溢出空间）
   const CARD_TOTAL_WIDTH = CARD_SIZE + SEQ_OVERFLOW;
   // 根据卡片实际占用宽度计算弹窗宽度
@@ -54,14 +48,14 @@ const AiRecommendationList: React.FC<AiRecommendationListProps> = ({ icon, title
         styles.albumCardWrapper,
         { width: CARD_TOTAL_WIDTH },
         !isLastInRow && { marginRight: CARD_GAP }
-      ]}>
+      ]}> 
         <View style={[styles.albumCard, { width: CARD_SIZE }]}>
           <View style={[styles.coverWrapper, { width: CARD_SIZE, height: CARD_SIZE }]}>
-            <Image source={IMAGES.albumCover} style={styles.cover} resizeMode="cover" />
+            <Image source={require('../../../images/img_album.png')} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
             <View style={styles.playBtn}>
-              <Text style={styles.playIcon}>▶</Text>
-            </View>
+                <Text style={styles.playIcon}>▶</Text>
+              </View>
             <View style={styles.albumIndex}><Text style={styles.indexText}>{index + 1}</Text></View>
           </View>
           <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE }]} numberOfLines={1}>{item.title}</Text>
@@ -71,26 +65,19 @@ const AiRecommendationList: React.FC<AiRecommendationListProps> = ({ icon, title
   };
 
   return (
-    <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT, maxHeight: POPUP_HEIGHT }]}>
+    <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT }]}>
       {/* 顶部icon+标题 */}
       <View style={styles.header}>
         <Image source={icon} style={styles.icon} resizeMode="contain" />
         <Text style={styles.headerTitle}>{title}</Text>
       </View>
-
-      {/* 推荐文本 */}
-      <View style={styles.infoBox}>
-        <Text style={styles.infoText}>{info}</Text>
-      </View>
-
       {/* 专辑网格 */}
       <FlatList
         data={items}
         renderItem={renderAlbum}
         keyExtractor={item => String(item.id)}
         numColumns={4}
-        scrollEnabled={true}
-        showsVerticalScrollIndicator={false}
+        scrollEnabled={false}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.albumList}
       />
@@ -266,20 +253,6 @@ const styles = StyleSheet.create({
     color: '#222',
     fontWeight: '600',
   },
-  infoBox: {
-    borderWidth: 1,
-    borderColor: '#3A7BFF',
-    borderRadius: 8,
-    padding: 16,
-    backgroundColor: '#F7FAFF',
-    marginBottom: 20,
-    alignSelf: 'center',
-  },
-  infoText: {
-    color: '#222',
-    fontSize: 15,
-    lineHeight: 22,
-  },
 });
-// “ai问答”意图的反馈结果列表组件
-export default React.memo(AiRecommendationList); 
+// “找专辑”意图的反馈结果列表组件
+export default React.memo(SearchAlbumComponent); 

@@ -7,18 +7,16 @@ import {
   Platform,
   DeviceEventEmitter,
   TouchableWithoutFeedback,
-  TouchableOpacity,
-  Image,
   NativeModules
 } from 'react-native';
 import { useContainerSize } from '../../context/ContainerSizeContext';
 import ai_icon from '../../appImages/ai_icon';
-import StatusIndicator from './components/StatusIndicator';
-import TrackRecommendationList, {ItemActionButton } from './components/TrackRecommendationList';
-import AlbumRecommendationList, { ActionButton } from './components/AlbumRecommendationList';
+import ChatComponent from './components/ChatComponent';
+import OneKeyListenComponent, { ItemActionButton } from './components/OneKeyListenCompont';
+import SearchAlbumComponent, { ActionButton } from './components/SearchAlbumComponent';
 import tracksData from '../../mocks/agent_search_tracks.json';
 import albumsData from '../../mocks/agent_search_albums.json';
-import AiRecommendationList from './components/AiRecommendationList';
+import AiSearchComponent from './components/AiSearchComponent';
 import AgentDialogManager from './AgentDialogManager';
 import { createSceneEvent } from '../../utils/AgentUtil';
 import { createSpeechRecognizeEvent, createSpeechRecognizeEndedEvent } from '../../utils/AgentUtil';
@@ -114,7 +112,7 @@ const Agent: React.FC = () => {
     const connectStateListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_STATE, (result: boolean) => {
       console.log('rn receive connect state', result);
       if (result) {
-        sendAgentScentEvent();
+        sendSearchScentEvent();
         startRecord();
       }
     });
@@ -154,17 +152,30 @@ const Agent: React.FC = () => {
     };
   }, []);
 
-  // 上传 AgentScene Event
-  const sendAgentScentEvent = () => {
+  // 上传搜索场景事件
+  const sendSearchScentEvent = () => {
     let event = createSceneEvent(dialogId, Date.now().toString(), {
       agentId: "3",
       functionAgentId: "10011",
       scene: "IOVSearch"
     });
     let context = createContext();
-    let agentSceneEvent = JSON.stringify({ event, context });
-    console.log('sendAgentScentEvent', agentSceneEvent);
-    NativeModules.Agent.sendTextMessage(agentSceneEvent)
+    let searchSceneEvent = JSON.stringify({ event, context });
+    console.log('sendAgentScentEvent', searchSceneEvent);
+    NativeModules.Agent.sendTextMessage(searchSceneEvent)
+  }
+
+  // 上传创建电台场景事件
+  const sendCreateRadioScentEvent = () => {
+    let event = createSceneEvent(dialogId, Date.now().toString(), {
+      agentId: "3",
+      functionAgentId: "10010",
+      scene: "IOVAIRadio"
+    });
+    let context = createContext();
+    let createRadioSceneEvent = JSON.stringify({ event, context });
+    console.log('sendCreateRadioScentEvent', createRadioSceneEvent);
+    NativeModules.Agent.sendTextMessage(createRadioSceneEvent)
   }
 
   // 上传 SpeechRecognize Event
@@ -195,7 +206,7 @@ const Agent: React.FC = () => {
     }
     timerRef.current = setTimeout(() => {
       stopRecord();
-      setState('album');
+      setState('aiSearch');
     }, 10000);
   };
 
@@ -275,17 +286,17 @@ const Agent: React.FC = () => {
           <View style={styles.backdropTouchable}>
             {state === 'thinking' && (
               <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
-                <StatusIndicator icon={ai_icon} type="thinking" text={message} subtitle="思考中..." />
+                <ChatComponent icon={ai_icon} type="thinking" text={message} subtitle="思考中..." />
               </TouchableWithoutFeedback>
             )}
             {state === 'listening' && (
               <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
-                <StatusIndicator icon={ai_icon} type="listening" text="聆听中..." />
+                <ChatComponent icon={ai_icon} type="listening" text="聆听中..." />
               </TouchableWithoutFeedback>
             )}
             {state === 'suggestion' && (
               <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
-                <StatusIndicator
+                <ChatComponent
                   icon={ai_icon}
                   type="suggestion"
                   subtitle="试着说"
@@ -299,7 +310,7 @@ const Agent: React.FC = () => {
             )}
             {state === 'album' && (
               <View onStartShouldSetResponder={() => true} onTouchEnd={e => e.stopPropagation()}>
-                <AlbumRecommendationList
+                <SearchAlbumComponent
                   icon={ai_icon}
                   title="推荐一些悬疑小说"
                   items={mockAlbums}
@@ -309,7 +320,7 @@ const Agent: React.FC = () => {
             )}
             {state === 'track' && (
               <View onStartShouldSetResponder={() => true} onTouchEnd={e => e.stopPropagation()}>
-                <TrackRecommendationList
+                <OneKeyListenComponent
                   icon={ai_icon}
                   title="推荐一些播客节目"
                   items={mockItems}
@@ -319,7 +330,7 @@ const Agent: React.FC = () => {
             )}
             {state === 'aiSearch' && (
               <View onStartShouldSetResponder={() => true} onTouchEnd={e => e.stopPropagation()}>
-                <AiRecommendationList
+                <AiSearchComponent
                   icon={ai_icon}
                   title="理财如何入门"
                   info="理财入门需要​​系统学习+实践​​，从底层逻辑到具体操作逐步掌握。以下是一份适合新手的​​零基础理财入门指南​​，涵盖核心概念、步骤和避坑建议，帮你少走弯路！\n明确目标，建立正确的金钱观​​​​：\n 短期（1年内）：比如存够3-6个月应急金。\n 中期（3-5年）：买房首付、教育基金。\n 长期（10年以上）：养老、财富增值。"
