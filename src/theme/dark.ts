@@ -33,6 +33,7 @@ const dark: ThemeStyle = {
   //弹窗相关
   dialog_mask_color: 'rgba(0, 0, 0, 0.8)',
   dialog_content_bg_color: '#282828',
+  dialog_setting_item_color: '#3B3B3C',
   slider_active_color: '#393942',
   slider_inactive_color: '#EBEDF0',
   slider_thumb_color: '#FFFFFF',

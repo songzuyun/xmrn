@@ -194,6 +194,12 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   }, [])
 
   useEffect(() => {
+
+    GlobalEventEmitter.addListener('CONFIG_UI_MODE_CHANGED', (isDarkMode: boolean) => {
+      setIsDarkMode(isDarkMode)
+    })
+
+
     const handleThemeChange = async () => {
       let isDarkModeFromNative = Appearance.getColorScheme() === 'dark'
       try {
@@ -210,11 +216,13 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
           ? isDarkModeFromNative
           : isDarkModeFromRN
 
-      // 先写死light
-      setIsDarkMode(false)
+      setIsDarkMode(isDarkModeFinal)
     }
     // 初始化的时候校验一下暗黑状态
     handleThemeChange()
+    return () => {
+      GlobalEventEmitter.removeListener('CONFIG_UI_MODE_CHANGED')
+    }
   }, [])
   useEffect(() => {
     // 初始化播放状态模块
@@ -306,6 +314,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                           <AlbumLayoutProvider>
                             {children}
                             {showAgent && <Agent />}
+                            <Dialog/>
                           </AlbumLayoutProvider>
                         </ThemeContext.Provider>
                       </DarkModeContext.Provider>

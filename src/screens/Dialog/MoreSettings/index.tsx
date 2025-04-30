@@ -8,6 +8,7 @@ import { SkipSettings } from '../SkipSetting/types'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
 import { ThemeContext } from '../../../context/themeContext'
 import themes from '../../../theme'
+import DarkModeContext from '../../../context/darkModeContext'
 
 const MoreSettingsDialog = () => {
   const [visible, setVisible] = useState(false)
@@ -168,8 +169,8 @@ const MoreSettingsDialog = () => {
   const isPortrait = layoutOrientation === 1
   console.log('🎨🎨🎨 布局方向', layoutOrientation)
 
-  const isDarkMode = useContext(ThemeContext)
-  console.log('🎨🎨🎨 主题', isDarkMode)
+  const themeContext = useContext(ThemeContext)
+  console.log('🎨🎨🎨 主题', themeContext)
 
   return (
     <Modal
@@ -178,12 +179,12 @@ const MoreSettingsDialog = () => {
       animationType="fade"
     >
       <Touch
-        style={[styles.container, { backgroundColor: isDarkMode ? themes.dark.dialog_mask_color : themes.light.dialog_mask_color }]}
+        style={[styles.container, { backgroundColor: themeContext.dialog_mask_color }]}
         activeOpacity={1}
         onPress={handleClose}
       >
         <Touch
-          style={[styles.content, isPortrait ? { width: '80%', height: '40%' } : { width: '60%', height: '70%' }, { backgroundColor: isDarkMode ? themes.dark.dialog_content_bg_color : themes.light.dialog_content_bg_color }]}
+          style={[styles.content, isPortrait ? { width: '80%', height: '40%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}
           activeOpacity={1}
           onPress={(e: any) => e.stopPropagation()}
         >
@@ -191,19 +192,19 @@ const MoreSettingsDialog = () => {
             <Touch style={styles.closeButton} onPress={handleClose}>
               <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={require('../../../images/icon_dialog_close.webp')} />
             </Touch>
-            <Text style={[styles.title, { color: isDarkMode ? themes.dark.titleColor : themes.light.titleColor }]}>更多功能</Text>
+            <Text style={[styles.title, { color: themeContext.titleColor }]}>更多功能</Text>
           </View>
 
           <View style={styles.settingsList}>
             {/* 跳过片尾和跳过方式 */}
-            <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }, { backgroundColor: isDarkMode ? '#3B3B3C' : '#FFFFFF' }]}>
+            <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }, { backgroundColor: themeContext.dialog_setting_item_color }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
-                <Text style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>跳过片尾</Text>
+                <Text style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过片尾</Text>
                 <Switch
                   value={skipTailEnabled}
                   onValueChange={handleSkipTailSwitchChange}
                   trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
-                  thumbColor={'#FFFFFF'}
+                  thumbColor={'#FFFFFF'}  
                   accessibilityLabel="跳过片尾"
                 />
 
@@ -211,7 +212,7 @@ const MoreSettingsDialog = () => {
 
               {skipTailEnabled && (
                 <Touch style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }} onPress={handleSkipMethodPress}>
-                  <Text style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>跳过方式</Text>
+                  <Text style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过方式</Text>
                   <View style={styles.settingRight}>
                     <Text style={styles.settingValue}>{skipMethod}</Text>
                     <Text style={styles.arrow}>›</Text>
@@ -221,9 +222,9 @@ const MoreSettingsDialog = () => {
             </View>
 
             {/* AI文稿 */}
-            <View style={[styles.settingItem, { backgroundColor: isDarkMode ? '#3B3B3C' : '#FFFFFF' }]}>
+            <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
               <View>
-                <Text style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>AI文稿</Text>
+                <Text style={[styles.settingLabel, { color: themeContext.listColor }]}>AI文稿</Text>
                 {!aiSubtitleSupport && (<Text style={{ fontSize: xmCarUIFont(24), color: '#999999', fontWeight: '500' }}>当前声音无AI文稿</Text>)}
               </View>
               <Switch
@@ -236,14 +237,14 @@ const MoreSettingsDialog = () => {
             </View>
 
             {/* 专辑链接 */}
-            <Touch style={[styles.settingItem, { backgroundColor: isDarkMode ? '#3B3B3C' : '#FFFFFF' }]} onPress={handleAlbumPagePress}>
-              <Text style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>专辑：忽左忽右</Text>
+            <Touch style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]} onPress={handleAlbumPagePress}>
+              <Text style={[styles.settingLabel, { color: themeContext.listColor }]}>专辑：忽左忽右</Text>
               <Text style={styles.arrow}>›</Text>
             </Touch>
 
             {/* 主播链接 */}
-            <Touch style={[styles.settingItem, { backgroundColor: isDarkMode ? '#3B3B3C' : '#FFFFFF' }]} onPress={handleAnnouncerPagePress}>
-              <Text style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>主播：喜马读书君</Text>
+            <Touch style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]} onPress={handleAnnouncerPagePress}>
+              <Text style={[styles.settingLabel, { color: themeContext.listColor }]}>主播：喜马读书君</Text>
               <Text style={styles.arrow}>›</Text>
             </Touch>
           </View>

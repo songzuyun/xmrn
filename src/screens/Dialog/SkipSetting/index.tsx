@@ -8,7 +8,6 @@ import { SkipSettings } from './types'
 import { ThemeContext } from '../../../context/themeContext'
 import CustomSlider from '../../../components/CustomSlider'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
-import themes from '../../../theme'
 
 
 
@@ -83,8 +82,8 @@ const SkipSettingsDialog = () => {
   const isPortrait = layoutOrientation === 1
   console.log('🎨🎨🎨 布局方向', layoutOrientation)
 
-  const isDarkMode = useContext(ThemeContext)
-  console.log('🎨🎨🎨 主题', isDarkMode)
+  const themeContext = useContext(ThemeContext)
+  console.log('🎨🎨🎨 主题', themeContext)
   
   return (
     <Modal
@@ -98,7 +97,7 @@ const SkipSettingsDialog = () => {
         onPress={handleClose}
       >
         <Touch
-           style={[styles.content, isPortrait ? { width: '80%', height: '40%' } : { width: '60%', height: '70%' }, { backgroundColor: isDarkMode ? themes.dark.dialog_content_bg_color : themes.light.dialog_content_bg_color }]} 
+           style={[styles.content, isPortrait ? { width: '80%', height: '40%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]} 
           activeOpacity={1}
           onPress={(e: any) => e.stopPropagation()}
         >
@@ -107,26 +106,26 @@ const SkipSettingsDialog = () => {
               <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={require('../../../images/icon_dialog_back.webp')} />
             </Touch>
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <Text style={[styles.title, { color: isDarkMode ? themes.dark.titleColor : themes.light.titleColor }]}>跳过头尾</Text>
+              <Text style={[styles.title, { color: themeContext.titleColor }]}>跳过头尾</Text>
             </View>
             <View style={{ width: xmCarUIEle(48) }} />
           </View>
 
           {recommendButtonVisible && <Touch
-            style={[styles.recommendButton, { backgroundColor: isDarkMode ? themes.dark.dialog_content_bg_color : themes.light.dialog_content_bg_color }]}
+            style={[styles.recommendButton, { backgroundColor: themeContext.dialog_content_bg_color }]}
             onPress={handleResetToRecommended}>
-            <Text style={[styles.recommendText, { color: isDarkMode ? themes.dark.titleColor : themes.light.titleColor }]}>定位到建议位置</Text>
+            <Text style={[styles.recommendText, { color: themeContext.titleColor }]}>定位到建议位置</Text>
           </Touch>}
 
           <View style={styles.sliderContainer}>
             {/* 片头 */}
             <View style={styles.sliderSection}>
-              <Text style={[styles.sliderLabel, { color: isDarkMode ? themes.dark.titleColor : themes.light.titleColor }]}>跳过片头 ({formatTime(Math.floor(settings.initIntro / 1000 || 0))})</Text>
+              <Text style={[styles.sliderLabel, { color: themeContext.titleColor }]}>跳过片头 ({formatTime(Math.floor(settings.initIntro / 1000 || 0))})</Text>
               <View style={{
                 width: '100%',
                 flexDirection: 'row',
               }}>
-                <Text style={[styles.timeText, { color: isDarkMode ? themes.dark.titleColor : themes.light.titleColor }]}>0s</Text>
+                <Text style={[styles.timeText, { color: themeContext.titleColor }]}>0s</Text>
                 <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
                   <View style={{ width: '100%', position: 'relative', top: '0%' }}>
                     <CustomSlider 
@@ -163,18 +162,18 @@ const SkipSettingsDialog = () => {
                     </View>}
                   </View>
                 </View>
-                <Text style={[styles.timeText, { color: isDarkMode ? themes.dark.titleColor : themes.light.titleColor }]}>{formatTime(120)}</Text>
+                <Text style={[styles.timeText, { color: themeContext.titleColor }]}>{formatTime(120)}</Text>
               </View>
             </View>
 
             {/* 片尾 */}
             <View style={styles.sliderSection}>
-              <Text style={[styles.sliderLabel, { color: isDarkMode ? themes.dark.titleColor : themes.light.titleColor }]}>跳过片尾 ({formatTime(Math.floor(settings.initOutro / 1000 || 0))})</Text>
+              <Text style={[styles.sliderLabel, { color: themeContext.titleColor }]}>跳过片尾 ({formatTime(Math.floor(settings.initOutro / 1000 || 0))})</Text>
               <View style={{
                 width: '100%',
                 flexDirection: 'row',
               }}>
-                <Text style={[styles.timeText, { color: isDarkMode ? themes.dark.titleColor : themes.light.titleColor }]}>0s</Text>
+                <Text style={[styles.timeText, { color: themeContext.titleColor }]}>0s</Text>
                 <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
                   <View style={{ width: '100%', position: 'relative', top: '0%' }}>
                     <CustomSlider
@@ -213,7 +212,7 @@ const SkipSettingsDialog = () => {
                     </View>}
                   </View>
                 </View>
-                <Text style={[styles.timeText, { color: isDarkMode ? themes.dark.titleColor : themes.light.titleColor }]}>{formatTime(120)}</Text>
+                <Text style={[styles.timeText, { color: themeContext.titleColor }]}>{formatTime(120)}</Text>
               </View>
             </View>
           </View>

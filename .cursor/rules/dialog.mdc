@@ -4,7 +4,7 @@ globs:
 alwaysApply: false
 ---
 ## Dialog使用规范
-1. components/Dialog 下增加你的dialog 组件即可
+1. components/Dialog 下增加新的dialog 即可
 2. 示例代码：
 # import SkipSettingsDialog from '../../screens/Dialog/SkipSetting'
 #    <SkipSettingsDialog />
