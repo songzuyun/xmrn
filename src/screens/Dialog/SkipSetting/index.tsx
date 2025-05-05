@@ -8,7 +8,8 @@ import { SkipSettings } from './types'
 import { ThemeContext } from '../../../context/themeContext'
 import CustomSlider from '../../../components/CustomSlider'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
-
+import DarkModeContext from '../../../context/darkModeContext'
+import ImageLoader from '../../../utils/imageLoader'
 
 
 const SkipSettingsDialog = () => {
@@ -84,7 +85,10 @@ const SkipSettingsDialog = () => {
 
   const themeContext = useContext(ThemeContext)
   console.log('🎨🎨🎨 主题', themeContext)
-  
+
+  const isDarkMode = useContext(DarkModeContext)
+  console.log('🎨🎨🎨 深浅色', isDarkMode)
+
   return (
     <Modal
       visible={visible}
@@ -103,7 +107,8 @@ const SkipSettingsDialog = () => {
         >
           <View style={styles.header}>
             <Touch style={styles.backButton} onPress={handleClose}>
-              <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={require('../../../images/icon_dialog_back.webp')} />
+              <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={
+                ImageLoader.loadImage('icon_dialog_back')} />
             </Touch>
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <Text style={[styles.title, { color: themeContext.titleColor }]}>跳过头尾</Text>
@@ -114,7 +119,7 @@ const SkipSettingsDialog = () => {
           {recommendButtonVisible && <Touch
             style={[styles.recommendButton, { backgroundColor: themeContext.dialog_content_bg_color }]}
             onPress={handleResetToRecommended}>
-            <Text style={[styles.recommendText, { color: themeContext.titleColor }]}>定位到建议位置</Text>
+            <Text style={[styles.recommendText, { color: themeContext.titleColor, backgroundColor: themeContext.dialog_button_color }]}>定位到建议位置</Text>
           </Touch>}
 
           <View style={styles.sliderContainer}>
@@ -158,7 +163,7 @@ const SkipSettingsDialog = () => {
                     />
                     {recommendButtonVisible && <View style={{ position: 'relative', left: `${(settings.recommendIntro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
                       <Image style={{ width: xmCarUIEle(140) }} source={require('../../../images/skip_location.webp')} />
-                      <Text style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8) }]}>建议位置</Text>
+                      <Text style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color ,color: themeContext.titleColor}]}>建议位置</Text>
                     </View>}
                   </View>
                 </View>
@@ -208,7 +213,7 @@ const SkipSettingsDialog = () => {
                     />
                     {recommendButtonVisible && <View style={{ position: 'relative', left: `${(settings.recommendOutro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
                       <Image style={{ width: xmCarUIEle(140) }} source={require('../../../images/skip_location.webp')} />
-                      <Text style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8) }]}>建议位置</Text>
+                      <Text style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color ,color: themeContext.titleColor}]}>建议位置</Text>
                     </View>}
                   </View>
                 </View>
@@ -221,8 +226,8 @@ const SkipSettingsDialog = () => {
             <Touch style={styles.saveButton} onPress={handleSave}>
               <Text style={styles.saveText}>保存</Text>
             </Touch>
-            <Touch style={styles.cancelButton} onPress={handleClose}>
-              <Text style={styles.cancelText}>取消</Text>
+            <Touch style={[styles.cancelButton, { backgroundColor: themeContext.dialog_button_color }]} onPress={handleClose}>
+              <Text style={[styles.cancelText, { color: themeContext.titleColor }]}>取消</Text>
             </Touch>
           </View>
         </Touch>
@@ -281,9 +286,13 @@ const styles = StyleSheet.create({
     alignSelf: 'center', // 添加居中对齐
   },
   recommendText: {
+    height: xmCarUIEle(70),
     fontSize: xmCarUIFont(28),
+    borderRadius: xmCarUIEle(8),
     color: '#666666',
     textAlign: 'center',
+    textAlignVertical: 'center',
+    lineHeight: xmCarUIEle(70)
   },
   sliderContainer: {
     flexDirection: 'column',
@@ -309,6 +318,7 @@ const styles = StyleSheet.create({
   slider: {
     width: '100%',
     alignSelf: 'center', // 纵向居中
+    borderRadius: xmCarUIEle(16),
     // marginTop: xmCarUIEle(17)
   },
   suggestText: {
@@ -354,7 +364,7 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     flex: 0.3,
-    backgroundColor: '#FF5100',
+    backgroundColor: '#FF4444',
     borderRadius: xmCarUIEle(8),
     paddingVertical: xmCarUIEle(12),
     marginLeft: xmCarUIEle(10),

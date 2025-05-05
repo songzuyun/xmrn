@@ -1,5 +1,5 @@
 import React, { useContext, useMemo } from 'react';
-import { View, StyleSheet, Image, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, Image, Text, TouchableOpacity, useWindowDimensions, NativeModules } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIShortFont, xmCarUIEle } from '../../utils/bigScreen';
 import IconFont from '../IconFont';
 import GlobalText from '../GlobalText';
@@ -33,6 +33,7 @@ const TopControls: React.FC = () => {
   const handleSoundEffectPress = () => {
     // TODO: 实现音效点击逻辑
     console.log('Sound effect pressed');
+    NativeModules.RNAudioPlayer.showSoundEffectDialog()
   };
   
   const handleMorePress = () => {

@@ -34,6 +34,7 @@ const light: ThemeStyle = {
   dialog_mask_color: 'rgba(250, 250, 250, 0.8)',
   dialog_content_bg_color: '#F7F9FC',
   dialog_setting_item_color: '#FFFFFF',
+  dialog_button_color: "#EBEDF0",
   slider_active_color: '#393942',
   slider_inactive_color: '#EBEDF0',
   slider_thumb_color: '#FFFFFF',

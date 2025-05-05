@@ -9,7 +9,7 @@ import { useContainerSize } from '../../../context/ContainerSizeContext'
 import { ThemeContext } from '../../../context/themeContext'
 import themes from '../../../theme'
 import DarkModeContext from '../../../context/darkModeContext'
-
+import ImageLoader from '../../../utils/imageLoader'
 const MoreSettingsDialog = () => {
   const [visible, setVisible] = useState(false)
   const [skipTailEnabled, setSkipTailEnabled] = useState(false)
@@ -172,6 +172,9 @@ const MoreSettingsDialog = () => {
   const themeContext = useContext(ThemeContext)
   console.log('🎨🎨🎨 主题', themeContext)
 
+  const isDarkMode = useContext(DarkModeContext)
+  console.log('🎨🎨🎨 深浅色', isDarkMode)
+
   return (
     <Modal
       visible={visible}
@@ -190,7 +193,7 @@ const MoreSettingsDialog = () => {
         >
           <View style={styles.header}>
             <Touch style={styles.closeButton} onPress={handleClose}>
-              <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={require('../../../images/icon_dialog_close.webp')} />
+              <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={ImageLoader.loadImage('icon_dialog_close')} />
             </Touch>
             <Text style={[styles.title, { color: themeContext.titleColor }]}>更多功能</Text>
           </View>
@@ -204,7 +207,7 @@ const MoreSettingsDialog = () => {
                   value={skipTailEnabled}
                   onValueChange={handleSkipTailSwitchChange}
                   trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
-                  thumbColor={'#FFFFFF'}  
+                  thumbColor={'#FFFFFF'}
                   accessibilityLabel="跳过片尾"
                 />
 
