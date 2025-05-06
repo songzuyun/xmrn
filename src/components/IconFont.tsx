@@ -38,7 +38,7 @@ const IconFont: React.FC<IconFontProps> = ({ iconName, style, ...props }) => {
 
   // 确保图标代码是字符串
   const ensureString = (value: any): string => {
-    console.log('ensureString = ', typeof value)
+    // console.log('ensureString = ', typeof value)
     if (value === null || value === undefined) {
       return '';
     }
@@ -47,7 +47,7 @@ const IconFont: React.FC<IconFontProps> = ({ iconName, style, ...props }) => {
     if (typeof value === 'object') {
       // 检查是否有特定的键 (_x, _y, _z, _A)
       if (value._x !== undefined) {
-        console.log('IconFont: 收到对象而非字符串', value);
+        // console.log('IconFont: 收到对象而非字符串', value);
         return ''; // 返回空字符串，避免渲染错误
       }
       
@@ -69,7 +69,7 @@ const IconFont: React.FC<IconFontProps> = ({ iconName, style, ...props }) => {
       try {
         const family = await IconFontModule.getFontFamily();
         setFontFamily(family);
-        console.log('fontFamily = ', family);
+        // console.log('fontFamily = ', family);
       } catch (error) {
         console.error('IconFont: 获取字体名称失败:', error);
         setError(true);
@@ -83,7 +83,7 @@ const IconFont: React.FC<IconFontProps> = ({ iconName, style, ...props }) => {
         const iconCodeStr = ensureString(rawIconCode);
         const unicodeIcon = convertHtmlEntityToUnicode(iconCodeStr);
         setIconCode(unicodeIcon);
-        console.log('iconCode = ', unicodeIcon);
+        // console.log('iconCode = ', unicodeIcon);
       } catch (error) {
         console.error(`IconFont: 获取图标代码"${iconName}"失败:`, error);
         setError(true);
@@ -104,7 +104,7 @@ const IconFont: React.FC<IconFontProps> = ({ iconName, style, ...props }) => {
     return <Text style={style} {...props}></Text>;
   }
   
-  console.log(`IconFont: 使用字体[${fontFamily}], 图标[${iconName}]对应代码[${iconCode}]`);
+  // console.log(`IconFont: 使用字体[${fontFamily}], 图标[${iconName}]对应代码[${iconCode}]`);
   
   if (!iconCode) {
     console.warn(`IconFont: 图标"${iconName}"未找到有效编码`);
