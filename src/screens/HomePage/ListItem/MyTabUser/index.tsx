@@ -15,13 +15,8 @@ import bg_my_tab_info from '../../../../appImages/bg_my_tab_info'
 import icon_my_tab_play from '../../../../appImages/icon_my_tab_play'
 import img_user_cover from '../../../../appImages/img_user_cover'
 import icon_header_arrow from '../../../../appImages/icon_header_arrow'
-import my_tabheader_foreground_1 from '../../../../appImages/my_tabheader_foreground_1'
-import my_tabheader_foreground_2 from '../../../../appImages/my_tabheader_foreground_2'
-import my_tabheader_foreground_3 from '../../../../appImages/my_tabheader_foreground_3'
-import my_tabheader_vip from '../../../../appImages/my_tabheader_vip'
-import my_tabheader_child_vip from '../../../../appImages/my_tabheader_child_vip'
-import my_tabheader_svip from '../../../../appImages/my_tabheader_svip'
 import { ThemeContext } from '../../../../context/themeContext'
+import { RNImageContext } from '../../../../context/RNImageContext'
 import { ThemeStyle } from '../../../../types/themeInfo'
 import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
@@ -178,6 +173,7 @@ const getVipButtonTextColor = (vipType: number, theme: ThemeStyle) => {
 
 const MyTabUser = (props: Props) => {
   const theme = useContext(ThemeContext)
+  const themeImage = useContext(RNImageContext)
   const { userInfo } = useApp()
   const navigation = useNavigation()
   
@@ -240,9 +236,9 @@ const MyTabUser = (props: Props) => {
 
   // 根据VIP类型获取对应的前景图片
   const getForegroundImage = () => {
-    const image = vipType === 1 ? my_tabheader_foreground_1 : 
-                  vipType === 2 ? my_tabheader_foreground_2 : 
-                  vipType === 3 ? my_tabheader_foreground_3 : null;
+    const image = vipType === 1 ? themeImage?.my_tabheader_foreground_1 : 
+                  vipType === 2 ? themeImage?.my_tabheader_foreground_2 : 
+                  vipType === 3 ? themeImage?.my_tabheader_foreground_3 : null;
     
     console.log('getForegroundImage', vipType, image);
     return image;
@@ -252,11 +248,11 @@ const MyTabUser = (props: Props) => {
   const getVipIcon = () => {
     switch (vipType) {
       case 1:
-        return my_tabheader_vip;
+        return themeImage?.my_tabheader_vip;
       case 2:
-        return my_tabheader_child_vip;
+        return themeImage?.my_tabheader_child_vip;
       case 3:
-        return my_tabheader_svip;
+        return themeImage?.my_tabheader_svip;
       default:
         return null;
     }
@@ -321,10 +317,10 @@ const MyTabUser = (props: Props) => {
           )}
           
           {/* 如果是VIP用户，显示前景图片 */}
-          {vipType > 0 && (
+          {vipType > 0 && getForegroundImage() && (
             <Image 
               style={styles.foreground} 
-              source={getForegroundImage()} 
+              source={getForegroundImage() as any} 
               resizeMode="contain"
               onError={(e) => console.log('前景图片加载失败', e.nativeEvent.error)}
               onLoad={() => console.log('前景图片加载成功')}
@@ -351,11 +347,11 @@ const MyTabUser = (props: Props) => {
                 numberOfLines={1}>
                 {userInfo.detailInfo?.nickName || '立即登录'}
               </GlobalText>
-              {userInfo.detailInfo?.isLogin && vipType > 0 && (
+              {userInfo.detailInfo?.isLogin && vipType > 0 && getVipIcon() && (
                 <View style={styles.vipIconContainer}>
                   <Image 
                     style={styles.vipIconBadge}
-                    source={getVipIcon()}
+                    source={getVipIcon() as any}
                     resizeMode="contain"
                   />
                 </View>

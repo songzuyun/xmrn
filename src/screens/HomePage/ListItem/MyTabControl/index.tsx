@@ -7,10 +7,6 @@ import {
   xmCarUIHSpace,
   xmCarUIVSpace,
 } from '../../../../utils/bigScreen'
-import icon_yigou from '../../../../appImages/icon_yigou'
-import icon_yigou_dark from '../../../../appImages/icon_yigou_dark'
-import icon_settings from '../../../../appImages/icon_settings'
-import icon_settings_dark from '../../../../appImages/icon_settings_dark'
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
@@ -18,6 +14,7 @@ import isEqual from 'lodash.isequal'
 import { TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
 import GlobalText from '../../../../components/GlobalText'
 import { useNavigation } from '@react-navigation/native'
+import useRNImage from '../../../../hooks/useRNImage'
 
 type Props = {
   data: any
@@ -27,6 +24,7 @@ const MyTabControl = (props: Props) => {
   const theme = useContext(ThemeContext)
   const { isDarkMode } = useApp()
   const navigation = useNavigation()
+  const themeImages = useRNImage()
 
   const handlePressPaid = () => {
     navigation.navigate('PurchasePage', {title: '我的已购'})
@@ -59,7 +57,7 @@ const MyTabControl = (props: Props) => {
             </GlobalText>
             <Image
               style={styles.toolIcon}
-              source={isDarkMode ? icon_yigou_dark : icon_yigou}
+              source={themeImages.icon_yigou}
             />
           </View>
         </Touch>
@@ -82,7 +80,7 @@ const MyTabControl = (props: Props) => {
             </GlobalText>
             <Image
               style={styles.toolIcon}
-              source={isDarkMode ? icon_settings_dark : icon_settings}
+              source={themeImages.icon_settings}
             />
           </View>
         </Touch>

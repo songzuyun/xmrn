@@ -12,8 +12,6 @@ import icon_cover_light from '../../appImages/icon_cover_light'
 import icon_play from '../../appImages/icon_play'
 import album_icon_play from '../../appImages/album_icon_play'
 import album_icon_pause from '../../appImages/album_icon_pause'
-import default_album_cover_light from '../../appImages/default_album_cover_light'
-import default_album_cover_dark from '../../appImages/default_album_cover_dark'
 import img_rank_number_bg from '../../appImages/img_rank_number_bg'
 import num_1 from '../../appImages/num_1'
 import num_2 from '../../appImages/num_2'
@@ -23,6 +21,7 @@ import BlurView from '../BlurView'
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext'
 import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 import GlobalText from '../GlobalText'
+import useRNImage from '../../hooks/useRNImage'
 
 type Props = {
   cover?: string | null | undefined
@@ -58,15 +57,12 @@ const CoverImage = ({
   const { isDarkMode } = useApp()
   const playStatus = useContext(PlayStatusContext)
   const { albumItemWidth } = useAlbumLayout()
+  const { default_album_cover: defaultSource } = useRNImage()
 
   // 计算是否是当前播放的曲目或专辑
   const isCurrentMedia = playerId &&
     (playStatus.mediaInfo?.album_id === playerId.toString() ||
      playStatus.mediaInfo?.track_id === playerId.toString())
-
-  const defaultSource = isDarkMode
-    ? default_album_cover_dark
-    : default_album_cover_light
 
   const [mainColor, setMainColor] = useState<string>('')
 

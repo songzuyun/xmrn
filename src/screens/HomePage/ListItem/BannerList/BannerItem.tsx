@@ -62,8 +62,8 @@ const BannerItem = ({ item, index, width, style }: Props) => {
           return filteredList?.length ? filteredList : item.card?.card_segment_list
         })()
       : item.card?.card_segment_list
-  console.log('item list = ', JSON.stringify(item.card?.card_segment_list))
-  console.log('card_segment_list = ', JSON.stringify(card_segment_list))
+  // console.log('item list = ', JSON.stringify(item.card?.card_segment_list))
+  // console.log('card_segment_list = ', JSON.stringify(card_segment_list))
 
   // 修改状态变量，存储渐变需要的颜色值
   const [gradientColors, setGradientColors] = useState({
@@ -212,12 +212,12 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   }, [item, card_segment_list, userInfo, navigation, isPlaying])
 
   const renderBannerCardItem = () => {
-    console.log('card = ', JSON.stringify(item?.card) )
-    console.log('albumCover = ', albumCover)
+    // console.log('card = ', JSON.stringify(item?.card) )
+    // console.log('albumCover = ', albumCover)
     if (albumCover) {
-      console.log('isPlaying = ', isPlaying)
-      console.log('playStatus.mediaInfo.card_id = ', playStatus.mediaInfo?.card_id)
-      console.log('playerId = ', playerId)
+      // console.log('isPlaying = ', isPlaying)
+      // console.log('playStatus.mediaInfo.card_id = ', playStatus.mediaInfo?.card_id)
+      // console.log('playerId = ', playerId)
       return (
         <Touch activeOpacity={1} onPress={handlePressJump}>
           <View

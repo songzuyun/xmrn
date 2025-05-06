@@ -12,6 +12,7 @@ import default_none_wifi from './src/appImages/default_none_wifi'
 import isEqual from 'lodash.isequal'
 import { ContainerSizeProvider } from './src/context/ContainerSizeContext'
 import GlobalStyleProvider from './src/context/GlobalStyleContext'
+import RNImageProvider from './src/context/RNImageProvider'
 
 type RootViewProps = NativeInfo
 
@@ -77,12 +78,14 @@ const App = (props: NativeInfo) => {
   return (
     <GlobalStyleProvider>
       <ContainerSizeProvider>
-        <AppPage
-          nativeInfo={props}
-          withoutStatusBarSetting
-          withoutFullScreenSetting>
-          {renderRootView()}
-        </AppPage>
+        <RNImageProvider>
+          <AppPage
+            nativeInfo={props}
+            withoutStatusBarSetting
+            withoutFullScreenSetting>
+            {renderRootView()}
+          </AppPage>
+        </RNImageProvider>
       </ContainerSizeProvider>
     </GlobalStyleProvider>
   )

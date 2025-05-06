@@ -91,7 +91,7 @@ const useTabs = create<TabsState>((set, get) => ({
         const list = await fetchData(tabId, tabType)
         // 第二个接口请求完成
         NativeModules.LoadTime.trace(`secondResponse tabId:${tabId}`)
-        console.log('🐶list', list)
+        // console.log('🐶list', list)
         set((state) => ({
           ...state,
           tabDetails: {

@@ -46,8 +46,8 @@ export const OnJumpToPageChangedProvider: React.FC<OnJumpToPageChangedProviderPr
           // 如有更多页面，继续补充
         };
         const routeName = pageIndexToRoute[event.page];
-        console.log('routeName', routeName);
-        console.log('navigationRef.current', navigationRef.current);
+        // console.log('routeName', routeName);
+        // console.log('navigationRef.current', navigationRef.current);
         if (routeName && navigationRef.current) {
           navigationRef.current.navigate(routeName, event.params || undefined);
         }

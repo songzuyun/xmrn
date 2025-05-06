@@ -6,8 +6,7 @@ import PlayStatusContext, { PlaybackState } from '../context/playStatusContext';
 import album_icon_play from '../appImages/album_icon_play';
 import album_icon_pause from '../appImages/album_icon_pause';
 import listen_history_tag from '../appImages/listen_history_tag';
-import default_album_cover_light from '../appImages/default_album_cover_light';
-import default_album_cover_dark from '../appImages/default_album_cover_dark';
+import { RNImageContext } from '../context/RNImageContext';
 import useApp from '../hooks/useApp';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
 import GlobalText from './GlobalText';
@@ -24,11 +23,10 @@ const MediaCard: React.FC<MediaCardProps> = ({
 }) => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
+  const themeImage = useContext(RNImageContext);
   const { isDarkMode } = useApp();
   const navigation = useNavigation()
-  const defaultSource = isDarkMode
-    ? default_album_cover_dark
-    : default_album_cover_light;
+  const defaultSource = themeImage?.default_album_cover;
   console.log('defaultSource = ', defaultSource)
   const imageUrl = track.image?.url || '';
   const title = track.title || '';

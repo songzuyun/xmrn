@@ -28,8 +28,6 @@ import eventReport from '../../../../eventReport'
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
 import album_icon_play from '../../../../appImages/album_icon_play'
-import default_album_cover_light from '../../../../appImages/default_album_cover_light'
-import default_album_cover_dark from '../../../../appImages/default_album_cover_dark'
 import scene_listen_mask from '../../../../appImages/scene_listen_mask'
 import PlayStatusContext, { PlaybackState } from '../../../../context/playStatusContext'
 import IconFont from '../../../../components/IconFont'
@@ -40,6 +38,7 @@ import GlobalText from '../../../../components/GlobalText'
 import MediaTypes from '../../../../constants/mediaTypes'
 import { useNavigation } from '@react-navigation/native'
 import { IconMap } from '../../../../constants/iconMap'
+import useRNImage from '../../../../hooks/useRNImage'
 
 type Props = {
   data: TabContentMyRecentListenList
@@ -66,9 +65,7 @@ const ListenItem = memo(
     const { isDarkMode } = useApp()
     const playStatus = useContext(PlayStatusContext)
     const isMounted = useRef(true) // 添加引用跟踪组件挂载状态
-    const defaultSource = isDarkMode
-      ? default_album_cover_dark
-      : default_album_cover_light
+    const { default_album_cover: defaultSource } = useRNImage()
     
     // 修改状态变量，存储渐变需要的颜色值
     const [gradientColors, setGradientColors] = useState({
@@ -144,7 +141,7 @@ const ListenItem = memo(
       }
     }, [item.cover, defaultBgColor])
     
-    console.log('ListenItem item = ', JSON.stringify(item))
+    // console.log('ListenItem item = ', JSON.stringify(item))
     
     return (
       <View
@@ -216,6 +213,7 @@ const SceneListenList = ({ data }: Props) => {
   const [itemsPerRow, setItemsPerRow] = useState(3) // 默认每行3个
   const [itemWidth, setItemWidth] = useState(0) // 计算得到的项目宽度
   const { isDarkMode } = useApp()
+  const { default_album_cover: defaultSource } = useRNImage()
   const defaultBgColor = isDarkMode
     ? 'rgba(30, 30, 31, 0.5)'
     : 'rgba(240, 240, 240, 0.7)'
@@ -355,7 +353,7 @@ const SceneListenList = ({ data }: Props) => {
   }
   
   const items = data.module_data.items || []
-  console.log('renderListenList items = ', JSON.stringify(items))
+  // console.log('renderListenList items = ', JSON.stringify(items))
   
   if (items.length === 0) {
     return null

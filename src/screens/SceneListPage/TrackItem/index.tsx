@@ -4,8 +4,6 @@ import {BetterImage, FastImage} from '@xmly/rn-components';
 import {ThemeContext} from "../../../context/themeContext";
 import PlayStatusContext, {PlaybackState} from "../../../context/playStatusContext";
 import useApp from "../../../hooks/useApp";
-import default_album_cover_dark from '../../../appImages/default_album_cover_dark';
-import default_album_cover_light from "../../../appImages/default_album_cover_light";
 import album_icon_pause from "../../../appImages/album_icon_pause";
 import album_icon_play from "../../../appImages/album_icon_play";
 import GlobalText from "../../../components/GlobalText";
@@ -13,6 +11,7 @@ import listen_history_tag from "../../../appImages/listen_history_tag";
 import {xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace} from "../../../utils/bigScreen";
 import {TrackT} from "../../../types/tabContent";
 import { useNavigation } from '@react-navigation/native';
+import useRNImage from '../../../hooks/useRNImage';
 
 type Props = {
     track?: TrackT | null;
@@ -25,10 +24,7 @@ const TrackItem: React.FC<Props> = ({
     const theme = useContext(ThemeContext);
     const playStatus = useContext(PlayStatusContext);
     const {isDarkMode} = useApp();
-
-    const defaultSource = isDarkMode
-        ? default_album_cover_dark
-        : default_album_cover_light;
+    const { default_album_cover: defaultSource } = useRNImage();
     console.log('defaultSource = ', defaultSource)
     const imageUrl = track?.image?.url || '';
     const title = track?.title || '';

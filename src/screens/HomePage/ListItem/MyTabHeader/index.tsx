@@ -12,10 +12,6 @@ import icon_child_vip from '../../../../appImages/icon_child_vip'
 import icon_svip from '../../../../appImages/icon_svip'
 import bg_my_tab_info from '../../../../appImages/bg_my_tab_info'
 import icon_my_tab_play from '../../../../appImages/icon_my_tab_play'
-import icon_yigou from '../../../../appImages/icon_yigou'
-import icon_yigou_dark from '../../../../appImages/icon_yigou_dark'
-import icon_settings from '../../../../appImages/icon_settings'
-import icon_settings_dark from '../../../../appImages/icon_settings_dark'
 import img_user_cover from '../../../../appImages/img_user_cover'
 import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import { ThemeContext } from '../../../../context/themeContext'
@@ -24,6 +20,7 @@ import eventReport from '../../../../eventReport'
 import isEqual from 'lodash.isequal'
 import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
 import GlobalText from '../../../../components/GlobalText'
+import useRNImage from '../../../../hooks/useRNImage'
 
 type Props = {
   data: any
@@ -77,6 +74,7 @@ const formatDateString = (dateString: string | number): string => {
 const MyTabHeader = (props: Props) => {
   const theme = useContext(ThemeContext)
   const { isDarkMode, userInfo } = useApp()
+  const themeImages = useRNImage()
 
   const handlePressUserInfo = () => {
     if (!userInfo?.detailInfo?.isLogin) {
@@ -194,7 +192,7 @@ const MyTabHeader = (props: Props) => {
             </GlobalText>
             <Image
               style={styles.toolIcon}
-              source={isDarkMode ? icon_yigou_dark : icon_yigou}
+              source={themeImages.icon_yigou}
             />
           </View>
         </Touch>
@@ -209,7 +207,7 @@ const MyTabHeader = (props: Props) => {
             </GlobalText>
             <Image
               style={styles.toolIcon}
-              source={isDarkMode ? icon_settings_dark : icon_settings}
+              source={themeImages.icon_settings}
             />
           </View>
         </Touch>

@@ -7,12 +7,13 @@ import { BetterImage, FastImage } from '@xmly/rn-components';
 import { ThemeContext } from '../context/themeContext';
 import album_icon_play from '../appImages/album_icon_play';
 import album_icon_pause from '../appImages/album_icon_pause';
-import default_album_cover_light from '../appImages/default_album_cover_light';
-import default_album_cover_dark from '../appImages/default_album_cover_dark';
+// import default_album_cover_light from '../appImages/default_album_cover_light';
+// import default_album_cover_dark from '../appImages/default_album_cover_dark';
 import useApp from '../hooks/useApp';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
 import PlayStatusContext, { PlaybackState } from '../context/playStatusContext';
 import GlobalText from './GlobalText';
+import useRNImage from '../hooks/useRNImage';
 
 interface MediaPreviewCardProps {
   imageUrl: string;
@@ -44,9 +45,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
   console.log('MediaPreviewCard title', title)
   const playStatus = useContext(PlayStatusContext);
   
-  const defaultSource = isDarkMode
-    ? default_album_cover_dark
-    : default_album_cover_light;
+  const { default_album_cover: defaultSource } = useRNImage();
   
   // 图片加载完成回调
   const handleLoadEnd = () => {

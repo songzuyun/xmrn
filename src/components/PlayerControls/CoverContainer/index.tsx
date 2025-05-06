@@ -8,16 +8,18 @@ import useApp from '../../../hooks/useApp';
 import scene_listen_mask from '../../../appImages/scene_listen_mask';
 import GlobalText from '../../GlobalText';
 import IconFont from '../../IconFont';
-import default_album_cover_dark from '../../../appImages/default_album_cover_dark';
-import default_album_cover_light from '../../../appImages/default_album_cover_light';
 import icon_subscribe from '../../../appImages/icon_subscribe';
 import player_cover_mask from '../../../appImages/player_cover_mask';
+import useRNImage from '../../../hooks/useRNImage';
+import { ThemeContext } from '../../../context/themeContext';
 
 const CoverContainer: React.FC = () => {
   const playStatus = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
   const { isDarkMode, userInfo } = useApp();
   const { width, height } = useWindowDimensions();
+  const theme = useContext(ThemeContext);
+  const { default_album_cover: defaultSource } = useRNImage();
 
   const isLandscape = useMemo(() => width > height, [width, height]);
 
@@ -140,7 +142,7 @@ const CoverContainer: React.FC = () => {
               <View style={styles.coverColumn}>
                 <FastImage
                   style={[styles.cover, dynamicStyles.cover]}
-                  source={isDarkMode ? default_album_cover_dark : default_album_cover_light}
+                  source={defaultSource}
                   resizeMode="cover"
                 />
                 {cover && (
@@ -201,7 +203,7 @@ const CoverContainer: React.FC = () => {
             <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
                <FastImage
                 style={[styles.cover, dynamicStyles.cover]}
-                source={isDarkMode ? default_album_cover_dark : default_album_cover_light}
+                source={defaultSource}
                 resizeMode="cover"
               />
               {cover && (

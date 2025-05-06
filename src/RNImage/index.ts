@@ -1,0 +1,26 @@
+import { ImageSourcePropType } from 'react-native'
+
+// 主题图片对象接口
+export interface ThemeImages {
+  icon_yigou: ImageSourcePropType
+  icon_settings: ImageSourcePropType
+  default_album_cover: ImageSourcePropType
+  common_icon?: ImageSourcePropType // 不需要日夜间区分的共用图片，可选属性
+  // 个人中心Tab相关图片（只在日间模式使用，可选属性）
+  my_tabheader_foreground_1?: ImageSourcePropType
+  my_tabheader_foreground_2?: ImageSourcePropType
+  my_tabheader_foreground_3?: ImageSourcePropType
+  my_tabheader_vip?: ImageSourcePropType
+  my_tabheader_child_vip?: ImageSourcePropType
+  my_tabheader_svip?: ImageSourcePropType
+  // 可以添加更多图片
+}
+
+// 导出主题
+import light from './light'
+import dark from './dark'
+
+export {
+  light,
+  dark
+} 
