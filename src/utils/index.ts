@@ -1,3 +1,6 @@
+import React from 'react';
+import { Text } from 'react-native';
+
 export const delay = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -17,4 +20,13 @@ export function getParamsFromMediaId(mediaId: string): Record<string, string> {
     }
   }
   return params;
+}
+
+export function formatPlayCount(count: number): string {
+    if (count >= 100000000) {
+        return (count / 100000000).toFixed(1) + '亿';
+    } else if (count >= 10000) {
+        return (count / 10000).toFixed(1) + '万';
+    }
+    return count.toString();
 }

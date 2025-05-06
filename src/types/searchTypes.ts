@@ -1,11 +1,18 @@
 // 基础类型定义
-export type SearchTab = '精选' | '专辑' | '声音' | '广播' | '主播'
+export enum SearchTab {
+    FEATURED = '精选',
+    ALBUM = '专辑',
+    TRACK = '声音',
+    RADIO = '广播',
+    ANCHOR = '主播'
+}
 
 // 基础搜索结果类型
 export interface BaseSearchResult {
     id: number
     title: string
     playCount: string
+    searchType: string
 }
 
 // 图片相关接口
@@ -58,45 +65,6 @@ export interface PaginatedResponse<T> {
     page_size: number
     pages: number
     items: T[]
-}
-
-// 搜索结果相关接口
-export interface SearchResultItem {
-    id: number
-    title: string
-    subtitle?: string
-    playCount?: number
-    coverImage?: string
-    type: 'album' | 'track' | 'radio' | 'anchor'
-}
-
-// 分组相关接口
-export interface BestMatchGroup {
-    type: 'bestMatch'
-    title: string
-    items: SearchResultItem[]
-}
-
-export interface AlbumListGroup {
-    type: 'albumList'
-    title: string
-    items: SearchResultItem[]
-}
-
-export type SearchResultGroup = BestMatchGroup | AlbumListGroup
-
-export interface SearchResult {
-    keyword: string
-    tabs: SearchTab[]
-    activeTab: SearchTab
-    groups: SearchResultGroup[]
-}
-
-export interface SearchState {
-    searchText: string
-    isSearching: boolean
-    result: SearchResult | null
-    error: string | null
 }
 
 // 搜索列表相关接口
@@ -165,6 +133,7 @@ export interface TrackV2 extends UnifiedSearchItem {
     is_vip_only?: boolean
     play_info?: PlayInfo | null
     played_secs?: number
+    play_source?: string
 }
 
 // 广播相关接口
@@ -277,6 +246,9 @@ export interface BestMatchItemType extends BaseSearchResult {
     imageUrl: string
     intro: string | null
     play_count: number
+    playCount: string
+    album_id?: number
+    play_source?: string
 }
 
 export interface CommonItem extends BaseSearchResult {
@@ -284,6 +256,8 @@ export interface CommonItem extends BaseSearchResult {
     imageUrl?: string
     intro: string | null
     play_count: number
+    album_id?: number
+    play_source?: string
 }
 
 export type FlatListItem = SectionHeader | BestMatchItemType | CommonItem 

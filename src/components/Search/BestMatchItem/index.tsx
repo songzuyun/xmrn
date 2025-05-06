@@ -4,34 +4,17 @@ import { xmCarUIEle, xmCarUIFont, xmCarUIVSpace } from '../../../utils/bigScreen
 import { ThemeContext } from '../../../context/themeContext'
 import { useContext } from 'react'
 import CoverImage from '../CoverImage'
-
-export interface BestMatchItemData {
-    id: number
-    title: string
-    imageUrl: string
-    intro: string | null
-    play_count: number
-    playCount: string
-}
+import { formatPlayCount } from '../../../utils'
+import { BestMatchItemType } from '../../../types/searchTypes'
 
 interface Props {
-    item: BestMatchItemData
+    item: BestMatchItemType
     onPress: () => void
     searchText: string
 }
 
 const BestMatchItem = ({ item, onPress, searchText }: Props) => {
     const theme = useContext(ThemeContext)
-    const imageSize = xmCarUIEle(120)
-
-    const formatPlayCount = (count: number): string => {
-        if (count >= 100000000) {
-            return (count / 100000000).toFixed(1) + '亿'
-        } else if (count >= 10000) {
-            return (count / 10000).toFixed(1) + '万'
-        }
-        return count.toString()
-    }
 
     const highlightText = (text: string, highlight: string) => {
         if (!text || !highlight) {

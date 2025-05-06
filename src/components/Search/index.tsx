@@ -14,9 +14,8 @@ import {
     requestSearchRadios,
     requestSearchLives
 } from '../../services/requestSearchList'
-import BestMatchItem, { BestMatchItemData } from './BestMatchItem'
+import BestMatchItem from './BestMatchItem'
 import {
-    SearchResultItem,
     HotWordItem,
     HotWordsResponse,
     SuggestWordItem,
@@ -34,9 +33,12 @@ import {
     FlatListItem,
     SectionHeader,
     BestMatchItemType,
-    BaseSearchResult
+    BaseSearchResult,
+    SearchTab
 } from '../../types/searchTypes'
 import CoverImage from './CoverImage'
+import { formatPlayCount } from '../../utils'
+import { playTrack, navigateToPlayPage } from '../../utils/player'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -177,7 +179,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     // 推荐搜索词数据
     const [recommendData, setRecommendData] = useState<HotWordItem[]>([])
     // 当前选中的tab名称
-    const [selectedTab, setSelectedTab] = useState('精选')
+    const [selectedTab, setSelectedTab] = useState(SearchTab.FEATURED)
     // tab下的正式搜索结果数据
     const [searchListData, setSearchListData] = useState<UnifiedSearchItem[]>([])
     // 精选tab下的分组数据（带header）
@@ -314,7 +316,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     };
 
     // 处理tab切换，切换tab时发起对应的正式搜索
-    const handleTabChange = (tab: string) => {
+    const handleTabChange = (tab: SearchTab) => {
         console.log('切换到tab:', tab)
         setSelectedTab(tab)
 
@@ -322,7 +324,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         const cachedData = tabDataCache[tab];
         if (cachedData && cachedData.keyword === searchText) {
             console.log('使用缓存数据:', tab)
-            if (tab === '精选') {
+            if (tab === SearchTab.FEATURED) {
                 setFeaturedList(cachedData.data as FlatListItem[])
             } else {
                 setSearchListData(cachedData.data as UnifiedSearchItem[])
@@ -337,7 +339,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         setHasMore(true)
         if (searchText) {
             // 先清空当前数据，避免显示旧数据
-            if (tab === '精选') {
+            if (tab === SearchTab.FEATURED) {
                 setFeaturedList([])
             } else {
                 setSearchListData([])
@@ -347,7 +349,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     }
 
     // 发起正式搜索（tab模式下），根据tab类型请求不同接口
-    const fetchSearchData = async (keyword: string, currentTab?: string, page: number = 1, isLoadMore: boolean = false) => {
+    const fetchSearchData = async (keyword: string, currentTab?: SearchTab, page: number = 1, isLoadMore: boolean = false) => {
         if (abortControllerRef.current) {
             abortControllerRef.current.abort()
         }
@@ -369,14 +371,14 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
             console.log('搜索请求:', { keyword, tab: tabToUse, page })
 
             switch (tabToUse) {
-                case '精选': {
-                    const result = await handleFeaturedSearch(keyword, 1) // 精选只请求第一页
-                    console.log("精选搜索结果数量:", result.length)
+                case SearchTab.FEATURED: {
+                    const result = await handleFeaturedSearch(keyword, 1)
+                    console.log("精选搜索结果数量:", result)
                     setFeaturedList(result)
-                    updateTabCache(tabToUse, result, 1, false, 1, keyword) // 精选设置hasMore为false
+                    updateTabCache(tabToUse, result, 1, false, 1, keyword)
                     return;
                 }
-                case '专辑': {
+                case SearchTab.ALBUM: {
                     const response = await requestSearchAlbums(keyword, page, PAGE_SIZE);
                     console.log('专辑搜索初始数据:', response)
                     const albumsResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
@@ -391,7 +393,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     totalPages = albumsResponse.pages;
                     break;
                 }
-                case '声音': {
+                case SearchTab.TRACK: {
                     const response = await requestSearchTracks(keyword, page, PAGE_SIZE);
                     console.log('声音搜索初始数据:', response)
                     const tracksResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
@@ -403,7 +405,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     totalPages = tracksResponse.pages;
                     break;
                 }
-                case '广播': {
+                case SearchTab.RADIO: {
                     const response = await requestSearchRadios(keyword, page, PAGE_SIZE);
                     console.log('广播搜索初始数据:', response)
                     const radiosResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
@@ -419,7 +421,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     totalPages = radiosResponse.pages;
                     break;
                 }
-                case '主播': {
+                case SearchTab.ANCHOR: {
                     const response = await requestSearchLives(keyword, page, PAGE_SIZE);
                     console.log('主播搜索初始数据:', response)
                     const livesResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
@@ -489,7 +491,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         setSearchText(title);
         setIsInputFocused(false);
         setShowTabs(true);
-        setSelectedTab('精选');
+        setSelectedTab(SearchTab.FEATURED);
 
         // 保存到历史搜索
         const updatedHistory = await HistorySearchManager.saveHistory(title);
@@ -543,27 +545,32 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                             const items = dataItem.items.map(item => {
                                 return {
                                     type: 'bestMatch',
+                                    searchType: dataItem.type,
                                     id: lastItem.id,
                                     title: getTitleByType(dataItem.type, item),
                                     imageUrl: getImageUrlByType(dataItem, item),
                                     intro: lastItem.intro,
                                     play_count: lastItem.play_count || 0,
-                                    playCount: (lastItem.play_count || 0).toString()
+                                    playCount: (lastItem.play_count || 0).toString(),
+                                    album_id: dataItem.type == 'track' ? (lastItem as TrackV2).album_id : null,
+                                    play_source: dataItem.type == 'track' ? (lastItem as TrackV2).play_source : null
                                 } as BestMatchItemType;
                             }).filter((item): item is BestMatchItemType => !!item);
                             unifiedResults = unifiedResults.concat(items);
                         } else {
                             if (dataItem.items && dataItem.items.length > 0) {
                                 const items = dataItem.items.map(item => {
-                                   
                                     return {
                                         type: 'Common',
+                                        searchType: dataItem.type,
                                         id: item.id,
                                         title: getTitleByType(dataItem.type, item),
                                         imageUrl: getImageUrlByType(dataItem, item),
                                         intro: item.intro ?? null,
                                         play_count: item.play_count || 0,
-                                        playCount: (item.play_count || 0).toString()
+                                        playCount: (item.play_count || 0).toString(),
+                                        album_id: dataItem.type == 'track' ? (item as TrackV2).album_id : null,
+                                        play_source: dataItem.type == 'track' ? (item as TrackV2).play_source : null
                                     } as CommonItem;
                                 }).filter((item): item is CommonItem => !!item);
                                 unifiedResults = unifiedResults.concat(items);
@@ -587,26 +594,32 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     };
 
     // 处理搜索结果项点击
-    const handleSearchItemClick = async (item: UnifiedSearchItem | CommonItem | BestMatchItemData, headerType?: string) => {
-        const searchResultItem: SearchResultItem = {
-            id: item.id,
-            title: item.title,
-            coverImage: 'imageUrl' in item ? item.imageUrl : (item as UnifiedSearchItem).image?.url || '',
-            type: selectedTab === '声音' ? 'track' : 'album'
+    const handleSearchItemClick = async (item: CommonItem | BestMatchItemType) => {
+        switch (item.searchType) {
+            case 'album':
+                break;
+            case 'track':
+                if (item && item.album_id) {
+                    playTrack(item.id, item.album_id, item.play_source || null)
+                    navigateToPlayPage(navigation, item.id)
+                }
+                break;
         }
-        // 根据tab和类型显示不同的提示
-        if (selectedTab === '精选') {
-            if (headerType === '声音') {
-                ToastAndroid.show(`跳转到声音页面: ${searchResultItem.title}`, ToastAndroid.SHORT);
-            } else {
-                ToastAndroid.show(`跳转到统一页面: ${searchResultItem.title}`, ToastAndroid.SHORT);
-            }
-        } else {
-            if (selectedTab === '声音') {
-                ToastAndroid.show(`跳转到声音页面: ${searchResultItem.title}`, ToastAndroid.SHORT);
-            } else {
-                ToastAndroid.show(`跳转到统一页面: ${searchResultItem.title}`, ToastAndroid.SHORT);
-            }
+    };
+
+    // 处理搜索结果项点击
+    const handleCommonSearchItemClick = async (item: UnifiedSearchItem) => {
+        console.log('handlePress searchType = ' + item)
+        switch (selectedTab) {
+            default:
+                break;
+            case SearchTab.TRACK:
+                const track = item as TrackV2
+                if (track && track.album_id) {
+                    playTrack(item.id, track.album_id, track.play_source || null)
+                    navigateToPlayPage(navigation, item.id)
+                }
+                break;
         }
     };
 
@@ -617,7 +630,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         const nextPage = currentPage + 1
         setCurrentPage(nextPage)
 
-        if (selectedTab === '精选') {
+        if (selectedTab === SearchTab.FEATURED) {
             return; // 精选tab不加载更多
         } else {
             await fetchSearchData(searchText, selectedTab, nextPage, true)
@@ -663,16 +676,12 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                         />
                         <TouchableOpacity
                             onPress={() => {
-                                if (searchText) {
-                                    handleSearchChange('')
-                                } else {
-                                    ToastAndroid.show("打开语音", ToastAndroid.SHORT)
-                                }
+                                handleSearchChange('')
                             }}
                             style={styles.clearButton}
                         >
                             <Image
-                                source={searchText ? require('../../images/icon_close_circle_small.webp') : require('../../images/icon_voice.webp')}
+                                source={require('../../images/icon_close_circle_small.webp')}
                                 style={[styles.clearIcon, { tintColor: '#999' }]}
                             />
                         </TouchableOpacity>
@@ -786,7 +795,13 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 
     // 渲染类型tab
     const renderTabs = () => {
-        const tabs = ['精选', '专辑', '声音', '广播', '主播'];
+        const tabs = [
+            SearchTab.FEATURED,
+            SearchTab.ALBUM,
+            SearchTab.TRACK,
+            SearchTab.RADIO,
+            SearchTab.ANCHOR
+        ];
         return (
             <View style={styles.tabContainer}>
                 {tabs.map((tab) => (
@@ -814,22 +829,12 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         );
     };
 
-    // 格式化播放次数
-    const formatPlayCount = (count: number): string => {
-        if (count >= 100000000) {
-            return (count / 100000000).toFixed(1) + '亿';
-        } else if (count >= 10000) {
-            return (count / 10000).toFixed(1) + '万';
-        }
-        return count.toString();
-    };
-
     // 渲染通用的项（非精选tab下的专辑、声音、广播、主播等）
     const renderCommonItem = (item: UnifiedSearchItem) => {
         const imageSize = xmCarUIEle(120);
         console.log('renderCommonItem', selectedTab)
-        const isAlbumTab = selectedTab === '专辑'
-        const itemWidth = selectedTab === '精选'
+        const isAlbumTab = selectedTab === SearchTab.ALBUM
+        const commonItemWidth = selectedTab === SearchTab.FEATURED
             ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2  // 精选始终一列：屏幕宽度减去520，再减去两端56
             : showTwoColumns
                 ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2  // 其他标签页两列：屏幕宽度减去520，再减去两边和中间间距56dp
@@ -840,10 +845,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                 style={[
                     styles.searchItem,
                     {
-                        width: itemWidth,
+                        width: commonItemWidth,
                     }
                 ]}
-                onPress={() => handleSearchItemClick(item, selectedTab)}
+                onPress={() => handleCommonSearchItemClick(item)}
             >
                 <View style={[
                     styles.imageContainer,
@@ -863,7 +868,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                             style={[
                                 styles.itemImage,
                                 { width: imageSize, height: imageSize },
-                                selectedTab === '主播' && { borderRadius: imageSize / 2 }
+                                selectedTab === SearchTab.ANCHOR && { borderRadius: imageSize / 2 }
                             ]}
                             resizeMode="cover"
                             defaultSource={require('../../images/default_none_content.webp')}
@@ -888,7 +893,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                         {highlightText(item.title, searchText)}
                     </Text>
 
-                    {selectedTab === '广播' && !!item.intro && (
+                    {selectedTab === SearchTab.RADIO && !!item.intro && (
                         <Text
                             style={[styles.itemSubtitle, { color: '#999', marginBottom: xmCarUIEle(8) }]}
                             numberOfLines={1}
@@ -918,7 +923,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 
     // 渲染专辑/普通item项
     const renderAlbumItem = ({ item }: { item: CommonItem }) => {
-        const itemWidth = selectedTab === '精选'
+        const albumItemWidth = selectedTab === SearchTab.FEATURED
             ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2  // 精选始终一列：屏幕宽度减去520，再减去两端56
             : showTwoColumns
                 ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2  // 其他标签页两列：屏幕宽度减去520，再减去两边和中间间距56dp
@@ -929,10 +934,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                 style={[
                     styles.searchItem,
                     {
-                        width: itemWidth,
+                        width: albumItemWidth,
                     }
                 ]}
-                onPress={() => handleSearchItemClick(item, selectedTab)}
+                onPress={() => handleSearchItemClick(item)}
             >
                 <View style={[
                     styles.imageContainer,
@@ -984,19 +989,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 
     // 渲染最佳匹配项
     const renderBestMatchItem = ({ item }: { item: BestMatchItemType }) => {
-        console.log('renderBestMatchItem', item)
-        const bestMatchItem: BestMatchItemData = {
-            id: item.id,
-            title: item.title,
-            imageUrl: item.imageUrl || '',
-            intro: item.intro || null,
-            play_count: item.play_count,
-            playCount: item.playCount
-        }
         return (
             <BestMatchItem
-                item={bestMatchItem}
-                onPress={() => handleSearchItemClick(bestMatchItem)}
+                item={item}
+                onPress={() => handleSearchItemClick(item)}
                 searchText={searchText}
             />
         )
@@ -1042,7 +1038,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
             );
         }
 
-        const currentData = selectedTab === '精选' ? featuredList : searchListData;
+        const currentData = selectedTab === SearchTab.FEATURED ? featuredList : searchListData;
         if (!currentData || currentData.length === 0) {
             if (showTabs) {
                 return (
@@ -1071,8 +1067,8 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
             // 其他类型使用网格布局
             return (
                 <View style={[
-                    selectedTab === '精选' ? styles.singleItemContainer : styles.gridItemContainer,
-                    selectedTab !== '精选' && showTwoColumns && { marginRight: index % 2 === 0 ? xmCarUIEle(56) : 0 }
+                    selectedTab === SearchTab.FEATURED ? styles.singleItemContainer : styles.gridItemContainer,
+                    selectedTab !== SearchTab.FEATURED && showTwoColumns && { marginRight: index % 2 === 0 ? xmCarUIEle(56) : 0 }
                 ]}>
                     {renderItem({ item })}
                 </View>
@@ -1118,10 +1114,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         return (
             <View style={styles.searchResultsContainer}>
                 <FlatList
-                    key={`${selectedTab}_${selectedTab === '精选' ? 1 : (showTwoColumns ? 2 : 1)}`}
+                    key={`${selectedTab}_${selectedTab === SearchTab.FEATURED ? 1 : (showTwoColumns ? 2 : 1)}`}
                     data={processedData}
                     renderItem={renderGridItem}
-                    numColumns={selectedTab === '精选' ? 1 : (showTwoColumns ? 2 : 1)}
+                    numColumns={selectedTab === SearchTab.FEATURED ? 1 : (showTwoColumns ? 2 : 1)}
                     keyExtractor={item => {
                         if ('type' in item) {
                             if (item.type === 'header') {
@@ -1138,7 +1134,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                             paddingHorizontal: xmCarUIEle(56)
                         }
                     ]}
-                    columnWrapperStyle={selectedTab === '精选' ? undefined : (showTwoColumns ? styles.gridColumnWrapper : undefined)}
+                    columnWrapperStyle={selectedTab === SearchTab.FEATURED ? undefined : (showTwoColumns ? styles.gridColumnWrapper : undefined)}
                     ListEmptyComponent={null}
                     onEndReached={handleLoadMore}
                     onEndReachedThreshold={0.5}
