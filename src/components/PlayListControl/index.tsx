@@ -65,14 +65,28 @@ const PlayListControl = () => {
     setIsOrderButtonDisabled(true);
     NativeModules.RNAudioPlayer.setPlayOrder();
     
-    const timer = setTimeout(() => {
+    setTimeout(() => {
       setIsOrderButtonDisabled(false);
     }, 500);
-
-    return () => clearTimeout(timer);
   };
 
-  // 监听isAsc变化，如果变化了就立即解除禁用状态
+  useEffect(() => {
+    let timerRef: NodeJS.Timeout | null = null;
+    
+    if (isOrderButtonDisabled) {
+      timerRef = setTimeout(() => {
+        setIsOrderButtonDisabled(false);
+      }, 500);
+    }
+    
+    return () => {
+      if (timerRef) {
+        clearTimeout(timerRef);
+        timerRef = null;
+      }
+    };
+  }, [isOrderButtonDisabled]);
+
   useEffect(() => {
     setIsOrderButtonDisabled(false);
   }, [isAsc]);

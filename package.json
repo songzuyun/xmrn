@@ -25,6 +25,7 @@
     "lodash.isequal": "^4.5.0",
     "react": "16.13.1",
     "react-native": "https://gitlab.ximalaya.com/react-native-app/xm-react-native-0.56.1.git#0.63-hermes-supportCompile",
+    "react-native-big-list": "^1.6.1",
     "react-native-gesture-handler": "1.7.0",
     "react-native-linear-gradient": "2.5.6",
     "react-native-reanimated": "1.12.0",

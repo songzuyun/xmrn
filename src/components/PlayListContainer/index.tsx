@@ -74,7 +74,8 @@ const PlayListContainer = ({ backgroundColor }: PlayListContainerProps) => {
         <PlayList ref={listRef} backgroundColor={backgroundColor} />
         <View style={{ height: xmCarUIShortSpace(72) }} />
         <PlayListControl />
-        <LocateButton />
+        {/* 使用内置按钮替代 */}
+        {/* <LocateButton /> */}
       </View>
     </PlayListLocateProvider>
   );

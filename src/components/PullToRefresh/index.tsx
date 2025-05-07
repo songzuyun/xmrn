@@ -28,6 +28,9 @@ type Props = {
   ListFooterComponent?: React.ComponentType<any> | React.ReactElement | null;
   ListEmptyComponent?: React.ComponentType<any> | React.ReactElement | null;
   keyExtractor?: (item: any, index: number) => string;
+  isRefreshing?: boolean;
+  showRefreshHeader?: boolean;
+  headerComponent?: ReactNode;
 }
 
 const PullToRefresh = (props: Props) => {
@@ -45,20 +48,28 @@ const PullToRefresh = (props: Props) => {
     ListFooterComponent,
     ListEmptyComponent,
     keyExtractor,
+    isRefreshing,
+    showRefreshHeader: externalShowRefreshHeader,
+    headerComponent,
   } = props;
   
   // 通过onRefresh是否存在来决定是否启用下拉刷新功能
   const enablePullToRefresh = !!onRefresh;
   
-  const [refreshing, setRefreshing] = useState(false);
+  // 使用外部传入的refreshing状态，如果没有则使用内部状态
+  const [internalRefreshing, setInternalRefreshing] = useState(false);
+  const refreshing = isRefreshing !== undefined ? isRefreshing : internalRefreshing;
+  
   const [scrollY, setScrollY] = useState(0);
   
   // 用于内容位移的动画值
   const contentOffset = useRef(new Animated.Value(0)).current;
   // 下拉的状态
   const [isPulling, setIsPulling] = useState(false);
-  // 是否显示刷新头部
-  const [showRefreshHeader, setShowRefreshHeader] = useState(false);
+  // 是否显示刷新头部 - 使用外部状态或内部状态
+  const [internalShowRefreshHeader, setInternalShowRefreshHeader] = useState(false);
+  const showRefreshHeader = externalShowRefreshHeader !== undefined ? externalShowRefreshHeader : internalShowRefreshHeader;
+  
   // 创建FlatList的引用
   const flatListRef = useRef<FlatList>(null);
   // 触摸起始位置
@@ -85,8 +96,8 @@ const PullToRefresh = (props: Props) => {
     }
     
     console.log('【下拉刷新】开始执行刷新操作');
-    setRefreshing(true);
-    setShowRefreshHeader(true);
+    setInternalRefreshing(true);
+    setInternalShowRefreshHeader(true);
     
     // 内容下移动画
     Animated.timing(contentOffset, {
@@ -107,9 +118,9 @@ const PullToRefresh = (props: Props) => {
           duration: 300,
           useNativeDriver: true
         }).start(() => {
-          setRefreshing(false);
+          setInternalRefreshing(false);
           setIsPulling(false);
-          setShowRefreshHeader(false);
+          setInternalShowRefreshHeader(false);
           console.log('【下拉刷新】重置所有状态完成');
         });
       });
@@ -146,7 +157,7 @@ const PullToRefresh = (props: Props) => {
         friction: 7
       }).start(() => {
         setIsPulling(false);
-        setShowRefreshHeader(false);
+        setInternalShowRefreshHeader(false);
       });
     }
   }, [refreshing, contentOffset]);
@@ -209,7 +220,7 @@ const PullToRefresh = (props: Props) => {
       if (!isDragging.current) {
         isDragging.current = true;
         setIsPulling(true);
-        setShowRefreshHeader(true);
+        setInternalShowRefreshHeader(true);
         console.log('【下拉刷新】开始下拉，设置isPulling和showRefreshHeader为true');
         
         // 延长安全定时器时间，让用户有更多时间完成手势
@@ -363,24 +374,20 @@ const PullToRefresh = (props: Props) => {
 
   // 渲染刷新头部
   const renderRefreshHeader = () => {
+    // 如果提供了自定义头部组件，则使用它
+    if (headerComponent) {
+      return headerComponent;
+    }
+    
+    // 否则使用默认头部
     return (
-      <View style={styles.refreshHeaderContainer}>
-        <Animated.View 
-          style={[
-            styles.refreshHeader,
-            {
-              opacity: contentOffset.interpolate({
-                inputRange: [0, REFRESH_HEADER_HEIGHT],
-                outputRange: [0, 1]
-              })
-            }
-          ]}
-        >
-          <ActivityIndicator size="small" color={refreshHeaderColor} />
-          <Text style={[styles.refreshText, { color: refreshTextColor }]}>
-            {refreshing ? refreshingText : refreshText}
-          </Text>
-        </Animated.View>
+      <View style={[styles.refreshHeader, { backgroundColor: refreshHeaderColor }]}>
+        {refreshing ? (
+          <ActivityIndicator size="small" color={refreshTextColor} />
+        ) : null}
+        <Text style={[styles.refreshText, { color: refreshTextColor }]}>
+          {refreshing ? refreshingText : refreshText}
+        </Text>
       </View>
     );
   };
