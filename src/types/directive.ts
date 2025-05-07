@@ -24,6 +24,7 @@ export interface SpeechRecognizeResultPayload extends Payload {
     end_type: string
     end_flag: number
 }
+
 // 识别结果Directive
 export interface SpeechRecognizeResultDirective extends Directive<SpeechRecognizeResultPayload> {
     namespace: 'Speech';
@@ -68,6 +69,41 @@ export interface SpeechPlayUrlPayload extends Payload {
     url: string;
     text: string;
 }
+
+export interface WrittenAnswerPayload extends Payload {
+    text: string;
+    business: string;
+    id: string;
+    radioId: string;
+    episodeId: string;
+    partEnd: boolean;
+    finish: boolean;
+}
+export interface WrittenAnswerDirective extends Directive<WrittenAnswerPayload> {
+
+}
+
+export interface ImagePayload extends Payload {
+    img: string;
+    business: string;
+}
+export interface ImageDirective extends Directive<ImagePayload> {
+
+}
+
+export interface PlayUrlPayload extends Payload {
+    title: string,
+    url: string,
+    action: string,
+    id: String,
+    track_id: number
+}
+export interface PlayUrlDirective extends Directive<PlayUrlPayload> {
+
+}
+
+export interface Noop extends Directive<{}> {}
+
 // 语音播放url Directive
 export interface SpeechPlayUrlDirective extends Directive<SpeechPlayUrlPayload> {
     namespace: 'Speech';

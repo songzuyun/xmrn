@@ -52,8 +52,13 @@ export type RootStackParamList = {
         title: string
         albumId: number
     }
-    AIChannelPlayerPage: undefined
+    AIChannelPlayerPage: {
+        type: 'subscript' | 'official';
+    }
     AIChannelListPage: undefined
+    AIChannelListDetailPage: {
+        type: 'subscript' | 'official';
+    }
 }
 
 export type RootNavigationProps = StackNavigationProp<RootStackParamList>

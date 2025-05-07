@@ -10,8 +10,11 @@ import bg_aichannel_player_channel_list from '../../appImages/bg_aichannel_playe
 import bg_aichannel_player_header from '../../appImages/bg_aichannel_player_header';
 import PlayControls from '../../components/AIChannelPlayControls';
 import ic_aichannel_palyer_list from '../../appImages/ic_aichannel_palyer_list';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import GlobalText from '../../components/GlobalText';
+import ChannelListDialog from '../Dialog/AIChannelPartListDialog/ChannelListDialog';
+import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
+import { RootStackParamList } from '../../routes/type';
 
 interface ChannelItem {
   id: string;
@@ -20,62 +23,12 @@ interface ChannelItem {
   imageUrl: string;
 }
 
-const sampleData: ChannelItem[] = [
-  {
-    id: '1',
-    title: '每天十分钟',
-    description: '1',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-  },
-  {
-    id: '2',
-    title: '精彩不停',
-    description: '2',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-  },
-  {
-    id: '3',
-    title: '知识分享',
-    description: '3',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-  },
-  {
-    id: '4',
-    title: '音乐电台',
-    description: '4',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-  },
-  {
-    id: '5',
-    title: '新闻资讯',
-    description: '5',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-  },
-  {
-    id: '6',
-    title: '新闻资讯',
-    description: '6',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-  },
-  {
-    id: '7',
-    title: '新闻资讯',
-    description: '7',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-  },
-  {
-    id: '8',
-    title: '新闻资讯',
-    description: '8',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-  },
-  {
-    id: '9',
-    title: '新闻资讯',
-    description: '9',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-  },
-];
+const mapToChannelItem = (item: AIChannelItem): ChannelItem => ({
+  id: item.radio_id,
+  title: item.title,
+  description: item.tag,
+  imageUrl: item.cover,
+});
 
 const samplePartData = [
   { id: '1', title: '哪吒2被曝字幕有翻译问题' },
@@ -108,8 +61,12 @@ const samplePartData = [
 const AIChannelPlayerPage: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedPartId, setSelectedPartId] = useState<string | number>();
+  const [isChannelListVisible, setIsChannelListVisible] = useState(false);
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation();
+  const route = useRoute<RouteProp<RootStackParamList, 'AIChannelPlayerPage'>>();
+  const { type } = route.params;
+  const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
 
   /**
    * 判断当前屏幕是否为横屏
@@ -130,6 +87,17 @@ const AIChannelPlayerPage: React.FC = () => {
       NativeModules.Page.fullScreen(false);
     };
   }, [isLandscape]);
+  
+  useEffect(() => {
+    console.log('AIChannelPlayerPage type:', type);
+    if (type === 'subscript' && myList == null) {
+      fetchMyChannels(false);
+    }
+    if (type === 'official' && recommendList == null) {
+      fetchRecommendChannels(false);
+    }
+  }, [type]);
+
 
   const handleAddPress = (item: ChannelItem) => {
     console.log('Add pressed for item:', item);
@@ -141,7 +109,28 @@ const AIChannelPlayerPage: React.FC = () => {
   };
 
   const handleChannelListPress = () => {
-    // TODO: Implement channel list functionality
+    navigation.navigate('AIChannelListPage')
+  };
+
+  const handlePartListClose = () => {
+    setIsChannelListVisible(false);
+  };
+
+  const handlePartListPress = () => {
+    setIsChannelListVisible(true);
+  };
+
+  const handleChannelItemPress = (item: { id: string | number; title: string }) => {
+    // 更新选中的频道ID
+    setSelectedPartId(item.id);
+    // 关闭弹窗
+    setIsChannelListVisible(false);
+    // 可以在这里添加其他逻辑，比如：
+    // 1. 更新当前播放的频道
+    // 2. 刷新频道内容
+    // 3. 重置播放状态
+    setIsPlaying(false);
+    console.log('Selected channel:', item.title);
   };
 
   const handlePrevPress = () => {
@@ -163,6 +152,15 @@ const AIChannelPlayerPage: React.FC = () => {
   const handlePartPress = (item: { id: string | number; title: string }) => {
     setSelectedPartId(item.id);
     // TODO: Implement part selection functionality
+  };
+
+  const getChannelData = (): ChannelItem[] => {
+    if (type === 'subscript') {
+      console.log('myList:', myList);
+      return myList ? myList.map(mapToChannelItem) : [];
+    }
+    console.log('recommendList:', recommendList);
+    return recommendList ? recommendList.map(mapToChannelItem) : [];
   };
 
   const renderItem = (
@@ -217,9 +215,10 @@ const AIChannelPlayerPage: React.FC = () => {
           </View>
           <View style={styles.bannerContainer}>
             <Banner 
-              data={sampleData} 
+              data={getChannelData()} 
               renderItem={renderItem} 
               screenWidth={screenWidth}
+              currentRadioId={"25041879100459"} 
             />
           </View>
           <View style={styles.aiPartTitleHeader}>
@@ -231,7 +230,14 @@ const AIChannelPlayerPage: React.FC = () => {
           </View>
         </View>
         <View style={styles.playControlsContainer}>
-          <Image source={ic_aichannel_palyer_list} style={[styles.playerListIcon,  { display: isLandscape() ? 'none' : 'flex'}]} />
+          <TouchableOpacity 
+            onPress={handlePartListPress}
+            activeOpacity={0.7}>
+            <Image 
+              source={ic_aichannel_palyer_list} 
+              style={[styles.playerListIcon,  
+              { display: isLandscape() ? 'none' : 'flex'}]} />
+          </TouchableOpacity>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }}>
             <PlayControls
               onPrevPress={handlePrevPress}
@@ -256,6 +262,13 @@ const AIChannelPlayerPage: React.FC = () => {
         </View>
       </View>
 
+      <ChannelListDialog
+        visible={isChannelListVisible}
+        onClose={handlePartListClose}
+        items={samplePartData}
+        onItemPress={handleChannelItemPress}
+        selectedId={selectedPartId}
+      />
     </View>
   );
 };
@@ -324,7 +337,7 @@ const styles = StyleSheet.create({
   },
   playControlsContainer: {
     height: xmCarUIShortSpace(96),
-    marginBottom: xmCarUIShortSpace(80),
+    marginBottom: xmCarUIShortSpace(200),
     flexDirection: 'row',
     alignItems: 'center',
   },

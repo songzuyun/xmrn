@@ -3,7 +3,8 @@ import {
     ScenePayload,
     SpeechRecognizeEvent,
     SpeechRecognizePayload,
-    SpeechRecognizeEndedEvent
+    SpeechRecognizeEndedEvent,
+    PlayEvent
 } from '../types/event';
 import { Context, OutputMode } from '../types/context';
 
@@ -22,7 +23,8 @@ export function createSceneEvent(
         payload: {
             agentId: options.agentId,
             functionAgentId: options.functionAgentId,
-            scene: options.scene
+            scene: options.scene,
+            radioId: options.radioId
         }
     };
 }
@@ -66,9 +68,32 @@ export function createSpeechRecognizeEndedEvent(
     };
 }
 
+export function createPlayEvent(
+    dialogId: string,
+    messageId: string,
+    id: string,
+    radioId: string,
+    episodeId: string
+): PlayEvent {
+    return {
+        namespace: 'ChatXmly',
+        name: 'Play',
+        dialogId: dialogId,
+        messageId: messageId,
+        timestamp: Date.now().toString(),
+        payload: {
+            itemType: "aiRadio",
+            id: id,
+            radioId: radioId,
+            episodeId: episodeId
+        }
+    }
+}
+
+
 
 // 创建上下文
-export function createContext(): Context {
+export function createEventContext(): Context {
     return {
         app: {
             package: 'com.ximalaya.iox',

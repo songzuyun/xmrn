@@ -7,6 +7,8 @@ import Theme from '../constants/theme'
 import useApp from '../hooks/useApp'
 import isEqual from 'lodash.isequal'
 import { navigationRef } from '../utils/navigationService'
+import AIChannelListPage from '../screens/AIChannelListPage'
+import AIChannelListDetailPage from '../screens/AIChannelListDetailPage'
 
 let RootStack = createStackNavigator<RootStackParamList>()
 
@@ -203,6 +205,19 @@ const Router = ({
             />
           )}
         </RootStack.Screen>
+
+        <RootStack.Screen
+          name='AIChannelListDetailPage'
+          options={{ animationEnabled: false }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/AIChannelListDetailPage')}
+            />
+          )}
+        </RootStack.Screen>
+
       </RootStack.Navigator>
     </NavigationContainer>
   )

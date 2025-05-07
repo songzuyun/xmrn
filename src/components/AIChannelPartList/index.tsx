@@ -100,18 +100,21 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIShortFont(28),
     fontWeight: '500',
     color: '#2C2C3C',
+    textAlign: 'center',
+    lineHeight: xmCarUIShortSpace(48),
   },
   playingIcon: {
     width: xmCarUIShortSpace(32),
     height: xmCarUIShortSpace(24),
-    justifyContent: 'center',
-    alignItems: 'center',
+    alignSelf: 'center',
   },
   title: {
     marginLeft: xmCarUIShortSpace(16),
     fontSize: xmCarUIShortFont(28),
     color: '#2C2C3C',
     flex: 1,
+    lineHeight: xmCarUIShortSpace(120),
+    textAlignVertical: 'center',
   },
   selectedText: {
     color: '#FF4444',

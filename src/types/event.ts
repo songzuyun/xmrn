@@ -56,11 +56,29 @@ export interface RecognizeInterruptedEvent extends Event<EmptyPayload> {
     name: 'RecognizeInterrupted';
 }
 
+export interface NoopEvent extends Event<{}> {
+    namespace: 'Speech';
+    name: 'Noop';
+}
+
+export interface PlayLoad extends Payload {
+    itemType: "aiRadio";
+    id: string;
+    radioId: string;
+    episodeId: string;
+}
+
+export interface PlayEvent extends Event<PlayLoad> {
+    namespace: 'ChatXmly';
+    name: 'Play';
+}
+
 // 场景payload
 export interface ScenePayload extends Payload {
     agentId?: string;
     functionAgentId?: string; 
     scene?: string;
+    radioId?: string;
 }
 
 // 场景上传事件

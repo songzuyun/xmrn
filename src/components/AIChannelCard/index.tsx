@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, ViewStyle, TextStyle, ImageStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace, xmCarUIVSpace } from '../../utils/bigScreen';
@@ -7,6 +7,10 @@ import GlobalText from '../GlobalText';
 import { ThemeContext } from '../../context/themeContext';
 import { Touch } from '@xmly/rn-components';
 import banner_cover_mask from '../../appImages/banner_cover_mask';
+import ic_aichannel_card_more from '../../appImages/ic_aichannel_card_more';
+import { getItemBackgroundColor } from '../../utils';
+import { ItemType } from '../../utils/getItemBackgroundColor';
+import useApp from '../../hooks/useApp';
 
 interface AIChannelCardProps {
   /** 主标题 */
@@ -15,10 +19,13 @@ interface AIChannelCardProps {
   description: string;
   /** 封面图片地址 */
   imageUrl: string;
+  type: string;
   /** 点击卡片事件 */
   onPress?: () => void;
   /** 点击播放按钮事件 */
   onPlayPress?: () => void;
+  /** 点击更多按钮事件 */
+  onMorePress?: () => void;
   width?: number;
   /** 自定义样式 */
   style?: ViewStyle;
@@ -34,8 +41,10 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   imageUrl,
   onPress,
   onPlayPress,
+  onMorePress,
   width,
   style,
+  type,
 }) => {
 
   // 修改状态变量，存储渐变需要的颜色值
@@ -43,6 +52,17 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
     topLeft: 'rgba(0, 0, 0, 0.5)',
     bottomRight: 'rgba(0, 0, 0, 0.5)'
   })
+
+  useEffect(() => {
+    if (imageUrl) {
+      getItemBackgroundColor(imageUrl).then((res) => {
+        setGradientColors({
+          topLeft: res.topLeft,
+          bottomRight: res.bottomRight
+        })
+      })
+    }
+  }, [imageUrl])
 
   const theme = useContext(ThemeContext)
 
@@ -77,6 +97,20 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
               </GlobalText>
               
             </View>
+
+            {type !== 'official' && (
+              <View style={styles.cardMore}>
+                <TouchableOpacity 
+                  onPress={onMorePress}
+                  activeOpacity={0.8}
+                >
+                  <Image
+                    style={{ width: '100%', height: '100%' }}
+                    source={ic_aichannel_card_more}
+                  />
+                </TouchableOpacity>
+              </View>
+            )}
             
             {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
             <View style={styles.playButtonContainer}>
@@ -87,11 +121,11 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
             </View>
             
             {/* 右下角封面遮罩 */}
-            <Image
+            {/* <Image
               style={styles.coverMask}
               source={banner_cover_mask}
               resizeMode="cover"
-            />
+            /> */}
             
             {/* 右下角封面图片 */}
             <View style={styles.coverContainer}>
@@ -131,7 +165,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: xmCarUIFont(32),
     lineHeight: xmCarUIFont(46),
-    paddingRight: xmCarUIHSpace(2), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
+    paddingRight: xmCarUIHSpace(85), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
     overflow: 'hidden',
     fontWeight: '600',
     color: 'white', // 将在使用时动态设置为theme.module_title_color
@@ -144,6 +178,14 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.8)', // 将在使用时动态设置theme的相关颜色
     paddingRight: xmCarUIHSpace(140), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
     overflow: 'hidden'
+  },
+  cardMore: {
+    position: 'absolute',
+    alignSelf: 'flex-end',
+    width: xmCarUIEle(64),
+    height: xmCarUIShortSpace(32),
+    marginRight: xmCarUIHSpace(16),
+    marginTop: xmCarUIShortSpace(16),
   },
   // 播放按钮容器
   playButtonContainer: {

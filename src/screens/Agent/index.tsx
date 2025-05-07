@@ -20,7 +20,7 @@ import AiSearchComponent from './components/AiSearchComponent';
 import AgentDialogManager from './AgentDialogManager';
 import { createSceneEvent } from '../../utils/AgentUtil';
 import { createSpeechRecognizeEvent, createSpeechRecognizeEndedEvent } from '../../utils/AgentUtil';
-import { createContext } from '../../utils/AgentUtil';
+import { createEventContext } from '../../utils/AgentUtil';
 
 
 export interface Item {
@@ -159,7 +159,7 @@ const Agent: React.FC = () => {
       functionAgentId: "10011",
       scene: "IOVSearch"
     });
-    let context = createContext();
+    let context = createEventContext();
     let searchSceneEvent = JSON.stringify({ event, context });
     console.log('sendAgentScentEvent', searchSceneEvent);
     NativeModules.Agent.sendTextMessage(searchSceneEvent)
@@ -172,7 +172,7 @@ const Agent: React.FC = () => {
       functionAgentId: "10010",
       scene: "IOVAIRadio"
     });
-    let context = createContext();
+    let context = createEventContext();
     let createRadioSceneEvent = JSON.stringify({ event, context });
     console.log('sendCreateRadioScentEvent', createRadioSceneEvent);
     NativeModules.Agent.sendTextMessage(createRadioSceneEvent)
@@ -181,7 +181,7 @@ const Agent: React.FC = () => {
   // 上传 SpeechRecognize Event
   const sendSpeechRecognizeEvent = () => {
     let event = createSpeechRecognizeEvent(dialogId, Date.now().toString());
-    let context = createContext();
+    let context = createEventContext();
     let speechRecognizeEvent = JSON.stringify({ event, context });
     console.log('sendSpeechRecognizeEvent', speechRecognizeEvent);
     NativeModules.Agent.sendTextMessage(speechRecognizeEvent)
@@ -190,7 +190,7 @@ const Agent: React.FC = () => {
   // 上传 SpeechRecognizeEnded Event
   const sendSpeechRecognizeEndedEvent = () => {
     let event = createSpeechRecognizeEndedEvent(dialogId, Date.now().toString());
-    let context = createContext();
+    let context = createEventContext();
     let speechRecognizeEndedEvent = JSON.stringify({ event, context });
     console.log('sendSpeechRecognizeEndedEvent', speechRecognizeEndedEvent);
   }

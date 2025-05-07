@@ -32,13 +32,14 @@ import useTabs from '../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { AlbumLayoutProvider } from '../../context/AlbumlayoutContext'
 import { initDialog, destroyDialog } from '../../screens/Dialog/initDialog'
-import Dialog from '../Dialog'
+import Dialog from '../../screens/Dialog/AIChannelPartListDialog'
 
 import { PlayProgressProvider } from '../../context/playProgressContext'
 import { PlayerPageInfoProvider } from '../../context/playerPageInfoContext'
 import { OnJumpToPageChangedProvider } from '../../context/onJumpToPageChangedContext'
 
 import Agent from '../../screens/Agent'
+import { WebSocketProvider } from '../../context/webSocketService'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -312,9 +313,11 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                             />
                           ) : null}
                           <AlbumLayoutProvider>
-                            {children}
-                            {showAgent && <Agent />}
-                            <Dialog/>
+                            <WebSocketProvider>
+                              {children}
+                              {showAgent && <Agent />}
+                              <Dialog/>
+                            </WebSocketProvider>
                           </AlbumLayoutProvider>
                         </ThemeContext.Provider>
                       </DarkModeContext.Provider>

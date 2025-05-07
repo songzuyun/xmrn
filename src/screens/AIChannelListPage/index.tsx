@@ -1,93 +1,59 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View, StyleSheet, Text, Image } from 'react-native';
+import { View, StyleSheet, Text, Image, ActivityIndicator, NativeModules } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import { Touch } from '@xmly/rn-components';
-import IconFont from '../../components/IconFont';
 import { ThemeContext } from '../../context/themeContext';
 import { RootNavigationProps, RootStackParamList } from '../../routes/type';
 import { FlashList } from '@shopify/flash-list';
 import AIChannelCard from '../../components/AIChannelCard';
 import { useContainerSize } from '../../context/ContainerSizeContext';
 import { getItemsPerRow, ListType } from '../../utils/layoutUtils';
-import icon_arrow_right from '../../appImages/icon_arrow_right';
 import Header from '../../components/Header';
-import ModuleHeader from '../HomePage/ListItem/ModuleHeader';
 import icon_header_arrow from '../../appImages/icon_header_arrow';
 import GlobalText from '../../components/GlobalText';
 import ic_aichannel_create from '../../appImages/ic_aichannel_create';
+import ic_aichannel_item_create from '../../appImages/ic_aichannel_item_create';
+import useAIChannel, { FetchStatus } from '../../models/AIChannel';
+import AIChannelCreateGlobalModal from '../../components/AIChannelCreateGlobalModal';
 
-interface AIChannel {
-  id: string;
-  title: string;
-  description: string;
-  imageUrl: string;
-  category: string;
+/**
+ * Represents a single channel item in the UI
+ */
+interface ChannelUIItem {
+  readonly id: number;
+  readonly title: string;
+  readonly description: string;
+  readonly imageUrl: string;
+  readonly category: string;
 }
 
-// mock数据
-const myChannels: AIChannel[] = [
-  {
-    id: '1',
-    title: '每日新鲜事',
-    description: '哪吒2被曝字幕有翻译问题',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-    category: 'my',
-  },
-  {
-    id: '2',
-    title: '科技早知道',
-    description: '未来已来!AI将带来哪些变革?',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-    category: 'my',
-  },
-  {
-    id: '3',
-    title: '上海周末去哪玩',
-    description: '上海周边游玩指南',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-    category: 'my',
-  },
-  {
-    id: '4',
-    title: '每日新鲜事',
-    description: '哪吒2被曝字幕有翻译问题',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-    category: 'my',
-  },
-];
+/**
+ * Represents a section in the channel list
+ */
+interface ChannelSection {
+  readonly type: 'section';
+  readonly title: string;
+  readonly titletype: number;
+  readonly data: ChannelUIItem[][];
+}
 
-const recommendChannels: AIChannel[] = [
-  {
-    id: '5',
-    title: '每日新鲜事',
-    description: '哪吒2被曝字幕有翻译问题',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-    category: 'recommend',
-  },
-  {
-    id: '6',
-    title: '科技早知道',
-    description: '未来已来!AI将带来哪些变革?',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-    category: 'recommend',
-  },
-  {
-    id: '7',
-    title: '上海周末去哪玩',
-    description: '上海周边游玩指南',
-    imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-    category: 'recommend',
-  },
-];
+/**
+ * Constants for layout configuration
+ */
+const LAYOUT_CONSTANTS = {
+  MAX_ROW: 2,
+  BANNERSPACE: xmCarUIHSpace(32),
+  SIDE_PADDING: xmCarUIHSpace(56),
+} as const;
 
-const MAX_ROW = 2;
-const MAX_COL = 3;
-const BANNERSPACE = xmCarUIHSpace(32) // banner间距
-const SIDE_PADDING = xmCarUIHSpace(56);
-const CARDS_PER_ROW = 3;
-
-function chunkArray<T>(arr: T[], size: number): T[][] {
+/**
+ * Splits an array into chunks of specified size
+ * @param arr - Array to split
+ * @param size - Size of each chunk
+ * @returns Array of chunks
+ */
+function chunkArray<T>(arr: readonly T[], size: number): T[][] {
   const result: T[][] = [];
   for (let i = 0; i < arr.length; i += size) {
     result.push(arr.slice(i, i + size));
@@ -95,78 +61,180 @@ function chunkArray<T>(arr: T[], size: number): T[][] {
   return result;
 }
 
+/**
+ * Maps raw channel data to UI items
+ * @param items - Raw channel data
+ * @returns Array of UI channel items
+ */
+function mapToUI(items: readonly any[]): ChannelUIItem[] {
+  return items.map(item => ({
+    id: item.radio_id,
+    title: item.title,
+    description: item.tag,
+    imageUrl: item.cover,
+    category: item.type,
+  }));
+}
+
+/**
+ * AI Channel List Page component
+ * Displays a list of AI channels in a grid layout
+ */
 const AIChannelListPage: React.FC = () => {
   const navigation = useNavigation<RootNavigationProps>();
   const theme = useContext(ThemeContext);
   const route = useRoute<RouteProp<RootStackParamList, 'RankListPage'>>();
-  const {containerWidth, containerHeight} = useContainerSize()
-  const [itemsPerRow, setItemsPerRow] = useState(3) // 默认每行3个
-  const [itemWidth, setItemWidth] = useState(0) // 计算得到的项目宽度
+  const { containerWidth } = useContainerSize();
+  const [itemWidth, setItemWidth] = useState(0);
+  const [itemCount, setItemCount] = useState(3);
+  const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
+
+  const { 
+    fetchMyChannels, 
+    fetchRecommendChannels, 
+    myList, 
+    recommendList,
+    myFetchStatus,
+    recommendFetchStatus 
+  } = useAIChannel();
+
+  useEffect(() => {
+    console.log('radio_list_page fetchRecommendChannels');
+    Promise.all([
+      fetchMyChannels(false),
+      fetchRecommendChannels(false)
+    ]);
+  }, []);
+
+  // Process channel data into rows
+  const myRows: ChannelUIItem[][] = React.useMemo(() => {
+    if (!myList || myFetchStatus !== FetchStatus.finished) return [];
+    return chunkArray(mapToUI(myList), itemCount).slice(0, LAYOUT_CONSTANTS.MAX_ROW);
+  }, [myList, itemCount, myFetchStatus]);
   
+  const recommendRows: ChannelUIItem[][] = React.useMemo(() => {
+    if (!recommendList || recommendFetchStatus !== FetchStatus.finished) return [];
+    return chunkArray(mapToUI(recommendList), itemCount).slice(0, LAYOUT_CONSTANTS.MAX_ROW);
+  }, [recommendList, itemCount, recommendFetchStatus]);
 
-  // 只取前2行，每行3个
-  const myRows = chunkArray(myChannels, MAX_COL).slice(0, itemsPerRow);
-  const recommendRows = chunkArray(recommendChannels, MAX_COL).slice(0, itemsPerRow);
-
-  // 用于FlashList的数据
-  const listData = [
-    { type: 'section', title: '我的', data: myRows },
-    { type: 'section', title: '推荐', data: recommendRows },
-  ];
+  // Prepare data for FlashList
+  const listData: ChannelSection[] = React.useMemo(() => [
+    { type: 'section' as const, title: '我的', titletype: 1, data: myRows },
+    { type: 'section' as const, title: '推荐', titletype: 2, data: recommendRows },
+  ], [myRows, recommendRows]);
 
   useEffect(() => {
     if (containerWidth) {
+      NativeModules.Log.d("aichannel_list", '容器 宽度 = ' + containerWidth)
       const count = getItemsPerRow(containerWidth, ListType.Banner)
-      console.log('banner count = ' + count)
-      setItemsPerRow(count)
+      setItemCount(count)
+      console.log('aichannel 列表 count = ' + count)
+
+      NativeModules.Log.d("aichannel_list", 'aichannel 列表 count = ' + count)
       
       // 计算每个项目的宽度
-      const totalMargin = BANNERSPACE * (count - 1) // 间距总宽度
-      const containerInnerWidth = containerWidth - SIDE_PADDING * 2 // 容器内部宽度（减去左右边距）
+      const totalMargin = LAYOUT_CONSTANTS.BANNERSPACE * (count - 1) // 间距总宽度
+      const containerInnerWidth = containerWidth - xmCarUIHSpace(LAYOUT_CONSTANTS.SIDE_PADDING) * 2 // 容器内部宽度（减去左右边距）
       const calculatedItemWidth = (containerInnerWidth - totalMargin) / count
       setItemWidth(calculatedItemWidth)
     }
-  }, [containerWidth, BANNERSPACE]);
+  }, [containerWidth, LAYOUT_CONSTANTS.BANNERSPACE]);
 
-  function handleJumpList(): void {
-    throw new Error('Function not implemented.');
+  // 如果宽度未计算完成，不渲染组件
+  if (itemWidth <= 0) {
+    return null;
   }
 
-  function handleJumpPlayer(): void {
-    navigation.navigate('AIChannelPlayerPage');
+  const isLoading = myFetchStatus === FetchStatus.loading || recommendFetchStatus === FetchStatus.loading;
+  const hasError = myFetchStatus === FetchStatus.error || recommendFetchStatus === FetchStatus.error;
+
+  if (isLoading) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}> 
+        <ActivityIndicator size="large" color="#888" />
+      </View>
+    );
   }
 
-  const renderSection = ({ item }: { item: { type: string; title: string; data: AIChannel[][] } }) => (
+  if (hasError) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <Text style={{ color: theme.textColor }}>加载失败，请重试</Text>
+      </View>
+    );
+  }
+
+  const handleJumpList = (type: 'subscript' | 'official') => {
+    navigation.navigate('AIChannelListDetailPage', { type });
+  };
+
+  const handleJumpPlayer = (type: 'subscript' | 'official'): void => {
+    navigation.navigate('AIChannelPlayerPage', { type });
+  };
+
+  const handleJumpCreate = (): void => {
+    setIsCreateModalVisible(true);
+  };
+
+  const renderSection = ({ item }: { item: ChannelSection }) => (
     <View style={styles.sectionContainer}>
       <View>
-        <Touch activeOpacity={1} onPress={handleJumpList}>
+        <Touch activeOpacity={1} onPress={() => handleJumpList(item.titletype === 1 ? 'subscript' : 'official')}>
           <View style={styles.sectionTitleContainer}>
-            <GlobalText style={[styles.label, { color: theme.module_title_color }]}>
-              {item.title}
-            </GlobalText>
-            <Image style={styles.arrowIcon} source={icon_header_arrow} />
-            {item.title === "我的" && <Image style={styles.createIcon} source={ic_aichannel_create} />}
+            <View style={styles.titleWrapper}>
+              <GlobalText style={[styles.label, { color: theme.module_title_color }]}> 
+                {item.title}
+              </GlobalText>
+              <Image style={styles.arrowIcon} source={icon_header_arrow} />
+            </View>
+            {item.titletype === 1 && item.data.length > 0 && (
+              <Touch onPress={handleJumpCreate}>
+                <Image style={styles.createIcon} source={ic_aichannel_create} />
+              </Touch>
+            )}
           </View>
-      </Touch>
+        </Touch>
       </View>
-      {item.data.map((row, rowIdx) => (
-        <View style={styles.row} key={rowIdx}>
-          {row.map((channel, colIdx) => (
-            <AIChannelCard
-              key={channel.id}
-              title={channel.title}
-              description={channel.description}
-              imageUrl={channel.imageUrl}
-              onPress={handleJumpPlayer}
-              onPlayPress={handleJumpPlayer}
-              style={{
-                width: itemWidth,
-                marginRight: colIdx !== CARDS_PER_ROW - 1 ? BANNERSPACE : 0,
-              }}
+      {item.titletype === 1 && item.data.length === 0 ? (
+        <View style={styles.row}>
+          <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}>
+            <Image 
+              source={ic_aichannel_item_create} 
+              style={[styles.createItemImage, { width: itemWidth, height: xmCarUIShortFont(220) }]} 
+              resizeMode="contain"
             />
-          ))}
+          </Touch>
         </View>
-      ))}
+      ) : (
+        item.data.map((row, rowIdx) => (
+          <View style={styles.row} key={rowIdx}>
+            {row.map((channel, colIdx) => (
+              <AIChannelCard
+                key={channel.id}
+                title={channel.title}
+                description={channel.description}
+                imageUrl={channel.imageUrl}
+                type={channel.category}
+                onPress={() => handleJumpPlayer(item.titletype === 1 ? 'subscript' : 'official')}
+                onPlayPress={() => handleJumpPlayer(item.titletype === 1 ? 'subscript' : 'official')}
+                style={{
+                  width: itemWidth,
+                  marginRight: colIdx !== itemCount - 1 ? LAYOUT_CONSTANTS.BANNERSPACE : 0,
+                }}
+              />
+            ))}
+            {item.titletype === 1 && rowIdx === 0 && row.length < itemCount && (
+              <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}>
+                <Image 
+                  source={ic_aichannel_item_create} 
+                  style={[styles.createItemImage, { width: itemWidth, height: itemWidth }]} 
+                  resizeMode="contain"
+                />
+              </Touch>
+            )}
+          </View>
+        ))
+      )}
     </View>
   );
 
@@ -175,13 +243,19 @@ const AIChannelListPage: React.FC = () => {
       <View style={styles.header}>
         <Header title={route.params?.title || 'AI频道'} />
       </View>
-      <FlashList
-        data={listData}
-        renderItem={renderSection}
-        estimatedItemSize={300}
-        keyExtractor={(_, idx) => String(idx)}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
+      {listData && listData.length > 0 && (
+        <FlashList
+          data={listData}
+          renderItem={renderSection}
+          estimatedItemSize={300}
+          keyExtractor={(_, idx) => String(idx)}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+        />
+      )}
+      <AIChannelCreateGlobalModal 
+        visible={isCreateModalVisible}
+        onClose={() => setIsCreateModalVisible(false)}
       />
     </View>
   );
@@ -196,31 +270,36 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'flex-end',
     justifyContent: 'flex-end',
-    paddingLeft: xmCarUIHSpace(52),
-    height: xmCarUIShortSpace(100),
+    marginLeft: xmCarUIHSpace(52),
+    marginTop: xmCarUIHSpace(25),
   },
   listContent: {
-    paddingBottom: xmCarUIShortSpace(40),
   },
   sectionContainer: {
-    marginBottom: xmCarUIShortSpace(24),
+
   },
   sectionTitleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: xmCarUIShortSpace(44),
     paddingLeft: xmCarUIHSpace(52),
     paddingRight: xmCarUIHSpace(52),
+    marginBottom: xmCarUIShortSpace(28),
+    height: xmCarUIEle(56),
+  },
+  titleWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    height: '100%',
   },
   sectionTitle: {
     fontSize: xmCarUIShortFont(36),
     fontWeight: 'bold',
-    marginBottom: xmCarUIShortSpace(24),
     color: '#222',
   },
   label: {
     fontSize: xmCarUIFont(36),
-    fontWeight: '500',
+    fontWeight: '600',
     color: '#131313',
     lineHeight: xmCarUIFont(44),
   },
@@ -232,12 +311,19 @@ const styles = StyleSheet.create({
   createIcon: {
     width: xmCarUIEle(242),
     height: xmCarUIEle(56),
-    marginLeft: 'auto',
   },
   row: {
     flexDirection: 'row',
+    paddingHorizontal: LAYOUT_CONSTANTS.SIDE_PADDING,
     marginBottom: xmCarUIShortSpace(32),
-    paddingHorizontal: SIDE_PADDING,
+  },
+  createItemContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  createItemImage: {
+    width: '100%',
+    height: '100%',
   },
 });
 
