@@ -12,7 +12,7 @@ import {
     requestSearchAlbums,
     requestSearchTracks,
     requestSearchRadios,
-    requestSearchLives
+    requestSearchUsers
 } from '../../services/requestSearchList'
 import BestMatchItem from './BestMatchItem'
 import {
@@ -28,7 +28,7 @@ import {
     TrackV2,
     Radio,
     LiveModel,
-    UserItem,
+    AlbumAnchorModuleItem,
     CommonItem,
     FlatListItem,
     SectionHeader,
@@ -39,6 +39,7 @@ import {
 import CoverImage from './CoverImage'
 import { formatPlayCount } from '../../utils'
 import { playTrack, navigateToPlayPage } from '../../utils/player'
+import GlobalText from '../../components/GlobalText'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -127,7 +128,7 @@ const getTitleByType = (type: string, item: UnifiedSearchItem): String => {
         case 'categoryAlbum':
             return item.title;
         case 'user':
-            let data = item as UserItem
+            let data = item as AlbumAnchorModuleItem
             return data.nickname;
         default:
             return '';
@@ -148,7 +149,7 @@ const getImageUrlByType = (item: SearchTypeItem, lastItem: UnifiedSearchItem): S
                 return trackItems?.image?.url;
             }
         case 'user':
-            let userItems = lastItem as UserItem
+            let userItems = lastItem as AlbumAnchorModuleItem
             if (userItems) {
                 return userItems.small_pic;
             }
@@ -415,26 +416,33 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                         intro: (item as Radio).playing_program_name || null,
                         playCount: (item.play_count || 0).toString(),
                         image: {
-                            url: item.small_cover_url || ''
+                            url: item.large_cover_url || ''
                         }
                     }));
                     totalPages = radiosResponse.pages;
                     break;
                 }
                 case SearchTab.ANCHOR: {
-                    const response = await requestSearchLives(keyword, page, PAGE_SIZE);
+                    const response = await requestSearchUsers(keyword, page, PAGE_SIZE);
                     console.log('主播搜索初始数据:', response)
-                    const livesResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
-                    unifiedResults = livesResponse.items.map((item: any) => ({
+                    const usersResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
+                    const userItems = usersResponse.items as AlbumAnchorModuleItem[];
+                    unifiedResults = userItems.map((item: AlbumAnchorModuleItem) => ({
                         id: item.id,
                         title: item.nickname || '',
-                        play_count: item.play_count || 0,
-                        playCount: (item.play_count || 0).toString(),
+                        play_count: item.followers_counts || 0,
+                        playCount: (item.followers_counts || 0).toString(),
                         image: {
                             url: item.small_pic || ''
-                        }
+                        },
+                        nickname: item.nickname,
+                        person_describe: item.person_describe,
+                        anchor_grade: item.anchor_grade,
+                        tracks_counts: item.tracks_counts,
+                        followers_counts: item.followers_counts,
+                        small_pic: item.small_pic
                     }));
-                    totalPages = livesResponse.pages;
+                    totalPages = usersResponse.pages;
                     break;
                 }
             }
@@ -710,13 +718,13 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                             style={styles.suggestionItem}
                             onPress={() => handleSuggestItemClick(item.title)}
                         >
-                            <Text
+                            <GlobalText
                                 style={styles.suggestionText}
                                 numberOfLines={1}
                                 ellipsizeMode="tail"
                             >
                                 {highlightText(item.title, searchText)}
-                            </Text>
+                            </GlobalText>
                         </TouchableOpacity>
                     )}
                     keyExtractor={item => `suggest_${item.title}`}
@@ -850,30 +858,28 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                 ]}
                 onPress={() => handleCommonSearchItemClick(item)}
             >
-                <View style={[
-                    styles.imageContainer,
-                    {
-                        marginRight: xmCarUIEle(16)
-                    }
-                ]}>
-                    {isAlbumTab ? (
-                        <CoverImage
-                            cover={item.image?.url}
-                            picSize={xmCarUIEle(120)}
-                            coverSize={xmCarUIEle(134)}
-                        />
-                    ) : (
-                        <Image
-                            source={{ uri: item?.image?.url || '' }}
-                            style={[
-                                styles.itemImage,
-                                { width: imageSize, height: imageSize },
-                                selectedTab === SearchTab.ANCHOR && { borderRadius: imageSize / 2 }
-                            ]}
-                            resizeMode="cover"
-                            defaultSource={require('../../images/default_none_content.webp')}
-                        />
-                    )}
+                <View
+                    style={[
+                        styles.imageContainer,
+                        { marginRight: xmCarUIEle(16) },
+                        selectedTab === SearchTab.ANCHOR && {
+                            borderRadius: imageSize / 2,
+                            width: imageSize,
+                            height: imageSize,
+                            overflow: 'hidden',
+                        }
+                    ]}
+                >
+                    <Image
+                        source={{ uri: item?.image?.url || '' }}
+                        style={[
+                            styles.itemImage,
+                            { width: imageSize, height: imageSize },
+                            selectedTab === SearchTab.ANCHOR && { borderRadius: imageSize / 2 }
+                        ]}
+                        resizeMode="cover"
+                        defaultSource={require('../../images/default_none_content.webp')}
+                    />
                     <Image
                         source={require('../../images/icon_player.webp')}
                         style={styles.playerIcon}
@@ -905,16 +911,16 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 
                     <View style={styles.playCountContainer}>
                         <Image
-                            source={require('../../images/icon_play_small.webp')}
+                            source={selectedTab === SearchTab.ANCHOR ? require('../../images/icon_fans.webp') : require('../../images/icon_play_small.webp')}
                             style={styles.playCountIcon}
                         />
-                        <Text
+                        <GlobalText
                             style={styles.playCount}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
                             {formatPlayCount(item.play_count)}
-                        </Text>
+                        </GlobalText>
                     </View>
                 </View>
             </TouchableOpacity>

@@ -52,4 +52,11 @@ const requestSearchLives = (keyword: string, pageNo: number = 1, pageSize: numbe
   })
 }
 
-export { requestSearchList, requestSuggestWords, requestHotWords, requestSearchAlbums, requestSearchTracks, requestSearchRadios, requestSearchLives }
+// 搜索主播接口
+const requestSearchUsers = (keyword: string, pageNo: number = 1, pageSize: number = 10) => {
+  return NativeModules.Http.get({
+    url: `customized/api/v2/search/users?q=${encodeURIComponent(keyword)}&page_no=${pageNo}&page_size=${pageSize}`,
+  })
+}
+
+export { requestSearchList, requestSuggestWords, requestHotWords, requestSearchAlbums, requestSearchTracks, requestSearchRadios, requestSearchLives, requestSearchUsers }
