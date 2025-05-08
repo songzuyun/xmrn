@@ -53,11 +53,11 @@ export type RootStackParamList = {
         albumId: number
     }
     AIChannelPlayerPage: {
-        type: 'subscript' | 'official';
+        type: 'subscribe' | 'official';
     }
     AIChannelListPage: undefined
     AIChannelListDetailPage: {
-        type: 'subscript' | 'official';
+        type: 'subscribe' | 'official';
     }
 }
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { View, StyleSheet, TouchableOpacity, Image, FlatList } from 'react-native';
 import { xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import ic_aichannel_item_playing from '../../appImages/ic_aichannel_item_playing';
@@ -121,4 +121,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default AIChannelPartList; 
+export default memo(AIChannelPartList); 

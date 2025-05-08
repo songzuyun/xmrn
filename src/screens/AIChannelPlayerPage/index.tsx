@@ -15,6 +15,7 @@ import GlobalText from '../../components/GlobalText';
 import ChannelListDialog from '../Dialog/AIChannelPartListDialog/ChannelListDialog';
 import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
 import { RootStackParamList } from '../../routes/type';
+import { useWebSocket } from '../../context/webSocketService';
 
 interface ChannelItem {
   id: string;
@@ -58,13 +59,21 @@ const samplePartData = [
   
 ];
 
-const AIChannelPlayerPage: React.FC = () => {
+interface AIChannelPlayerPageProps {
+  route: {
+    params: {
+      type: 'subscribe' | 'official';
+    };
+  };
+}
+
+const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedPartId, setSelectedPartId] = useState<string | number>();
   const [isChannelListVisible, setIsChannelListVisible] = useState(false);
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation();
-  const route = useRoute<RouteProp<RootStackParamList, 'AIChannelPlayerPage'>>();
+  // const route = useRoute<RouteProp<RootStackParamList, 'AIChannelPlayerPage'>>();
   const { type } = route.params;
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
 
@@ -79,24 +88,24 @@ const AIChannelPlayerPage: React.FC = () => {
   // 计算左侧部分的宽度
   const screenWidth = isLandscape() ? width * 0.75 : width;
 
-  console.log('screenWidth:', screenWidth + ",isLandscape:", isLandscape());
+  const { currentAIChannelItem } = useWebSocket();
 
   useEffect(() => {
     NativeModules.Page.fullScreen(true);
     return () => {
       NativeModules.Page.fullScreen(false);
     };
-  }, [isLandscape]);
+  }, []);
   
   useEffect(() => {
     console.log('AIChannelPlayerPage type:', type);
-    if (type === 'subscript' && myList == null) {
+    if (type === 'subscribe' && myList == null) {
       fetchMyChannels(false);
     }
     if (type === 'official' && recommendList == null) {
       fetchRecommendChannels(false);
     }
-  }, [type]);
+  }, []);
 
 
   const handleAddPress = (item: ChannelItem) => {
@@ -121,15 +130,15 @@ const AIChannelPlayerPage: React.FC = () => {
   };
 
   const handleChannelItemPress = (item: { id: string | number; title: string }) => {
-    // 更新选中的频道ID
-    setSelectedPartId(item.id);
-    // 关闭弹窗
-    setIsChannelListVisible(false);
-    // 可以在这里添加其他逻辑，比如：
-    // 1. 更新当前播放的频道
-    // 2. 刷新频道内容
-    // 3. 重置播放状态
-    setIsPlaying(false);
+    // // 更新选中的频道ID
+    // setSelectedPartId(item.id);
+    // // 关闭弹窗
+    // setIsChannelListVisible(false);
+    // // 可以在这里添加其他逻辑，比如：
+    // // 1. 更新当前播放的频道
+    // // 2. 刷新频道内容
+    // // 3. 重置播放状态
+    // setIsPlaying(false);
     console.log('Selected channel:', item.title);
   };
 
@@ -155,7 +164,7 @@ const AIChannelPlayerPage: React.FC = () => {
   };
 
   const getChannelData = (): ChannelItem[] => {
-    if (type === 'subscript') {
+    if (type === 'subscribe') {
       console.log('myList:', myList);
       return myList ? myList.map(mapToChannelItem) : [];
     }
@@ -218,7 +227,7 @@ const AIChannelPlayerPage: React.FC = () => {
               data={getChannelData()} 
               renderItem={renderItem} 
               screenWidth={screenWidth}
-              currentRadioId={"25041879100459"} 
+              currentRadioId={currentAIChannelItem.radio_id} 
             />
           </View>
           <View style={styles.aiPartTitleHeader}>

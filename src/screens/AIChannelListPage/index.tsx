@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState, useCallback } from 'react';
 import { View, StyleSheet, Text, Image, ActivityIndicator, NativeModules } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
@@ -14,8 +14,9 @@ import icon_header_arrow from '../../appImages/icon_header_arrow';
 import GlobalText from '../../components/GlobalText';
 import ic_aichannel_create from '../../appImages/ic_aichannel_create';
 import ic_aichannel_item_create from '../../appImages/ic_aichannel_item_create';
-import useAIChannel, { FetchStatus } from '../../models/AIChannel';
+import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel';
 import AIChannelCreateGlobalModal from '../../components/AIChannelCreateGlobalModal';
+import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
 
 /**
  * Represents a single channel item in the UI
@@ -35,7 +36,7 @@ interface ChannelSection {
   readonly type: 'section';
   readonly title: string;
   readonly titletype: number;
-  readonly data: ChannelUIItem[][];
+  readonly data: Array<Array<{ ui: ChannelUIItem; raw: AIChannelItem }>>;
 }
 
 /**
@@ -64,15 +65,18 @@ function chunkArray<T>(arr: readonly T[], size: number): T[][] {
 /**
  * Maps raw channel data to UI items
  * @param items - Raw channel data
- * @returns Array of UI channel items
+ * @returns Array of UI channel items with raw data
  */
-function mapToUI(items: readonly any[]): ChannelUIItem[] {
+function mapToUI(items: readonly AIChannelItem[]): Array<{ ui: ChannelUIItem; raw: AIChannelItem }> {
   return items.map(item => ({
-    id: item.radio_id,
-    title: item.title,
-    description: item.tag,
-    imageUrl: item.cover,
-    category: item.type,
+    ui: {
+      id: Number(item.radio_id),
+      title: item.title,
+      description: item.tag,
+      imageUrl: item.cover,
+      category: item.type,
+    },
+    raw: item,
   }));
 }
 
@@ -88,6 +92,7 @@ const AIChannelListPage: React.FC = () => {
   const [itemWidth, setItemWidth] = useState(0);
   const [itemCount, setItemCount] = useState(3);
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
+  const { currentAIChannelItem, setCurrentAIChannelItem, loadEpisodeListInfo, aiChannelState } = useWebSocket();
 
   const { 
     fetchMyChannels, 
@@ -98,24 +103,42 @@ const AIChannelListPage: React.FC = () => {
     recommendFetchStatus 
   } = useAIChannel();
 
+  const handleCloseModal = useCallback(() => {
+    setIsCreateModalVisible(false);
+  }, []);
+
+  const handleJumpCreate = useCallback((): void => {
+    NativeModules.Log.d("aichannel_list", "handleJumpCreate 被调用几次。。。。。");
+    setIsCreateModalVisible(true);
+  }, []);
+
   useEffect(() => {
     console.log('radio_list_page fetchRecommendChannels');
+    NativeModules.Log.d("aichannel_list", 'useEffect 一直被调用');
     Promise.all([
       fetchMyChannels(false),
       fetchRecommendChannels(false)
     ]);
   }, []);
 
+  useEffect(() => {
+    if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
+      navigation.navigate('AIChannelPlayerPage', {"type": currentAIChannelItem.type as 'subscribe' | 'official'});
+    }
+  }, [aiChannelState])
+
   // Process channel data into rows
-  const myRows: ChannelUIItem[][] = React.useMemo(() => {
-    if (!myList || myFetchStatus !== FetchStatus.finished) return [];
+  const myRows: Array<Array<{ ui: ChannelUIItem; raw: AIChannelItem }>> = React.useMemo(() => {
+    if (!myList) return [];
+    NativeModules.Log.d("aichannel_list", 'myRows = ' + JSON.stringify(myList));
+    NativeModules.Log.d("aichannel_list", '11111myList = ' + myList);
     return chunkArray(mapToUI(myList), itemCount).slice(0, LAYOUT_CONSTANTS.MAX_ROW);
-  }, [myList, itemCount, myFetchStatus]);
+  }, [myList, itemCount]);
   
-  const recommendRows: ChannelUIItem[][] = React.useMemo(() => {
-    if (!recommendList || recommendFetchStatus !== FetchStatus.finished) return [];
+  const recommendRows: Array<Array<{ ui: ChannelUIItem; raw: AIChannelItem }>> = React.useMemo(() => {
+    if (!recommendList) return [];
     return chunkArray(mapToUI(recommendList), itemCount).slice(0, LAYOUT_CONSTANTS.MAX_ROW);
-  }, [recommendList, itemCount, recommendFetchStatus]);
+  }, [recommendList, itemCount]);
 
   // Prepare data for FlashList
   const listData: ChannelSection[] = React.useMemo(() => [
@@ -145,41 +168,40 @@ const AIChannelListPage: React.FC = () => {
     return null;
   }
 
-  const isLoading = myFetchStatus === FetchStatus.loading || recommendFetchStatus === FetchStatus.loading;
-  const hasError = myFetchStatus === FetchStatus.error || recommendFetchStatus === FetchStatus.error;
+  // const isLoading = myFetchStatus === FetchStatus.loading || recommendFetchStatus === FetchStatus.loading;
+  // const hasError = myFetchStatus === FetchStatus.error || recommendFetchStatus === FetchStatus.error;
 
-  if (isLoading) {
-    return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}> 
-        <ActivityIndicator size="large" color="#888" />
-      </View>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}> 
+  //       <ActivityIndicator size="large" color="#888" />
+  //     </View>
+  //   );
+  // }
 
-  if (hasError) {
-    return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <Text style={{ color: theme.textColor }}>加载失败，请重试</Text>
-      </View>
-    );
-  }
+  // if (hasError) {
+  //   return (
+  //     <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+  //       <Text style={{ color: theme.textColor }}>加载失败，请重试</Text>
+  //     </View>
+  //   );
+  // }
 
-  const handleJumpList = (type: 'subscript' | 'official') => {
+  const handleJumpList = (type: 'subscribe' | 'official') => {
     navigation.navigate('AIChannelListDetailPage', { type });
   };
 
-  const handleJumpPlayer = (type: 'subscript' | 'official'): void => {
-    navigation.navigate('AIChannelPlayerPage', { type });
+  const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
+    setCurrentAIChannelItem(item);
+    loadEpisodeListInfo(item.radio_id);
+    
+    // navigation.navigate('AIChannelPlayerPage', { type });
   };
 
-  const handleJumpCreate = (): void => {
-    setIsCreateModalVisible(true);
-  };
-
-  const renderSection = ({ item }: { item: ChannelSection }) => (
+  const renderSection = ({ item }: { item: ChannelSection & { data: Array<Array<{ ui: ChannelUIItem; raw: AIChannelItem }>> } }) => (
     <View style={styles.sectionContainer}>
       <View>
-        <Touch activeOpacity={1} onPress={() => handleJumpList(item.titletype === 1 ? 'subscript' : 'official')}>
+        <Touch activeOpacity={1} onPress={() => handleJumpList(item.titletype === 1 ? 'subscribe' : 'official')}>
           <View style={styles.sectionTitleContainer}>
             <View style={styles.titleWrapper}>
               <GlobalText style={[styles.label, { color: theme.module_title_color }]}> 
@@ -197,7 +219,7 @@ const AIChannelListPage: React.FC = () => {
       </View>
       {item.titletype === 1 && item.data.length === 0 ? (
         <View style={styles.row}>
-          <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}>
+          <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}> 
             <Image 
               source={ic_aichannel_item_create} 
               style={[styles.createItemImage, { width: itemWidth, height: xmCarUIShortFont(220) }]} 
@@ -208,15 +230,15 @@ const AIChannelListPage: React.FC = () => {
       ) : (
         item.data.map((row, rowIdx) => (
           <View style={styles.row} key={rowIdx}>
-            {row.map((channel, colIdx) => (
+            {row.map(({ ui, raw }, colIdx) => (
               <AIChannelCard
-                key={channel.id}
-                title={channel.title}
-                description={channel.description}
-                imageUrl={channel.imageUrl}
-                type={channel.category}
-                onPress={() => handleJumpPlayer(item.titletype === 1 ? 'subscript' : 'official')}
-                onPlayPress={() => handleJumpPlayer(item.titletype === 1 ? 'subscript' : 'official')}
+                key={ui.id}
+                title={ui.title}
+                description={ui.description}
+                imageUrl={ui.imageUrl}
+                type={ui.category}
+                onPress={() => handleJumpPlayer(raw, item.titletype === 1 ? 'subscribe' : 'official')}
+                onPlayPress={() => handleJumpPlayer(raw, item.titletype === 1 ? 'subscribe' : 'official')}
                 style={{
                   width: itemWidth,
                   marginRight: colIdx !== itemCount - 1 ? LAYOUT_CONSTANTS.BANNERSPACE : 0,
@@ -224,7 +246,7 @@ const AIChannelListPage: React.FC = () => {
               />
             ))}
             {item.titletype === 1 && rowIdx === 0 && row.length < itemCount && (
-              <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}>
+              <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}> 
                 <Image 
                   source={ic_aichannel_item_create} 
                   style={[styles.createItemImage, { width: itemWidth, height: itemWidth }]} 
@@ -246,7 +268,10 @@ const AIChannelListPage: React.FC = () => {
       {listData && listData.length > 0 && (
         <FlashList
           data={listData}
-          renderItem={renderSection}
+          renderItem={(info) => {
+            NativeModules.Log.d("aichannel_list", "FlashList 被重新渲染了。。。。。");
+            return renderSection(info);
+          }}
           estimatedItemSize={300}
           keyExtractor={(_, idx) => String(idx)}
           showsVerticalScrollIndicator={false}
@@ -255,7 +280,7 @@ const AIChannelListPage: React.FC = () => {
       )}
       <AIChannelCreateGlobalModal 
         visible={isCreateModalVisible}
-        onClose={() => setIsCreateModalVisible(false)}
+        onClose={handleCloseModal}
       />
     </View>
   );

@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useState, useCallback, useEffect } from 'react';
+import React, { useRef, useMemo, useState, useCallback, useEffect, memo } from 'react';
 import {
   View,
   ScrollView,
@@ -7,6 +7,7 @@ import {
   NativeScrollEvent,
   Animated,
   Platform,
+  NativeModules,
 } from 'react-native';
 import { xmCarUIEle } from '../../utils/bigScreen';
 import bg_aichannel_banner_item from '../../appImages/bg_aichannel_banner_item';
@@ -96,6 +97,9 @@ const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth, currentR
   }, [ITEM_WIDTH, ITEM_SPACING, currentIndex, renderItem]);
 
   useEffect(() => {
+
+    NativeModules.Log.d("aichannel_banner", "useEffect 一直在被执行，currentRadioId = " + currentRadioId + ", data.length = " + data.length)
+
     console.log('自动滚动 data.length = ' +  data.length)
     if (currentRadioId && data.length > 0) {
       data.forEach((item, index) => {
@@ -151,4 +155,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Banner; 
+export default memo(Banner); 

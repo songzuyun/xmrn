@@ -1,8 +1,8 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, memo, useCallback } from 'react'
 import { Modal, View, Text, StyleSheet, ActivityIndicator, NativeModules } from 'react-native'
 import aiRadioCreate from '../../services/requestAIRadioCreate'
-import { useWebSocket } from '../../context/webSocketService'
-import { useAIChannelInfoQuery } from '../../models/AIChannelInfoQuery'
+import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService'
+import { useNavigation } from '@react-navigation/native'
 
 interface GlobalModalProps {
   visible: boolean
@@ -19,38 +19,43 @@ interface AIRadioResponse {
   status: number
 }
 
-const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = ({ visible, onClose }) => {
-  const { loadAIChannelFrameWorkInfo } = useAIChannelInfoQuery()
+const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, onClose }) => {
 
   // const { createAiChannelEvent, getPlayInfoEvent } = useWebSocket();
   // createAiChannelEvent("创建AI电台");
+  const navigation = useNavigation();
+  const { loadAIChannelFrameWorkInfo, loadEpisodeListInfo, aiChannelState } = useWebSocket();
 
   useEffect(() => {
     if (visible) {
+      NativeModules.Log.d("airadio_create", "Modal: aiChannelState changed: " + aiChannelState);
+      NativeModules.Log.d("airadio_create", "Modal: FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE = " + FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE);
+      if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
+        NativeModules.Log.d("airadio_create", "Modal: 创建电台弹窗应该关闭了。。。。")
+        navigation.navigate('AIChannelPlayerPage', {"type": "subscript"});
+        onClose()
+      }
+    }
+  }, [aiChannelState, onClose, visible])
+
+  const handleRequestClose = useCallback(() => {
+    NativeModules.Log.d("airadio_create", "Modal: handleRequestClose called")
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    NativeModules.Log.d("airadio_create", "Modal: 弹窗被调用。。。。。 visible = " + visible)
+
+    if (visible) {
       const fetchData = async () => {
         try {
-          const response = await aiRadioCreate('我想听军事相关的')
+          NativeModules.Log.d("airadio_create", "Modal: 开始创建AI电台")
+          const response = await aiRadioCreate('我想听娱乐新闻')
           const data: AIRadioResponse = JSON.parse(response)
-          console.log('AI Radio Create Response:', {
-            type: data.type,
-            title: data.title,
-            tag: data.tag,
-            cover: data.cover,
-            radioId: data.radio_id,
-            isSubscribed: data.subscribe,
-            status: data.status
-          })
-          NativeModules.Log.d("airadio_create", 'AI Radio Create Response:' + data.title + ", " + data.radio_id + ", " + data.status)
-            // type: data.type,
-            // title: data.title,
-            // tag: data.tag,
-            // cover: data.cover,
-            // radioId: data.radio_id,
-            // isSubscribed: data.subscribe,
-            // status: data.status)
+          NativeModules.Log.d("airadio_create", 'Modal: AI Radio Create Response:' + data.title + ", " + data.radio_id + ", " + data.status)
           if (data.status === 0) {
-            NativeModules.Log.d("airadio_create", "开始加载AI电台框架信息")
-            loadAIChannelFrameWorkInfo(data.radio_id.toString(), 'subscribe', 'create_ai_channel')
+            NativeModules.Log.d("airadio_create", "Modal: 开始加载AI电台框架信息")
+            loadEpisodeListInfo(data.radio_id.toString())
           }
         } catch (error) {
           console.error('Failed to create AI Radio:', error)
@@ -58,14 +63,14 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = ({ visible, onClo
       }
       fetchData()
     }
-  }, [visible, loadAIChannelFrameWorkInfo])
+  }, [visible, loadEpisodeListInfo])
 
   return (
     <Modal
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={onClose}
+      onRequestClose={handleRequestClose}
     >
       <View style={styles.container}>
         <View style={styles.modal}>
@@ -75,7 +80,7 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = ({ visible, onClo
       </View>
     </Modal>
   )
-}
+})
 
 const styles = StyleSheet.create({
   container: {

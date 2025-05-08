@@ -14,7 +14,7 @@ import ic_aichannel_create from '../../appImages/ic_aichannel_create';
 interface AIChannelListDetailPageProps {
   route: {
     params: {
-      type: 'subscript' | 'official';
+      type: 'subscribe' | 'official';
     };
   };
 }
@@ -96,8 +96,8 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Header title={type === 'subscript' ? '我的' : '推荐'} />
-        {type === 'subscript' && (
+        <Header title={type === 'subscribe' ? '我的' : '推荐'} />
+        {type === 'subscribe' && (
           <Touch
             style={{ justifyContent: 'center', alignItems: 'center', alignSelf: 'center', height: xmCarUIEle(56) }}
             onPress={handleJumpCreate}
@@ -108,7 +108,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
       </View>
       <FlatList
         key={itemCount}
-        data={type === 'subscript' ? myList : recommendList}
+        data={type === 'subscribe' ? myList : recommendList}
         renderItem={renderItem}
         keyExtractor={item => item.radio_id}
         numColumns={itemCount}

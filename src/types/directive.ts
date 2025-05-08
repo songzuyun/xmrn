@@ -77,7 +77,7 @@ export interface WrittenAnswerPayload extends Payload {
     radioId: string;
     episodeId: string;
     partEnd: boolean;
-    finish: boolean;
+    final: boolean;
 }
 export interface WrittenAnswerDirective extends Directive<WrittenAnswerPayload> {
 
