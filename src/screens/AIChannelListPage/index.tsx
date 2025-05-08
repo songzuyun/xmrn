@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState, useCallback } from 'react';
 import { View, StyleSheet, Text, Image, ActivityIndicator, NativeModules } from 'react-native';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute, useIsFocused } from '@react-navigation/native';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import { Touch } from '@xmly/rn-components';
 import { ThemeContext } from '../../context/themeContext';
@@ -86,6 +86,7 @@ function mapToUI(items: readonly AIChannelItem[]): Array<{ ui: ChannelUIItem; ra
  */
 const AIChannelListPage: React.FC = () => {
   const navigation = useNavigation<RootNavigationProps>();
+  const isFocused = useIsFocused();
   const theme = useContext(ThemeContext);
   const route = useRoute<RouteProp<RootStackParamList, 'RankListPage'>>();
   const { containerWidth } = useContainerSize();
@@ -122,10 +123,11 @@ const AIChannelListPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
+    if (isFocused && aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
+      NativeModules.Log.d("airadio_list", "电台列表页跳转到播放页。。。。")
       navigation.navigate('AIChannelPlayerPage', {"type": currentAIChannelItem.type as 'subscribe' | 'official'});
     }
-  }, [aiChannelState])
+  }, [aiChannelState, isFocused])
 
   // Process channel data into rows
   const myRows: Array<Array<{ ui: ChannelUIItem; raw: AIChannelItem }>> = React.useMemo(() => {

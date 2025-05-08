@@ -50,7 +50,7 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
       const fetchData = async () => {
         try {
           NativeModules.Log.d("airadio_create", "Modal: 开始创建AI电台")
-          const response = await aiRadioCreate('我想听娱乐新闻')
+          const response = await aiRadioCreate('我想听体育相关资讯')
           const data: AIRadioResponse = JSON.parse(response)
           NativeModules.Log.d("airadio_create", 'Modal: AI Radio Create Response:' + data.title + ", " + data.radio_id + ", " + data.status)
           if (data.status === 0) {

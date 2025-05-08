@@ -82,11 +82,6 @@ export const FRAMEWORK_STATUS = {
 const WebSocketContext = createContext<WebSocketContextType | undefined>(undefined);
 
 export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // const { loadAIChannelFrameWorkInfo, fetchAIChannels, loadMoreAIChannels } = useAIChannelInfoQuery();
-  const [myListPageNo, setMyListPageNo] = useState<number>(1);
-  const [recommendListPageNo, setRecommendListPageNo] = useState<number>(1);
-  const [myList, setMyList] = useState<AIChannelItem[]>([]);
-  const [recommendList, setRecommendList] = useState<AIChannelItem[]>([]);
 
   const [currentAIChannelItem, setCurrentAIChannelItem] = useState<AIChannelItem>({} as AIChannelItem);
 
@@ -210,18 +205,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       getPlayInfoEvent(playInfoID, playInfoRadioID, playInfoEpisodeID)
     }
   }
-
-  // const handleWebSocketMessage = useCallback(async (message: string) => {
-  //   try {
-  //     const data = JSON.parse(message);
-  //     if (data.type === 'ai_channel_update') {
-  //       const aiChannel = await fetchAIChannels(GET_AICHANNEL_PAGE_SOURCE.CREATE_AI_CHANNEL, RADIO_TYPE.SUBSCRIBE);
-  //       // ... rest of the code ...
-  //     }
-  //   } catch (error) {
-  //     console.error('Error handling WebSocket message:', error);
-  //   }
-  // }, [fetchAIChannels]);
 
   useEffect(() => {
 
@@ -368,21 +351,22 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
   }, []);
 
-  // const handleLoadMore = useCallback(async (type: string) => {
-  //   if (type === RADIO_TYPE.SUBSCRIBE) {
-  //     const newChannels = await loadMoreAIChannels(RADIO_TYPE.SUBSCRIBE, myListPageNo + 1);
-  //     if (newChannels) {
-  //       setMyListPageNo((prev: number) => prev + 1);
-  //       setMyList((prev: AIChannelItem[]) => [...prev, ...newChannels]);
-  //     }
-  //   } else if (type === RADIO_TYPE.OFFICIAL) {
-  //     const newChannels = await loadMoreAIChannels(RADIO_TYPE.OFFICIAL, recommendListPageNo + 1);
-  //     if (newChannels) {
-  //       setRecommendListPageNo((prev: number) => prev + 1);
-  //       setRecommendList((prev: AIChannelItem[]) => [...prev, ...newChannels]);
-  //     }
-  //   }
-  // }, [loadMoreAIChannels, myListPageNo, recommendListPageNo]);
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE 
+      || aiChannelState === FRAMEWORK_STATUS.AICHANNEL_CREATE_COMPLETE 
+      || aiChannelState === FRAMEWORK_STATUS.AICHANNEL_GET_PLAY_INFO_COMPLETE) {
+      timeoutId = setTimeout(() => {
+        NativeModules.Log.d("airadio_list", "设置状态为 AICHANNEL_IDEL");
+        setAiChannelState(FRAMEWORK_STATUS.AICHANNEL_IDEL);
+      }, 500);
+    }
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, [aiChannelState]);
 
   // const handleWebSocketConnect = useCallback(() => {
   //   if (currentAIChannelItem?.radio_id) {
