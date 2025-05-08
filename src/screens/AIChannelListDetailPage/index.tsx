@@ -3,13 +3,13 @@ import { View, StyleSheet, FlatList, useWindowDimensions, Image } from 'react-na
 import { xmCarUIEle, xmCarUIHSpace } from '../../utils/bigScreen';
 import { NativeModules } from 'react-native';
 import AIChannelCard from '../../components/AIChannelCard';
-import GlobalText from '../../components/GlobalText';
 import { useContainerSize } from '../../context/ContainerSizeContext';
 import { getItemsPerRow, ListType } from '../../utils/layoutUtils';
 import useAIChannel from '../../models/AIChannel';
 import Header from '../../components/Header';
 import { Touch } from '@xmly/rn-components';
 import ic_aichannel_create from '../../appImages/ic_aichannel_create';
+import { useWebSocket } from '../../context/webSocketService';
 
 interface AIChannelListDetailPageProps {
   route: {
@@ -26,22 +26,6 @@ interface ChannelItem {
   cover: string;
 }
 
-// const sampleData: ChannelItem[] = [
-//   {
-//     id: '1',
-//     title: '每天十分钟',
-//     description: '1',
-//     imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-//   },
-//   {
-//     id: '2',
-//     title: '精彩不停',
-//     description: '2',
-//     imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-//   },
-//   // ... 添加更多示例数据
-// ];
-
 const BANNERSPACE = xmCarUIHSpace(32);
 const SIDE_PADDING = xmCarUIHSpace(56);
 
@@ -51,6 +35,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   const [itemCount, setItemCount] = useState(3);
   const [itemWidth, setItemWidth] = useState(0);
   const { myList, recommendList } = useAIChannel();
+  const { handleLoadMore } = useWebSocket();
 
   useEffect(() => {
     if (containerWidth) {
@@ -93,6 +78,10 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     );
   };
 
+  const handleEndReached = () => {
+    handleLoadMore(type)
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -114,6 +103,8 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
         numColumns={itemCount}
         contentContainerStyle={styles.listContainer}
         showsVerticalScrollIndicator={false}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.8}
       />
     </View>
   );

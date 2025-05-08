@@ -61,6 +61,7 @@ interface WebSocketContextType {
   aiChannelState: number;
   currentAIChannelItem: AIChannelItem;
   setCurrentAIChannelItem: (item: AIChannelItem) => void;
+  handleLoadMore: (type: string) => void;
 }
 
 let retryCount = 0;
@@ -452,12 +453,30 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         return channels;
       }
       if (radio_type === RADIO_TYPE.OFFICIAL) {
-        return await fetchRecommendChannels(force, 1);
+        const channels = await fetchRecommendChannels(force, 1);
+        NativeModules.Log.d("airadio_create", "返回推荐电台列表：" + channels);
+        return channels;
       }
       return null;
     } catch (error) {
       console.error('Failed to fetch my AI channels:', error);
       return null;
+    }
+  }, []);
+
+  const handleLoadMore = useCallback(async (type: string) => {
+    const { fetchMyChannels, fetchRecommendChannels, myListPageNo, recommendListPageNo, myListNoMore, recommendListNoMore } = useAIChannel.getState();
+    if (type === RADIO_TYPE.SUBSCRIBE) {
+      NativeModules.Log.d("airadio_load_more", "handleLoadMore 我的电台列表: " + myListPageNo + ", myListNoMore: " + myListNoMore)
+      if (myListNoMore) { 
+        return;
+      }
+      await fetchMyChannels(true, myListPageNo + 1);
+    } else if (type === RADIO_TYPE.OFFICIAL) {
+      if (recommendListNoMore) {
+        return;
+      }
+      await fetchRecommendChannels(true, recommendListPageNo + 1);
     }
   }, []);
 
@@ -487,7 +506,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       loadEpisodeListInfo,
       aiChannelState,
       currentAIChannelItem,
-      setCurrentAIChannelItem
+      setCurrentAIChannelItem,
+      handleLoadMore
     }}>
       {children}
     </WebSocketContext.Provider>

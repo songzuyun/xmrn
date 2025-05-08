@@ -88,7 +88,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   // 计算左侧部分的宽度
   const screenWidth = isLandscape() ? width * 0.75 : width;
 
-  const { currentAIChannelItem } = useWebSocket();
+  const { currentAIChannelItem, handleLoadMore } = useWebSocket();
 
   useEffect(() => {
     NativeModules.Page.fullScreen(true);
@@ -163,6 +163,12 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
     // TODO: Implement part selection functionality
   };
 
+  const handleLastVisibleItemExceedHalf = () => {
+    NativeModules.Log.d("airadio_player", "Last visible item exceeded half.......");
+    handleLoadMore(type)
+    // TODO: Implement last visible item exceeded half functionality
+  };
+
   const getChannelData = (): ChannelItem[] => {
     if (type === 'subscribe') {
       console.log('myList:', myList);
@@ -227,7 +233,8 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
               data={getChannelData()} 
               renderItem={renderItem} 
               screenWidth={screenWidth}
-              currentRadioId={currentAIChannelItem.radio_id} 
+              currentRadioId={currentAIChannelItem.radio_id}
+              onLastVisibleItemExceedHalf={handleLastVisibleItemExceedHalf}
             />
           </View>
           <View style={styles.aiPartTitleHeader}>

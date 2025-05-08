@@ -8,8 +8,9 @@ import {
   Animated,
   Platform,
   NativeModules,
+  Dimensions,
 } from 'react-native';
-import { xmCarUIEle } from '../../utils/bigScreen';
+import { xmCarUIEle, xmCarUIHSpace } from '../../utils/bigScreen';
 import bg_aichannel_banner_item from '../../appImages/bg_aichannel_banner_item';
 
 interface BannerProps {
@@ -23,12 +24,13 @@ interface BannerProps {
   ) => React.ReactNode;
   screenWidth: number;
   currentRadioId?: string;
+  onLastVisibleItemExceedHalf?: () => void;
 }
 
-const ITEM_SPACING = xmCarUIEle(0);
+const ITEM_SPACING = xmCarUIHSpace(32);
 const ITEM_COUNT = 3;
 
-const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth, currentRadioId }) => {
+const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth, currentRadioId, onLastVisibleItemExceedHalf }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   console.log('banner 被重新绘制。。。。');
@@ -74,7 +76,12 @@ const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth, currentR
         animated: true,
       });
     });
-  }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH]);
+
+    // Check if the last visible item's index exceeds half of the total data length
+    if (targetIndex >= Math.floor(data.length / 2)) {
+      onLastVisibleItemExceedHalf?.();
+    }
+  }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH, data.length, onLastVisibleItemExceedHalf]);
 
   const renderBannerItem = useCallback((item: any, index: number) => {
     return (
