@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NativeModules, Text, TextProps, StyleProp, TextStyle } from 'react-native';
 
 const { IconFontModule } = NativeModules;
@@ -17,6 +17,8 @@ const IconFont: React.FC<IconFontProps> = ({ iconName, style, ...props }) => {
   const [fontFamily, setFontFamily] = useState<string>('');
   const [iconCode, setIconCode] = useState<string>('');
   const [error, setError] = useState<boolean>(false);
+  // 添加isMounted引用，防止组件卸载后更新状态
+  const isMounted = useRef(true);
   
   // 将HTML实体编码转换为Unicode字符
   const convertHtmlEntityToUnicode = (htmlEntity: string) => {
@@ -64,15 +66,23 @@ const IconFont: React.FC<IconFontProps> = ({ iconName, style, ...props }) => {
   };
 
   useEffect(() => {
+    // 初始化组件挂载状态
+    isMounted.current = true;
+    
     // 获取字体名称
     const loadFontFamily = async () => {
       try {
         const family = await IconFontModule.getFontFamily();
-        setFontFamily(family);
+        // 在更新状态前检查组件是否仍然挂载
+        if (isMounted.current) {
+          setFontFamily(family);
+        }
         // console.log('fontFamily = ', family);
       } catch (error) {
         console.error('IconFont: 获取字体名称失败:', error);
-        setError(true);
+        if (isMounted.current) {
+          setError(true);
+        }
       }
     };
 
@@ -82,16 +92,26 @@ const IconFont: React.FC<IconFontProps> = ({ iconName, style, ...props }) => {
         const rawIconCode = await IconFontModule.getIconCode(iconName);
         const iconCodeStr = ensureString(rawIconCode);
         const unicodeIcon = convertHtmlEntityToUnicode(iconCodeStr);
-        setIconCode(unicodeIcon);
+        // 在更新状态前检查组件是否仍然挂载
+        if (isMounted.current) {
+          setIconCode(unicodeIcon);
+        }
         // console.log('iconCode = ', unicodeIcon);
       } catch (error) {
         console.error(`IconFont: 获取图标代码"${iconName}"失败:`, error);
-        setError(true);
+        if (isMounted.current) {
+          setError(true);
+        }
       }
     };
 
     loadFontFamily();
     loadIconCode();
+    
+    // 清理函数，组件卸载时更新挂载状态
+    return () => {
+      isMounted.current = false;
+    };
   }, [iconName]); // 当iconName变化时重新加载
 
   if (error) {
