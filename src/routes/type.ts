@@ -54,6 +54,7 @@ export type RootStackParamList = {
     }
     AIChannelPlayerPage: {
         type: 'subscribe' | 'official';
+        source: string;
     }
     AIChannelListPage: undefined
     AIChannelListDetailPage: {

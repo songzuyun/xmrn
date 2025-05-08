@@ -52,12 +52,12 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     }
   }, [containerWidth, BANNERSPACE]);
 
-  useEffect(() => {
-    if (isFocused && aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
-      NativeModules.Log.d("airadio_list", "电台列表详情页跳转到播放页。。。。")
-      navigation.navigate('AIChannelPlayerPage', {"type": type});
-    }
-  }, [aiChannelState, isFocused])
+  // useEffect(() => {
+  //   if (isFocused && aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
+  //     NativeModules.Log.d("airadio_list", "电台列表详情页跳转到播放页。。。。")
+  //     navigation.navigate('AIChannelPlayerPage', {"type": type});
+  //   }
+  // }, [aiChannelState, isFocused])
 
   const handleJumpCreate = (): void => {
     

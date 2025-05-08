@@ -122,12 +122,12 @@ const AIChannelListPage: React.FC = () => {
     ]);
   }, []);
 
-  useEffect(() => {
-    if (isFocused && aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
-      NativeModules.Log.d("airadio_list", "电台列表页跳转到播放页。。。。")
-      navigation.navigate('AIChannelPlayerPage', {"type": currentAIChannelItem.type as 'subscribe' | 'official'});
-    }
-  }, [aiChannelState, isFocused])
+  // useEffect(() => {
+  //   if (isFocused && aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
+  //     NativeModules.Log.d("airadio_list", "电台列表页跳转到播放页。。。。")
+  //     navigation.navigate('AIChannelPlayerPage', {"type": currentAIChannelItem.type as 'subscribe' | 'official'});
+  //   }
+  // }, [aiChannelState, isFocused])
 
   // Process channel data into rows
   const myRows: Array<Array<{ ui: ChannelUIItem; raw: AIChannelItem }>> = React.useMemo(() => {
@@ -195,9 +195,8 @@ const AIChannelListPage: React.FC = () => {
 
   const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
     setCurrentAIChannelItem(item);
-    loadEpisodeListInfo(item.radio_id);
-    
-    // navigation.navigate('AIChannelPlayerPage', { type });
+    navigation.navigate('AIChannelPlayerPage', {"type": item.type as 'subscribe' | 'official', "source": "list"});
+
   };
 
   const renderSection = ({ item }: { item: ChannelSection & { data: Array<Array<{ ui: ChannelUIItem; raw: AIChannelItem }>> } }) => (
