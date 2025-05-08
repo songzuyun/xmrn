@@ -6,6 +6,7 @@ import { useContext } from 'react'
 import CoverImage from '../CoverImage'
 import { formatPlayCount } from '../../../utils'
 import { BestMatchItemType } from '../../../types/searchTypes'
+import GlobalText from '../../../components/GlobalText'
 
 interface Props {
     item: BestMatchItemType
@@ -18,24 +19,24 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
 
     const highlightText = (text: string, highlight: string) => {
         if (!text || !highlight) {
-            return <Text>{text || ''}</Text>
+            return <GlobalText>{text || ''}</GlobalText>
         }
 
         try {
             const parts = text.split(new RegExp(`(${highlight})`, 'gi'))
             return (
-                <Text>
+                <GlobalText>
                     {parts.map((part, i) =>
                         part.toLowerCase() === highlight.toLowerCase() ? (
-                            <Text key={i} style={{ color: '#ff4d4f' }}>{part}</Text>
+                            <GlobalText key={i} style={{ color: '#ff4d4f' }}>{part}</GlobalText>
                         ) : (
-                            <Text key={i}>{part}</Text>
+                            <GlobalText key={i}>{part}</GlobalText>
                         )
                     )}
-                </Text>
+                </GlobalText>
             )
         } catch (error) {
-            return <Text>{text}</Text>
+            return <GlobalText>{text}</GlobalText>
         }
     }
 
@@ -62,34 +63,34 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
                     />
                 </View>
                 <View style={styles.bestMatchContent}>
-                    <Text
+                    <GlobalText
                         style={[styles.bestMatchTitle, { color: theme.textColor }]}
                         numberOfLines={1}
                         ellipsizeMode="tail"
                     >
                         {highlightText(item.title, searchText)}
-                    </Text>
-                    {item.intro && (
-                        <Text
-                            style={[styles.bestMatchSubtitle, { color: theme.textColor }]}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                        >
-                            {item.intro}
-                        </Text>
-                    )}
+                    </GlobalText>
+
+                    <GlobalText
+                        style={[styles.bestMatchSubtitle, { color: theme.textColor }]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                    >
+                        {item.intro}
+                    </GlobalText>
+
                     <View style={styles.playCountContainer}>
                         <Image
                             source={require('../../../images/icon_play_small.webp')}
                             style={styles.playCountIcon}
                         />
-                        <Text
+                        <GlobalText
                             style={styles.bestMatchPlayCount}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
                             {formatPlayCount(item.play_count)}
-                        </Text>
+                        </GlobalText>
                     </View>
                 </View>
             </TouchableOpacity>

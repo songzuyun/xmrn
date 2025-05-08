@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useRef } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, FlatList, Dimensions, ActivityIndicator, ToastAndroid, NativeModules } from 'react-native'
+import React, { useEffect, useState, useRef, useCallback } from 'react'
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, FlatList, Dimensions, ActivityIndicator, ToastAndroid, NativeModules, SafeAreaView, StatusBar, Platform } from 'react-native'
 import { xmCarUIEle } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import { useContext } from 'react'
@@ -316,8 +316,8 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         });
     };
 
-    // 处理tab切换，切换tab时发起对应的正式搜索
-    const handleTabChange = (tab: SearchTab) => {
+    // 使用useCallback优化tab切换处理函数
+    const handleTabChange = useCallback((tab: SearchTab) => {
         console.log('切换到tab:', tab)
         setSelectedTab(tab)
 
@@ -345,9 +345,58 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
             } else {
                 setSearchListData([])
             }
-            fetchSearchData(searchText, tab)
+            // 使用requestAnimationFrame延迟执行搜索请求
+            requestAnimationFrame(() => {
+                fetchSearchData(searchText, tab)
+            })
         }
-    }
+    }, [searchText, tabDataCache]);
+
+    // 使用React.memo优化Tab组件
+    const Tab = React.memo(({ tab, isSelected, onPress }: { tab: SearchTab, isSelected: boolean, onPress: () => void }) => (
+        <TouchableOpacity
+            style={[
+                styles.tab,
+                isSelected && styles.selectedTab
+            ]}
+            onPress={onPress}
+            activeOpacity={0.7}
+        >
+            <Text style={[
+                styles.tabText,
+                isSelected && {
+                    fontSize: xmCarUIEle(36),
+                    fontWeight: 'bold',
+                    color: 'rgba(19, 19, 19, 1)'
+                }
+            ]}>
+                {tab}
+            </Text>
+        </TouchableOpacity>
+    ));
+
+    // 渲染类型tab
+    const renderTabs = () => {
+        const tabs = [
+            SearchTab.FEATURED,
+            SearchTab.ALBUM,
+            SearchTab.TRACK,
+            SearchTab.RADIO,
+            SearchTab.ANCHOR
+        ];
+        return (
+            <View style={styles.tabContainer}>
+                {tabs.map((tab) => (
+                    <Tab
+                        key={tab}
+                        tab={tab}
+                        isSelected={selectedTab === tab}
+                        onPress={() => handleTabChange(tab)}
+                    />
+                ))}
+            </View>
+        );
+    };
 
     // 发起正式搜索（tab模式下），根据tab类型请求不同接口
     const fetchSearchData = async (keyword: string, currentTab?: SearchTab, page: number = 1, isLoadMore: boolean = false) => {
@@ -428,7 +477,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     const usersResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
                     const userItems = usersResponse.items as AlbumAnchorModuleItem[];
                     unifiedResults = userItems.map((item: AlbumAnchorModuleItem) => ({
-                        id: item.id,
+                        id: item.uid,
                         title: item.nickname || '',
                         play_count: item.followers_counts || 0,
                         playCount: (item.followers_counts || 0).toString(),
@@ -496,10 +545,11 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 
     // 处理搜索建议/历史/推荐点击
     const handleSuggestItemClick = async (title: string) => {
+        console.log('点击搜索结果项:', title);
         setSearchText(title);
-        setIsInputFocused(false);
         setShowTabs(true);
         setSelectedTab(SearchTab.FEATURED);
+        setSearchResults([]); // 清空搜索结果列表数据
 
         // 保存到历史搜索
         const updatedHistory = await HistorySearchManager.saveHistory(title);
@@ -701,7 +751,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 
     // 渲染搜索建议弹框
     const renderSearchSuggestions = () => {
-        if (!isInputFocused || searchText.length === 0 || showTabs || searchResults.length === 0) {
+        if (!isInputFocused || searchText.length === 0 || searchResults.length === 0) {
             return null;
         }
 
@@ -801,208 +851,99 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         );
     };
 
-    // 渲染类型tab
-    const renderTabs = () => {
-        const tabs = [
-            SearchTab.FEATURED,
-            SearchTab.ALBUM,
-            SearchTab.TRACK,
-            SearchTab.RADIO,
-            SearchTab.ANCHOR
-        ];
+    // 渲染主内容区域
+    const renderMainContent = () => {
+        if (showTabs) {
+            return (
+                <>
+                    {renderTabs()}
+                    {renderSearchResults()}
+                </>
+            );
+        } else if (!isInputFocused || !searchText) {
+            return (
+                <>
+                    {renderHistorySearch()}
+                    {renderRecommendSearch()}
+                </>
+            );
+        }
+
+        return null;
+    };
+
+    // 渲染加载状态
+    const renderLoading = () => {
         return (
-            <View style={styles.tabContainer}>
-                {tabs.map((tab) => (
-                    <TouchableOpacity
-                        key={tab}
-                        style={[
-                            styles.tab,
-                            selectedTab === tab && styles.selectedTab
-                        ]}
-                        onPress={() => handleTabChange(tab)}
-                    >
-                        <Text style={[
-                            styles.tabText,
-                            selectedTab === tab && {
-                                fontSize: xmCarUIEle(36),
-                                fontWeight: 'bold',
-                                color: 'rgba(19, 19, 19, 1)'
-                            }
-                        ]}>
-                            {tab}
-                        </Text>
-                    </TouchableOpacity>
-                ))}
+            <View style={styles.emptyContainer}>
+                <ActivityIndicator size="large" color={theme.textColor} />
+                <Text style={[styles.emptyText]}>
+                    加载中...
+                </Text>
             </View>
-        );
-    };
-
-    // 渲染通用的项（非精选tab下的专辑、声音、广播、主播等）
-    const renderCommonItem = (item: UnifiedSearchItem) => {
-        const imageSize = xmCarUIEle(120);
-        console.log('renderCommonItem', selectedTab)
-        const isAlbumTab = selectedTab === SearchTab.ALBUM
-        const commonItemWidth = selectedTab === SearchTab.FEATURED
-            ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2  // 精选始终一列：屏幕宽度减去520，再减去两端56
-            : showTwoColumns
-                ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2  // 其他标签页两列：屏幕宽度减去520，再减去两边和中间间距56dp
-                : SCREEN_WIDTH - xmCarUIEle(56) * 2;  // 其他标签页一列：屏幕宽度减去两边边距
-
-        return (
-            <TouchableOpacity
-                style={[
-                    styles.searchItem,
-                    {
-                        width: commonItemWidth,
-                    }
-                ]}
-                onPress={() => handleCommonSearchItemClick(item)}
-            >
-                <View
-                    style={[
-                        styles.imageContainer,
-                        { marginRight: xmCarUIEle(16) },
-                        selectedTab === SearchTab.ANCHOR && {
-                            borderRadius: imageSize / 2,
-                            width: imageSize,
-                            height: imageSize,
-                            overflow: 'hidden',
-                        }
-                    ]}
-                >
-                    <Image
-                        source={{ uri: item?.image?.url || '' }}
-                        style={[
-                            styles.itemImage,
-                            { width: imageSize, height: imageSize },
-                            selectedTab === SearchTab.ANCHOR && { borderRadius: imageSize / 2 }
-                        ]}
-                        resizeMode="cover"
-                        defaultSource={require('../../images/default_none_content.webp')}
-                    />
-                    <Image
-                        source={require('../../images/icon_player.webp')}
-                        style={styles.playerIcon}
-                    />
-                </View>
-                <View style={[
-                    styles.itemContent,
-                    {
-                        flex: 1
-                    }
-                ]}>
-                    <Text
-                        style={[styles.itemTitle, { color: theme.textColor }]}
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                    >
-                        {highlightText(item.title, searchText)}
-                    </Text>
-
-                    {selectedTab === SearchTab.RADIO && !!item.intro && (
-                        <Text
-                            style={[styles.itemSubtitle, { color: '#999', marginBottom: xmCarUIEle(8) }]}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                        >
-                            {item.intro}
-                        </Text>
-                    )}
-
-                    <View style={styles.playCountContainer}>
-                        <Image
-                            source={selectedTab === SearchTab.ANCHOR ? require('../../images/icon_fans.webp') : require('../../images/icon_play_small.webp')}
-                            style={styles.playCountIcon}
-                        />
-                        <GlobalText
-                            style={styles.playCount}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                        >
-                            {formatPlayCount(item.play_count)}
-                        </GlobalText>
-                    </View>
-                </View>
-            </TouchableOpacity>
-        );
-    };
-
-    // 渲染专辑/普通item项
-    const renderAlbumItem = ({ item }: { item: CommonItem }) => {
-        const albumItemWidth = selectedTab === SearchTab.FEATURED
-            ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2  // 精选始终一列：屏幕宽度减去520，再减去两端56
-            : showTwoColumns
-                ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2  // 其他标签页两列：屏幕宽度减去520，再减去两边和中间间距56dp
-                : SCREEN_WIDTH - xmCarUIEle(56) * 2;  // 其他标签页一列：屏幕宽度减去两边边距
-
-        return (
-            <TouchableOpacity
-                style={[
-                    styles.searchItem,
-                    {
-                        width: albumItemWidth,
-                    }
-                ]}
-                onPress={() => handleSearchItemClick(item)}
-            >
-                <View style={[
-                    styles.imageContainer,
-                    {
-                        marginRight: xmCarUIEle(16)
-                    }
-                ]}>
-                    <CoverImage
-                        cover={item.imageUrl}
-                        picSize={xmCarUIEle(120)}
-                        coverSize={xmCarUIEle(134)}
-                    />
-                    <Image
-                        source={require('../../images/icon_player.webp')}
-                        style={styles.playerIcon}
-                    />
-                </View>
-                <View style={[
-                    styles.itemContent,
-                    {
-                        flex: 1
-                    }
-                ]}>
-                    <Text
-                        style={[styles.itemTitle, { color: theme.textColor }]}
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                    >
-                        {highlightText(item.title, searchText)}
-                    </Text>
-
-                    <View style={styles.playCountContainer}>
-                        <Image
-                            source={require('../../images/icon_play_small.webp')}
-                            style={styles.playCountIcon}
-                        />
-                        <Text
-                            style={styles.playCount}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                        >
-                            {formatPlayCount(item.play_count)}
-                        </Text>
-                    </View>
-                </View>
-            </TouchableOpacity>
-        );
-    };
-
-    // 渲染最佳匹配项
-    const renderBestMatchItem = ({ item }: { item: BestMatchItemType }) => {
-        return (
-            <BestMatchItem
-                item={item}
-                onPress={() => handleSearchItemClick(item)}
-                searchText={searchText}
-            />
         )
     }
+
+    // 渲染空数据提示
+    const renderEmptyComponent = () => (
+        <View style={styles.emptyContainer}>
+            <Image
+                source={require('../../images/default_none_content.webp')}
+                style={styles.emptyImage}
+            />
+            <Text style={[styles.emptyText]}>
+                这里什么都没有，要不咱们看看别的'
+            </Text>
+        </View>
+    );
+
+    // 渲染网络异常提示
+    const renderNetworkError = () => (
+        <View style={styles.emptyContainer}>
+            <Image
+                source={require('../../images/default_none_wifi.webp')}
+                style={styles.emptyImage}
+            />
+            <Text style={[styles.emptyText]}>
+                网络异常啦，请检查你的网络哦！
+            </Text>
+        </View>
+    );
+
+    // 高亮显示搜索文本
+    const highlightText = (text: string, highlight: string) => {
+        if (!text || !highlight) {
+            return <Text>{text || ''}</Text>
+        }
+
+        try {
+            const parts = text.split(new RegExp(`(${highlight})`, 'gi'))
+            return (
+                <GlobalText>
+                    {parts.map((part, i) =>
+                        part.toLowerCase() === highlight.toLowerCase() ? (
+                            <Text key={i} style={{ color: '#ff4d4f' }}>{part}</Text>
+                        ) : (
+                            <Text key={i}>{part}</Text>
+                        )
+                    )}
+                </GlobalText>
+            )
+        } catch (error) {
+            return <Text>{text}</Text>
+        }
+    }
+
+    // 获取列表项的key
+    const getItemKey = (item: FlatListItem | UnifiedSearchItem): string => {
+        if ('type' in item) {
+            if (item.type === 'header') {
+                return `header_${item.title}`;
+            }
+            return `${item.type}_${item.id}`;
+        }
+        return `search_${selectedTab}_${(item as UnifiedSearchItem).id}`;
+    };
 
     // 统一的渲染函数
     const renderItem = ({ item }: { item: FlatListItem | UnifiedSearchItem }) => {
@@ -1028,11 +969,6 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
             <Text style={{ fontWeight: 'bold', fontSize: xmCarUIEle(36), color: theme.textColor }}>{item.title}</Text>
         </View>
     );
-
-    // 处理点击外部区域，输入框失焦
-    const handlePressOutside = () => {
-        inputRef.current?.blur();
-    };
 
     // 渲染搜索结果列表
     const renderSearchResults = () => {
@@ -1124,15 +1060,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     data={processedData}
                     renderItem={renderGridItem}
                     numColumns={selectedTab === SearchTab.FEATURED ? 1 : (showTwoColumns ? 2 : 1)}
-                    keyExtractor={item => {
-                        if ('type' in item) {
-                            if (item.type === 'header') {
-                                return `header_${item.title}`;
-                            }
-                            return `${item.type}_${item.id}`;
-                        }
-                        return `search_${selectedTab}_${(item as UnifiedSearchItem).id}`;
-                    }}
+                    keyExtractor={item => getItemKey(item)}
                     style={styles.searchResults}
                     contentContainerStyle={[
                         styles.searchResultsContent,
@@ -1145,107 +1073,218 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     onEndReached={handleLoadMore}
                     onEndReachedThreshold={0.5}
                     removeClippedSubviews={true}
-                    maxToRenderPerBatch={10}
-                    windowSize={5}
-                    initialNumToRender={10}
+                    maxToRenderPerBatch={3}
+                    windowSize={3}
+                    initialNumToRender={6}
                     updateCellsBatchingPeriod={50}
                     showsVerticalScrollIndicator={false}
                     ListFooterComponent={isLoadingMore ? renderLoading : null}
+                    getItemLayout={(data, index) => ({
+                        length: xmCarUIEle(134),
+                        offset: xmCarUIEle(134) * index,
+                        index,
+                    })}
+                    maintainVisibleContentPosition={{
+                        minIndexForVisible: 0,
+                        autoscrollToTopThreshold: 10
+                    }}
+                    scrollEventThrottle={16}
                 />
             </View>
         );
     };
 
-    // 渲染主内容区域
-    const renderMainContent = () => {
-        if (showTabs) {
-            return (
-                <>
-                    {renderTabs()}
-                    {renderSearchResults()}
-                </>
-            );
-        } else if (!isInputFocused || !searchText) {
-            return (
-                <>
-                    {renderHistorySearch()}
-                    {renderRecommendSearch()}
-                </>
-            );
-        }
+    // 渲染通用的项（非精选tab下的专辑、声音、广播、主播等）
+    const renderCommonItem = (item: UnifiedSearchItem) => {
+        const imageSize = xmCarUIEle(120);
+        const commonItemWidth = selectedTab === SearchTab.FEATURED
+            ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2
+            : showTwoColumns
+                ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
+                : SCREEN_WIDTH - xmCarUIEle(56) * 2;
 
-        return null;
+        return (
+            <TouchableOpacity
+                style={[
+                    styles.searchItem,
+                    {
+                        width: commonItemWidth,
+                    }
+                ]}
+                onPress={() => handleCommonSearchItemClick(item)}
+            >
+                <View
+                    style={[
+                        styles.imageContainer,
+                        { marginRight: xmCarUIEle(16) },
+                        selectedTab === SearchTab.ANCHOR && {
+                            borderRadius: imageSize / 2,
+                            width: imageSize,
+                            height: imageSize,
+                            overflow: 'hidden',
+                        }
+                    ]}
+                >
+                    {selectedTab === SearchTab.ALBUM ? (
+                        <CoverImage
+                            cover={item.image?.url || ''}
+                            picSize={xmCarUIEle(120)}
+                            coverSize={xmCarUIEle(134)}
+                        />
+                    ) : (
+                        <Image
+                            source={{ uri: item?.image?.url || '' }}
+                            style={[
+                                styles.itemImage,
+                                { width: imageSize, height: imageSize },
+                                selectedTab === SearchTab.ANCHOR && { borderRadius: imageSize / 2 }
+                            ]}
+                            resizeMode="cover"
+                            defaultSource={require('../../images/default_none_content.webp')}
+                        />
+                    )}
+                    <Image
+                        source={require('../../images/icon_player.webp')}
+                        style={[
+                            styles.playerIcon,
+                            selectedTab === SearchTab.ANCHOR && {
+                                left: '50%',
+                                top: '50%',
+                                bottom: 'auto',
+                                marginLeft: -xmCarUIEle(20),
+                                marginTop: -xmCarUIEle(20)
+                            }
+                        ]}
+                    />
+                </View>
+                <View style={[
+                    styles.itemContent,
+                    {
+                        flex: 1
+                    }
+                ]}>
+                    <Text
+                        style={[styles.itemTitle, { color: theme.textColor }]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                    >
+                        {highlightText(item.title, searchText)}
+                    </Text>
+
+                    {selectedTab === SearchTab.RADIO && !!item.intro && (
+                        <Text
+                            style={[styles.itemSubtitle, { color: '#999', marginBottom: xmCarUIEle(8) }]}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                        >
+                            {item.intro}
+                        </Text>
+                    )}
+
+                    <View style={styles.playCountContainer}>
+                        <Image
+                            source={selectedTab === SearchTab.ANCHOR ? require('../../images/icon_fans.webp') : require('../../images/icon_play_small.webp')}
+                            style={styles.playCountIcon}
+                        />
+                        <GlobalText
+                            style={styles.playCount}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                        >
+                            {formatPlayCount(item.play_count)}
+                        </GlobalText>
+                    </View>
+                </View>
+            </TouchableOpacity>
+        );
     };
 
-    // 渲染加载状态
-    const renderLoading = () => {
+    // 渲染专辑/普通item项
+    const renderAlbumItem = ({ item }: { item: CommonItem }) => {
+        const albumItemWidth = selectedTab === SearchTab.FEATURED
+            ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2
+            : showTwoColumns
+                ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
+                : SCREEN_WIDTH - xmCarUIEle(56) * 2;
+
         return (
-            <View style={styles.emptyContainer}>
-                <ActivityIndicator size="large" color={theme.textColor} />
-                <Text style={[styles.emptyText]}>
-                    加载中...
-                </Text>
-            </View>
+            <TouchableOpacity
+                style={[
+                    styles.searchItem,
+                    {
+                        width: albumItemWidth,
+                    }
+                ]}
+                onPress={() => handleSearchItemClick(item)}
+            >
+                <View style={[
+                    styles.imageContainer,
+                    {
+                        marginRight: xmCarUIEle(16)
+                    }
+                ]}>
+                    <CoverImage
+                        cover={item.imageUrl}
+                        picSize={xmCarUIEle(120)}
+                        coverSize={xmCarUIEle(134)}
+                    />
+                    <Image
+                        source={require('../../images/icon_player.webp')}
+                        style={styles.playerIcon}
+                    />
+                </View>
+                <View style={[
+                    styles.itemContent,
+                    {
+                        flex: 1
+                    }
+                ]}>
+                    <Text
+                        style={[styles.itemTitle, { color: theme.textColor }]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                    >
+                        {highlightText(item.title, searchText)}
+                    </Text>
+
+                    <View style={styles.playCountContainer}>
+                        <Image
+                            source={require('../../images/icon_play_small.webp')}
+                            style={styles.playCountIcon}
+                        />
+                        <Text
+                            style={styles.playCount}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                        >
+                            {formatPlayCount(item.play_count)}
+                        </Text>
+                    </View>
+                </View>
+            </TouchableOpacity>
+        );
+    };
+
+    // 渲染最佳匹配项
+    const renderBestMatchItem = ({ item }: { item: BestMatchItemType }) => {
+        return (
+            <BestMatchItem
+                item={item}
+                onPress={() => handleSearchItemClick(item)}
+                searchText={searchText}
+            />
         )
-    }
-
-    // 渲染空数据提示
-    const renderEmptyComponent = () => (
-        <View style={styles.emptyContainer}>
-            <Image
-                source={require('../../images/default_none_content.webp')}
-                style={styles.emptyImage}
-            />
-            <Text style={[styles.emptyText]}>
-                这里什么都没有，要不咱们看看别的'
-            </Text>
-        </View>
-    );
-
-    // 渲染网络异常提示
-    const renderNetworkError = () => (
-        <View style={styles.emptyContainer}>
-            <Image
-                source={require('../../images/default_none_wifi.webp')}
-                style={styles.emptyImage}
-            />
-            <Text style={[styles.emptyText]}>
-                网络异常啦，请检查你的网络哦！
-            </Text>
-        </View>
-    );
-
-    // 高亮显示搜索文本
-    const highlightText = (text: string, highlight: string) => {
-        if (!text || !highlight) {
-            return <Text>{text || ''}</Text>
-        }
-
-        try {
-            const parts = text.split(new RegExp(`(${highlight})`, 'gi'))
-            return (
-                <Text>
-                    {parts.map((part, i) =>
-                        part.toLowerCase() === highlight.toLowerCase() ? (
-                            <Text key={i} style={{ color: '#ff4d4f' }}>{part}</Text>
-                        ) : (
-                            <Text key={i}>{part}</Text>
-                        )
-                    )}
-                </Text>
-            )
-        } catch (error) {
-            return <Text>{text}</Text>
-        }
-    }
+    };
 
     // 渲染主组件
     return (
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, backgroundColor: theme.bg_color }}>
             <TouchableOpacity
                 style={[styles.container, { backgroundColor: theme.bg_color }]}
                 activeOpacity={1}
-                onPress={handlePressOutside}
+                onPress={() => {
+                    inputRef.current?.blur();
+                }}
             >
                 {renderSearchInput()}
                 {renderSearchSuggestions()}
@@ -1258,7 +1297,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        paddingTop: xmCarUIEle(45),
+        paddingTop: xmCarUIEle(65),
     },
     header: {
         flexDirection: 'row',
@@ -1290,7 +1329,7 @@ const styles = StyleSheet.create({
         top: xmCarUIEle(72),
         left: xmCarUIEle(56) + xmCarUIEle(56) + xmCarUIEle(16),  // header的padding + backButton的marginRight + searchBar的paddingHorizontal
         height: xmCarUIEle(550),
-        backgroundColor: 'rgba(240, 240, 240, 1)',
+        backgroundColor: 'rgba(255, 255, 255, 0.50)',
         paddingTop: xmCarUIEle(36),
         zIndex: 100,
     },
