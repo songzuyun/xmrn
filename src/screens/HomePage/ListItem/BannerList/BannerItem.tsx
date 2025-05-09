@@ -147,7 +147,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
             // 只有在不是播放状态时才执行播放操作
             if (!isPlaying) {
               // 没有二级页，可点播，那么有播放按钮，点击可播放
-              NativeModules.RNAudioPlayer.play(item?.card?.id)
+              NativeModules.RNAudioPlayer.playCard(item?.card?.id)
             }
             navigation.navigate('PlayPage',{cardId: item?.card?.id})
           }
