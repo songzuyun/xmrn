@@ -255,6 +255,11 @@ const Agent: React.FC = () => {
     }, 5000);
   };
 
+  const handleCloseDialog = () => {
+    stopRecord()
+    AgentDialogManager.hide()
+  }
+
   // 结束录音
   const stopRecord = () => {
     console.log('结束录音');
@@ -291,12 +296,12 @@ const Agent: React.FC = () => {
             setContentType('aiSearch')
             setItems(directive.payload.items)
           }
-          
+
           if (timerRef.current) {
             clearTimeout(timerRef.current);
           }
           timerRef.current = setTimeout(() => {
-            setSuggestionTitles(['播放第1个','播放第2个'])
+            setSuggestionTitles(['播放第1个', '播放第2个'])
             setState('suggestion');
             startRecord(directive.payload.items);
           }, 3000);
@@ -369,11 +374,11 @@ const Agent: React.FC = () => {
       visible={visible}
       animationType="fade"
       statusBarTranslucent
-      onRequestClose={() => AgentDialogManager.hide()}
+      onRequestClose={() => handleCloseDialog()}
     >
       <View style={styles.backdrop}>
         {/* 遮罩层，点击关闭 */}
-        <TouchableWithoutFeedback onPress={() => AgentDialogManager.hide()}>
+        <TouchableWithoutFeedback onPress={() => handleCloseDialog()}>
           <View style={styles.overlay} />
         </TouchableWithoutFeedback>
         {/* 弹窗内容，不响应关闭事件 */}
