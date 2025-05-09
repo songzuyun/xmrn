@@ -18,6 +18,7 @@ export interface AIChannelItem {
   episode_id: string
   subscribe: boolean
   status: number
+  creator_uid: string
 }
 
 interface AIChannelResponse {
@@ -56,6 +57,8 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
 
   async fetchMyChannels(force = true, page_no = 1) {
 
+    NativeModules.Log.d("aichannel_list", 'fetchMyChannels 获取我的电台列表');
+
     const currentState = get();
 
     if (page_no > currentState.myListPageNo) {
@@ -73,6 +76,7 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
 
     set({ myFetchStatus: FetchStatus.loading });
     try {
+      NativeModules.Log.d("aichannel_list", '请求网络数据');
       const response = await requestAIRaidoList('subscribe', page_no);
       const res: AIChannelResponse = JSON.parse(response);
 

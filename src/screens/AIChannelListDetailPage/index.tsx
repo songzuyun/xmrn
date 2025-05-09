@@ -75,6 +75,8 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     return (
       <View style={[styles.itemContainer, { width: itemWidth, marginRight }]}>
         <AIChannelCard
+          creatorUid={item.creator_uid}
+          radioId={item.radio_id}
           title={item.title}
           description={item.tag}
           imageUrl={item.cover}

@@ -3,6 +3,7 @@ import MoreSettingsDialog from '../MoreSettings'
 import SkipSettingsDialog from '../SkipSetting'
 import SpeedDialog from '../Speed'
 import ChannelListDialog from './ChannelListDialog'
+import UnsubscribeConfirmDialog from '../AIChannelUnsubscribeDialog'
 /**
  * 统一管理所有弹窗组件
  * 包含:
@@ -18,6 +19,7 @@ const Dialog = () => {
       <SkipSettingsDialog />
       <SpeedDialog />
       <ChannelListDialog visible={false} onClose={() => {}} items={[]} />
+      <UnsubscribeConfirmDialog />
     </>
   )
 }

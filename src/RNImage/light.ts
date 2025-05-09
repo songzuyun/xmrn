@@ -14,6 +14,17 @@ const my_tabheader_vip = require('../images/my_tabheader_vip.webp')
 const my_tabheader_child_vip = require('../images/my_tabheader_child_vip.webp')
 const my_tabheader_svip = require('../images/my_tabheader_svip.webp')
 
+// 搜索相关图片
+const icon_back = require('../images/icon_back.webp')
+const icon_search = require('../images/icon_search.webp')
+const icon_close_circle_small = require('../images/icon_close_circle_small.webp')
+const icon_play_small = require('../images/icon_play_small.webp')
+const icon_fans = require('../images/icon_fans.webp')
+const icon_delete = require('../images/icon_delete.webp')
+const default_none_content = require('../images/default_none_content.webp')
+const default_none_wifi = require('../images/default_none_wifi.webp')
+const icon_player = require('../images/icon_player.webp')
+
 const light: ThemeImages = {
   icon_yigou,
   icon_settings,
@@ -24,6 +35,16 @@ const light: ThemeImages = {
   my_tabheader_vip,
   my_tabheader_child_vip,
   my_tabheader_svip,
+  // 搜索相关图片
+  icon_back,
+  icon_search,
+  icon_close_circle_small,
+  icon_play_small,
+  icon_fans,
+  icon_delete,
+  default_none_content,
+  default_none_wifi,
+  icon_player,
 }
 
 export default light 

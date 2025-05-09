@@ -1,43 +1,84 @@
-import React, { useContext } from 'react';
-import { Modal, View, StyleSheet, Image } from 'react-native';
+import React, { useContext, useState, useEffect } from 'react';
+import { Modal, View, StyleSheet, Image, NativeModules } from 'react-native';
 import { xmCarUIShortFont, xmCarUIShortSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
 import GlobalText from '../../../components/GlobalText';
 import { Touch } from '@xmly/rn-components';
+import UnsubscribeConfirmManager from './UnsubscribeConfirmManager';
+import requestAIChannelUnsubscribe from '../../../services/requestAIChannelUnsubscribe';
+import useAIChannel from '../../../models/AIChannel';
+import { AccountGetUserInfoData } from '../../../types/accountGetUserInfoData';
 
-interface UnsubscribeConfirmDialogProps {
-  visible: boolean;
-  onCancel: () => void;
-  onConfirm: () => void;
-}
-
-const UnsubscribeConfirmDialog: React.FC<UnsubscribeConfirmDialogProps> = ({ visible, onCancel, onConfirm }) => {
+const UnsubscribeConfirmDialog: React.FC = () => {
   const theme = useContext(ThemeContext);
+  const [visible, setVisible] = useState(false);
+  const [radioId, setRadioId] = useState('');
+  const { fetchMyChannels, fetchRecommendChannels} = useAIChannel();
+  const [dialogText, setDialogText] = useState('是否取消关注该频道？');
+
+  useEffect(() => {
+    const handleChange = async ({ visible, radioId, creatorUid }: { visible: boolean, radioId: string, creatorUid: string }) => {
+      setVisible(visible);
+      setRadioId(radioId);
+      const res: AccountGetUserInfoData = await NativeModules.Account.getUserInfo()
+      NativeModules.Log.d("airadio_dialog", `handleChange radioId = ${radioId}, creatorUid = ${creatorUid}, res.uid = ${res.uid}`)
+      if (res.uid.toString() == creatorUid) {
+        setDialogText('取消关注将导致该频道永久删除，是否取消关注？');
+      } else {
+        setDialogText('是否取消关注该频道？');
+      }
+    };
+
+    UnsubscribeConfirmManager.on('change', handleChange);
+
+    return () => {
+      UnsubscribeConfirmManager.removeListener('change', handleChange);
+    };
+  }, []);
+
+  const handleCancel = () => {
+    UnsubscribeConfirmManager.hide();
+  };
+
+  const handleConfirm = async () => {
+    UnsubscribeConfirmManager.hide();
+    
+    const response = await requestAIChannelUnsubscribe(radioId)
+    const result = typeof response === 'string' ? JSON.parse(response) : response;
+    NativeModules.Log.d("aichannel_list", '当前取消关注状态码, status = ' + result.status);
+    if (result.status === 200) {
+      NativeModules.Log.d("aichannel_list", '取消关注成功，重新刷新电台列表');
+      fetchMyChannels(true);
+      fetchRecommendChannels(true);
+    } else {
+      NativeModules.Log.d("airadio_create", "Modal: 取消关注失败")
+    }
+  };
 
   return (
     <Modal
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={onCancel}
+      onRequestClose={handleCancel}
     >
       <View style={[styles.mask, { backgroundColor: theme.dialog_mask_color }]}> 
         <View style={[styles.container, { backgroundColor: theme.dialog_content_bg_color }]}> 
           <GlobalText style={[styles.title, { color: theme.titleColor }]}> 
-            取消关注将导致该频道永久删除，是否取消关注?
+            {dialogText}
           </GlobalText>
           <View style={styles.buttonRow}>
             <Touch
               style={[styles.confirmButton, { backgroundColor: '#FF4C4C' }]}
               activeOpacity={1}
-              onPress={onConfirm}
+              onPress={handleConfirm}
             >
               <GlobalText style={[styles.confirmText, { color: '#fff' }]}>取消关注</GlobalText>
             </Touch>
             <Touch
               style={[styles.cancelButton, { backgroundColor: theme.dialog_button_color }]}
               activeOpacity={1}
-              onPress={onCancel}
+              onPress={handleCancel}
             >
               <GlobalText style={[styles.cancelText, { color: theme.titleColor }]}>我再想想</GlobalText>
             </Touch>
@@ -55,10 +96,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   container: {
-    width: '90%',
-    borderRadius: xmCarUIShortSpace(24),
-    paddingHorizontal: xmCarUIShortSpace(40),
-    paddingVertical: xmCarUIShortSpace(48),
+    width: '44%',
+    height: xmCarUIShortSpace(288),
+    borderRadius: xmCarUIShortSpace(16),
+    paddingHorizontal: xmCarUIShortSpace(68),
+    paddingTop: xmCarUIShortSpace(68),
+    paddingBottom: xmCarUIShortSpace(48),
     alignItems: 'center',
   },
   title: {
