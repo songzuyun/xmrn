@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, ViewStyle, TextStyle, ImageStyle } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, ViewStyle, TextStyle, ImageStyle, NativeModules } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace, xmCarUIVSpace } from '../../utils/bigScreen';
 import banner_icon_play from '../../appImages/banner_icon_play';
@@ -11,8 +11,11 @@ import ic_aichannel_card_more from '../../appImages/ic_aichannel_card_more';
 import { getItemBackgroundColor } from '../../utils';
 import { ItemType } from '../../utils/getItemBackgroundColor';
 import useApp from '../../hooks/useApp';
+import UnsubscribeConfirmManager from '../../screens/Dialog/AIChannelUnsubscribeDialog/UnsubscribeConfirmManager';
 
 interface AIChannelCardProps {
+  radioId: string;
+  creatorUid: string;
   /** 主标题 */
   title: string;
   /** 副标题或描述 */
@@ -25,7 +28,7 @@ interface AIChannelCardProps {
   /** 点击播放按钮事件 */
   onPlayPress?: () => void;
   /** 点击更多按钮事件 */
-  onMorePress?: () => void;
+  onMorePress?: (radioId: string) => void;
   width?: number;
   /** 自定义样式 */
   style?: ViewStyle;
@@ -36,6 +39,8 @@ interface AIChannelCardProps {
  * @param props 组件属性
  */
 const AIChannelCard: React.FC<AIChannelCardProps> = ({
+  radioId,
+  creatorUid,
   title,
   description,
   imageUrl,
@@ -63,6 +68,11 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
       })
     }
   }, [imageUrl])
+
+  const handleMorePress = (radioId: string, creatorUid: string) => {
+    NativeModules.Log.d("airadio_card", `handleMorePress radioId = ${radioId}`)
+    UnsubscribeConfirmManager.show(radioId, creatorUid)
+  }
 
   const theme = useContext(ThemeContext)
 
@@ -101,7 +111,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
             {type !== 'official' && (
               <View style={styles.cardMore}>
                 <TouchableOpacity 
-                  onPress={onMorePress}
+                  onPress={() => handleMorePress(radioId, creatorUid)}
                   activeOpacity={0.8}
                 >
                   <Image

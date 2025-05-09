@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Image, StyleSheet, Animated } from 'react-native';
 
-type StatusType = 'listening' | 'thinking' | 'suggestion';
+type StatusType = 'listening' | 'thinking' | 'suggestion' | 'replying';
 
 interface BaseIndicatorProps {
   icon: any;
@@ -10,6 +10,11 @@ interface BaseIndicatorProps {
 
 interface ListeningProps extends BaseIndicatorProps {
   type: 'listening';
+  text?: string;
+}
+
+interface ReplyingProps extends BaseIndicatorProps {
+  type: 'replying';
   text?: string;
 }
 
@@ -26,22 +31,27 @@ interface SuggestionProps extends BaseIndicatorProps {
   interval?: number;
 }
 
-type ChatComponentProps = ListeningProps | ThinkingProps | SuggestionProps;
+type ChatComponentProps = ListeningProps | ReplyingProps | ThinkingProps | SuggestionProps;
 
 const BAR_COUNT = 3;
 const BAR_ANIMATION_DURATION = 500;
 
+// 工具函数：截断字符串，超出10个字符加省略号
+const limitText = (text: string | undefined, maxLength = 6): string => {
+  if (!text) return '';
+  return text.length > maxLength ? text.slice(0, maxLength) + '…' : text;
+};
+
 const ChatComponent: React.FC<ChatComponentProps> = (props) => {
   const { icon, type } = props;
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [nextIndex, setNextIndex] = useState(1);
   const [slideAnim] = useState(new Animated.Value(0));
   const animations = Array.from({ length: BAR_COUNT }, () => useRef(new Animated.Value(1)).current);
 
-  // Listening animation effect
+  // Listening & Replying animation effect
   useEffect(() => {
-    if (type !== 'listening') return;
-    
+    if (type !== 'listening' && type !== 'replying') return;
+
     let isMounted = true;
     const animate = (index: number) => {
       if (!isMounted) return;
@@ -58,11 +68,11 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
         }),
       ]).start(() => animate(index));
     };
-    
+
     animations.forEach((_, i) => {
       setTimeout(() => animate(i), i * 150);
     });
-    
+
     return () => {
       isMounted = false;
       animations.forEach(anim => anim.stopAnimation());
@@ -76,13 +86,12 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
     if (titleList.length <= 1) return;
 
     const timer = setInterval(() => {
-      setNextIndex((currentIndex + 1) % titleList.length);
       Animated.timing(slideAnim, {
         toValue: -28,
         duration: 300,
         useNativeDriver: true,
       }).start(() => {
-        setCurrentIndex(nextIndex);
+        setCurrentIndex(prev => (prev + 1) % titleList.length);
         slideAnim.setValue(28);
         Animated.timing(slideAnim, {
           toValue: 0,
@@ -93,7 +102,7 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
     }, interval || 2000);
 
     return () => clearInterval(timer);
-  }, [type, props, slideAnim, currentIndex, nextIndex]);
+  }, [type, slideAnim, props]);
 
   const renderContent = () => {
     switch (type) {
@@ -117,7 +126,17 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
             <Text style={styles.text}>{props.text || '聆听中...'}</Text>
           </>
         );
-      
+
+      case 'replying':
+        return (
+          <>
+            <View style={styles.iconWaveContainer}>
+              <Image source={icon} style={styles.icon} resizeMode="contain" />
+            </View>
+            <Text style={styles.text}>{props.text}</Text>
+          </>
+        );
+
       case 'thinking':
         return (
           <>
@@ -128,7 +147,7 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
             </View>
           </>
         );
-      
+
       case 'suggestion': {
         const { subtitle, titleList } = props.type === 'suggestion' ? props : { subtitle: '', titleList: [] };
         return (
@@ -137,13 +156,19 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
             <View style={styles.textContainer}>
               <Text style={styles.subtitle}>{subtitle}</Text>
               <View style={styles.titleContainer}>
-                <Animated.View 
+                <Animated.View
                   style={[
                     styles.titleWrapper,
                     { transform: [{ translateY: slideAnim }] }
                   ]}
                 >
-                  <Text style={styles.title}>{titleList[currentIndex]}</Text>
+                  <Text
+                    style={styles.title}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {limitText(titleList[currentIndex] || '')}
+                  </Text>
                 </Animated.View>
               </View>
             </View>
@@ -154,10 +179,7 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
   };
 
   return (
-    <View style={[
-      styles.container,
-      type === 'suggestion' && styles.suggestionContainer
-    ]}>
+    <View style={styles.container}>
       {renderContent()}
     </View>
   );
@@ -167,23 +189,11 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.95)',
-    borderRadius: 32,
     paddingVertical: 18,
     paddingHorizontal: 32,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 2,
     width: 360
   },
-  suggestionContainer: {
-    paddingVertical: 32,
-    paddingHorizontal: 50,
-    minWidth: 360,
-    maxWidth: '90%',
-    alignSelf: 'center',
-  },
+
   iconWaveContainer: {
     flexDirection: 'row',
     alignItems: 'center',
