@@ -40,6 +40,7 @@ import CoverImage from './CoverImage'
 import { formatPlayCount } from '../../utils'
 import { playTrack, navigateToPlayPage } from '../../utils/player'
 import GlobalText from '../../components/GlobalText'
+import useRNImage from '../../hooks/useRNImage'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -171,6 +172,17 @@ interface SearchPageProps {
 const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     const theme = useContext(ThemeContext)
     const navigation = useNavigation()
+    const { 
+        icon_back: backIcon,
+        icon_search: searchIcon,
+        icon_close_circle_small: closeIcon,
+        icon_play_small: playIcon,
+        icon_fans: fansIcon,
+        icon_delete: deleteIcon,
+        default_none_content: emptyImage,
+        default_none_wifi: wifiImage,
+        icon_player: playerIcon
+    } = useRNImage()
     // 搜索输入框内容
     const [searchText, setSearchText] = useState('')
     // 搜索建议（联想词）列表
@@ -712,14 +724,14 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     style={styles.backButton}
                 >
                     <Image
-                        source={require('../../images/icon_back.webp')}
+                        source={backIcon}
                         style={[styles.backIcon, { tintColor: theme.search_icon_color }]}
                     />
                 </TouchableOpacity>
                 <View style={styles.searchBarContainer}>
                     <View style={[styles.searchBar, { width: searchBarWidth, backgroundColor: theme.search_bar_bg_color }]}>
                         <Image
-                            source={require('../../images/icon_search.webp')}
+                            source={searchIcon}
                             style={[styles.searchIcon, { tintColor: theme.search_icon_color }]}
                         />
                         <TextInput
@@ -739,7 +751,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                             style={styles.clearButton}
                         >
                             <Image
-                                source={require('../../images/icon_close_circle_small.webp')}
+                                source={closeIcon}
                                 style={[styles.clearIcon, { tintColor: theme.search_clear_icon_color }]}
                             />
                         </TouchableOpacity>
@@ -797,7 +809,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     <View style={styles.historyTitleContainer}>
                         <Text style={[styles.sectionTitle, { color: theme.search_suggestions_text_color }]}>历史搜索</Text>
                         <Image
-                            source={require('../../images/icon_delete.webp')}
+                            source={deleteIcon}
                             style={[styles.clearHistoryIcon, { tintColor: theme.search_icon_color, marginLeft: xmCarUIEle(32) }]}
                         />
                     </View>
@@ -888,7 +900,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     const renderEmptyComponent = () => (
         <View style={styles.emptyContainer}>
             <Image
-                source={require('../../images/default_none_content.webp')}
+                source={emptyImage}
                 style={styles.emptyImage}
             />
             <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
@@ -901,7 +913,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     const renderNetworkError = () => (
         <View style={styles.emptyContainer}>
             <Image
-                source={require('../../images/default_none_wifi.webp')}
+                source={wifiImage}
                 style={styles.emptyImage}
             />
             <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
@@ -1140,11 +1152,11 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                                 selectedTab === SearchTab.ANCHOR && { borderRadius: imageSize / 2 }
                             ]}
                             resizeMode="cover"
-                            defaultSource={require('../../images/default_none_content.webp')}
+                            defaultSource={emptyImage as any}
                         />
                     )}
                     <Image
-                        source={require('../../images/icon_player.webp')}
+                        source={playerIcon}
                         style={[
                             styles.playerIcon,
                             selectedTab === SearchTab.ANCHOR && {
@@ -1183,7 +1195,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 
                     <View style={styles.playCountContainer}>
                         <Image
-                            source={selectedTab === SearchTab.ANCHOR ? require('../../images/icon_fans.webp') : require('../../images/icon_play_small.webp')}
+                            source={selectedTab === SearchTab.ANCHOR ? fansIcon : playIcon}
                             style={[styles.playCountIcon, { tintColor: theme.search_play_count_icon_color }]}
                         />
                         <GlobalText
@@ -1229,8 +1241,17 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                         coverSize={xmCarUIEle(134)}
                     />
                     <Image
-                        source={require('../../images/icon_player.webp')}
-                        style={[styles.playerIcon, { tintColor: theme.search_play_count_icon_color }]}
+                        source={playerIcon}
+                        style={[
+                            styles.playerIcon,
+                            selectedTab === SearchTab.ANCHOR && {
+                                left: '50%',
+                                top: '50%',
+                                bottom: 'auto',
+                                marginLeft: -xmCarUIEle(20),
+                                marginTop: -xmCarUIEle(20)
+                            }
+                        ]}
                     />
                 </View>
                 <View style={[
@@ -1249,7 +1270,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 
                     <View style={styles.playCountContainer}>
                         <Image
-                            source={require('../../images/icon_play_small.webp')}
+                            source={playIcon}
                             style={[styles.playCountIcon, { tintColor: theme.search_play_count_icon_color }]}
                         />
                         <Text
