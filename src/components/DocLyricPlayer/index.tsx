@@ -378,6 +378,34 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
       }
       
       // 普通文本行
+      /* 
+      // 处理\n换行符的逻辑，后续可能会用到
+      if (line.text.includes('\n')) {
+        // 处理包含换行符的文本，拆分成多个GlobalText
+        return line.text.split('\n').map((textPart, partIndex) => (
+          <GlobalText
+            key={`${line.id}-${partIndex}`}
+            style={[styles.paragraphText, textStyle]}
+            onLayout={partIndex === 0 ? (event) => handleLineLayout(line.id, event) : undefined}
+          >
+            {textPart}
+          </GlobalText>
+        ));
+      } else {
+        // 无换行符的文本，保持原样
+        return (
+          <GlobalText
+            key={line.id}
+            style={[styles.paragraphText, textStyle]}
+            onLayout={(event) => handleLineLayout(line.id, event)}
+          >
+            {line.text}
+          </GlobalText>
+        );
+      }
+      */
+      
+      // 原来的逻辑
       return (
         <GlobalText
           key={line.id}
@@ -644,6 +672,7 @@ const styles = StyleSheet.create({
   },
   ktvTextBase: {
     textAlign: 'left', // 左对齐与普通文本保持一致
+    lineHeight: xmCarUIFont(80), // 添加与paragraphText相同的行高
     textAlignVertical: 'center', // 确保文本垂直居中
     includeFontPadding: false, // 移除字体内边距，使垂直对齐更精确
   }
