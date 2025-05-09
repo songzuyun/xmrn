@@ -6,6 +6,7 @@ import {ThemeContext} from "../../../context/themeContext";
 import icon_cover_light from "../../../appImages/icon_cover_light";
 import {xmCarUIEle} from "../../../utils/bigScreen";
 import {Tag} from "../../../types/tabContent";
+import useRNImage from '../../../hooks/useRNImage';
 
 type Props = {
     cover?: string
@@ -23,10 +24,7 @@ const CoverImage = ({
     const imageRef = useRef<any>(null)
     const theme = useContext(ThemeContext)
     const {isDarkMode} = useApp()
-
-    const defaultSource = isDarkMode
-        ? require('../../../images/default_album_cover_dark.webp')
-        : require('../../../images/default_album_cover_light.webp')
+    const { default_album_cover: defaultSource } = useRNImage()
 
     const renderTag = () => {
         if (tags && tags.length > 0) {
