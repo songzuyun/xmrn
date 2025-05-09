@@ -40,6 +40,7 @@ import { OnJumpToPageChangedProvider } from '../../context/onJumpToPageChangedCo
 
 import Agent from '../../screens/Agent'
 import { WebSocketProvider } from '../../context/webSocketService'
+import { TrackListProvider } from '../../context/AlbumListContext'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -293,37 +294,39 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
           <PlayBarHeightContext.Provider value={playBarHeight}>
             <PlayStatusContext.Provider value={playStatus}>
               <PlayListContext.Provider value={playList}>
-                <PlayProgressProvider>
-                  <PlayerPageInfoProvider>
-                    <UserInfoContext.Provider value={userInfoContextValue}>
-                      <DarkModeContext.Provider value={isDarkMode}>
-                        <ThemeContext.Provider
-                          value={isDarkMode ? themes.dark : themes.light}>
-                          {isIOS && !withoutStatusBarSetting ? (
-                            <StatusBar
-                              barStyle={
-                                statusBarStyleReverse
-                                  ? isDarkMode
-                                    ? statusBarStyleForLight
-                                    : statusBarStyleForDark
-                                  : isDarkMode
-                                    ? statusBarStyleForDark
-                                    : statusBarStyleForLight
-                              }
-                            />
-                          ) : null}
-                          <AlbumLayoutProvider>
-                            <WebSocketProvider>
-                              {children}
-                              {showAgent && <Agent />}
-                              <Dialog/>
-                            </WebSocketProvider>
-                          </AlbumLayoutProvider>
-                        </ThemeContext.Provider>
-                      </DarkModeContext.Provider>
-                    </UserInfoContext.Provider>
-                  </PlayerPageInfoProvider>
-                </PlayProgressProvider>
+                <TrackListProvider>
+                  <PlayProgressProvider>
+                    <PlayerPageInfoProvider>
+                      <UserInfoContext.Provider value={userInfoContextValue}>
+                        <DarkModeContext.Provider value={isDarkMode}>
+                          <ThemeContext.Provider
+                            value={isDarkMode ? themes.dark : themes.light}>
+                            {isIOS && !withoutStatusBarSetting ? (
+                              <StatusBar
+                                barStyle={
+                                  statusBarStyleReverse
+                                    ? isDarkMode
+                                      ? statusBarStyleForLight
+                                      : statusBarStyleForDark
+                                    : isDarkMode
+                                      ? statusBarStyleForDark
+                                      : statusBarStyleForLight
+                                }
+                              />
+                            ) : null}
+                            <AlbumLayoutProvider>
+                              <WebSocketProvider>
+                                {children}
+                                {showAgent && <Agent />}
+                                <Dialog/>
+                              </WebSocketProvider>
+                            </AlbumLayoutProvider>
+                          </ThemeContext.Provider>
+                        </DarkModeContext.Provider>
+                      </UserInfoContext.Provider>
+                    </PlayerPageInfoProvider>
+                  </PlayProgressProvider>
+                </TrackListProvider>
               </PlayListContext.Provider>
             </PlayStatusContext.Provider>
           </PlayBarHeightContext.Provider>
