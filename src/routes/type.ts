@@ -47,6 +47,8 @@ export type RootStackParamList = {
         mediaId?: string
         albumId?: string
         playSource?: string
+        cardId?: string
+        trackId?: string
     }
     AlbumDetailPage: {
         title: string
