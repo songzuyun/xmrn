@@ -17,9 +17,10 @@ interface Props {
 const BestMatchItem = ({ item, onPress, searchText }: Props) => {
     const theme = useContext(ThemeContext)
 
+    // 高亮显示搜索文本
     const highlightText = (text: string, highlight: string) => {
         if (!text || !highlight) {
-            return <GlobalText>{text || ''}</GlobalText>
+            return <Text>{text || ''}</Text>
         }
 
         try {
@@ -28,15 +29,15 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
                 <GlobalText>
                     {parts.map((part, i) =>
                         part.toLowerCase() === highlight.toLowerCase() ? (
-                            <GlobalText key={i} style={{ color: '#ff4d4f' }}>{part}</GlobalText>
+                            <Text key={i} style={{ color: theme.search_suggestions_highlight_color }}>{part}</Text>
                         ) : (
-                            <GlobalText key={i}>{part}</GlobalText>
+                            <Text key={i}>{part}</Text>
                         )
                     )}
                 </GlobalText>
             )
         } catch (error) {
-            return <GlobalText>{text}</GlobalText>
+            return <Text>{text}</Text>
         }
     }
 
@@ -72,7 +73,7 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
                     </GlobalText>
 
                     <GlobalText
-                        style={[styles.bestMatchSubtitle, { color: theme.textColor }]}
+                        style={[styles.bestMatchSubtitle, { color: theme.search_item_subtitle_color }]}
                         numberOfLines={1}
                         ellipsizeMode="tail"
                     >
@@ -85,7 +86,7 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
                             style={styles.playCountIcon}
                         />
                         <GlobalText
-                            style={styles.bestMatchPlayCount}
+                            style={[styles.playCount, { color: theme.search_play_count_color }]}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
@@ -157,10 +158,6 @@ const styles = StyleSheet.create({
         width: xmCarUIEle(24),
         height: xmCarUIEle(24),
         marginRight: xmCarUIEle(8),
-    },
-    bestMatchPlayCount: {
-        fontSize: xmCarUIFont(24),
-        color: '#999',
     },
 
     playButton: {

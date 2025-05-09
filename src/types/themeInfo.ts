@@ -35,6 +35,27 @@ export interface ThemeStyle {
   vip_renew_btn_bg_color_3_end: string
   scene_listen_item_bg_color: string
 
+  // 搜索组件特定颜色
+  search_header_text_color: string
+  search_bar_bg_color: string
+  search_input_text_color: string
+  search_placeholder_color: string
+  search_icon_color: string
+  search_clear_icon_color: string
+  search_suggestions_bg_color: string
+  search_suggestions_text_color: string
+  search_suggestions_highlight_color: string
+  search_suggestions_separator_color: string
+  search_tag_bg_color: string
+  search_tag_text_color: string
+  search_play_count_color: string
+  search_play_count_icon_color: string
+  search_empty_text_color: string
+  search_item_title_color: string
+  search_item_subtitle_color: string
+  search_tab_selected_color: string
+  search_tab_unselected_color: string
+
   //弹窗相关
   dialog_mask_color: string
   dialog_content_bg_color: string

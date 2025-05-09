@@ -3,8 +3,6 @@ import {findNodeHandle, Image, StyleSheet, Text, TouchableOpacity, View} from 'r
 import {FastImage, BetterImage} from '@xmly/rn-components'
 import useApp from "../../../hooks/useApp";
 import {ThemeContext} from "../../../context/themeContext";
-import default_album_cover_dark from "../../../appImages/default_album_cover_dark";
-import default_album_cover_light from "../../../appImages/default_album_cover_light";
 import icon_cover_light from "../../../appImages/icon_cover_light";
 import {xmCarUIEle} from "../../../utils/bigScreen";
 import {Tag} from "../../../types/tabContent";
@@ -27,8 +25,8 @@ const CoverImage = ({
     const {isDarkMode} = useApp()
 
     const defaultSource = isDarkMode
-        ? default_album_cover_dark
-        : default_album_cover_light
+        ? require('../../../images/default_album_cover_dark.webp')
+        : require('../../../images/default_album_cover_light.webp')
 
     const renderTag = () => {
         if (tags && tags.length > 0) {

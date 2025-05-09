@@ -364,10 +364,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         >
             <Text style={[
                 styles.tabText,
-                isSelected && {
-                    fontSize: xmCarUIEle(36),
-                    fontWeight: 'bold',
-                    color: 'rgba(19, 19, 19, 1)'
+                {
+                    color: isSelected ? theme.search_tab_selected_color : theme.search_tab_unselected_color,
+                    fontSize: xmCarUIEle(32),
+                    fontWeight: isSelected ? 'bold' : 'normal'
                 }
             ]}>
                 {tab}
@@ -713,20 +713,20 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                 >
                     <Image
                         source={require('../../images/icon_back.webp')}
-                        style={[styles.backIcon, { tintColor: theme.textColor }]}
+                        style={[styles.backIcon, { tintColor: theme.search_icon_color }]}
                     />
                 </TouchableOpacity>
                 <View style={styles.searchBarContainer}>
-                    <View style={[styles.searchBar, { width: searchBarWidth }]}>
+                    <View style={[styles.searchBar, { width: searchBarWidth, backgroundColor: theme.search_bar_bg_color }]}>
                         <Image
                             source={require('../../images/icon_search.webp')}
-                            style={[styles.searchIcon, { tintColor: '#999' }]}
+                            style={[styles.searchIcon, { tintColor: theme.search_icon_color }]}
                         />
                         <TextInput
                             ref={inputRef}
-                            placeholder="请输入搜索文字"
-                            placeholderTextColor="rgba(172, 172, 175, 1)"
-                            style={styles.input}
+                            placeholder="请输入关键词搜索"
+                            placeholderTextColor={theme.search_placeholder_color}
+                            style={[styles.input, { color: theme.search_input_text_color }]}
                             value={searchText}
                             onFocus={() => setIsInputFocused(true)}
                             onBlur={() => setIsInputFocused(false)}
@@ -740,7 +740,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                         >
                             <Image
                                 source={require('../../images/icon_close_circle_small.webp')}
-                                style={[styles.clearIcon, { tintColor: '#999' }]}
+                                style={[styles.clearIcon, { tintColor: theme.search_clear_icon_color }]}
                             />
                         </TouchableOpacity>
                     </View>
@@ -756,11 +756,11 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         }
 
         const renderSeparator = () => (
-            <View style={styles.separatorLine} />
+            <View style={[styles.separatorLine, { backgroundColor: theme.search_suggestions_separator_color }]} />
         );
 
         return (
-            <View style={[styles.suggestionsContainer, { width: searchBarWidth }]}>
+            <View style={[styles.suggestionsContainer, { width: searchBarWidth, backgroundColor: theme.search_suggestions_bg_color }]}>
                 <FlatList
                     data={searchResults}
                     renderItem={({ item }) => (
@@ -769,7 +769,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                             onPress={() => handleSuggestItemClick(item.title)}
                         >
                             <GlobalText
-                                style={styles.suggestionText}
+                                style={[styles.suggestionText, { color: theme.search_suggestions_text_color }]}
                                 numberOfLines={1}
                                 ellipsizeMode="tail"
                             >
@@ -795,10 +795,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
             <View style={styles.historyContainer}>
                 <View style={styles.historyHeader}>
                     <View style={styles.historyTitleContainer}>
-                        <Text style={[styles.sectionTitle, { color: theme.textColor }]}>历史搜索</Text>
+                        <Text style={[styles.sectionTitle, { color: theme.search_suggestions_text_color }]}>历史搜索</Text>
                         <Image
                             source={require('../../images/icon_delete.webp')}
-                            style={[styles.clearHistoryIcon, { tintColor: theme.textColor, marginLeft: xmCarUIEle(32) }]}
+                            style={[styles.clearHistoryIcon, { tintColor: theme.search_icon_color, marginLeft: xmCarUIEle(32) }]}
                         />
                     </View>
                     <TouchableOpacity
@@ -812,10 +812,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     {historySearchList.map((item, index) => (
                         <TouchableOpacity
                             key={`history_${index}`}
-                            style={styles.tag}
+                            style={[styles.tag, { backgroundColor: theme.search_tag_bg_color }]}
                             onPress={() => handleSuggestItemClick(item)}
                         >
-                            <Text style={[styles.tagText, { color: theme.textColor }]}>
+                            <Text style={[styles.tagText, { color: theme.search_tag_text_color }]}>
                                 {item}
                             </Text>
                         </TouchableOpacity>
@@ -832,16 +832,16 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         return (
             <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                    <Text style={[styles.sectionTitle, { color: theme.textColor }]}>推荐搜索</Text>
+                    <Text style={[styles.sectionTitle, { color: theme.search_suggestions_text_color }]}>推荐搜索</Text>
                 </View>
                 <View style={styles.tagContainer}>
                     {recommendData.map((item, index) => (
                         <TouchableOpacity
                             key={`recommend_${index}_${item.search_word}`}
-                            style={styles.tag}
+                            style={[styles.tag, { backgroundColor: theme.search_tag_bg_color }]}
                             onPress={() => handleSuggestItemClick(item.search_word)}
                         >
-                            <Text style={[styles.tagText, { color: theme.textColor }]}>
+                            <Text style={[styles.tagText, { color: theme.search_tag_text_color }]}>
                                 {item.search_word}
                             </Text>
                         </TouchableOpacity>
@@ -876,8 +876,8 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     const renderLoading = () => {
         return (
             <View style={styles.emptyContainer}>
-                <ActivityIndicator size="large" color={theme.textColor} />
-                <Text style={[styles.emptyText]}>
+                <ActivityIndicator size="large" color={theme.search_suggestions_text_color} />
+                <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
                     加载中...
                 </Text>
             </View>
@@ -891,7 +891,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                 source={require('../../images/default_none_content.webp')}
                 style={styles.emptyImage}
             />
-            <Text style={[styles.emptyText]}>
+            <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
                 这里什么都没有，要不咱们看看别的'
             </Text>
         </View>
@@ -904,7 +904,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                 source={require('../../images/default_none_wifi.webp')}
                 style={styles.emptyImage}
             />
-            <Text style={[styles.emptyText]}>
+            <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
                 网络异常啦，请检查你的网络哦！
             </Text>
         </View>
@@ -922,7 +922,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                 <GlobalText>
                     {parts.map((part, i) =>
                         part.toLowerCase() === highlight.toLowerCase() ? (
-                            <Text key={i} style={{ color: '#ff4d4f' }}>{part}</Text>
+                            <Text key={i} style={{ color: theme.search_suggestions_highlight_color }}>{part}</Text>
                         ) : (
                             <Text key={i}>{part}</Text>
                         )
@@ -966,7 +966,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     // 渲染分组标题（加粗）
     const renderSectionHeader = ({ item }: { item: SectionHeader }) => (
         <View style={{ paddingVertical: xmCarUIEle(16), backgroundColor: 'transparent' }}>
-            <Text style={{ fontWeight: 'bold', fontSize: xmCarUIEle(36), color: theme.textColor }}>{item.title}</Text>
+            <Text style={{ fontWeight: 'bold', fontSize: xmCarUIEle(36), color: theme.search_header_text_color }}>{item.title}</Text>
         </View>
     );
 
@@ -1164,7 +1164,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     }
                 ]}>
                     <Text
-                        style={[styles.itemTitle, { color: theme.textColor }]}
+                        style={[styles.itemTitle, { color: theme.search_item_title_color }]}
                         numberOfLines={1}
                         ellipsizeMode="tail"
                     >
@@ -1173,7 +1173,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 
                     {selectedTab === SearchTab.RADIO && !!item.intro && (
                         <Text
-                            style={[styles.itemSubtitle, { color: '#999', marginBottom: xmCarUIEle(8) }]}
+                            style={[styles.itemSubtitle, { color: theme.search_item_subtitle_color }]}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
@@ -1184,10 +1184,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     <View style={styles.playCountContainer}>
                         <Image
                             source={selectedTab === SearchTab.ANCHOR ? require('../../images/icon_fans.webp') : require('../../images/icon_play_small.webp')}
-                            style={styles.playCountIcon}
+                            style={[styles.playCountIcon, { tintColor: theme.search_play_count_icon_color }]}
                         />
                         <GlobalText
-                            style={styles.playCount}
+                            style={[styles.playCount, { color: theme.search_play_count_color }]}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
@@ -1230,7 +1230,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     />
                     <Image
                         source={require('../../images/icon_player.webp')}
-                        style={styles.playerIcon}
+                        style={[styles.playerIcon, { tintColor: theme.search_play_count_icon_color }]}
                     />
                 </View>
                 <View style={[
@@ -1240,7 +1240,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     }
                 ]}>
                     <Text
-                        style={[styles.itemTitle, { color: theme.textColor }]}
+                        style={[styles.itemTitle, { color: theme.search_item_title_color }]}
                         numberOfLines={1}
                         ellipsizeMode="tail"
                     >
@@ -1250,10 +1250,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                     <View style={styles.playCountContainer}>
                         <Image
                             source={require('../../images/icon_play_small.webp')}
-                            style={styles.playCountIcon}
+                            style={[styles.playCountIcon, { tintColor: theme.search_play_count_icon_color }]}
                         />
                         <Text
-                            style={styles.playCount}
+                            style={[styles.playCount, { color: theme.search_play_count_color }]}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
@@ -1280,7 +1280,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     return (
         <View style={{ flex: 1, backgroundColor: theme.bg_color }}>
             <TouchableOpacity
-                style={[styles.container, { backgroundColor: theme.bg_color }]}
+                style={styles.container}
                 activeOpacity={1}
                 onPress={() => {
                     inputRef.current?.blur();
@@ -1329,8 +1329,10 @@ const styles = StyleSheet.create({
         top: xmCarUIEle(72),
         left: xmCarUIEle(56) + xmCarUIEle(56) + xmCarUIEle(16),  // header的padding + backButton的marginRight + searchBar的paddingHorizontal
         height: xmCarUIEle(550),
-        backgroundColor: 'rgba(255, 255, 255, 0.50)',
+        backgroundColor: 'rgba(84, 47, 47, 0.5)',
         paddingTop: xmCarUIEle(36),
+        borderTopLeftRadius: xmCarUIEle(20),
+        borderTopRightRadius: xmCarUIEle(20),
         zIndex: 100,
     },
     searchIcon: {
@@ -1342,7 +1344,6 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: xmCarUIEle(24),
         padding: 0,
-        color: '#333',
     },
     clearButton: {
         padding: xmCarUIEle(8),
@@ -1361,12 +1362,10 @@ const styles = StyleSheet.create({
     },
     suggestionText: {
         fontSize: xmCarUIEle(24),
-        color: '#333',
         lineHeight: xmCarUIEle(40),
     },
     separatorLine: {
         height: StyleSheet.hairlineWidth,
-        backgroundColor: 'rgba(240, 240, 240, 1)',
         marginHorizontal: xmCarUIEle(64),
     },
     searchResultsContainer: {
@@ -1403,7 +1402,6 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIEle(28),
         fontWeight: 'bold',
         marginBottom: xmCarUIEle(8),
-        color: '#222',
     },
     playCountContainer: {
         flexDirection: 'row',
@@ -1413,12 +1411,10 @@ const styles = StyleSheet.create({
         width: xmCarUIEle(24),
         height: xmCarUIEle(24),
         marginRight: xmCarUIEle(3),
-        tintColor: '#999',
     },
     playCount: {
         marginTop: xmCarUIEle(8),
         fontSize: xmCarUIEle(24),
-        color: '#999',
     },
     section: {
         marginBottom: xmCarUIEle(48),
@@ -1506,7 +1502,6 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: xmCarUIEle(24),
         textAlign: 'center',
-        color: 'rgba(141, 141, 145, 1)'
     },
     historyContainer: {
         paddingHorizontal: xmCarUIEle(56),
@@ -1620,7 +1615,6 @@ const styles = StyleSheet.create({
     },
     itemSubtitle: {
         fontSize: xmCarUIEle(24),
-        color: '#999',
         marginBottom: xmCarUIEle(8),
     },
 })
