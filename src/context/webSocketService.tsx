@@ -326,9 +326,10 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               }
           }
 
-          if (!aiChannelWorking && !agentWorking) {   
-              disconnect();
-          }
+          // 先临时注释，agent和ai电台逻辑开发完，再对一下如何设计
+          // if (!aiChannelWorking && !agentWorking) {   
+          //     disconnect();
+          // }
         } catch (error) {
           NativeModules.Log.d("airadio_create", "解析消息失败: " + error);
           console.error('Failed to parse message:', error);

@@ -72,12 +72,6 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ icon, title, info
 
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT, maxHeight: POPUP_HEIGHT }]}>
-      {/* 顶部icon+标题 */}
-      <View style={styles.header}>
-        <Image source={icon} style={styles.icon} resizeMode="contain" />
-        <Text style={styles.headerTitle}>{title}</Text>
-      </View>
-
       {/* 推荐文本 */}
       <View style={styles.infoBox}>
         <Text style={styles.infoText}>{info}</Text>
@@ -125,22 +119,6 @@ const styles = StyleSheet.create({
     elevation: 4,
     marginVertical: 16,
     alignSelf: 'center',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    justifyContent: 'center',
-  },
-  icon: {
-    width: 56,
-    height: 56,
-    marginRight: 10,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#222',
   },
   albumList: {
     marginBottom: 16,

@@ -66,12 +66,6 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
 
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT }]}>
-      {/* 顶部icon+标题 */}
-      <View style={styles.header}>
-        <Image source={icon} style={styles.icon} resizeMode="contain" />
-        <Text style={styles.headerTitle}>{title}</Text>
-      </View>
-      {/* 专辑网格 */}
       <FlatList
         data={items}
         renderItem={renderAlbum}
@@ -102,32 +96,11 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
     borderRadius: 18,
     padding: 20,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
     marginVertical: 16,
     alignSelf: 'center',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    justifyContent: 'center',
-  },
-  icon: {
-    width: 56,
-    height: 56,
-    marginRight: 10,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#222',
+    backgroundColor: 'transparent',
   },
   albumList: {
     marginBottom: 16,
@@ -144,11 +117,11 @@ const styles = StyleSheet.create({
   albumCard: {
     alignItems: 'center',
     borderRadius: 18,
-    backgroundColor: '#fff',
+    backgroundColor: 'transparent',
   },
   coverWrapper: {
     borderRadius: 18,
-    backgroundColor: '#fff',
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -189,10 +162,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 2,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
   },
   playIcon: {
     color: '#888',
@@ -211,10 +180,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 3,
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
   },
   indexText: {
     color: '#222',
@@ -236,16 +201,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   actionBtn: {
-    backgroundColor: '#fff',
+    backgroundColor: 'transparent',
     borderRadius: 14,
     paddingVertical: 12,
     paddingHorizontal: 20,
     marginRight: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
     alignItems: 'center',
   },
   actionText: {
