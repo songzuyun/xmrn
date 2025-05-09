@@ -1,5 +1,7 @@
 //---------------- 上下文定义 ----------------
 
+import { Item } from "../screens/Agent";
+
 /**
  * 内容类型枚举
  */
@@ -55,27 +57,14 @@ export enum Gender {
 }
 
 /**
- * 显示列表项接口
- */
-export interface DisplayItem {
-    itemType: ItemType;
-    id: string;
-    title: string;
-    albumId?: string;     // itemType为track或fragment时需要
-    albumTitle?: string;  // itemType为track或fragment时需要
-    trackId?: string;     // itemType为album时需要
-    trackTitle?: string;  // itemType为album时需要
-}
-
-/**
  * 播放器配置接口
  */
 export interface PlayerConfig {
-    status: PlayerStatus;
-    albumId: string;
-    id: string;
-    itemType: Exclude<ItemType, ItemType.Album>;  // 播放器不支持album类型
-    playCommandType: PlayCommandType;
+    status?: PlayerStatus;
+    albumId?: string;
+    id?: string;
+    itemType?: Exclude<ItemType, ItemType.Album>;  // 播放器不支持album类型
+    playCommandType?: PlayCommandType;
 }
 
 /**
@@ -101,7 +90,7 @@ export interface ContentConfig {
  */
 export interface AppParams {
     content?: ContentConfig;
-    displayList?: DisplayItem[];
+    displayList?: Item[];
     player?: PlayerConfig;
     outputMode?: OutputMode;
 }
@@ -113,6 +102,8 @@ export interface AppConfig {
     package: string;
     page: string;
     params: AppParams;
+    displayList?: Item[];
+    player?: PlayerConfig;
 }
 
 /**

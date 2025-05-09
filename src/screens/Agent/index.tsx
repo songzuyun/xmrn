@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -12,15 +12,14 @@ import {
 import { useContainerSize } from '../../context/ContainerSizeContext';
 import ai_icon from '../../appImages/ai_icon';
 import ChatComponent from './components/ChatComponent';
-import OneKeyListenComponent, { ItemActionButton } from './components/OneKeyListenCompont';
-import SearchAlbumComponent, { ActionButton } from './components/SearchAlbumComponent';
-import tracksData from '../../mocks/agent_search_tracks.json';
-import albumsData from '../../mocks/agent_search_albums.json';
-import AiSearchComponent from './components/AiSearchComponent';
 import AgentDialogManager from './AgentDialogManager';
 import { createSceneEvent } from '../../utils/AgentUtil';
 import { createSpeechRecognizeEvent, createSpeechRecognizeEndedEvent } from '../../utils/AgentUtil';
 import { createEventContext } from '../../utils/AgentUtil';
+import { requestAgentSug } from '../../services/requestAgentSug';
+import ContentComponent from './components/ContentComponent';
+import { ActionButton } from './components/SearchAlbumComponent';
+import { ItemActionButton } from './components/OneKeyListenCompont';
 
 
 export interface Item {
@@ -36,6 +35,14 @@ export interface Item {
   isVip: boolean;
 }
 
+interface AgentSug {
+  aiRadioList: any;
+  orgSug: string;
+  sug: string;
+  trackId: number;
+  type: string;
+}
+
 export const AI_AGENT_EVENTS = {
   CONNECT_STATE: 'receiveConnectState',
   CONNECT_ERROR: 'receiveConnectError',
@@ -48,72 +55,102 @@ export interface DialogParams {
   scene?: string;          // 场景 1 = 创建AI电台, 2 = 主页搜索进入
 }
 
-// directive消息相关模型定义
-interface DirectivePayload {
-  contentId: string;
-  final: boolean;
-  text: string;
-}
-
-interface Directive {
-  name: string;
-  namespace: string;
-  dialogId: string;
-  messageId: string;
-  payload: DirectivePayload;
-}
-
 const dialogId = Date.now().toString()
 
 const Agent: React.FC = () => {
   const [visible, setVisible] = useState<boolean>(true);
-  const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'album' | 'track' | 'aiSearch'>('suggestion');
-  const [message, setMessage] = useState<string>('理财如何入门');
+  const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'replying' | 'album' | 'track' | 'aiSearch'>('suggestion');
+  const [recognizeResult, setRecognizeResult] = useState<string>('');
+  const [items, setItems] = useState<Item[]>([]);
+  const [albumSuggestions, setAlbumSuggestions] = useState<string[]>([]);
+  const [trackSuggestions, setTrackSuggestions] = useState<string[]>([]);
+  const [aiSearchSuggestions, setAiSearchSuggestions] = useState<string[]>([]);
+  const [suggestionTitles, setSuggestionTitles] = useState<string[]>([]);
+  const [contentType, setContentType] = useState<string>('album');
+
   const [dialogParams, setDialogParams] = useState<DialogParams>({ scene: "2" });
   const { containerWidth } = useContainerSize();
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const stateRef = useRef(state);
+  const [isSuggestionsFetched, setIsSuggestionsFetched] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
+  const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
 
-  // 使用src/mocks/agent_search_tracks.json 中的数据
-  const mockItems: Item[] = tracksData.items.map((track: any) => ({
-    ...track,
-    id: String(track.id),
-    cover: '',
-    albumId: String(track.id),
-    trackId: String(track.id),
-    trackTitle: track.title,
-    isVip: Boolean(track.isVip)
-  }));
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
-  const mockTrackActions: ItemActionButton[] = [
-    { label: '简单快速进入1的推荐专辑', onPress: () => { } },
-    { label: '股市投资相关的专辑', onPress: () => { } },
-  ];
+  // track
+  const handleTrackActionPress = useCallback((label: string) => {
+    // 处理点击逻辑
+    console.log(`点击了: ${label}`);
+  }, []);
 
-  // 使用 src/mocks/agent_search_albums.json 中的数据
-  const mockAlbums: Item[] = albumsData.items.map((album: any) => ({
-    ...album,
-    id: String(album.id),
-    cover: '',
-    albumId: String(album.id),
-    albumTitle: album.title,
-    trackId: '',
-    trackTitle: '',
-    duration: '',
-    isVip: Boolean(album.isVip)
-  }));
+  const trackActions: ItemActionButton[] = useMemo(
+    () =>
+      trackSuggestions.map(label => ({
+        label,
+        onPress: () => handleTrackActionPress(label),
+      })),
+    [trackSuggestions, handleTrackActionPress]
+  );
 
-  const mockAlbumActions: ActionButton[] = [
-    { label: '简单快速进入1的推荐专辑', onPress: () => { } },
-    { label: '股市投资相关的专辑', onPress: () => { } },
-  ];
+  // album
+  const handleAlbumActionPress = useCallback((label: string) => {
+    // 处理点击逻辑
+    console.log(`点击了: ${label}`);
+  }, []);
+
+  const albumActions: ActionButton[] = useMemo(
+    () =>
+      albumSuggestions.map(label => ({
+        label,
+        onPress: () => handleAlbumActionPress(label),
+      })),
+    [albumSuggestions, handleAlbumActionPress]
+  );
+
+  // aiSearch
+  const handleAiSearchActionPress = useCallback((label: string) => {
+    // 处理点击逻辑
+    console.log(`点击了: ${label}`);
+  }, []);
+
+  const aiSearchActions: ItemActionButton[] = useMemo(
+    () =>
+      aiSearchSuggestions.map(label => ({
+        label,
+        onPress: () => handleAiSearchActionPress(label),
+      })),
+    [aiSearchSuggestions, handleAiSearchActionPress]
+  );
+
+  // 获取s列表
+  useEffect(() => {
+    let isMounted = true;
+    const fetchSuggestions = async () => {
+      try {
+        const res = await requestAgentSug();
+        const sugs: AgentSug[] = JSON.parse(res);
+        const sugList = sugs.map(item => item.sug);
+        console.log('sugList', sugList);
+        if (isMounted) setSuggestionTitles(sugList);
+      } catch (error) {
+        console.error('Failed to fetch sug:', error);
+      } finally {
+        if (isMounted) setIsSuggestionsFetched(true);
+      }
+    };
+    fetchSuggestions();
+    return () => { isMounted = false; };
+  }, []);
 
   // 初始化连接层SDK，监听连接状态
   useEffect(() => {
     const connectStateListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_STATE, (result: boolean) => {
-      console.log('rn receive connect state', result);
       if (result) {
         sendSearchScentEvent();
-        startRecord();
+        setIsConnected(true);
       }
     });
     const connectErrorListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_ERROR, (errCode: number) => {
@@ -142,10 +179,18 @@ const Agent: React.FC = () => {
     };
   }, []);
 
+  // 只有两者都完成时才开始录音
+  useEffect(() => {
+    if (isSuggestionsFetched && isConnected) {
+      startRecord([]);
+    }
+  }, [isSuggestionsFetched, isConnected]);
+
   // 监听文本消息
   useEffect(() => {
     const messageListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.TEXT_MESSAGE, (message: string) => {
       console.log('rn receive text message', message);
+      parseMessage(message)
     });
     return () => {
       messageListener.remove();
@@ -159,7 +204,7 @@ const Agent: React.FC = () => {
       functionAgentId: "10011",
       scene: "IOVSearch"
     });
-    let context = createEventContext();
+    let context = createEventContext(items);
     let searchSceneEvent = JSON.stringify({ event, context });
     console.log('sendAgentScentEvent', searchSceneEvent);
     NativeModules.Agent.sendTextMessage(searchSceneEvent)
@@ -179,9 +224,9 @@ const Agent: React.FC = () => {
   }
 
   // 上传 SpeechRecognize Event
-  const sendSpeechRecognizeEvent = () => {
+  const sendSpeechRecognizeEvent = (items: Item[]) => {
     let event = createSpeechRecognizeEvent(dialogId, Date.now().toString());
-    let context = createEventContext();
+    let context = createEventContext(items);
     let speechRecognizeEvent = JSON.stringify({ event, context });
     console.log('sendSpeechRecognizeEvent', speechRecognizeEvent);
     NativeModules.Agent.sendTextMessage(speechRecognizeEvent)
@@ -196,18 +241,18 @@ const Agent: React.FC = () => {
   }
 
   // 开始录音
-  const startRecord = () => {
-    console.log('开始录音');
-    sendSpeechRecognizeEvent()
-    NativeModules.Agent.startRecord();
-    // 超时机制，10s后停止录音
+  const startRecord = (items: Item[]) => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
+    // 先设定5s之后开始进入录音
     timerRef.current = setTimeout(() => {
-      stopRecord();
-      setState('aiSearch');
-    }, 10000);
+      console.log('开始录音');
+      sendSpeechRecognizeEvent(items)
+      NativeModules.Agent.startRecord();
+      setRecognizeResult('')
+      setState('listening')
+    }, 5000);
   };
 
   // 结束录音
@@ -215,16 +260,12 @@ const Agent: React.FC = () => {
     console.log('结束录音');
     sendSpeechRecognizeEndedEvent()
     NativeModules.Agent.stopRecord();
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
   };
 
   // 解析Directive消息
   const parseMessage = (message: string) => {
     try {
-      const directive: Directive = JSON.parse(message);
+      const { directive } = JSON.parse(message);
       switch (directive.name) {
         case 'ttsStart':
           console.log('ttsStart')
@@ -237,15 +278,44 @@ const Agent: React.FC = () => {
           break
         case 'PlayList':
           console.log('PlayList')
+          setState('replying')
+          setShowContentComponent(true)
+          let contentType = directive.payload.contentType
+          if (contentType === 'searchAlbum') {
+            setContentType('album')
+            setItems(directive.payload.items)
+          } else if (contentType === 'oneKeyListen') {
+            setContentType('track')
+            setItems(directive.payload.items)
+          } else if (contentType === 'aiSearch') {
+            setContentType('aiSearch')
+            setItems(directive.payload.items)
+          }
+          
+          if (timerRef.current) {
+            clearTimeout(timerRef.current);
+          }
+          timerRef.current = setTimeout(() => {
+            setSuggestionTitles(['播放第1个','播放第2个'])
+            setState('suggestion');
+            startRecord(directive.payload.items);
+          }, 3000);
           break
         case 'WrittenAnswer':
           console.log('WrittenAnswer')
           break
         case 'Suggestions':
+          console.log('state ==>', state)
+          if (stateRef.current === 'album') {
+            setAlbumSuggestions(directive.payload.suggestions)
+          } else if (stateRef.current === 'track') {
+            setTrackSuggestions(directive.payload.suggestions)
+          } else if (stateRef.current === 'aiSearch') {
+            setAiSearchSuggestions(directive.payload.suggestions)
+          }
           break
         case 'RecognizeResult':
-          console.log('RecognizeResult');
-          setMessage(prev => prev + directive.payload.text);
+          setRecognizeResult(directive.payload.text);
           break;
         case 'StartCapture':
           console.log('StartCapture')
@@ -253,9 +323,29 @@ const Agent: React.FC = () => {
         case 'StopCapture':
           console.log('StopCapture')
           stopRecord()
+          setState('thinking')
           break
-        case 'CollectInformation':
-          console.log('CollectInformation')
+        case 'Select':
+          console.log('Select')
+          let seq = directive.payload.seq
+          console.log('seq ==>', seq)
+          let item = items[seq]
+          if (item.itemType === 'album') {
+            NativeModules.RNAudioPlayer.playWithAlbum(item.id).then((res: any) => {
+              console.log('playWithAlbum success', res)
+            }).catch((err: any) => {
+              console.log('playWithAlbum error', err)
+            })
+          } else if (item.itemType === 'track') {
+            NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId).then((res: any) => {
+              console.log('playWithTrack success', res)
+            }).catch((err: any) => {
+              console.log('playWithTrack error', err)
+            })
+          } else if (item.itemType === 'aiSearch') {
+            //
+          }
+          console.log('item ==>', item)
           break
         case 'Error':
           console.log('Error')
@@ -282,65 +372,58 @@ const Agent: React.FC = () => {
       onRequestClose={() => AgentDialogManager.hide()}
     >
       <View style={styles.backdrop}>
+        {/* 遮罩层，点击关闭 */}
         <TouchableWithoutFeedback onPress={() => AgentDialogManager.hide()}>
-          <View style={styles.backdropTouchable}>
-            {state === 'thinking' && (
-              <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
-                <ChatComponent icon={ai_icon} type="thinking" text={message} subtitle="思考中..." />
-              </TouchableWithoutFeedback>
-            )}
-            {state === 'listening' && (
-              <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
-                <ChatComponent icon={ai_icon} type="listening" text="聆听中..." />
-              </TouchableWithoutFeedback>
-            )}
-            {state === 'suggestion' && (
-              <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
-                <ChatComponent
-                  icon={ai_icon}
-                  type="suggestion"
-                  subtitle="试着说"
-                  titleList={[
-                    '推荐一些悬疑小说',
-                    '推荐一些科幻小说',
-                    '推荐一些言情小说',
-                  ]}
-                />
-              </TouchableWithoutFeedback>
-            )}
-            {state === 'album' && (
-              <View onStartShouldSetResponder={() => true} onTouchEnd={e => e.stopPropagation()}>
-                <SearchAlbumComponent
-                  icon={ai_icon}
-                  title="推荐一些悬疑小说"
-                  items={mockAlbums}
-                  actions={mockAlbumActions}
-                />
-              </View>
-            )}
-            {state === 'track' && (
-              <View onStartShouldSetResponder={() => true} onTouchEnd={e => e.stopPropagation()}>
-                <OneKeyListenComponent
-                  icon={ai_icon}
-                  title="推荐一些播客节目"
-                  items={mockItems}
-                  actions={mockTrackActions}
-                />
-              </View>
-            )}
-            {state === 'aiSearch' && (
-              <View onStartShouldSetResponder={() => true} onTouchEnd={e => e.stopPropagation()}>
-                <AiSearchComponent
-                  icon={ai_icon}
-                  title="理财如何入门"
-                  info="理财入门需要​​系统学习+实践​​，从底层逻辑到具体操作逐步掌握。以下是一份适合新手的​​零基础理财入门指南​​，涵盖核心概念、步骤和避坑建议，帮你少走弯路！\n明确目标，建立正确的金钱观​​​​：\n 短期（1年内）：比如存够3-6个月应急金。\n 中期（3-5年）：买房首付、教育基金。\n 长期（10年以上）：养老、财富增值。"
-                  items={mockAlbums}
-                  actions={mockAlbumActions}
-                />
-              </View>
-            )}
-          </View>
+          <View style={styles.overlay} />
         </TouchableWithoutFeedback>
+        {/* 弹窗内容，不响应关闭事件 */}
+        <View style={styles.cardContainer}>
+          {/* 上半部分：聊天组件 */}
+
+          <View style={styles.chatSection}>
+            <ChatComponent
+              icon={ai_icon}
+              type={
+                state === 'thinking' || state === 'listening' || state === 'suggestion' || state === 'replying'
+                  ? state
+                  : 'suggestion'
+              }
+              text={
+                state === 'thinking' || state === 'replying'
+                  ? recognizeResult
+                  : state === 'listening'
+                    ? (recognizeResult || '聆听中...')
+                    : ''
+              }
+              subtitle={
+                state === 'thinking'
+                  ? '思考中...'
+                  : state === 'suggestion'
+                    ? '试着说'
+                    : ''
+              }
+              titleList={state === 'suggestion' ? suggestionTitles : []}
+            />
+          </View>
+
+          {/* 分割线 */}
+          <View style={styles.divider} />
+          {/* 下半部分：内容反馈组件，根据state动态切换 */}
+          {showContentComponent && (<View style={styles.contentSection}>
+            <ContentComponent
+              contentType={contentType}
+              icon={ai_icon}
+              title={recognizeResult}
+              albumItems={items}
+              trackItems={items}
+              aiSearchItems={items}
+              albumActions={albumActions}
+              trackActions={trackActions}
+              aiSearchActions={aiSearchActions}
+            />
+          </View>)}
+
+        </View>
       </View>
     </Modal>
   );
@@ -348,39 +431,48 @@ const Agent: React.FC = () => {
 
 const styles = StyleSheet.create({
   backdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    zIndex: 1,
   },
-  backdropTouchable: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
-  },
-  content: {
-    backgroundColor: '#FFFFFF',
+  cardContainer: {
+    width: '90%',
+    maxWidth: 900,
+    backgroundColor: '#fff',
     borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
+    overflow: 'hidden',
+    alignSelf: 'center',
+    zIndex: 2,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 4.65,
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
       },
       android: {
         elevation: 8,
       },
     }),
+  },
+  chatSection: {
+    width: '100%',
+    padding: 16,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#F0F0F0',
+  },
+  contentSection: {
+    width: '100%',
+    padding: 16,
+    height: 500,
   },
   text: {
     fontSize: 18,
@@ -401,6 +493,24 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
     marginBottom: 20,
+  },
+  flexContainer: {
+    flex: 1,
+    width: '100%',
+    flexDirection: 'column',
+  },
+  chatContainer: {
+    height: '40%', // 固定上半部分高度
+    width: '100%',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    paddingBottom: 16,
+  },
+  contentContainer: {
+    flex: 1, // 占剩余空间
+    width: '100%',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
   },
 });
 

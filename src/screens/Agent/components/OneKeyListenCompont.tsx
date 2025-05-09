@@ -93,12 +93,6 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
 
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, maxHeight: POPUP_HEIGHT }]}>
-      {/* 顶部icon+标题 */}
-      <View style={styles.header}>
-        <Image source={icon} style={styles.icon} resizeMode="contain" />
-        <Text style={styles.headerTitle}>{title}</Text>
-      </View>
-      {/* Track列表 */}
       <FlatList
         data={items}
         renderItem={renderItem}
@@ -134,31 +128,9 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
     borderRadius: 18,
     padding: 24,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
     alignSelf: 'center',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 18,
-    justifyContent: 'center',
-  },
-  icon: {
-    width: 56,
-    height: 56,
-    marginRight: 12,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#222',
   },
   list: {
     flexGrow: 0,
@@ -284,16 +256,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   actionBtn: {
-    backgroundColor: '#fff',
     borderRadius: 20,
     paddingVertical: 14,
     paddingHorizontal: 24,
     marginRight: 16,
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
     alignItems: 'center',
   },
   actionText: {
