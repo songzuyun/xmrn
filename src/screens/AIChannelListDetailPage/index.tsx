@@ -33,7 +33,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   const [itemWidth, setItemWidth] = useState(0);
   const { myList, recommendList } = useAIChannel();
   const { handleLoadMore } = useWebSocket();
-  const { setCurrentAIChannelItem, loadEpisodeListInfo, aiChannelState } = useWebSocket();
+  const { setCurrentAIChannelItem, loadEpisodeListInfo } = useWebSocket();
 
   useEffect(() => {
     if (containerWidth) {

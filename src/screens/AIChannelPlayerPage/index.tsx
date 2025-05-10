@@ -63,8 +63,10 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   const navigation = useNavigation();
   const { type, source } = route.params;
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
-  const { createRadioID, currentAIChannelItem, setCurrentAIChannelItem, loadEpisodeListInfo, aiChannelState, getLatestCurrentAIChannelItem, handleLoadMore } = useWebSocket();
+  const { createRadioID, currentAIChannelItem, setCurrentAIChannelItem, loadEpisodeListInfo, aiChannelState, handleLoadMore } = useWebSocket();
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const prevRadioIdRef = useRef<string | undefined>(undefined);
+  const prevAIChannelStateRef = useRef<number | undefined>(undefined);
 
   const channelData = useMemo((): AIChannelItem[] => {
     NativeModules.Log.d("airadio_player", "getChannelData");
@@ -95,20 +97,27 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, []);
 
   useEffect(() => {
-      NativeModules.Log.d("airadio_player", "currentAIChannelItem.radio_id:" + currentAIChannelItem.radio_id + " createRadioID:" + createRadioID + " source:" + source)
-      if (currentAIChannelItem.radio_id === createRadioID && source === "create_radio") {
-        NativeModules.Log.d("airadio_player", "刚创建的radio 播放页不做处理" )
+    const currentRadioId = currentAIChannelItem.radio_id;
+    NativeModules.Log.d("airadio_create", "currentAIChannelItem.radio_id:" + currentRadioId + " prevRadioIdRef:" + prevRadioIdRef.current)
+    if (currentRadioId != prevRadioIdRef.current) {
+      if (currentRadioId === createRadioID && source === "create_radio") {
+        NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
       } else {
         setIsLoading(true);
-        NativeModules.Log.d("airadio_player", "播放页正在处理的 radio_id:" + (getLatestCurrentAIChannelItem().radio_id))
-        loadEpisodeListInfo(getLatestCurrentAIChannelItem().radio_id);
+        NativeModules.Log.d("airadio_create", "播放页正在处理的 radio_id:" + currentRadioId)
+        loadEpisodeListInfo(currentRadioId);
       }
-
-  }, [currentAIChannelItem.radio_id]);
+      prevRadioIdRef.current = currentRadioId;
+    }
+  }, [currentAIChannelItem]);
 
   useEffect(() => {
-    if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
-      setIsLoading(false);
+    NativeModules.Log.d("airadio_create", "aiChannelState changed to: " + aiChannelState + " prevAIChannelState: " + prevAIChannelStateRef.current);
+    if (aiChannelState !== prevAIChannelStateRef.current) {
+      if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
+        setIsLoading(false);
+      }
+      prevAIChannelStateRef.current = aiChannelState;
     }
   }, [aiChannelState]);
   

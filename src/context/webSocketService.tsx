@@ -60,7 +60,6 @@ interface WebSocketContextType {
   setAiChannelState: (state: number) => void;
   currentAIChannelItem: AIChannelItem;
   setCurrentAIChannelItem: (item: AIChannelItem) => void;
-  getLatestCurrentAIChannelItem: () => AIChannelItem;
   handleLoadMore: (type: string) => void;
 }
 
@@ -131,6 +130,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     aiChannelWorking = true
     aiChannelStaticState = FRAMEWORK_STATUS.AICHANNEL_CREATING
     setAiChannelState(FRAMEWORK_STATUS.AICHANNEL_CREATING)
+    currentAIChannelItemStatic = {} as AIChannelItem
     connect();
 }, []);
 
@@ -252,8 +252,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
               if (directive.name == 'WrittenAnswer') {
 
-                
-
                   // 使用类型断言，但确保类型安全
                   const writtenAnswerDirective = directive as WrittenAnswerDirective;
 
@@ -261,35 +259,31 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
                   // NativeModules.Log.d("airadio_create", "directive 返回: " + JSON.stringify(writtenAnswerDirective))
 
-                  // if (currentAIChannelItemStatic.radio_id === null || currentAIChannelItemStatic.episode_id === null) {
-                  //     const channelInfo = {
-                  //         ...currentAIChannelItemStatic,
-                  //         episode_id: writtenAnswerDirective.payload.episodeId,
-                  //         radio_id: writtenAnswerDirective.payload.radioId,
-                  //     };
-                  //     updateCurrentAIChannelItem(channelInfo);
-                  // }
+                  if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
 
-                  if (writtenAnswerDirective.payload.business == 'tittle') {
-                      const channelInfo = {
-                          ...currentAIChannelItemStatic,
-                          title: writtenAnswerDirective.payload.text
-                      };
-                      updateCurrentAIChannelItem(channelInfo);
+                      if (writtenAnswerDirective.payload.business == 'tittle') {
+                        currentAIChannelItemStatic = {
+                              ...currentAIChannelItemStatic,
+                              title: writtenAnswerDirective.payload.text
+                          };
+                          // setCurrentAIChannelItem(channelInfo);
+                      }
                   }
 
                   if (writtenAnswerDirective.payload.final) {
-                      const channelInfo = {
-                          ...currentAIChannelItemStatic,
-                          type: "subscribe",
-                          subscribe: true,
-                          episode_id: writtenAnswerDirective.payload.episodeId,
-                          radio_id: writtenAnswerDirective.payload.radioId,
-                      };
-                      NativeModules.Log.d("airadio_create", "框架获取结束。。。。。。 writtenAnswerDirective.payload.final： " + writtenAnswerDirective.payload.final + "， channelInfo: " + channelInfo.radio_id)  
-                      updateCurrentAIChannelItem(channelInfo);
                       if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
-                          createRadioID = channelInfo.radio_id
+                          currentAIChannelItemStatic = {
+                              ...currentAIChannelItemStatic,
+                              type: "subscribe",
+                              subscribe: true,
+                              episode_id: writtenAnswerDirective.payload.episodeId,
+                              radio_id: writtenAnswerDirective.payload.radioId,
+                          };
+                          setCurrentAIChannelItem(currentAIChannelItemStatic);
+                      }
+                      NativeModules.Log.d("airadio_create", "框架获取结束。。。。。。 writtenAnswerDirective.payload.final： " + writtenAnswerDirective.payload.final + "， channelInfo: " + currentAIChannelItemStatic.radio_id)  
+                      if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
+                          createRadioID = currentAIChannelItemStatic.radio_id
                           const aiChannel = await fetchAIChannels(GET_AICHANNEL_PAGE_SOURCE.CREATE_AI_CHANNEL, RADIO_TYPE.SUBSCRIBE)
                           if (aiChannel) {    
                               console.log('aiChannel', aiChannel);
@@ -316,12 +310,14 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               }
 
               if (directive.name === 'Image') {
-                  const imageDirective = directive as ImageDirective;
-                  const channelInfo = {
-                      ...currentAIChannelItem,
-                      cover: imageDirective.payload.img
-                  };
-                  updateCurrentAIChannelItem(channelInfo);
+                const imageDirective = directive as ImageDirective;
+                if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
+                    const channelInfo = {
+                        ...currentAIChannelItemStatic,
+                        cover: imageDirective.payload.img
+                    };
+                    setCurrentAIChannelItem(channelInfo);
+                }
               }
 
               if (directive.name == 'Noop') {
@@ -496,9 +492,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setCurrentAIChannelItem(item);
   }, []);
 
-  const getLatestCurrentAIChannelItem = useCallback((): AIChannelItem => {
-    return currentAIChannelItemStatic;
-  }, []);
+  // const getLatestCurrentAIChannelItem = useCallback((): AIChannelItem => {
+  //   return currentAIChannelItemStatic;
+  // }, []);
 
   return (
     <WebSocketContext.Provider value={{ 
@@ -512,7 +508,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setAiChannelState,
       currentAIChannelItem,
       setCurrentAIChannelItem: updateCurrentAIChannelItem,
-      getLatestCurrentAIChannelItem,
       handleLoadMore
     }}>
       {children}

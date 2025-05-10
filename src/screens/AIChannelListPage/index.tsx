@@ -17,6 +17,7 @@ import ic_aichannel_item_create from '../../appImages/ic_aichannel_item_create';
 import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel';
 import AIChannelCreateGlobalModal from '../../components/AIChannelCreateGlobalModal';
 import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
+import AgentDialogManager from '../Agent/AgentDialogManager';
 
 /**
  * Represents a section in the channel list
@@ -64,7 +65,7 @@ const AIChannelListPage: React.FC = () => {
   const [itemWidth, setItemWidth] = useState(0);
   const [itemCount, setItemCount] = useState(3);
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
-  const { currentAIChannelItem, setCurrentAIChannelItem, loadEpisodeListInfo, aiChannelState } = useWebSocket();
+  const { setCurrentAIChannelItem, loadEpisodeListInfo } = useWebSocket();
 
   const { 
     fetchMyChannels, 
@@ -80,8 +81,10 @@ const AIChannelListPage: React.FC = () => {
   }, []);
 
   const handleJumpCreate = useCallback((): void => {
-    NativeModules.Log.d("aichannel_list", "handleJumpCreate 被调用几次。。。。。");
-    setIsCreateModalVisible(true);
+    //NativeModules.Log.d("aichannel_list", "handleJumpCreate 被调用几次。。。。。");
+    //setIsCreateModalVisible(true);
+    // 这里调用Agent进行创建AI电台
+    AgentDialogManager.show({ scene: '1' })
   }, []);
 
   useEffect(() => {
