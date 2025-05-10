@@ -63,10 +63,8 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const [recognizeResult, setRecognizeResult] = useState<string>('');
   const [reply, setReply] = useState<string>('');
   const [items, setItems] = useState<Item[]>([]);
-  const [albumSuggestions, setAlbumSuggestions] = useState<string[]>([]);
-  const [trackSuggestions, setTrackSuggestions] = useState<string[]>([]);
-  const [aiSearchSuggestions, setAiSearchSuggestions] = useState<string[]>([]);
-  const [suggestionTitles, setSuggestionTitles] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [sugTitles, setSugTitles] = useState<string[]>([]);
   const [contentType, setContentType] = useState<string>('album');
 
   const { containerWidth } = useContainerSize();
@@ -90,11 +88,11 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   const trackActions: ItemActionButton[] = useMemo(
     () =>
-      trackSuggestions.map(label => ({
+      suggestions.map(label => ({
         label,
         onPress: () => handleTrackActionPress(label),
       })),
-    [trackSuggestions, handleTrackActionPress]
+    [suggestions, handleTrackActionPress]
   );
 
   // album
@@ -105,11 +103,11 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   const albumActions: ActionButton[] = useMemo(
     () =>
-      albumSuggestions.map(label => ({
+      suggestions.map(label => ({
         label,
         onPress: () => handleAlbumActionPress(label),
       })),
-    [albumSuggestions, handleAlbumActionPress]
+    [suggestions, handleAlbumActionPress]
   );
 
   // aiSearch
@@ -120,11 +118,11 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   const aiSearchActions: ItemActionButton[] = useMemo(
     () =>
-      aiSearchSuggestions.map(label => ({
+      suggestions.map(label => ({
         label,
         onPress: () => handleAiSearchActionPress(label),
       })),
-    [aiSearchSuggestions, handleAiSearchActionPress]
+    [suggestions, handleAiSearchActionPress]
   );
 
   // 获取s列表
@@ -136,7 +134,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         const sugs: AgentSug[] = JSON.parse(res);
         const sugList = sugs.map(item => item.sug);
         console.log('sugList', sugList);
-        if (isMounted) setSuggestionTitles(sugList);
+        if (isMounted) setSugTitles(sugList);
       } catch (error) {
         console.error('Failed to fetch sug:', error);
       } finally {
@@ -158,6 +156,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           sendSearchScentEvent();
         }
         setIsConnected(true);
+        NativeModules.Agent.startInteractive();
       }
     });
     const connectErrorListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_ERROR, (errCode: number) => {
@@ -307,7 +306,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
             clearTimeout(timerRef.current);
           }
           timerRef.current = setTimeout(() => {
-            setSuggestionTitles(['播放第1个', '播放第2个'])
+            setSugTitles(['播放第1个', '播放第2个'])
             setState('suggestion');
             startRecord(directive.payload.items);
           }, 3000);
@@ -325,14 +324,8 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           }
           break
         case 'Suggestions':
-          console.log('state ==>', state)
-          if (stateRef.current === 'album') {
-            setAlbumSuggestions(directive.payload.suggestions)
-          } else if (stateRef.current === 'track') {
-            setTrackSuggestions(directive.payload.suggestions)
-          } else if (stateRef.current === 'aiSearch') {
-            setAiSearchSuggestions(directive.payload.suggestions)
-          }
+          console.log('suggestions ==>', directive.payload.suggestions)
+          setSuggestions(directive.payload.suggestions)
           break
         case 'RecognizeResult':
           setRecognizeResult(directive.payload.text);
@@ -422,7 +415,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
                     ? '试着说'
                     : ''
               }
-              titleList={state === 'suggestion' ? suggestionTitles : []}
+              titleList={state === 'suggestion' ? sugTitles : []}
             />
           </View>)}
 
