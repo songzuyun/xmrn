@@ -65,7 +65,7 @@ const AIChannelListPage: React.FC = () => {
   const [itemWidth, setItemWidth] = useState(0);
   const [itemCount, setItemCount] = useState(3);
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
-  const { currentAIChannelItem, setCurrentAIChannelItem, loadEpisodeListInfo, aiChannelState } = useWebSocket();
+  const { setCurrentAIChannelItem, loadEpisodeListInfo } = useWebSocket();
 
   const { 
     fetchMyChannels, 

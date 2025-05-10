@@ -37,7 +37,7 @@ const areArraysEqual = (prevData: any[], nextData: any[]): boolean => {
   
   return prevData.every((item, index) => {
     const nextItem = nextData[index];
-    return item.id === nextItem.id;
+    return item.id == nextItem.id;
   });
 };
 
