@@ -135,7 +135,6 @@ const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth, currentR
   }, [ITEM_WIDTH, ITEM_SPACING, currentIndex, renderItem]);
 
   useEffect(() => {
-
     NativeModules.Log.d("aichannel_banner", "useEffect 一直在被执行，currentRadioId = " + currentRadioId + ", data.length = " + data.length)
 
     console.log('自动滚动 data.length = ' +  data.length)
@@ -143,9 +142,9 @@ const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth, currentR
       data.forEach((item, index) => {
         console.log(`Banner item ${index}:`, item);
       });
-      const targetIndex = data.findIndex(item => String(item.id) === String(currentRadioId));
+      const targetIndex = data.findIndex(item => String(item.radio_id) === String(currentRadioId));
       console.log('自动滚动 targetIndex = ' + targetIndex)
-      if (targetIndex > 0) {
+      if (targetIndex >= 0) {
         const scrollToX = targetIndex * (ITEM_WIDTH + ITEM_SPACING);
         console.log('自动滚动 scrollToX = ' + scrollToX)
         requestAnimationFrame(() => {

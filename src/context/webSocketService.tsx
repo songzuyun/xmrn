@@ -58,8 +58,8 @@ interface WebSocketContextType {
   loadEpisodeListInfo: (radio_id: string) => Promise<number>;
   aiChannelState: number;
   setAiChannelState: (state: number) => void;
-  currentAIChannelItem: AIChannelItem;
-  setCurrentAIChannelItem: (item: AIChannelItem) => void;
+  // currentAIChannelItem: AIChannelItem;
+  // setCurrentAIChannelItem: (item: AIChannelItem) => void;
   handleLoadMore: (type: string) => void;
 }
 
@@ -82,7 +82,7 @@ const WebSocketContext = createContext<WebSocketContextType | undefined>(undefin
 
 export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
-  const [currentAIChannelItem, setCurrentAIChannelItem] = useState<AIChannelItem>({} as AIChannelItem);
+  // const [currentAIChannelItem, setCurrentAIChannelItem] = useState<AIChannelItem>({} as AIChannelItem);
   let currentAIChannelItemStatic: AIChannelItem = {} as AIChannelItem;
 
   let agentWorking: boolean = false
@@ -177,8 +177,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const updateAiChannelEvent = (radioId: string) => {
     aiChannelWorking = true
-    aiChannelStaticState = FRAMEWORK_STATUS.AICHANNEL_UPDATING
-    setAiChannelState(FRAMEWORK_STATUS.AICHANNEL_UPDATING)
     NativeModules.Log.d("airadio_create", "更新AI电台: " + radioId)
 
     updateAIChannelDialogId = Date.now().toString()
@@ -259,47 +257,63 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
                   // NativeModules.Log.d("airadio_create", "directive 返回: " + JSON.stringify(writtenAnswerDirective))
 
-                  if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
+                  // if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
 
-                      if (writtenAnswerDirective.payload.business == 'tittle') {
-                        currentAIChannelItemStatic = {
-                              ...currentAIChannelItemStatic,
-                              title: writtenAnswerDirective.payload.text
-                          };
-                          // setCurrentAIChannelItem(channelInfo);
-                      }
-                  }
+                  //     if (writtenAnswerDirective.payload.business == 'tittle') {
+                  //       currentAIChannelItemStatic = {
+                  //             ...currentAIChannelItemStatic,
+                  //             title: writtenAnswerDirective.payload.text
+                  //         };
+                  //         // setCurrentAIChannelItem(channelInfo);
+                  //     }
+                  // }
 
                   if (writtenAnswerDirective.payload.final) {
-                      if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
-                          currentAIChannelItemStatic = {
-                              ...currentAIChannelItemStatic,
-                              type: "subscribe",
-                              subscribe: true,
-                              episode_id: writtenAnswerDirective.payload.episodeId,
-                              radio_id: writtenAnswerDirective.payload.radioId,
-                          };
-                          setCurrentAIChannelItem(currentAIChannelItemStatic);
-                      }
+                      // if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
+                      //     currentAIChannelItemStatic = {
+                      //         ...currentAIChannelItemStatic,
+                      //         type: "subscribe",
+                      //         subscribe: true,
+                      //         episode_id: writtenAnswerDirective.payload.episodeId,
+                      //         radio_id: writtenAnswerDirective.payload.radioId,
+                      //     };
+                      //     // setCurrentAIChannelItem(currentAIChannelItemStatic);
+                      // }
                       NativeModules.Log.d("airadio_create", "框架获取结束。。。。。。 writtenAnswerDirective.payload.final： " + writtenAnswerDirective.payload.final + "， channelInfo: " + currentAIChannelItemStatic.radio_id)  
                       if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
                           createRadioID = currentAIChannelItemStatic.radio_id
                           const aiChannel = await fetchAIChannels(GET_AICHANNEL_PAGE_SOURCE.CREATE_AI_CHANNEL, RADIO_TYPE.SUBSCRIBE)
                           if (aiChannel) {    
-                              console.log('aiChannel', aiChannel);
+                              console.log('airadio_create', "框架请求完成，重新获取我的电台列表：");
+                              aiChannel.forEach((item, index) => {
+                                  if (item.radio_id == createRadioID) {
+                                    console.log('airadio_create', `当前创建的 radio ${index} 详细信息:
+                                        radio_id: ${item.radio_id}
+                                        title: ${item.title}
+                                        tag: ${item.tag}
+                                        cover: ${item.cover}
+                                        type: ${item.type}
+                                      subscribe: ${item.subscribe}
+                                      creator_uid: ${item.creator_uid}
+                                      episode_id: ${item.episode_id}
+                                  `);
+                                  }
+                              });
                               aiChannelStaticState = FRAMEWORK_STATUS.AICHANNEL_CREATE_COMPLETE
                               setAiChannelState(FRAMEWORK_STATUS.AICHANNEL_CREATE_COMPLETE)
                               NativeModules.Log.d("airadio_create", "设置状态为 AICHANNEL_CREATE_COMPLETE")
                           }
                       }
                       if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_UPDATING) {
-                          const aiChannel = await fetchAIChannels(GET_AICHANNEL_PAGE_SOURCE.CREATE_AI_CHANNEL, RADIO_TYPE.SUBSCRIBE)
-                          if (aiChannel) {
-                              NativeModules.Log.d("airadio_create", "更新已经完成。。。。。")  
-                              aiChannelStaticState = FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE
-                              setAiChannelState(FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE)
-                              NativeModules.Log.d("airadio_create", "设置状态为 AICHANNEL_UPDAT_COMPLETE")
-                          }
+                          // const aiChannel = await fetchAIChannels(GET_AICHANNEL_PAGE_SOURCE.CREATE_AI_CHANNEL, RADIO_TYPE.SUBSCRIBE)
+                          // if (aiChannel) {
+                          //     NativeModules.Log.d("airadio_create", "更新已经完成。。。。。")  
+                          //     aiChannelStaticState = FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE
+                          //     setAiChannelState(FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE)
+                          //     NativeModules.Log.d("airadio_create", "设置状态为 AICHANNEL_UPDAT_COMPLETE")
+                          // }
+                          aiChannelStaticState = FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE
+                          setAiChannelState(FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE)
                       }
                   }
               }
@@ -309,16 +323,16 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                   // 处理 PlayUrl 指令
               }
 
-              if (directive.name === 'Image') {
-                const imageDirective = directive as ImageDirective;
-                if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
-                    const channelInfo = {
-                        ...currentAIChannelItemStatic,
-                        cover: imageDirective.payload.img
-                    };
-                    setCurrentAIChannelItem(channelInfo);
-                }
-              }
+              // if (directive.name === 'Image') {
+              //   const imageDirective = directive as ImageDirective;
+              //   if (aiChannelStaticState == FRAMEWORK_STATUS.AICHANNEL_CREATING) {
+              //       const channelInfo = {
+              //           ...currentAIChannelItemStatic,
+              //           cover: imageDirective.payload.img
+              //       };
+              //       // setCurrentAIChannelItem(channelInfo);
+              //   }
+              // }
 
               if (directive.name == 'Noop') {
                   aiChannelWorking = false
@@ -405,7 +419,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (episodeInfo.status === 3) {
       NativeModules.Log.d("airadio_create", "调用websocket event: " + radio_id);
       updateAiChannel(radio_id);
-      setAiChannelState(FRAMEWORK_STATUS.AICHANNEL_UPDATING)
       return FRAMEWORK_STATUS.AICHANNEL_UPDATING;
     }
     if (episodeInfo.status === 7) {
@@ -489,7 +502,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const updateCurrentAIChannelItem = useCallback((item: AIChannelItem) => {
     currentAIChannelItemStatic = item;
-    setCurrentAIChannelItem(item);
+    // setCurrentAIChannelItem(item);
   }, []);
 
   // const getLatestCurrentAIChannelItem = useCallback((): AIChannelItem => {
@@ -506,8 +519,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       loadEpisodeListInfo,
       aiChannelState,
       setAiChannelState,
-      currentAIChannelItem,
-      setCurrentAIChannelItem: updateCurrentAIChannelItem,
+      // currentAIChannelItem,
+      // setCurrentAIChannelItem: updateCurrentAIChannelItem,
       handleLoadMore
     }}>
       {children}

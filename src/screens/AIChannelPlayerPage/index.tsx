@@ -51,6 +51,7 @@ interface AIChannelPlayerPageProps {
     params: {
       type: 'subscribe' | 'official';
       source: string;
+      radioId: string;
     };
   };
 }
@@ -59,13 +60,13 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedPartId, setSelectedPartId] = useState<string | number>();
   const [isChannelListVisible, setIsChannelListVisible] = useState(false);
+  const [currentRadioId, setCurrentRadioId] = useState<string>(route.params.radioId);
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation();
-  const { type, source } = route.params;
+  const { type, source, radioId } = route.params;
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
-  const { createRadioID, currentAIChannelItem, setCurrentAIChannelItem, loadEpisodeListInfo, aiChannelState, handleLoadMore } = useWebSocket();
+  const { createRadioID, loadEpisodeListInfo, aiChannelState, handleLoadMore } = useWebSocket();
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const prevRadioIdRef = useRef<string | undefined>(undefined);
   const prevAIChannelStateRef = useRef<number | undefined>(undefined);
 
   const channelData = useMemo((): AIChannelItem[] => {
@@ -97,19 +98,19 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, []);
 
   useEffect(() => {
-    const currentRadioId = currentAIChannelItem.radio_id;
-    NativeModules.Log.d("airadio_create", "currentAIChannelItem.radio_id:" + currentRadioId + " prevRadioIdRef:" + prevRadioIdRef.current)
-    if (currentRadioId != prevRadioIdRef.current) {
-      if (currentRadioId === createRadioID && source === "create_radio") {
-        NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
-      } else {
-        setIsLoading(true);
-        NativeModules.Log.d("airadio_create", "播放页正在处理的 radio_id:" + currentRadioId)
-        loadEpisodeListInfo(currentRadioId);
-      }
-      prevRadioIdRef.current = currentRadioId;
+    if (radioId === createRadioID && source === "create_radio") {
+      NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
+    } else {
+      handleLoadEpisodeListInfo(radioId);
+      setCurrentRadioId(radioId);
     }
-  }, [currentAIChannelItem]);
+  }, [radioId]);
+
+  const handleLoadEpisodeListInfo = (radioId: string) => {
+    setIsLoading(true);
+    NativeModules.Log.d("airadio_create", "播放页正在处理的 radio_id:" + radioId)
+    loadEpisodeListInfo(radioId);
+  }
 
   useEffect(() => {
     NativeModules.Log.d("airadio_create", "aiChannelState changed to: " + aiChannelState + " prevAIChannelState: " + prevAIChannelStateRef.current);
@@ -218,7 +219,9 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   const handleIndexChange = (index: number) => {
     NativeModules.Log.d("airadio_player", "Banner index changed to: " + index);
     if (channelData[index]) {
-      setCurrentAIChannelItem(channelData[index]);
+      const newRadioId = channelData[index].radio_id;
+      setCurrentRadioId(newRadioId);
+      handleLoadEpisodeListInfo(newRadioId);
     }
   };
 
@@ -277,7 +280,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
               data={channelData} 
               renderItem={renderItem} 
               screenWidth={screenWidth}
-              currentRadioId={currentAIChannelItem.radio_id}
+              currentRadioId={currentRadioId}
               onLastVisibleItemExceedHalf={handleLastVisibleItemExceedHalf}
               onIndexChange={handleIndexChange}
             />
