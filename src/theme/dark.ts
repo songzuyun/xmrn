@@ -59,7 +59,7 @@ const dark: ThemeStyle = {
   dialog_button_color: "#3B3B3C",
   slider_active_color: '#FF4444',
   slider_inactive_color: '#3B3B3C',
-  slider_thumb_color: '#FFFFFF',
+  slider_thumb_color: '#FF4444',
 
 
   // 新增主题色系

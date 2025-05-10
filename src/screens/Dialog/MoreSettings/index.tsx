@@ -151,8 +151,7 @@ const MoreSettingsDialog = () => {
   const handleAiSubtitleSwitchChange = useCallback((value: boolean) => {
     setAiSubtitleEnabled(value)
     // 发送AI字幕开关状态变更事件
-    NativeModules.AlbumConfig.setAiSubtitleConfig(value)
-    MoreSettingsManager.emit('aiSubtitleChange', value)
+    NativeModules.AlbumConfig.setAISubtitleEnable(value)
   }, [setAiSubtitleEnabled])
 
 

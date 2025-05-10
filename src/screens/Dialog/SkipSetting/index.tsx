@@ -32,7 +32,7 @@ const SkipSettingsDialog = () => {
       setVisible(true)
       console.log('SkipSettingsManager.addShowListener', settings)
       setSettings(settings)
-      setRecommendButtonVisible(settings.initIntro !== 0 || settings.initOutro !== 0)
+      setRecommendButtonVisible(settings.recommendIntro !== 0 || settings.recommendOutro !== 0)
     })
 
     SkipSettingsManager.addHideListener(() => {
@@ -117,11 +117,11 @@ const SkipSettingsDialog = () => {
             <View style={{ width: xmCarUIEle(40) }} />
           </View>
 
-          {recommendButtonVisible && <Touch
+          {recommendButtonVisible ? <Touch
             style={[styles.recommendButton, { backgroundColor: themeContext.dialog_content_bg_color }]}
             onPress={handleResetToRecommended}>
-            <GlobalText style={[styles.recommendText, { color: themeContext.titleColor, backgroundColor: themeContext.dialog_button_color }]}>定位到建议位置</GlobalText>
-          </Touch>}
+            <GlobalText style={[styles.recommendText, { color: themeContext.textColor, backgroundColor: themeContext.dialog_button_color }]}>定位到建议位置</GlobalText>
+          </Touch> : <View/>}
 
           <View style={styles.sliderContainer}>
             {/* 片头 */}
@@ -162,10 +162,10 @@ const SkipSettingsDialog = () => {
                         elevation: 5,
                       }}
                     />
-                    {recommendButtonVisible && <View style={{ position: 'relative', left: `${(settings.recommendIntro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
+                    {recommendButtonVisible ? <View style={{ position: 'relative', left: `${(settings.recommendIntro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
                       <Image style={{ width: xmCarUIEle(140) }} source={require('../../../images/skip_location.webp')} />
                       <GlobalText style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color ,color: themeContext.titleColor}]}>建议位置</GlobalText>
-                    </View>}
+                    </View> : <View style={{ width: xmCarUIEle(140), height: xmCarUIEle(55) }}/>}
                   </View>
                 </View>
                 <GlobalText style={[styles.timeText, { color: themeContext.titleColor }]}>{formatTime(120)}</GlobalText>
@@ -212,10 +212,10 @@ const SkipSettingsDialog = () => {
                         elevation: 5,
                       }}
                     />
-                    {recommendButtonVisible && <View style={{ position: 'relative', left: `${(settings.recommendOutro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
+                    {recommendButtonVisible ? <View style={{ position: 'relative', left: `${(settings.recommendOutro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
                       <Image style={{ width: xmCarUIEle(140) }} source={require('../../../images/skip_location.webp')} />
                       <GlobalText style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color ,color: themeContext.titleColor}]}>建议位置</GlobalText>
-                    </View>}
+                    </View> : <View/>}
                   </View>
                 </View>
                 <GlobalText style={[styles.timeText, { color: themeContext.titleColor }]}>{formatTime(120)}</GlobalText>
@@ -296,11 +296,14 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIEle(70)
   },
   sliderContainer: {
+    flex: 1,
     flexDirection: 'column',
     marginTop: xmCarUIEle(30),
     marginBottom: xmCarUIEle(10),
     paddingHorizontal: xmCarUIEle(110),
-    alignSelf: 'center'
+    alignSelf: 'center',
+    justifyContent: 'center', // 垂直居中
+    alignItems: 'center', // 水平居中
   },
   sliderSection: {
     width: '100%',
@@ -346,7 +349,7 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: xmCarUIEle(20),
+    marginBottom: xmCarUIEle(20),
     alignItems: 'center',
     paddingHorizontal: xmCarUIEle(120),
   },

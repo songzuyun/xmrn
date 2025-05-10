@@ -5,7 +5,6 @@ import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import SpeedManager from './SpeedManager'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
 import { ThemeContext } from '../../../context/themeContext'
-import themes from '../../../theme'
 import GlobalText from '../../../components/GlobalText'
 import DarkModeContext from '../../../context/darkModeContext'
 import ImageLoader from '../../../utils/imageLoader'
@@ -42,7 +41,7 @@ const SpeedDialog = () => {
       useNativeDriver: false
     }).start()
     lastOffset.current = percentage
-  }, [slideAnim, trackWidth])
+  }, [slideAnim, trackWidth, currentSpeed])
 
   // 初始化时获取速度配置
   useEffect(() => {
@@ -105,7 +104,7 @@ const SpeedDialog = () => {
     // TODO: 调用原生方法设置是否仅应用于当前专辑
     console.log('🎨🎨🎨 设置是否仅应用于当前专辑', value, currentSpeed, cacheSpeed.current)
     NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(value, currentSpeed)
-  }, [])
+  }, [currentSpeed])
 
   // 生成刻度线
   const renderScales = (startSpeed: number, endSpeed: number) => {
@@ -119,7 +118,7 @@ const SpeedDialog = () => {
         <TouchableOpacity
           key={scaleValue}
           style={styles.scaleOption}
-          onPress={() => handleSpeedSelect(Number(scaleValue.toFixed(1)))}
+          // onPress={() => handleSpeedSelect(Number(scaleValue.toFixed(1)))}
         >
           <GlobalText style={[
             styles.scaleText,
@@ -217,7 +216,7 @@ const SpeedDialog = () => {
               <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={ImageLoader.loadImage('icon_dialog_close')} />
             </TouchableOpacity>
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <GlobalText style={[styles.title, { color: themeContext.listColor }]}>当前倍速</GlobalText>
+              <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>当前倍速</GlobalText>
             </View>
             <View style={{ width: xmCarUIEle(40) }} />
           </View>
@@ -225,17 +224,17 @@ const SpeedDialog = () => {
           {/* 当前倍速显示 */}
           <View style={styles.currentSpeedContainer}>
             <TouchableOpacity
-              style={styles.decreaseButton}
+              style={[styles.speedButton, { backgroundColor: isDarkMode? "#FFFFFF" : "#131313" }]}
               onPress={() => handleSpeedAdjust(false)}
             >
-              <GlobalText style={styles.buttonText}>-</GlobalText>
+              <GlobalText style={[styles.buttonText, { color: isDarkMode? "#131313" : "#FFFFFF" }]}>-</GlobalText>
             </TouchableOpacity>
-            <GlobalText style={[styles.currentSpeed, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
+            <GlobalText style={[styles.currentSpeed, { color: themeContext.titleColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
             <TouchableOpacity
-              style={styles.increaseButton}
+              style={[styles.speedButton, { backgroundColor: isDarkMode? "#FFFFFF" : "#131313" }]}
               onPress={() => handleSpeedAdjust(true)}
             >
-              <GlobalText style={styles.buttonText}>+</GlobalText>
+              <GlobalText style={[styles.buttonText, { color: isDarkMode? "#131313" : "#FFFFFF" }]}>+</GlobalText>
             </TouchableOpacity>
           </View>
 
@@ -278,7 +277,7 @@ const SpeedDialog = () => {
                     }
                   ]}
                 >
-                  <GlobalText style={styles.sliderText}>{currentSpeed.toFixed(1)}x</GlobalText>
+                  <GlobalText style={[styles.sliderText, { color: themeContext.listColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
                 </Animated.View>
               </View>
             </View>
@@ -286,7 +285,7 @@ const SpeedDialog = () => {
 
           {/* 仅应用于当前专辑开关 */}
           <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
-            <GlobalText style={[styles.settingLabel, { color: isDarkMode ? themes.dark.listColor : themes.light.listColor }]}>只应用到本专辑</GlobalText>
+            <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>只应用到本专辑</GlobalText>
             <Switch
               value={onlyForAlbum}
               onValueChange={handleOnlyForAlbumChange}
@@ -329,8 +328,10 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: xmCarUIFont(32),
-    color: '#333333',
-    fontWeight: '600',
+    fontWeight: 'bold',
+    color: '#131313',
+    textAlign: 'center',
+    fontFamily: 'PingFangSC-Medium',
   },
   currentSpeedContainer: {
     flexDirection: 'row',
@@ -347,15 +348,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginHorizontal: xmCarUIEle(40),
   },
-  decreaseButton: {
-    width: xmCarUIEle(68),
-    height: xmCarUIEle(68),
-    backgroundColor: '#393942',
-    borderRadius: xmCarUIEle(34),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  increaseButton: {
+  speedButton: {
     width: xmCarUIEle(68),
     height: xmCarUIEle(68),
     backgroundColor: '#393942',
@@ -458,9 +451,11 @@ const styles = StyleSheet.create({
     paddingVertical: xmCarUIEle(36),
     borderRadius: xmCarUIEle(8),
     paddingHorizontal: xmCarUIEle(40),
-    marginBottom: xmCarUIEle(64), // 修改为64以位于父组件底部
     marginHorizontal: xmCarUIEle(240),
-    marginTop: xmCarUIEle(136),
+    position: 'absolute', // 使用绝对定位
+    bottom: xmCarUIEle(64), // 距离底部64
+    left: 0,
+    right: 0,
   },
 
   settingLabel: {
