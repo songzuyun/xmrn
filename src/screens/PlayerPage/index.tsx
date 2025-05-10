@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions, Text, ActivityIndicator } from 'react-native';
+import React, { useContext, useEffect, useMemo, useState, useRef, useCallback } from 'react';
+import { StyleSheet, View, useWindowDimensions, Text, ActivityIndicator, DeviceEventEmitter } from 'react-native';
 import { PlayPageNavigationProp } from '../../routes/type';
 import { ThemeContext } from '../../context/themeContext';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
@@ -15,6 +15,13 @@ import SyncInfoBar from '../../components/PlayerControls/SyncInfoBar';
 import { getParamsFromMediaId } from '../../utils';
 import GlobalText from '../../components/GlobalText';
 
+
+interface AlbumInfo {
+  title: string
+  id: number
+  announcerId: number
+}
+
 const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const theme = useContext(ThemeContext);
@@ -22,10 +29,44 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   const { pageInfo } = useContext(PlayerPageInfoContext);
   const { nativeInfo, isDarkMode, userInfo } = useApp();
   const [docfullscreen, setDocfullscreen] = useState(false);
-  
+  const albumInfoRef = useRef<AlbumInfo | null>(null)
+
   const toggleDocFullscreen = () => {
     setDocfullscreen(prev => !prev);
   };
+
+
+  const getAlbumInfo = async () => {
+    const albumInfo = await NativeModules.AlbumConfig.getAlbumInfo()
+    console.log('albumInfo', albumInfo)
+    albumInfoRef.current = albumInfo
+  }
+
+  const jumpToPage = useCallback(({ page }: { page: string }) => {
+    console.log('PlayerPage jumpToPage', page);
+    // NativeModules.Page.fullScreen(false)
+    if (page === "AlbumDetailPage") {
+      if (albumInfoRef.current) {
+        navigation.navigate('AlbumDetailPage', {
+          albumId: albumInfoRef.current?.id,
+          title: albumInfoRef.current?.title
+        })
+      } else {
+        console.log('PlayerPage albumInfoRef.current is null');
+      }
+    } else {
+      console.log('PlayerPage jump to page', page);
+    }
+  }, [albumInfoRef])
+
+  useEffect(() => {
+    getAlbumInfo()
+    jumpToPage
+    DeviceEventEmitter.addListener('jump', jumpToPage)
+    return () => {
+      DeviceEventEmitter.removeListener('jump', jumpToPage)
+    }
+  }, [playStatus]);
 
   console.log('PlayerPage playStatus', playStatus);
   useEffect(() => {
@@ -63,8 +104,8 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   console.log('PlayerPage route.params', route.params);
   console.log('PlayerPage albumId is equal ', (route.params?.albumId && String(route.params.albumId) === String(albumId)));
   console.log('PlayerPage result =  ', !((route.params?.albumId && String(route.params.albumId) === String(albumId)) ||
-  (route.params?.trackId && route.params.trackId === trackId) ||
-  (route.params?.cardId && route.params.cardId === cardId)))
+    (route.params?.trackId && route.params.trackId === trackId) ||
+    (route.params?.cardId && route.params.cardId === cardId)))
   // 参数一致性校验
   if (
     route.params &&
@@ -75,13 +116,13 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     )
   ) {
     return (
-      <View style={{flex:1,backgroundColor:'#000'}}>
+      <View style={{ flex: 1, backgroundColor: '#000' }}>
         <HeaderRow
           onPressBack={handleBack}
           isLandscape={isLandscape}
-          style={{marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44)}}
+          style={{ marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44) }}
         />
-        <View style={{flex:1,justifyContent:'center',alignItems:'center'}}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color="#fff" />
         </View>
       </View>
@@ -92,8 +133,8 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     <View style={[styles.container, { backgroundColor }]}>
       <View style={styles.mainContent}>
         <View style={[
-          styles.leftContent, 
-          { 
+          styles.leftContent,
+          {
             flex: isLandscape ? (docfullscreen ? 1 : 0.73) : 1
           }
         ]}>
@@ -104,25 +145,25 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
               marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44),
             }}
           />
-          <View style={[styles.leftContentInner,{
+          <View style={[styles.leftContentInner, {
             marginHorizontal: isLandscape ? xmCarUIEle(144) : xmCarUIShortSpace(88),
             marginBottom: isLandscape ? xmCarUIShortSpace(80) : xmCarUIEle(80),
           }]}>
             <PlayerControls docfullscreen={docfullscreen} />
-            <View style={{height: isLandscape ? xmCarUIShortSpace(54) : xmCarUIEle(54) }}></View>
-            <View style={{flex: 1,justifyContent:'center'}}>
-            {!docfullscreen && (
-                <View style={{ alignItems: 'center',width: isLandscape ? xmCarUIShortSpace(360) : '100%' }}>
+            <View style={{ height: isLandscape ? xmCarUIShortSpace(54) : xmCarUIEle(54) }}></View>
+            <View style={{ flex: 1, justifyContent: 'center' }}>
+              {!docfullscreen && (
+                <View style={{ alignItems: 'center', width: isLandscape ? xmCarUIShortSpace(360) : '100%' }}>
                   <SyncInfoBar />
                 </View>
               )}
-              <View style={{height: isLandscape ? xmCarUIShortSpace(32) : xmCarUIEle(32) }}></View>
+              <View style={{ height: isLandscape ? xmCarUIShortSpace(32) : xmCarUIEle(32) }}></View>
               <CoverContainer onDocFullscreenToggle={toggleDocFullscreen} docfullscreen={docfullscreen} />
-              
+
             </View>
           </View>
         </View>
-        <View style={[styles.content, { 
+        <View style={[styles.content, {
           backgroundColor,
           flex: isLandscape ? (docfullscreen ? 0 : 0.27) : 0,
           display: isLandscape ? (docfullscreen ? 'none' : 'flex') : 'none',
@@ -139,7 +180,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },  
+  },
   mainContent: {
     flex: 1,
     flexDirection: 'row',

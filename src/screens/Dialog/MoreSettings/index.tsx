@@ -1,5 +1,5 @@
 import React, { memo, useState, useCallback, useEffect, useRef, useContext } from 'react'
-import { View, StyleSheet, Modal, Switch, NativeModules, Image, EventEmitter } from 'react-native'
+import { View, StyleSheet, Modal, Switch, NativeModules, Image, DeviceEventEmitter } from 'react-native'
 import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import MoreSettingsManager from './MoreSettingsManager'
@@ -11,8 +11,6 @@ import DarkModeContext from '../../../context/darkModeContext'
 import ImageLoader from '../../../utils/imageLoader'
 import GlobalText from '../../../components/GlobalText'
 import { useAISubtitle } from '../../../context/AISubtitleContext'
-import {useNavigation} from "@react-navigation/native"
-import {RootNavigationProps} from "../../../routes/type"
 
 interface AlbumInfo {
   title: string
@@ -29,7 +27,6 @@ const MoreSettingsDialog = () => {
   const skipSettingsRef = useRef<SkipSettings | null>(null)
   const albumInfoRef = useRef<AlbumInfo | null>(null)
   const { layoutOrientation } = useContainerSize()
-  // const navigation = useNavigation<RootNavigationProps>()
 
 
   useEffect(() => {
@@ -174,13 +171,10 @@ const MoreSettingsDialog = () => {
 
 
   const handleAlbumPagePress = useCallback(() => {
-    console.log('handleSpecialPress', "关闭弹窗")
-    // navigation.navigate('AlbumDetailPage', {
-    //   title: albumInfoRef.current?.title || '',
-    //   albumId: albumInfoRef.current?.id || 0,
-    // })
+    console.log('handleAlbumPagePress', "跳转专辑详情页")
+    DeviceEventEmitter.emit("jump", { page: "AlbumDetailPage" })
     handleClose()
-  }, [])
+  }, [albumInfoRef.current])
 
   const handleAnnouncerPagePress = useCallback(() => {
     console.log('handleSpecialPress', "关闭弹窗")

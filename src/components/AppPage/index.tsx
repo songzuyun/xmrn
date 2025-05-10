@@ -38,7 +38,7 @@ import { PlayerPageInfoProvider } from '../../context/playerPageInfoContext'
 import { OnJumpToPageChangedProvider } from '../../context/onJumpToPageChangedContext'
 
 import Agent, { AgentParams } from '../../screens/Agent'
-import { WebSocketProvider, Params } from '../../context/webSocketService'
+import { WebSocketProvider } from '../../context/webSocketService'
 import { AISubtitleProvider } from '../../context/AISubtitleContext'
 import { TrackListProvider } from '../../context/AlbumListContext'
 import AudioRecordPermissionDialog from '../AudioRecordPermissionDialog'
