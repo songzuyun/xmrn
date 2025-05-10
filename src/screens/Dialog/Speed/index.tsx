@@ -18,22 +18,15 @@ const SpeedDialog = () => {
   const cacheSpeed = useRef(1.0)
   const [onlyForAlbum, setOnlyForAlbum] = useState(false)
   const slideAnim = useMemo(() => new Animated.Value(0), [])
-  const { layoutOrientation } = useContainerSize();
-  const [containerWidth, setContainerWidth] = useState(0)
+  const { layoutOrientation } = useContainerSize()
   const [sliderWidth, setSliderWidth] = useState(0)
   const [trackWidth, setTrackWidth] = useState(0)
   const lastOffset = useRef(0)
 
   const speeds = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
-  const scales = [0.1, 0.1, 0.1, 0.1]
   const MIN_SPEED = 0.5
   const MAX_SPEED = 3.0
 
-  // 计算滑块位置
-  const calculateSlidePosition = useCallback((speed: number) => {
-    const position = ((speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * 100
-    return Math.max(0, Math.min(100, position))
-  }, [MIN_SPEED, MAX_SPEED])
 
   // 更新滑块位置的动画
   const updateSlidePosition = useCallback((speed: number) => {
@@ -51,11 +44,17 @@ const SpeedDialog = () => {
     lastOffset.current = percentage
   }, [slideAnim, trackWidth])
 
+  // 初始化时获取速度配置
   useEffect(() => {
-    NativeModules.RNAudioPlayer.getPlaySpeed().then((speed: number) => {
-      setCurrentSpeed(speed)
-      updateSlidePosition(speed)
-    })
+    const initializeSpeedConfig = async () => {
+      const albumPlaySpeedInfo = await NativeModules.AlbumConfig.getAlbumPlaySpeedConfig()
+      console.log('🎨🎨🎨 专辑播放速度配置', albumPlaySpeedInfo)
+      setOnlyForAlbum(albumPlaySpeedInfo.applyCurrentAlbum)
+      setCurrentSpeed(albumPlaySpeedInfo.speed)
+      cacheSpeed.current = albumPlaySpeedInfo.speed
+      updateSlidePosition(albumPlaySpeedInfo.speed)
+    }
+    initializeSpeedConfig()
   }, [visible])
 
   useEffect(() => {
@@ -79,7 +78,7 @@ const SpeedDialog = () => {
       setCurrentSpeed(speed)
       updateSlidePosition(speed)
       cacheSpeed.current = speed
-      NativeModules.RNAudioPlayer.setPlaySpeed(speed)
+      NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, speed)
     }
   }, [updateSlidePosition])
 
@@ -94,7 +93,7 @@ const SpeedDialog = () => {
       if (cacheSpeed.current !== roundedSpeed) {
         updateSlidePosition(roundedSpeed)
         cacheSpeed.current = roundedSpeed
-        NativeModules.RNAudioPlayer.setPlaySpeed(roundedSpeed)
+        NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, roundedSpeed)
       }
 
       return roundedSpeed
@@ -104,15 +103,9 @@ const SpeedDialog = () => {
   const handleOnlyForAlbumChange = useCallback((value: boolean) => {
     setOnlyForAlbum(value)
     // TODO: 调用原生方法设置是否仅应用于当前专辑
-    ToastAndroid.show('播放器暂不支持设置', ToastAndroid.SHORT)
+    console.log('🎨🎨🎨 设置是否仅应用于当前专辑', value, currentSpeed, cacheSpeed.current)
+    NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(value, currentSpeed)
   }, [])
-
-  // 获取最接近当前速度的预设速度
-  const closestPresetSpeed = useMemo(() => {
-    return speeds.reduce((closest, speed) => {
-      return Math.abs(speed - currentSpeed) < Math.abs(closest - currentSpeed) ? speed : closest
-    }, speeds[0])
-  }, [currentSpeed, speeds])
 
   // 生成刻度线
   const renderScales = (startSpeed: number, endSpeed: number) => {
@@ -182,7 +175,7 @@ const SpeedDialog = () => {
       if (roundedSpeed >= MIN_SPEED && roundedSpeed <= MAX_SPEED && cacheSpeed.current !== roundedSpeed) {
         setCurrentSpeed(roundedSpeed)
         cacheSpeed.current = roundedSpeed
-        NativeModules.RNAudioPlayer.setPlaySpeed(roundedSpeed)
+        NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, roundedSpeed)
       }
     },
     onPanResponderRelease: () => {
@@ -209,7 +202,7 @@ const SpeedDialog = () => {
       animationType="fade"
     >
       <Touch
-        style={styles.container}
+        style={[styles.container, { backgroundColor: themeContext.dialog_mask_color }]}
         activeOpacity={1}
         onPress={handleClose}
       >
@@ -221,9 +214,12 @@ const SpeedDialog = () => {
           {/* 标题和关闭按钮 */}
           <View style={styles.header}>
             <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-              <Image style={{ width: xmCarUIEle(48), height: xmCarUIEle(48) }} source={ImageLoader.loadImage('icon_dialog_close')} />
+              <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={ImageLoader.loadImage('icon_dialog_close')} />
             </TouchableOpacity>
-            <GlobalText style={[styles.title, { color: themeContext.listColor }]}>当前倍速</GlobalText>
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+              <GlobalText style={[styles.title, { color: themeContext.listColor }]}>当前倍速</GlobalText>
+            </View>
+            <View style={{ width: xmCarUIEle(40) }} />
           </View>
 
           {/* 当前倍速显示 */}
@@ -245,9 +241,9 @@ const SpeedDialog = () => {
 
           {/* 倍速选择器 */}
           <View style={styles.speedSelector}>
-            <View style={[styles.speedOptionsContainer, { backgroundColor: themeContext.dialog_setting_item_color }]}>
+            <View style={[styles.speedOptionsContainer, { backgroundColor: themeContext.dialog_speed_track_color }]}>
               <View
-                style={[styles.speedOptions, { backgroundColor: themeContext.dialog_setting_item_color }]}
+                style={[styles.speedOptions, { backgroundColor: themeContext.dialog_speed_track_color }]}
                 onLayout={handleTrackLayout}
               >
                 {speeds.map((speed, index) => (
@@ -307,7 +303,7 @@ const SpeedDialog = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -368,7 +364,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: {
-    fontSize: xmCarUIFont(32),
+    fontSize: xmCarUIFont(42),
     color: '#FFFFFF',
     fontWeight: 'bold',
   },

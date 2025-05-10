@@ -115,7 +115,7 @@ const HomePage = () => {
             onPress={handleTestButtonPress}>
             <View style={styles.testButton}>
               <Text style={[styles.testButtonText, { color: theme.tab_icon_color }]}>
-                Test Button
+                AI电台
               </Text>
             </View>
           </Touch>
@@ -178,9 +178,10 @@ const styles = StyleSheet.create({
   testButton: {
     padding: xmCarUIEle(8),
     marginRight: xmCarUIHSpace(16),
+    backgroundColor: 'yellow',
   },
   testButtonText: {
-    fontSize: xmCarUIEle(14),
+    fontSize: xmCarUIEle(24),
     fontWeight: '500',
   },
   // searchWrapper: {

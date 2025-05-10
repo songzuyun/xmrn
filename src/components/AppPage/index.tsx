@@ -31,7 +31,6 @@ import themes from '../../theme'
 import useTabs from '../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { AlbumLayoutProvider } from '../../context/AlbumlayoutContext'
-import { initDialog, destroyDialog } from '../../screens/Dialog/initDialog'
 import Dialog from '../../screens/Dialog/AIChannelPartListDialog'
 
 import { PlayProgressProvider } from '../../context/playProgressContext'
@@ -40,6 +39,7 @@ import { OnJumpToPageChangedProvider } from '../../context/onJumpToPageChangedCo
 
 import Agent from '../../screens/Agent'
 import { WebSocketProvider } from '../../context/webSocketService'
+import { AISubtitleProvider } from '../../context/AISubtitleContext'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -151,16 +151,6 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
 
   const [showAgent, setShowAgent] = useState(false);
 
-
-  useEffect(() => {
-    // 初始化弹窗系统
-    initDialog()
-
-    return () => {
-      // 清理弹窗系统
-      destroyDialog()
-    }
-  }, [])
 
   useEffect(() => {
     const userInfoUpdatedListener = AccountEventEmitter.addListener(
@@ -314,9 +304,11 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                           ) : null}
                           <AlbumLayoutProvider>
                             <WebSocketProvider>
-                              {children}
-                              {showAgent && <Agent />}
-                              <Dialog/>
+                              <AISubtitleProvider>
+                                {children}
+                                {showAgent && <Agent />}
+                                <Dialog />
+                              </AISubtitleProvider>
                             </WebSocketProvider>
                           </AlbumLayoutProvider>
                         </ThemeContext.Provider>
