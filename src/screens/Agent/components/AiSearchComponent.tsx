@@ -27,12 +27,12 @@ export interface ActionButton {
 interface AiSearchComponentProps {
   icon: any;
   title: string;
-  info: string;
+  reply: string;
   items: Item[];
   actions?: ActionButton[];
 }
 
-const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ icon, title, info, items, actions }) => {
+const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, actions }) => {
   const { height: windowHeight } = useWindowDimensions();
   const NUM_COLUMNS = 4;
   const CARD_GAP = 30;
@@ -74,7 +74,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ icon, title, info
     <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT, maxHeight: POPUP_HEIGHT }]}>
       {/* 推荐文本 */}
       <View style={styles.infoBox}>
-        <Text style={styles.infoText}>{info}</Text>
+        <Text style={styles.infoText}>{reply}</Text>
       </View>
 
       {/* 专辑网格 */}

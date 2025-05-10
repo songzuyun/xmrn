@@ -20,7 +20,7 @@ import { requestAgentSug } from '../../services/requestAgentSug';
 import ContentComponent from './components/ContentComponent';
 import { ActionButton } from './components/SearchAlbumComponent';
 import { ItemActionButton } from './components/OneKeyListenCompont';
-
+import CreateRadioComponent from './components/CreateRadioComponent';
 
 export interface Item {
   itemType: string;
@@ -50,17 +50,18 @@ export const AI_AGENT_EVENTS = {
   BINARY_MESSAGE: 'receiveBinaryMessage',
 } as const;
 
-// 弹窗参数接口定义
-export interface DialogParams {
+// 参数接口定义
+export interface AgentParams {
   scene?: string;          // 场景 1 = 创建AI电台, 2 = 主页搜索进入
 }
 
 const dialogId = Date.now().toString()
 
-const Agent: React.FC = () => {
+const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const [visible, setVisible] = useState<boolean>(true);
   const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'replying' | 'album' | 'track' | 'aiSearch'>('suggestion');
   const [recognizeResult, setRecognizeResult] = useState<string>('');
+  const [reply, setReply] = useState<string>('');
   const [items, setItems] = useState<Item[]>([]);
   const [albumSuggestions, setAlbumSuggestions] = useState<string[]>([]);
   const [trackSuggestions, setTrackSuggestions] = useState<string[]>([]);
@@ -68,13 +69,14 @@ const Agent: React.FC = () => {
   const [suggestionTitles, setSuggestionTitles] = useState<string[]>([]);
   const [contentType, setContentType] = useState<string>('album');
 
-  const [dialogParams, setDialogParams] = useState<DialogParams>({ scene: "2" });
   const { containerWidth } = useContainerSize();
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const stateRef = useRef(state);
   const [isSuggestionsFetched, setIsSuggestionsFetched] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  const [showChatComponent, setShowChatComponent] = useState<boolean>(true);
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
+  const [showCreateRadioComponent, setShowCreateRadioComponent] = useState<boolean>(false);
 
   useEffect(() => {
     stateRef.current = state;
@@ -149,7 +151,12 @@ const Agent: React.FC = () => {
   useEffect(() => {
     const connectStateListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_STATE, (result: boolean) => {
       if (result) {
-        sendSearchScentEvent();
+        console.log('dialogParams.scene ==>', params?.scene)
+        if (params?.scene === '1') {
+          sendCreateRadioScentEvent();
+        } else if (params?.scene === '2') {
+          sendSearchScentEvent();
+        }
         setIsConnected(true);
       }
     });
@@ -172,7 +179,6 @@ const Agent: React.FC = () => {
     return () => {
       connectStateListener.remove();
       connectErrorListener.remove();
-      setDialogParams({});
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
@@ -308,6 +314,15 @@ const Agent: React.FC = () => {
           break
         case 'WrittenAnswer':
           console.log('WrittenAnswer')
+          if (params?.scene === '2' && stateRef.current === 'aiSearch') {
+            // AI搜索场景
+            setReply(directive.payload.text)
+          } else if (params?.scene === '1') {
+            // 创建电台场景
+            setShowChatComponent(false)
+            setShowContentComponent(false)
+            setShowCreateRadioComponent(true)
+          }
           break
         case 'Suggestions':
           console.log('state ==>', state)
@@ -385,7 +400,7 @@ const Agent: React.FC = () => {
         <View style={styles.cardContainer}>
           {/* 上半部分：聊天组件 */}
 
-          <View style={styles.chatSection}>
+          {showChatComponent && (<View style={styles.chatSection}>
             <ChatComponent
               icon={ai_icon}
               type={
@@ -409,7 +424,7 @@ const Agent: React.FC = () => {
               }
               titleList={state === 'suggestion' ? suggestionTitles : []}
             />
-          </View>
+          </View>)}
 
           {/* 分割线 */}
           <View style={styles.divider} />
@@ -419,6 +434,7 @@ const Agent: React.FC = () => {
               contentType={contentType}
               icon={ai_icon}
               title={recognizeResult}
+              reply={reply}
               albumItems={items}
               trackItems={items}
               aiSearchItems={items}
@@ -426,6 +442,11 @@ const Agent: React.FC = () => {
               trackActions={trackActions}
               aiSearchActions={aiSearchActions}
             />
+          </View>)}
+          {/* 创建电台组件 */}
+          {showCreateRadioComponent && (<View style={styles.createRadioSection}>
+            <CreateRadioComponent
+              onCancel={handleCloseDialog} />
           </View>)}
 
         </View>
@@ -478,6 +499,11 @@ const styles = StyleSheet.create({
     width: '100%',
     padding: 16,
     height: 500,
+  },
+  createRadioSection: {
+    width: '100%',
+    padding: 16,
+    height: 300,
   },
   text: {
     fontSize: 18,
