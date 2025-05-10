@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions, Text, ActivityIndicator } from 'react-native';
 import { PlayPageNavigationProp } from '../../routes/type';
 import { ThemeContext } from '../../context/themeContext';
@@ -21,6 +21,12 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   const playStatus = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
   const { nativeInfo, isDarkMode, userInfo } = useApp();
+  const [docfullscreen, setDocfullscreen] = useState(false);
+  
+  const toggleDocFullscreen = () => {
+    setDocfullscreen(prev => !prev);
+  };
+
   console.log('PlayerPage playStatus', playStatus);
   useEffect(() => {
     NativeModules.RNAudioPlayer.isEntryPlayer(true);
@@ -88,7 +94,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
         <View style={[
           styles.leftContent, 
           { 
-            flex: isLandscape ? 0.73 : 1
+            flex: isLandscape ? (docfullscreen ? 1 : 0.73) : 1
           }
         ]}>
           <HeaderRow
@@ -100,21 +106,26 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           />
           <View style={[styles.leftContentInner,{
             marginHorizontal: isLandscape ? xmCarUIEle(144) : xmCarUIShortSpace(88),
-            marginBottom: isLandscape ? xmCarUIShortSpace(80) : xmCarUIEle(80)
+            marginBottom: isLandscape ? xmCarUIShortSpace(80) : xmCarUIEle(80),
           }]}>
-            <PlayerControls />
+            <PlayerControls docfullscreen={docfullscreen} />
             <View style={{height: isLandscape ? xmCarUIShortSpace(54) : xmCarUIEle(54) }}></View>
-            <CoverContainer />
-            <View style={{height: isLandscape ? xmCarUIShortSpace(32) : xmCarUIEle(32) }}></View>
-            <View style={{ alignItems: 'center',width: isLandscape ? xmCarUIShortSpace(360) : xmCarUIEle(360) }}>
-              <SyncInfoBar />
+            <View style={{flex: 1,justifyContent:'center'}}>
+            {!docfullscreen && (
+                <View style={{ alignItems: 'center',width: isLandscape ? xmCarUIShortSpace(360) : '100%' }}>
+                  <SyncInfoBar />
+                </View>
+              )}
+              <View style={{height: isLandscape ? xmCarUIShortSpace(32) : xmCarUIEle(32) }}></View>
+              <CoverContainer onDocFullscreenToggle={toggleDocFullscreen} docfullscreen={docfullscreen} />
+              
             </View>
           </View>
         </View>
         <View style={[styles.content, { 
           backgroundColor,
-          flex: isLandscape ? 0.27 : 0,
-          display: isLandscape ? 'flex' : 'none',
+          flex: isLandscape ? (docfullscreen ? 0 : 0.27) : 0,
+          display: isLandscape ? (docfullscreen ? 'none' : 'flex') : 'none',
           position: 'relative',
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />

@@ -3,12 +3,8 @@ import { Image, StyleSheet, TouchableOpacity, View, NativeModules } from "react-
 import { FastImage } from "@xmly/rn-components";
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from "../../../utils/bigScreen";
 import useApp from "../../../hooks/useApp";
-import icon_play from "../../../appImages/icon_play";
-import icon_playing from "../../../appImages/icon_playing";
-import { SpecialTrack, SpecialTrackStatus } from "../../../types/track";
 import { ThemeContext } from "../../../context/themeContext";
 import PlayStatusContext, { PlaybackState } from "../../../context/playStatusContext";
-import { calculateDuration } from "../../../utils/time";
 import GlobalText from "../../../components/GlobalText";
 import { TrackT } from "../../../types/tabContent";
 import {useNavigation} from '@react-navigation/native';

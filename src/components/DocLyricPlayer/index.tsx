@@ -39,6 +39,8 @@ interface DocLyricPlayerProps {
   docType?: string;
   albumId?: number;
   trackId?: number;
+  docfullscreen?: boolean;
+  onDocFullscreenToggle?: () => void;
 }
 
 // DocLyricView组件的Props接口
@@ -52,6 +54,7 @@ interface DocLyricViewProps {
   isFullScreen: boolean;
   isPlaying?: boolean;
   onScroll?: (event: any) => void;
+  onPressView?: () => void;
 }
 
 // 解析后的歌词项类型
@@ -93,7 +96,8 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
     onCurrentLineChange,
     isFullScreen,
     isPlaying,
-    onScroll
+    onScroll,
+    onPressView
   } = props;
   
   const theme = useContext(ThemeContext);
@@ -426,7 +430,11 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   }));
 
   return (
-    <View style={[styles.container, style]}>
+    <TouchableOpacity 
+      activeOpacity={1} 
+      style={[styles.container, style]}
+      onPress={onPressView}
+    >
       <ScrollView
         ref={scrollViewRef}
         style={styles.scrollViewStyle}
@@ -440,7 +448,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
           {renderContent()}
         </View>
       </ScrollView>
-    </View>
+    </TouchableOpacity>
   );
 });
 
@@ -450,7 +458,9 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   onFullScreenChanged,
   docType = 'AI文稿',
   albumId = 0,
-  trackId = 0
+  trackId = 0,
+  docfullscreen = false,
+  onDocFullscreenToggle
 }) => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
@@ -581,6 +591,13 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
     };
   }, []);
 
+  // 处理DocLyricView的点击事件
+  const handlePressView = useCallback(() => {
+    if (onDocFullscreenToggle) {
+      onDocFullscreenToggle();
+    }
+  }, [onDocFullscreenToggle]);
+
   return (
     <Animated.View 
       style={[
@@ -599,6 +616,7 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
         isPlaying={isPlaying}
         style={styles.lyricViewContainer}
         onScroll={handleScroll}
+        onPressView={handlePressView}
       />
     </Animated.View>
   );
