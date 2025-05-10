@@ -6,7 +6,8 @@ import {
     SpeechRecognizeEndedEvent,
     PlayEvent
 } from '../types/event';
-import { Context, OutputMode } from '../types/context';
+import { Context, OutputMode, PlayCommandType } from '../types/context';
+import { Item } from '../screens/Agent';
 
 // 创建场景事件的工具函数
 export function createSceneEvent(
@@ -42,11 +43,11 @@ export function createSpeechRecognizeEvent(
         messageId: messageId,
         timestamp: Date.now().toString(),
         payload: {
-            oneShot: false,
-            askFree: false,
-            progressiveMode: false,
-            callMode: false,
-            fullCallMode: false,
+            one_shot: false,
+            ask_free: false,
+            progressive_mode: true,
+            call_mode: false,
+            full_call_mode: false,
             phase: 'all',
             vad: 'cloud'
         }
@@ -93,7 +94,7 @@ export function createPlayEvent(
 
 
 // 创建上下文
-export function createEventContext(): Context {
+export function createEventContext(displayList?: Item[]): Context {
     return {
         app: {
             package: 'com.ximalaya.iox',
@@ -101,6 +102,10 @@ export function createEventContext(): Context {
             params: {
                 outputMode: OutputMode.Audio
             },
+            displayList: displayList,
+            player: {
+                playCommandType: PlayCommandType.Local
+            }
         },
     };
 };

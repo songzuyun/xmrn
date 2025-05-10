@@ -6,6 +6,9 @@ import { useContext } from 'react'
 import CoverImage from '../CoverImage'
 import { formatPlayCount } from '../../../utils'
 import { BestMatchItemType } from '../../../types/searchTypes'
+import GlobalText from '../../../components/GlobalText'
+import useRNImage from '../../../hooks/useRNImage';
+
 
 interface Props {
     item: BestMatchItemType
@@ -15,7 +18,9 @@ interface Props {
 
 const BestMatchItem = ({ item, onPress, searchText }: Props) => {
     const theme = useContext(ThemeContext)
-
+    const { icon_play_small: playIcon,
+        icon_player: playerIcon } = useRNImage()
+    // 高亮显示搜索文本
     const highlightText = (text: string, highlight: string) => {
         if (!text || !highlight) {
             return <Text>{text || ''}</Text>
@@ -24,15 +29,15 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
         try {
             const parts = text.split(new RegExp(`(${highlight})`, 'gi'))
             return (
-                <Text>
+                <GlobalText>
                     {parts.map((part, i) =>
                         part.toLowerCase() === highlight.toLowerCase() ? (
-                            <Text key={i} style={{ color: '#ff4d4f' }}>{part}</Text>
+                            <Text key={i} style={{ color: theme.search_suggestions_highlight_color }}>{part}</Text>
                         ) : (
                             <Text key={i}>{part}</Text>
                         )
                     )}
-                </Text>
+                </GlobalText>
             )
         } catch (error) {
             return <Text>{text}</Text>
@@ -57,39 +62,39 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
                         coverSize={xmCarUIEle(156)}
                     />
                     <Image
-                        source={require('../../../images/icon_player.webp')}
+                        source={playerIcon}
                         style={styles.bestMatchPlayerIcon}
                     />
                 </View>
                 <View style={styles.bestMatchContent}>
-                    <Text
+                    <GlobalText
                         style={[styles.bestMatchTitle, { color: theme.textColor }]}
                         numberOfLines={1}
                         ellipsizeMode="tail"
                     >
                         {highlightText(item.title, searchText)}
-                    </Text>
-                    {item.intro && (
-                        <Text
-                            style={[styles.bestMatchSubtitle, { color: theme.textColor }]}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                        >
-                            {item.intro}
-                        </Text>
-                    )}
+                    </GlobalText>
+
+                    <GlobalText
+                        style={[styles.bestMatchSubtitle, { color: theme.search_item_subtitle_color }]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                    >
+                        {item.intro}
+                    </GlobalText>
+
                     <View style={styles.playCountContainer}>
                         <Image
-                            source={require('../../../images/icon_play_small.webp')}
+                            source={playIcon}
                             style={styles.playCountIcon}
                         />
-                        <Text
-                            style={styles.bestMatchPlayCount}
+                        <GlobalText
+                            style={[styles.playCount, { color: theme.search_play_count_color }]}
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
                             {formatPlayCount(item.play_count)}
-                        </Text>
+                        </GlobalText>
                     </View>
                 </View>
             </TouchableOpacity>
@@ -99,17 +104,17 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
 
 const styles = StyleSheet.create({
     contentContainer: {
-        marginTop: xmCarUIVSpace(16),
+        marginTop: xmCarUIEle(16),
     },
 
     container: {
         flex: 1,
-        marginBottom: xmCarUIVSpace(32),
+        marginBottom: xmCarUIEle(32),
     },
     bestMatchContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: xmCarUIVSpace(32),
+        marginBottom: xmCarUIEle(32),
     },
     bestMatchItem: {
         flexDirection: 'row',
@@ -156,10 +161,6 @@ const styles = StyleSheet.create({
         width: xmCarUIEle(24),
         height: xmCarUIEle(24),
         marginRight: xmCarUIEle(8),
-    },
-    bestMatchPlayCount: {
-        fontSize: xmCarUIFont(24),
-        color: '#999',
     },
 
     playButton: {

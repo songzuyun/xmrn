@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { View, StyleSheet, Animated, NativeModules, Dimensions, Text, Image, TouchableOpacity, ImageBackground, ScaledSize, useWindowDimensions } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import Banner from '../../components/AIChannelBanner';
@@ -10,26 +10,13 @@ import bg_aichannel_player_channel_list from '../../appImages/bg_aichannel_playe
 import bg_aichannel_player_header from '../../appImages/bg_aichannel_player_header';
 import PlayControls from '../../components/AIChannelPlayControls';
 import ic_aichannel_palyer_list from '../../appImages/ic_aichannel_palyer_list';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import GlobalText from '../../components/GlobalText';
 import ChannelListDialog from '../Dialog/AIChannelPartListDialog/ChannelListDialog';
 import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
-import { RootStackParamList } from '../../routes/type';
-import { useWebSocket } from '../../context/webSocketService';
-
-interface ChannelItem {
-  id: string;
-  title: string;
-  description: string;
-  imageUrl: string;
-}
-
-const mapToChannelItem = (item: AIChannelItem): ChannelItem => ({
-  id: item.radio_id,
-  title: item.title,
-  description: item.tag,
-  imageUrl: item.cover,
-});
+import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
+import requestAIChannelUnsubscribe from '../../services/requestAIChannelUnsubscribe';
+import requestAIChannelSubscribe from '../../services/requestAIChannelSubscribe';
 
 const samplePartData = [
   { id: '1', title: '哪吒2被曝字幕有翻译问题' },
@@ -63,6 +50,7 @@ interface AIChannelPlayerPageProps {
   route: {
     params: {
       type: 'subscribe' | 'official';
+      source: string;
     };
   };
 }
@@ -73,9 +61,20 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   const [isChannelListVisible, setIsChannelListVisible] = useState(false);
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation();
-  // const route = useRoute<RouteProp<RootStackParamList, 'AIChannelPlayerPage'>>();
-  const { type } = route.params;
+  const { type, source } = route.params;
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
+  const { createRadioID, currentAIChannelItem, setCurrentAIChannelItem, loadEpisodeListInfo, aiChannelState, getLatestCurrentAIChannelItem, handleLoadMore } = useWebSocket();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const channelData = useMemo((): AIChannelItem[] => {
+    NativeModules.Log.d("airadio_player", "getChannelData");
+    if (type === 'subscribe') {
+      console.log('myList:', myList);
+      return myList || [];
+    }
+    console.log('recommendList:', recommendList);
+    return recommendList || [];
+  }, [type, myList, recommendList]);
 
   /**
    * 判断当前屏幕是否为横屏
@@ -88,14 +87,30 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   // 计算左侧部分的宽度
   const screenWidth = isLandscape() ? width * 0.75 : width;
 
-  const { currentAIChannelItem } = useWebSocket();
-
   useEffect(() => {
     NativeModules.Page.fullScreen(true);
     return () => {
       NativeModules.Page.fullScreen(false);
     };
   }, []);
+
+  useEffect(() => {
+      NativeModules.Log.d("airadio_player", "currentAIChannelItem.radio_id:" + currentAIChannelItem.radio_id + " createRadioID:" + createRadioID + " source:" + source)
+      if (currentAIChannelItem.radio_id === createRadioID && source === "create_radio") {
+        NativeModules.Log.d("airadio_player", "刚创建的radio 播放页不做处理" )
+      } else {
+        setIsLoading(true);
+        NativeModules.Log.d("airadio_player", "播放页正在处理的 radio_id:" + (getLatestCurrentAIChannelItem().radio_id))
+        loadEpisodeListInfo(getLatestCurrentAIChannelItem().radio_id);
+      }
+
+  }, [currentAIChannelItem.radio_id]);
+
+  useEffect(() => {
+    if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
+      setIsLoading(false);
+    }
+  }, [aiChannelState]);
   
   useEffect(() => {
     console.log('AIChannelPlayerPage type:', type);
@@ -108,9 +123,31 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, []);
 
 
-  const handleAddPress = (item: ChannelItem) => {
+  const handleAddPress = async (item: AIChannelItem) => {
     console.log('Add pressed for item:', item);
-    // TODO: Implement add functionality
+    if (item.subscribe) {
+      const response = await requestAIChannelUnsubscribe(item.radio_id)
+      const result = typeof response === 'string' ? JSON.parse(response) : response;
+      NativeModules.Log.d("aichannel_list", '当前取消关注状态码, status = ' + result.status);
+      if (result.status === 200) {
+        NativeModules.Log.d("aichannel_list", '取消关注成功，重新刷新电台列表');
+        fetchMyChannels(true);
+        fetchRecommendChannels(true);
+      } else {
+        NativeModules.Log.d("airadio_create", "Modal: 取消关注失败")
+      }
+    }else {
+      const response = await requestAIChannelSubscribe(item.radio_id)
+      const result = typeof response === 'string' ? JSON.parse(response) : response;
+      NativeModules.Log.d("aichannel_list", '当前关注状态码, status = ' + result.status);
+      if (result.status === 200) {
+        NativeModules.Log.d("aichannel_list", '关注成功，重新刷新电台列表');
+        fetchMyChannels(true);
+        fetchRecommendChannels(true);
+      } else {
+        NativeModules.Log.d("airadio_create", "Modal: 关注失败")  
+      }
+    }
   };
 
   const handleBackPress = () => {
@@ -163,17 +200,21 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
     // TODO: Implement part selection functionality
   };
 
-  const getChannelData = (): ChannelItem[] => {
-    if (type === 'subscribe') {
-      console.log('myList:', myList);
-      return myList ? myList.map(mapToChannelItem) : [];
+  const handleLastVisibleItemExceedHalf = () => {
+    NativeModules.Log.d("airadio_player", "Last visible item exceeded half.......");
+    handleLoadMore(type)
+    // TODO: Implement last visible item exceeded half functionality
+  };
+
+  const handleIndexChange = (index: number) => {
+    NativeModules.Log.d("airadio_player", "Banner index changed to: " + index);
+    if (channelData[index]) {
+      setCurrentAIChannelItem(channelData[index]);
     }
-    console.log('recommendList:', recommendList);
-    return recommendList ? recommendList.map(mapToChannelItem) : [];
   };
 
   const renderItem = (
-    item: ChannelItem, 
+    item: AIChannelItem, 
     index: number,
     options?: {
       backgroundImage?: any;
@@ -224,48 +265,64 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
           </View>
           <View style={styles.bannerContainer}>
             <Banner 
-              data={getChannelData()} 
+              data={channelData} 
               renderItem={renderItem} 
               screenWidth={screenWidth}
-              currentRadioId={currentAIChannelItem.radio_id} 
+              currentRadioId={currentAIChannelItem.radio_id}
+              onLastVisibleItemExceedHalf={handleLastVisibleItemExceedHalf}
+              onIndexChange={handleIndexChange}
             />
           </View>
-          <View style={styles.aiPartTitleHeader}>
-            <AiPartTitleHeader
-              image={{ uri: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png' }}
-              title="我是很长的声音标题声音标题"
-              subtitle="来自专辑：天真不天真"
-            />
-          </View>
-        </View>
-        <View style={styles.playControlsContainer}>
-          <TouchableOpacity 
-            onPress={handlePartListPress}
-            activeOpacity={0.7}>
-            <Image 
-              source={ic_aichannel_palyer_list} 
-              style={[styles.playerListIcon,  
-              { display: isLandscape() ? 'none' : 'flex'}]} />
-          </TouchableOpacity>
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }}>
-            <PlayControls
-              onPrevPress={handlePrevPress}
-              onPlayPress={handlePlayPress}
-              onNextPress={handleNextPress}
-              isPlaying={isPlaying}
-            />
-          </View>
+          {isLoading ? (
+            <View style={styles.loadingContainer}>
+              <GlobalText style={styles.loadingText}>加载中...</GlobalText>
+            </View>
+          ) : (
+            <View style={styles.playerInfoContainer}>
+              <View style={styles.aiPartTitleHeader}>
+                <AiPartTitleHeader
+                  image={{ uri: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png' }}
+                  title="我是很长的声音标题声音标题"
+                  subtitle="来自专辑：天真不天真"
+                />
+              </View>
+              <View style={styles.playControlsContainer}>
+                <TouchableOpacity 
+                  onPress={handlePartListPress}
+                  activeOpacity={0.7}>
+                  <Image 
+                    source={ic_aichannel_palyer_list} 
+                    style={[styles.playerListIcon,  
+                    { display: isLandscape() ? 'none' : 'flex'}]} />
+                </TouchableOpacity>
+                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }}>
+                  <PlayControls
+                    onPrevPress={handlePrevPress}
+                    onPlayPress={handlePlayPress}
+                    onNextPress={handleNextPress}
+                    isPlaying={isPlaying}
+                  />
+                </View>
+              </View>
+            </View>
+          )}
         </View>
       </View>
 
       <View style={[styles.rightSection, { display: isLandscape() ? 'flex' : 'none' }]}>
         <View style={styles.partListContainer}>
           <View style={styles.listWrapper}>
+          {isLoading ? (
+            <View style={styles.loadingContainer}>
+              <GlobalText style={styles.loadingText}>加载中...</GlobalText>
+            </View>
+          ) : (
             <AIChannelPartList
               items={samplePartData}
               selectedId={selectedPartId}
-              onItemPress={handlePartPress}
-            />
+                onItemPress={handlePartPress}
+              />
+            )}
             <View style={styles.fadeOverlay} />
           </View>
         </View>
@@ -341,6 +398,10 @@ const styles = StyleSheet.create({
     color: '#2C2C3C',
     marginLeft: xmCarUIEle(8),
   },
+  playerInfoContainer: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
   aiPartTitleHeader: {
 
   },
@@ -377,7 +438,16 @@ const styles = StyleSheet.create({
     height: xmCarUIShortSpace(120),
     backgroundColor: 'rgba(255, 255, 255, 0.7)',
     alignItems: 'center',
-  }
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: xmCarUIShortSpace(35),
+    color: '#2C2C3C',
+  },
 });
 
 export default AIChannelPlayerPage; 

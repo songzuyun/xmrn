@@ -1,5 +1,7 @@
 // -------------------- Directive 消息相关模型定义
 
+import { Item } from "../screens/Agent";
+
 // 基础的Payload接口
 export interface Payload {
 
@@ -109,6 +111,20 @@ export interface SpeechPlayUrlDirective extends Directive<SpeechPlayUrlPayload> 
     namespace: 'Speech';
     name: 'PlayUrl';
 }
+
+// 播放列表 payload
+export interface PlayListPayload extends Payload {
+    items: Item[];
+    contentType: string;
+    command: string[];
+}
+
+// Select payload
+export interface SelectPayload extends Payload {
+    seq: number;
+}
+
+
 
 
 

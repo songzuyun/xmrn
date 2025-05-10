@@ -8,10 +8,14 @@ import playerPagePause from '../../appImages/player_page_pause';
 import playerPageForward15 from '../../appImages/player_page_forward15';
 import playerPageBack15 from '../../appImages/player_page_back15';
 
-const PlayerControls: React.FC = () => {
+interface PlayerControlsProps {
+  docfullscreen?: boolean;
+}
+
+const PlayerControls: React.FC<PlayerControlsProps> = ({ docfullscreen = false }) => {
   return (
     <View style={styles.container}>
-      <TopControls />
+      {!docfullscreen && <TopControls />}
       <ProgressBar />
       <PlayControls />
     </View>

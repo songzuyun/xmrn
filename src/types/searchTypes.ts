@@ -178,7 +178,8 @@ export interface LiveModel extends UnifiedSearchItem {
 }
 
 // 主播相关接口
-export interface UserItem extends UnifiedSearchItem {
+export interface AlbumAnchorModuleItem extends UnifiedSearchItem {
+    uid: number
     nickname: string
     person_describe: string
     anchor_grade: number

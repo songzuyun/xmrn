@@ -32,7 +32,7 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
       NativeModules.Log.d("airadio_create", "Modal: FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE = " + FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE);
       if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
         NativeModules.Log.d("airadio_create", "Modal: 创建电台弹窗应该关闭了。。。。")
-        navigation.navigate('AIChannelPlayerPage', {"type": "subscript"});
+        navigation.navigate('AIChannelPlayerPage', {"type": "subscribe"});
         onClose()
       }
     }
@@ -50,7 +50,7 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
       const fetchData = async () => {
         try {
           NativeModules.Log.d("airadio_create", "Modal: 开始创建AI电台")
-          const response = await aiRadioCreate('我想听娱乐新闻')
+          const response = await aiRadioCreate('我想听旅游相关资讯')
           const data: AIRadioResponse = JSON.parse(response)
           NativeModules.Log.d("airadio_create", 'Modal: AI Radio Create Response:' + data.title + ", " + data.radio_id + ", " + data.status)
           if (data.status === 0) {

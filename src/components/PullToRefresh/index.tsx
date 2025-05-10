@@ -99,7 +99,7 @@ const PullToRefresh = (props: Props) => {
     setInternalRefreshing(true);
     setInternalShowRefreshHeader(true);
     
-    // 内容下移动画
+    // 内容下移动画 - 使用合适的值让刷新头部能正常显示
     Animated.timing(contentOffset, {
       toValue: REFRESH_HEADER_HEIGHT,
       duration: 300,
@@ -374,21 +374,51 @@ const PullToRefresh = (props: Props) => {
 
   // 渲染刷新头部
   const renderRefreshHeader = () => {
-    // 如果提供了自定义头部组件，则使用它
-    if (headerComponent) {
-      return headerComponent;
-    }
+    if (!showRefreshHeader && !refreshing) return null;
     
-    // 否则使用默认头部
-    return (
-      <View style={[styles.refreshHeader, { backgroundColor: refreshHeaderColor }]}>
-        {refreshing ? (
-          <ActivityIndicator size="small" color={refreshTextColor} />
-        ) : null}
-        <Text style={[styles.refreshText, { color: refreshTextColor }]}>
+    const refreshContent = headerComponent || (
+      <View style={[styles.refreshHeader, { backgroundColor: 'transparent', borderWidth: 0 }]}>
+        <View style={[styles.refreshIconContainer, { backgroundColor: 'transparent', borderWidth: 0 }]}>
+          <Animated.Text style={[styles.refreshArrow, { 
+            transform: [{ rotate: isPulling ? '180deg' : '0deg' }] 
+          }]}>
+            ↓
+          </Animated.Text>
+        </View>
+        <Text style={styles.refreshText}>
           {refreshing ? refreshingText : refreshText}
         </Text>
+        {refreshing && (
+          <ActivityIndicator 
+            color={refreshTextColor} 
+            style={{ marginLeft: 5 }}
+          />
+        )}
       </View>
+    );
+    
+    // 优化：只有在需要显示时才添加边距
+    return (
+      <Animated.View 
+        style={[
+          styles.refreshContainer, 
+          { 
+            transform: [{ translateY: contentOffset }],
+            opacity: refreshing || isPulling ? 1 : 0,
+            height: REFRESH_HEADER_HEIGHT,
+            // 调整定位方式，确保刷新提示在列表上方
+            position: 'absolute',
+            top: -REFRESH_HEADER_HEIGHT, // 将其放在容器顶部上方
+            left: 0,
+            right: 0,
+            zIndex: 10,
+            backgroundColor: 'transparent', // 确保背景透明
+            borderWidth: 0 // 确保没有边框
+          }
+        ]}
+      >
+        {refreshContent}
+      </Animated.View>
     );
   };
 
@@ -403,11 +433,12 @@ const PullToRefresh = (props: Props) => {
         onResponderRelease={handleTouchEnd}
         onResponderTerminate={handleTouchEnd}
       >
-        {showRefreshHeader && renderRefreshHeader()}
+        {renderRefreshHeader()}
         <Animated.View 
           style={{ 
             flex: 1, 
-            transform: [{ translateY: contentOffset }]
+            transform: [{ translateY: contentOffset }],
+            paddingTop: refreshing ? REFRESH_HEADER_HEIGHT : 0 // 刷新时为头部预留空间
           }}
         >
           <FlatList
@@ -435,20 +466,18 @@ const PullToRefresh = (props: Props) => {
 
   // 如果使用自定义内容（children）
   return (
-    <View 
-      style={[styles.container, style]}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      onResponderRelease={handleTouchEnd}
-      onResponderTerminate={handleTouchEnd}
-    >
-      {showRefreshHeader && renderRefreshHeader()}
+    <View style={[styles.container, style]} onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={safeReset}>
+      {renderRefreshHeader()}
       <Animated.View 
-        style={{ 
-          flex: 1, 
-          transform: [{ translateY: contentOffset }]
-        }}
+        style={[
+          styles.contentContainer,
+          {
+            transform: [{ translateY: contentOffset }],
+            paddingTop: refreshing ? REFRESH_HEADER_HEIGHT : 0, // 刷新时为头部预留空间
+            // 确保在下拉过程中内容不会突然消失
+            minHeight: '100%'
+          }
+        ]}
       >
         {children}
       </Animated.View>
@@ -478,7 +507,25 @@ const styles = StyleSheet.create({
     marginLeft: xmCarUIEle(8),
     fontSize: xmCarUIEle(14),
     color: '#666'
-  }
+  },
+  refreshContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+  },
+  refreshIconContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  refreshArrow: {
+    fontSize: xmCarUIEle(16),
+  },
+  contentContainer: {
+    flex: 1,
+  },
 });
 
 export default PullToRefresh; 

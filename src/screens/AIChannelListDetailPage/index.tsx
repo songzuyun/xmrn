@@ -3,13 +3,15 @@ import { View, StyleSheet, FlatList, useWindowDimensions, Image } from 'react-na
 import { xmCarUIEle, xmCarUIHSpace } from '../../utils/bigScreen';
 import { NativeModules } from 'react-native';
 import AIChannelCard from '../../components/AIChannelCard';
-import GlobalText from '../../components/GlobalText';
 import { useContainerSize } from '../../context/ContainerSizeContext';
 import { getItemsPerRow, ListType } from '../../utils/layoutUtils';
-import useAIChannel from '../../models/AIChannel';
+import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
 import Header from '../../components/Header';
 import { Touch } from '@xmly/rn-components';
 import ic_aichannel_create from '../../appImages/ic_aichannel_create';
+import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
+import { RootNavigationProps } from '../../routes/type';
 
 interface AIChannelListDetailPageProps {
   route: {
@@ -19,38 +21,19 @@ interface AIChannelListDetailPageProps {
   };
 }
 
-interface ChannelItem {
-  radio_id: string;
-  title: string;
-  tag: string;
-  cover: string;
-}
-
-// const sampleData: ChannelItem[] = [
-//   {
-//     id: '1',
-//     title: '每天十分钟',
-//     description: '1',
-//     imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-//   },
-//   {
-//     id: '2',
-//     title: '精彩不停',
-//     description: '2',
-//     imageUrl: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png',
-//   },
-//   // ... 添加更多示例数据
-// ];
-
 const BANNERSPACE = xmCarUIHSpace(32);
 const SIDE_PADDING = xmCarUIHSpace(56);
 
 const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route }) => {
+  const navigation = useNavigation<RootNavigationProps>();
+  const isFocused = useIsFocused();
   const { type } = route.params;
   const { containerWidth } = useContainerSize();
   const [itemCount, setItemCount] = useState(3);
   const [itemWidth, setItemWidth] = useState(0);
   const { myList, recommendList } = useAIChannel();
+  const { handleLoadMore } = useWebSocket();
+  const { setCurrentAIChannelItem, loadEpisodeListInfo, aiChannelState } = useWebSocket();
 
   useEffect(() => {
     if (containerWidth) {
@@ -69,28 +52,44 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     }
   }, [containerWidth, BANNERSPACE]);
 
+  // useEffect(() => {
+  //   if (isFocused && aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
+  //     NativeModules.Log.d("airadio_list", "电台列表详情页跳转到播放页。。。。")
+  //     navigation.navigate('AIChannelPlayerPage', {"type": type});
+  //   }
+  // }, [aiChannelState, isFocused])
+
   const handleJumpCreate = (): void => {
     
   };
 
-  const renderItem = ({ item, index }: { item: ChannelItem; index: number }) => {
+  const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
+    setCurrentAIChannelItem(item);
+    loadEpisodeListInfo(item.radio_id);
+  };
+
+  const renderItem = ({ item, index }: { item: AIChannelItem; index: number }) => {
     const isLastInRow = (index + 1) % itemCount === 0;
     const marginRight = isLastInRow ? 0 : BANNERSPACE;
 
     return (
       <View style={[styles.itemContainer, { width: itemWidth, marginRight }]}>
         <AIChannelCard
+          creatorUid={item.creator_uid}
+          radioId={item.radio_id}
           title={item.title}
           description={item.tag}
           imageUrl={item.cover}
           type={type}
           width={itemWidth}
-          onPress={() => {
-            // TODO: Handle card press
-          }}
+          onPress={() => handleJumpPlayer(item, type)}
         />
       </View>
     );
+  };
+
+  const handleEndReached = () => {
+    handleLoadMore(type)
   };
 
   return (
@@ -114,6 +113,8 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
         numColumns={itemCount}
         contentContainerStyle={styles.listContainer}
         showsVerticalScrollIndicator={false}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.5}
       />
     </View>
   );

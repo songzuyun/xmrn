@@ -3,11 +3,10 @@ import {findNodeHandle, Image, StyleSheet, Text, TouchableOpacity, View} from 'r
 import {FastImage, BetterImage} from '@xmly/rn-components'
 import useApp from "../../../hooks/useApp";
 import {ThemeContext} from "../../../context/themeContext";
-import default_album_cover_dark from "../../../appImages/default_album_cover_dark";
-import default_album_cover_light from "../../../appImages/default_album_cover_light";
 import icon_cover_light from "../../../appImages/icon_cover_light";
 import {xmCarUIEle} from "../../../utils/bigScreen";
 import {Tag} from "../../../types/tabContent";
+import useRNImage from '../../../hooks/useRNImage';
 
 type Props = {
     cover?: string
@@ -25,10 +24,7 @@ const CoverImage = ({
     const imageRef = useRef<any>(null)
     const theme = useContext(ThemeContext)
     const {isDarkMode} = useApp()
-
-    const defaultSource = isDarkMode
-        ? default_album_cover_dark
-        : default_album_cover_light
+    const { default_album_cover: defaultSource } = useRNImage()
 
     const renderTag = () => {
         if (tags && tags.length > 0) {

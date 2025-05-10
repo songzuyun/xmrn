@@ -14,6 +14,17 @@ export interface ThemeImages {
   my_tabheader_child_vip?: ImageSourcePropType
   my_tabheader_svip?: ImageSourcePropType
   // 可以添加更多图片
+
+  // 搜索相关图片
+  icon_back: ImageSourcePropType;
+  icon_search: ImageSourcePropType;
+  icon_close_circle_small: ImageSourcePropType;
+  icon_play_small: ImageSourcePropType;
+  icon_fans: ImageSourcePropType;
+  icon_delete: ImageSourcePropType;
+  default_none_content: ImageSourcePropType;
+  default_none_wifi: ImageSourcePropType;
+  icon_player: ImageSourcePropType;
 }
 
 // 导出主题

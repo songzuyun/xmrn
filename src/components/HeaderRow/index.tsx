@@ -12,6 +12,7 @@ import requestBuyTips from '../../services/requestBuyTips';
 import useApp from '../../hooks/useApp';
 import PlayStatusContext from '../../context/playStatusContext';
 import { getParamsFromMediaId } from '../../utils';
+import useIsMounted from '../../hooks/useIsMounted';
 
 interface BuyTipsResult {
   id: number;
@@ -94,6 +95,7 @@ const getBuyDesc = (buyTipsResult: BuyTipsResult | null) => {
 const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, style }) => {
   const { userInfo } = useApp();
   const playStatus = React.useContext(PlayStatusContext);
+  const isMounted = useIsMounted();
 
   let albumId = playStatus.mediaInfo?.album_id;
   let trackId = playStatus.mediaInfo?.track_id;
@@ -120,7 +122,7 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
             buyTipsObj = null;
           }
         }
-        if (buyTipsObj.buy_vip_desc || buyTipsObj.buy_album_desc) { 
+        if (isMounted.current && (buyTipsObj.buy_vip_desc || buyTipsObj.buy_album_desc)) { 
           setBuyTipsResult(buyTipsObj as BuyTipsResult);
         }
       } catch (error) {

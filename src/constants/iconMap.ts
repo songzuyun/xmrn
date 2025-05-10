@@ -18,4 +18,9 @@ export enum IconMap {
   play_list = '\ue6a5',
   close = '\ue6b4',
   back = '\ue668',
-} 
+  icon_selections = '\ue6c3',
+  icon_media_play = '\ue6b9',
+  icon_media_pause = '\ue6ba',
+  icon_playbar_subscribe = '\ue6bc',
+  icon_file_search = '\ue66b',
+}

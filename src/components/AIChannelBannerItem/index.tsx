@@ -2,16 +2,12 @@ import React, { memo } from 'react';
 import { View, StyleSheet, Image, Animated, TouchableOpacity, ImageSourcePropType, ImageBackground } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import ic_aichannel_follow from '../../appImages/ic_aichannel_follow';
-import bg_aichannel_banner_item from '../../appImages/bg_aichannel_banner_item';
+import ic_aichannel_followed from '../../appImages/ic_aichannel_followed';
 import GlobalText from '../GlobalText';
+import { AIChannelItem } from '../../models/AIChannel';
 
 interface ChannelItemProps {
-  item: {
-    id: string;
-    title: string;
-    description: string;
-    imageUrl: string;
-  };
+  item: AIChannelItem;
   onAddPress?: () => void;
   backgroundImage?: ImageSourcePropType;
 }
@@ -25,22 +21,24 @@ const ChannelItem: React.FC<ChannelItemProps> = memo(({
     <View style={styles.channelBgContainer}>
       <View style={styles.channelItem}>
         <Image 
-          source={{ uri: item.imageUrl }} 
+          source={{ uri: item.cover }} 
           style={styles.channelImage} 
           resizeMode="cover" 
         />
         <View style={styles.contentContainer}>
           <View style={styles.textContainer}>
             <GlobalText style={styles.channelTitle}>{item.title}</GlobalText>
-            <GlobalText style={styles.channelDescription}>{item.description}</GlobalText>
+            <GlobalText style={styles.channelDescription}>{item.tag}</GlobalText>
           </View>
-          <TouchableOpacity style={styles.addButtonContainer} onPress={onAddPress}>
-            <Image
-              source={ic_aichannel_follow}
-              style={styles.addButton}
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
+          {item.type === 'official' && (
+            <TouchableOpacity style={styles.addButtonContainer} onPress={onAddPress}>
+              <Image
+                source={item.subscribe ? ic_aichannel_followed : ic_aichannel_follow}
+                style={styles.addButton}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     </View>

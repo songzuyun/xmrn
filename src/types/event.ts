@@ -18,14 +18,14 @@ export interface Event<T extends Payload> {
 
 // 语音识别payload
 export interface SpeechRecognizePayload extends Payload {
-    oneShot: boolean;
-    askFree: boolean;
+    one_shot: boolean;
+    ask_free: boolean;
     format?: string;
     vad?: string;
-    silenceMode?: string;
-    progressiveMode: boolean;
-    callMode: boolean;
-    fullCallMode: boolean;
+    silence_mode?: string;
+    progressive_mode: boolean;
+    call_mode: boolean;
+    full_call_mode: boolean;
     phase?: string;
 }
 
@@ -76,7 +76,7 @@ export interface PlayEvent extends Event<PlayLoad> {
 // 场景payload
 export interface ScenePayload extends Payload {
     agentId?: string;
-    functionAgentId?: string; 
+    functionAgentId?: string;
     scene?: string;
     radioId?: string;
 }

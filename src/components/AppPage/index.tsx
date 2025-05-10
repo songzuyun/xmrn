@@ -40,6 +40,7 @@ import { OnJumpToPageChangedProvider } from '../../context/onJumpToPageChangedCo
 import Agent from '../../screens/Agent'
 import { WebSocketProvider } from '../../context/webSocketService'
 import { AISubtitleProvider } from '../../context/AISubtitleContext'
+import { TrackListProvider } from '../../context/AlbumListContext'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -283,6 +284,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
           <PlayBarHeightContext.Provider value={playBarHeight}>
             <PlayStatusContext.Provider value={playStatus}>
               <PlayListContext.Provider value={playList}>
+              <TrackListProvider>
                 <PlayProgressProvider>
                   <PlayerPageInfoProvider>
                     <UserInfoContext.Provider value={userInfoContextValue}>
@@ -316,6 +318,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                     </UserInfoContext.Provider>
                   </PlayerPageInfoProvider>
                 </PlayProgressProvider>
+                </TrackListProvider>
               </PlayListContext.Provider>
             </PlayStatusContext.Provider>
           </PlayBarHeightContext.Provider>

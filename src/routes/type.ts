@@ -47,6 +47,8 @@ export type RootStackParamList = {
         mediaId?: string
         albumId?: string
         playSource?: string
+        cardId?: string
+        trackId?: string
     }
     AlbumDetailPage: {
         title: string
@@ -54,6 +56,7 @@ export type RootStackParamList = {
     }
     AIChannelPlayerPage: {
         type: 'subscribe' | 'official';
+        source: string;
     }
     AIChannelListPage: undefined
     AIChannelListDetailPage: {
