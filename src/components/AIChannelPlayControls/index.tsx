@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import ic_aichannel_previous from '../../appImages/ic_aichannel_previous';
@@ -6,23 +6,37 @@ import ic_aichannel_play from '../../appImages/ic_aichannel_play';
 import ic_aichannel_next from '../../appImages/ic_aichannel_next';
 
 interface PlayControlsProps {
-  onPrevPress: () => void;
-  onPlayPress: () => void;
-  onNextPress: () => void;
-  isPlaying?: boolean;
+  onStateChange?: (isPlaying: boolean) => void;
 }
 
 const PlayControls: React.FC<PlayControlsProps> = ({
-  onPrevPress,
-  onPlayPress,
-  onNextPress,
-  isPlaying = false,
+  onStateChange,
 }) => {
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+
+  const handlePrevPress = () => {
+    console.log('Previous track');
+    // TODO: Implement previous track functionality
+  };
+
+  const handlePlayPress = () => {
+    const newIsPlaying = !isPlaying;
+    setIsPlaying(newIsPlaying);
+    onStateChange?.(newIsPlaying);
+    console.log('Play/Pause');
+    // TODO: Implement play/pause functionality
+  };
+
+  const handleNextPress = () => {
+    console.log('Next track');
+    // TODO: Implement next track functionality
+  };
+
   return (
     <View style={styles.container}>
       <TouchableOpacity 
         style={styles.button} 
-        onPress={onPrevPress}
+        onPress={handlePrevPress}
         activeOpacity={0.7}
       >
         <Image 
@@ -34,7 +48,7 @@ const PlayControls: React.FC<PlayControlsProps> = ({
 
       <TouchableOpacity 
         style={styles.playButton} 
-        onPress={onPlayPress}
+        onPress={handlePlayPress}
         activeOpacity={0.7}
       >
         <Image 
@@ -46,7 +60,7 @@ const PlayControls: React.FC<PlayControlsProps> = ({
 
       <TouchableOpacity 
         style={styles.button} 
-        onPress={onNextPress}
+        onPress={handleNextPress}
         activeOpacity={0.7}
       >
         <Image 
