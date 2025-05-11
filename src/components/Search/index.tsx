@@ -174,7 +174,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     const theme = useContext(ThemeContext)
     const navigation = useNavigation()
     const route = useRoute()
-    const { 
+    const {
         icon_back: backIcon,
         icon_search: searchIcon,
         icon_close_circle_small: closeIcon,
@@ -689,11 +689,17 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         console.log('精选搜索完成，结果数量:', unifiedResults.length)
         return unifiedResults;
     };
-
+    const navigateToAlbumDetail = (item: { title: string; id: string | number }) => {
+        navigation.navigate('AlbumDetailPage', {
+            title: item.title,
+            albumId: item.id,
+        });
+    };
     // 处理搜索结果项点击
     const handleSearchItemClick = async (item: CommonItem | BestMatchItemType) => {
         switch (item.searchType) {
-            case 'album':
+            default:
+                navigateToAlbumDetail(item);
                 break;
             case 'track':
                 if (item && item.album_id) {
@@ -709,6 +715,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         console.log('handlePress searchType = ' + item)
         switch (selectedTab) {
             default:
+                navigateToAlbumDetail(item);
                 break;
             case SearchTab.TRACK:
                 const track = item as TrackV2
@@ -1128,6 +1135,19 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                         autoscrollToTopThreshold: 10
                     }}
                     scrollEventThrottle={16}
+                    onScrollBeginDrag={() => {
+                        // 开始滚动时暂停图片加载
+                        Image.prefetch = () => Promise.resolve(false);
+                    }}
+                    onScrollEndDrag={() => {
+                        // 结束滚动时恢复图片加载
+                        Image.prefetch = require('react-native').Image.prefetch;
+                    }}
+                    scrollEnabled={true}
+                    directionalLockEnabled={true}
+                    alwaysBounceVertical={false}
+                    bounces={false}
+                    overScrollMode="never"
                 />
             </View>
         );
