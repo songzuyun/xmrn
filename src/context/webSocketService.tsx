@@ -253,6 +253,10 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
 
                   NativeModules.Log.d("airadio_create", "获取当前radio_id ： " + writtenAnswerDirective.payload.radioId) 
 
+                  if (writtenAnswerDirective.payload.business == "part") {
+                    
+                  }
+
                   if (writtenAnswerDirective.payload.final) {
                       NativeModules.Log.d("airadio_create", "框架获取结束。。。。。。 writtenAnswerDirective.payload.final： " + writtenAnswerDirective.payload.final)  
                       if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_CREATING) {
