@@ -41,6 +41,7 @@ import { formatPlayCount } from '../../utils'
 import { playTrack, navigateToPlayPage } from '../../utils/player'
 import GlobalText from '../../components/GlobalText'
 import useRNImage from '../../hooks/useRNImage'
+import AllCategoryItem from '../../screens/HomePage/ListItem/AllCategoryList/AllCategoryItem'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -599,11 +600,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         setHasMore(true)
         setTabDataCache({}) // 清空缓存，因为搜索关键词改变了
 
-        const result = await handleFeaturedSearch(title, 1);
-        console.log("handleFeaturedSearch", result);
-        setFeaturedList(result);
-        // 更新缓存
-        updateTabCache('精选', result, 1, false, 1, title) // 精选设置hasMore为false
+        await fetchSearchData(title, SearchTab.FEATURED, 1, false)
     };
 
     // 精选tab专用搜索，组装分组数据（带header）
@@ -640,10 +637,14 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                         if (moduleIndex == 0) {
                             let lastItem = dataItem.items[0]
                             const items = dataItem.items.map(item => {
+                                var itemId = item.id
+                                if ('uid' in item) {
+                                    itemId = (item as AlbumAnchorModuleItem).uid
+                                }
                                 return {
                                     type: 'bestMatch',
                                     searchType: dataItem.type,
-                                    id: lastItem.id,
+                                    id: itemId,
                                     title: getTitleByType(dataItem.type, item),
                                     imageUrl: getImageUrlByType(dataItem, item),
                                     intro: lastItem.intro,
@@ -657,10 +658,14 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                         } else {
                             if (dataItem.items && dataItem.items.length > 0) {
                                 const items = dataItem.items.map(item => {
+                                    var itemId = item.id
+                                    if ('uid' in item) {
+                                        itemId = (item as AlbumAnchorModuleItem).uid
+                                    }
                                     return {
                                         type: 'Common',
                                         searchType: dataItem.type,
-                                        id: item.id,
+                                        id: itemId,
                                         title: getTitleByType(dataItem.type, item),
                                         imageUrl: getImageUrlByType(dataItem, item),
                                         intro: item.intro ?? null,
@@ -697,6 +702,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     };
     // 处理搜索结果项点击
     const handleSearchItemClick = async (item: CommonItem | BestMatchItemType) => {
+        console.log('handlePress handleSearchItemClick = ' + JSON.stringify(item))
         switch (item.searchType) {
             default:
                 navigateToAlbumDetail(item);
@@ -712,7 +718,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
 
     // 处理搜索结果项点击
     const handleCommonSearchItemClick = async (item: UnifiedSearchItem) => {
-        console.log('handlePress searchType = ' + item)
+        console.log('handlePress handleCommonSearchItemClick = ' + JSON.stringify(item))
         switch (selectedTab) {
             default:
                 navigateToAlbumDetail(item);
