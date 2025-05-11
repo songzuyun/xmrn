@@ -21,14 +21,11 @@ import {requestAlbumDetail} from "../../services/requestAlbumList";
 import {AlbumDetailData} from "../../types/tabContent";
 import PlayStatusContext, {PlaybackState} from '../../context/playStatusContext';
 import {NativeModules} from 'react-native';
-import album_icon_pause from "../../appImages/album_icon_pause";
-import album_icon_play from "../../appImages/album_icon_play";
-import icon_subscribe from "../../appImages/icon_subscribe";
 import useApp from "../../hooks/useApp";
 import {safetyToString} from "@xmly/rn-utils";
 import TrackList from "./TrackList";
 import {GlobalEventEmitter} from '@xmly/rn-sdk';
-import {TrackItem, TrackListContextType} from '../../context/AlbumListContext';
+import {TrackItem} from '../../context/AlbumListContext';
 import TrackListContext from '../../context/AlbumListContext';
 import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
@@ -52,13 +49,14 @@ const AlbumDetailPage: React.FC = () => {
     const [trackList, setTrackList] = useState<TrackItem[] | null>(null);
     const {width, height} = useWindowDimensions();
     const isLandscape = true;
-    const [sortType, setSortType] = useState<'order' | 'newest'>('order')
+    const [isInOrder, setIsInOrder] = useState(true)
 
     useEffect(() => {
         fetchAlbumDetail();
     }, []);
 
     useEffect(() => {
+        console.log('🎵🎵🎵 注册事件监听器');
         NativeModules.RNAlbumDetail.init(safetyToString(albumId), true);
 
         const trackListChangeListener = GlobalEventEmitter.addListener(
@@ -66,8 +64,17 @@ const AlbumDetailPage: React.FC = () => {
             handleTrackListChange,
         )
 
+        const trackListOrderChangedListener = GlobalEventEmitter.addListener(
+            'onTrackListOrderChanged',
+            (data: { isInOrder: boolean }) => {
+                handleTrackListOrderChange(data);
+            }
+        )
+
         return () => {
+            console.log('🎵🎵🎵 移除事件监听器');
             trackListChangeListener.remove();
+            trackListOrderChangedListener.remove();
             NativeModules.RNAlbumDetail.release();
         };
     }, []);
@@ -75,6 +82,7 @@ const AlbumDetailPage: React.FC = () => {
     useEffect(() => {
         const currentAlbum = playStatus.mediaInfo?.album_id === albumId.toString();
         setIsCurrentAlbum(currentAlbum);
+        console.log(`🎵🎵🎵 是否是当前专辑在播放:${currentAlbum},当前专辑id:${playStatus.mediaInfo?.album_id},当前音乐id:${playStatus.mediaInfo?.track_id}`);
         setIsPlaying(currentAlbum && playStatus.state === PlaybackState.STATE_PLAYING);
         setIsPaused(currentAlbum && playStatus.state === PlaybackState.STATE_PAUSED);
     }, [playStatus.state, playStatus.mediaInfo?.album_id, albumId]);
@@ -96,6 +104,16 @@ const AlbumDetailPage: React.FC = () => {
             if (trackListContext.setTrackList) {
                 trackListContext.setTrackList(list.albumList)
             }
+        }
+    }
+
+    const handleTrackListOrderChange = (data: { isInOrder: boolean }): void => {
+        console.log('🎵🎵🎵 handleTrackListOrderChange 被调用，参数:', data);
+        setIsInOrder(data.isInOrder);
+        if (data.isInOrder) {
+            console.log('🎵🎵🎵 顺序播放模式');
+        } else {
+            console.log('🎵🎵🎵 倒序播放模式');
         }
     }
 
@@ -233,14 +251,13 @@ const AlbumDetailPage: React.FC = () => {
         );
     };
 
-    const handleSortChange = (type: 'order' | 'newest') => {
-        setSortType(type)
+    const handleAnthologyClick = () => {
+        console.log('点击了选集按钮:')
         NativeModules.RNAlbumDetail.loadPage()
     }
 
-    const handleSortClick = (type: 'order' | 'newest') => {
-        console.log('点击了排序按钮:', type);
-        setSortType(type);
+    const handleOrderClick = () => {
+        console.log('点击了排序按钮:')
         NativeModules.RNAlbumDetail.togglePlayOrder()
     }
 
@@ -389,24 +406,31 @@ const AlbumDetailPage: React.FC = () => {
             <View style={styles.sortButtonsContainer}>
                 <TouchableOpacity
                     activeOpacity={1}
-                    style={[styles.sortButton, sortType === 'order' && styles.sortButtonActive]}
-                    onPress={() => handleSortChange('order')}>
+                    style={[styles.sortButton]}
+                    onPress={() => handleAnthologyClick()}>
                     <IconFont iconName={IconMap.icon_selections} style={styles.sortButtonIcon}/>
                     <Text style={styles.sortButtonText}>选集</Text>
                 </TouchableOpacity>
                 <View style={styles.divider} />
                 <TouchableOpacity
                     activeOpacity={1}
-                    style={[styles.sortButton, sortType === 'newest' && styles.sortButtonActive]}
-                    onPress={() => handleSortClick('newest')}>
-                    <IconFont iconName={IconMap.new_to_old} style={styles.sortButtonIcon} />
-                    <Text style={styles.sortButtonText}>从新到旧</Text>
+                    style={[styles.sortButton]}
+                    onPress={() => handleOrderClick()}>
+                    <IconFont
+                        iconName={isInOrder ? IconMap.new_to_old : IconMap.old_to_new}
+                        style={styles.sortButtonIcon}
+                    />
+                    <Text style={styles.sortButtonText}>
+                        {isInOrder ? '从新到旧' : '从旧到新'}
+                    </Text>
                 </TouchableOpacity>
             </View>
             <View style={styles.playListContainer}>
                 <TrackList
                     backgroundColor={theme.bg_color}
                     data={trackList}
+                    isCurrentPlaying={isCurrentAlbum}
+                    playingTrackId={playStatus.mediaInfo?.track_id}
                     onRefresh={handleRefresh}
                     onLoadMore={handleLoadMore}
                     onItemPress={handleTrackPress}

@@ -60,12 +60,23 @@ const PlayListControl = () => {
   };
 
   const handleOrderPress = () => {
-    if (isOrderButtonDisabled) return;
+    console.log('🎵🎵🎵 顺序按钮被点击');
+    if (isOrderButtonDisabled) {
+      console.log('🎵🎵🎵 按钮被禁用，忽略点击');
+      return;
+    }
     
     setIsOrderButtonDisabled(true);
-    NativeModules.RNAudioPlayer.setPlayOrder();
+    console.log('🎵🎵🎵 调用 setPlayOrder');
+    try {
+      NativeModules.RNAudioPlayer.setPlayOrder();
+      console.log('🎵🎵🎵 setPlayOrder 调用成功');
+    } catch (error) {
+      console.error('🎵🎵🎵 setPlayOrder 调用失败:', error);
+    }
     
     setTimeout(() => {
+      console.log('🎵🎵🎵 重置按钮状态');
       setIsOrderButtonDisabled(false);
     }, 500);
   };
