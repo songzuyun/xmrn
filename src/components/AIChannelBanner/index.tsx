@@ -115,19 +115,6 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
     dataLength: channelData.length,
     currentIndex
   });
-
-  // Only log when data actually changes
-  useEffect(() => {
-    if (!areArraysEqual(prevDataRef.current, channelData)) {
-      console.log('banner 数据发生变化，重新绘制', {
-        screenWidth,
-        radioId,
-        dataLength: channelData.length,
-        currentIndex
-      });
-      prevDataRef.current = channelData;
-    }
-  }, [channelData, screenWidth, radioId, currentIndex]);
   
   const { ITEM_WIDTH, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH } = useMemo(() => {
     const ITEM_WIDTH = (screenWidth - (ITEM_COUNT - 1) * ITEM_SPACING) / (ITEM_COUNT - 2 + 0.16);
