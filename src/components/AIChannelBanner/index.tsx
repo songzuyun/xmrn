@@ -208,7 +208,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
         setCurrentIndex(targetIndex);
       }
     }
-  }, [radioId, channelData, ITEM_WIDTH, ITEM_SPACING]);
+  }, [radioId, ITEM_WIDTH, ITEM_SPACING]);
 
   return (
     <View style={styles.container}>
