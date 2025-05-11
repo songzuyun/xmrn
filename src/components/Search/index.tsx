@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, FlatList, D
 import { xmCarUIEle } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import { useContext } from 'react'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useRoute } from '@react-navigation/native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
     requestHotWords,
@@ -173,6 +173,7 @@ interface SearchPageProps {
 const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps) => {
     const theme = useContext(ThemeContext)
     const navigation = useNavigation()
+    const route = useRoute()
     const { 
         icon_back: backIcon,
         icon_search: searchIcon,
@@ -184,8 +185,26 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         default_none_wifi: wifiImage,
         icon_player: playerIcon
     } = useRNImage()
+
+    // 打印路由参数
+    useEffect(() => {
+        console.log('SearchPage route params:', route.params);
+        console.log('SearchPage props:', {
+            showTwoColumns,
+            defaultKeyword,
+            searchBarWidth: showTwoColumns
+                ? SCREEN_WIDTH - xmCarUIEle(56) * 2
+                : xmCarUIEle(640)
+        });
+    }, [route.params, showTwoColumns, defaultKeyword]);
+
+    // 从路由参数中获取值
+    const routeParams = route.params as SearchPageProps | undefined;
+    const finalDefaultKeyword = defaultKeyword || routeParams?.defaultKeyword;
+    const finalShowTwoColumns = showTwoColumns || routeParams?.showTwoColumns;
+
     // 搜索输入框内容
-    const [searchText, setSearchText] = useState(defaultKeyword || '')
+    const [searchText, setSearchText] = useState(finalDefaultKeyword || '')
     // 搜索建议（联想词）列表
     const [searchResults, setSearchResults] = useState<UnifiedSearchItem[]>([])
     // 是否处于tab模式（显示tab和tab下的内容）
@@ -227,7 +246,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     const [isNetworkError, setIsNetworkError] = useState(false);
 
     // 计算搜索框宽度
-    const searchBarWidth = showTwoColumns
+    const searchBarWidth = finalShowTwoColumns
         ? SCREEN_WIDTH - xmCarUIEle(56) * 2  // 两列布局：屏幕宽度减去两边边距
         : xmCarUIEle(640);  // 一列布局：固定640
 
@@ -297,10 +316,10 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
 
     // 如果有默认搜索文本，自动触发搜索
     useEffect(() => {
-        if (defaultKeyword) {
-            handleSuggestItemClick(defaultKeyword);
+        if (finalDefaultKeyword) {
+            handleSuggestItemClick(finalDefaultKeyword);
         }
-    }, [defaultKeyword]);
+    }, [finalDefaultKeyword]);
 
     // 更新缓存的辅助函数
     const updateTabCache = (tab: string, data: any[], page: number, hasMore: boolean, totalPages: number, keyword: string) => {
@@ -1030,7 +1049,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             return (
                 <View style={[
                     selectedTab === SearchTab.FEATURED ? styles.singleItemContainer : styles.gridItemContainer,
-                    selectedTab !== SearchTab.FEATURED && showTwoColumns && { marginRight: index % 2 === 0 ? xmCarUIEle(56) : 0 }
+                    selectedTab !== SearchTab.FEATURED && finalShowTwoColumns && { marginRight: index % 2 === 0 ? xmCarUIEle(56) : 0 }
                 ]}>
                     {renderItem({ item })}
                 </View>
@@ -1076,10 +1095,10 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         return (
             <View style={styles.searchResultsContainer}>
                 <FlatList
-                    key={`${selectedTab}_${selectedTab === SearchTab.FEATURED ? 1 : (showTwoColumns ? 2 : 1)}`}
+                    key={`${selectedTab}_${selectedTab === SearchTab.FEATURED ? 1 : (finalShowTwoColumns ? 2 : 1)}`}
                     data={processedData}
                     renderItem={renderGridItem}
-                    numColumns={selectedTab === SearchTab.FEATURED ? 1 : (showTwoColumns ? 2 : 1)}
+                    numColumns={selectedTab === SearchTab.FEATURED ? 1 : (finalShowTwoColumns ? 2 : 1)}
                     keyExtractor={item => getItemKey(item)}
                     style={styles.searchResults}
                     contentContainerStyle={[
@@ -1088,7 +1107,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                             paddingHorizontal: xmCarUIEle(56)
                         }
                     ]}
-                    columnWrapperStyle={selectedTab === SearchTab.FEATURED ? undefined : (showTwoColumns ? styles.gridColumnWrapper : undefined)}
+                    columnWrapperStyle={selectedTab === SearchTab.FEATURED ? undefined : (finalShowTwoColumns ? styles.gridColumnWrapper : undefined)}
                     ListEmptyComponent={null}
                     onEndReached={handleLoadMore}
                     onEndReachedThreshold={0.5}
@@ -1119,7 +1138,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         const imageSize = xmCarUIEle(120);
         const commonItemWidth = selectedTab === SearchTab.FEATURED
             ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2
-            : showTwoColumns
+            : finalShowTwoColumns
                 ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
                 : SCREEN_WIDTH - xmCarUIEle(56) * 2;
 
@@ -1223,7 +1242,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     const renderAlbumItem = ({ item }: { item: CommonItem }) => {
         const albumItemWidth = selectedTab === SearchTab.FEATURED
             ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2
-            : showTwoColumns
+            : finalShowTwoColumns
                 ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
                 : SCREEN_WIDTH - xmCarUIEle(56) * 2;
 
