@@ -50,6 +50,10 @@ export type RootStackParamList = {
         cardId?: string
         trackId?: string
     }
+    SearchPage: {
+        showTwoColumns?: boolean,
+        defaultKeyword?: string
+    }
     AlbumDetailPage: {
         title: string
         albumId: number

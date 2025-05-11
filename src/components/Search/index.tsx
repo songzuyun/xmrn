@@ -166,10 +166,11 @@ const getImageUrlByType = (item: SearchTypeItem, lastItem: UnifiedSearchItem): S
 
 interface SearchPageProps {
     showTwoColumns?: boolean;  // 是否显示两列
+    defaultKeyword?: string;   // 默认搜索文本
 }
 
 // 搜索页面组件
-const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
+const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps) => {
     const theme = useContext(ThemeContext)
     const navigation = useNavigation()
     const { 
@@ -184,7 +185,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         icon_player: playerIcon
     } = useRNImage()
     // 搜索输入框内容
-    const [searchText, setSearchText] = useState('')
+    const [searchText, setSearchText] = useState(defaultKeyword || '')
     // 搜索建议（联想词）列表
     const [searchResults, setSearchResults] = useState<UnifiedSearchItem[]>([])
     // 是否处于tab模式（显示tab和tab下的内容）
@@ -293,6 +294,13 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
             setSearchResults([]);
         }
     };
+
+    // 如果有默认搜索文本，自动触发搜索
+    useEffect(() => {
+        if (defaultKeyword) {
+            handleSuggestItemClick(defaultKeyword);
+        }
+    }, [defaultKeyword]);
 
     // 更新缓存的辅助函数
     const updateTabCache = (tab: string, data: any[], page: number, hasMore: boolean, totalPages: number, keyword: string) => {

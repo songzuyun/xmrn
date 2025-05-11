@@ -34,7 +34,7 @@ const light: ThemeStyle = {
    search_header_text_color: '#131313',
    search_bar_bg_color: '#FFFFFF',
    search_input_text_color: '#333333',
-   search_placeholder_color: 'ACACAF99',
+   search_placeholder_color: '#ACACAF99',
    search_icon_color: '#999999',
    search_clear_icon_color: '#999999',
    search_suggestions_bg_color: 'rgba(255, 255, 255, 0.50)',
