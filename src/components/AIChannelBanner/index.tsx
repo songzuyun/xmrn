@@ -42,7 +42,6 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
   const [currentIndex, setCurrentIndex] = useState(0);
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
   const { handleLoadMore, createRadioID, loadEpisodeListInfo, setAIChannelInfoStatus } = useWebSocket();
-  const prevDataRef = useRef<AIChannelItem[]>([]);
 
   const channelData = useMemo((): AIChannelItem[] => {
     NativeModules.Log.d("airadio_player", "getChannelData");
@@ -53,6 +52,13 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
     console.log('recommendList:', recommendList);
     return recommendList || [];
   }, [type, myList, recommendList]);
+
+  const { ITEM_WIDTH, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH } = useMemo(() => {
+    const ITEM_WIDTH = (screenWidth - (ITEM_COUNT - 1) * ITEM_SPACING) / (ITEM_COUNT - 2 + 0.16);
+    const HALF_ITEM_WIDTH = ITEM_WIDTH / 2;
+    const PARTIAL_ITEM_WIDTH = ITEM_WIDTH * 0.08;
+    return { ITEM_WIDTH, HALF_ITEM_WIDTH, PARTIAL_ITEM_WIDTH };
+  }, [screenWidth]);
 
   useEffect(() => {
     console.log('AIChannelPlayerPage type:', type);
@@ -75,6 +81,30 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
       }
     }
   }, [type, source, radioId]);
+
+  useEffect(() => {
+    NativeModules.Log.d("aichannel_banner", "useEffect 一直在被执行，currentRadioId = " + radioId + ", data.length = " + channelData.length)
+
+    console.log('自动滚动 data.length = ' +  channelData.length)
+    if (radioId && channelData.length > 0) {
+      channelData.forEach((item, index) => {
+        console.log(`Banner item ${index}:`, item);
+      });
+      const targetIndex = channelData.findIndex(item => String(item.radio_id) === String(radioId));
+      console.log('自动滚动 targetIndex = ' + targetIndex)
+      if (targetIndex >= 0) {
+        const scrollToX = targetIndex * (ITEM_WIDTH + ITEM_SPACING);
+        console.log('自动滚动 scrollToX = ' + scrollToX)
+        requestAnimationFrame(() => {
+          scrollViewRef.current?.scrollTo({
+            x: scrollToX,
+            animated: true,
+          });
+        });
+        setCurrentIndex(targetIndex);
+      }
+    }
+  }, [radioId, ITEM_WIDTH, ITEM_SPACING]);
 
   const handleLoadEpisodeListInfo = (radioId: string) => {
     setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING);
@@ -115,13 +145,6 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
     dataLength: channelData.length,
     currentIndex
   });
-  
-  const { ITEM_WIDTH, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH } = useMemo(() => {
-    const ITEM_WIDTH = (screenWidth - (ITEM_COUNT - 1) * ITEM_SPACING) / (ITEM_COUNT - 2 + 0.16);
-    const HALF_ITEM_WIDTH = ITEM_WIDTH / 2;
-    const PARTIAL_ITEM_WIDTH = ITEM_WIDTH * 0.08;
-    return { ITEM_WIDTH, HALF_ITEM_WIDTH, PARTIAL_ITEM_WIDTH };
-  }, [screenWidth]);
 
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -185,30 +208,6 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
       </View>
     );
   }, [ITEM_WIDTH, ITEM_SPACING, currentIndex]);
-
-  useEffect(() => {
-    NativeModules.Log.d("aichannel_banner", "useEffect 一直在被执行，currentRadioId = " + radioId + ", data.length = " + channelData.length)
-
-    console.log('自动滚动 data.length = ' +  channelData.length)
-    if (radioId && channelData.length > 0) {
-      channelData.forEach((item, index) => {
-        console.log(`Banner item ${index}:`, item);
-      });
-      const targetIndex = channelData.findIndex(item => String(item.radio_id) === String(radioId));
-      console.log('自动滚动 targetIndex = ' + targetIndex)
-      if (targetIndex >= 0) {
-        const scrollToX = targetIndex * (ITEM_WIDTH + ITEM_SPACING);
-        console.log('自动滚动 scrollToX = ' + scrollToX)
-        requestAnimationFrame(() => {
-          scrollViewRef.current?.scrollTo({
-            x: scrollToX,
-            animated: true,
-          });
-        });
-        setCurrentIndex(targetIndex);
-      }
-    }
-  }, [radioId, ITEM_WIDTH, ITEM_SPACING]);
 
   return (
     <View style={styles.container}>
