@@ -8,12 +8,7 @@ import bg_aichannel_player_channel_list from '../../appImages/bg_aichannel_playe
 import bg_aichannel_player_header from '../../appImages/bg_aichannel_player_header';
 import { useNavigation } from '@react-navigation/native';
 import GlobalText from '../../components/GlobalText';
-<<<<<<< HEAD
-import ChannelListDialog from '../Dialog/AIChannelPartListDialog';
-import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
-import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
-import requestAIChannelUnsubscribe from '../../services/requestAIChannelUnsubscribe';
-import requestAIChannelSubscribe from '../../services/requestAIChannelSubscribe';
+import AIChannelPlayerInfo from '../../components/AIChannelPlayerInfo';
 
 const samplePartData = [
   { id: '1', title: '哪吒2被曝字幕有翻译问题' },
@@ -42,9 +37,6 @@ const samplePartData = [
   
   
 ];
-=======
-import AIChannelPlayerInfo from '../../components/AIChannelPlayerInfo';
->>>>>>> 5e40fead73bdf2fcc778cb51c845ee0db925e5f7
 
 interface AIChannelPlayerPageProps {
   route: {
