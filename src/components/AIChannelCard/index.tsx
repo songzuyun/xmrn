@@ -10,6 +10,9 @@ import ic_aichannel_card_more from '../../appImages/ic_aichannel_card_more';
 import { getItemBackgroundColor } from '../../utils';
 import UnsubscribeConfirmManager from '../../screens/Dialog/AIChannelUnsubscribeDialog/UnsubscribeConfirmManager';
 import banner_cover_mask from '../../appImages/banner_cover_mask';
+import { useNavigation } from '@react-navigation/native';
+import { RootNavigationProps } from '../../routes/type';
+import { useWebSocket } from '../../context/webSocketService';
 
 interface AIChannelCardProps {
   radioId: string;
@@ -21,12 +24,7 @@ interface AIChannelCardProps {
   /** 封面图片地址 */
   imageUrl: string;
   type: string;
-  /** 点击卡片事件 */
-  onPress?: () => void;
-  /** 点击播放按钮事件 */
-  onPlayPress?: () => void;
-  /** 点击更多按钮事件 */
-  onMorePress?: (radioId: string) => void;
+  /** 卡片宽度 */
   width?: number;
   /** 自定义样式 */
   style?: ViewStyle;
@@ -42,19 +40,16 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   title,
   description,
   imageUrl,
-  onPress,
-  onPlayPress,
-  onMorePress,
   width,
   style,
   type,
 }) => {
-
-  // 修改状态变量，存储渐变需要的颜色值
+  const { loadEpisodeListInfo } = useWebSocket();
+  const navigation = useNavigation<RootNavigationProps>();
   const [gradientColors, setGradientColors] = useState({
     topLeft: 'rgba(0, 0, 0, 0.5)',
     bottomRight: 'rgba(0, 0, 0, 0.5)'
-  })
+  });
 
   useEffect(() => {
     if (imageUrl) {
@@ -65,24 +60,37 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
         })
       })
     }
-  }, [imageUrl])
+  }, [imageUrl]);
 
   const handleMorePress = (radioId: string, creatorUid: string) => {
     NativeModules.Log.d("airadio_card", `handleMorePress radioId = ${radioId}`)
     UnsubscribeConfirmManager.show(radioId, creatorUid)
-  }
+  };
 
-  const theme = useContext(ThemeContext)
+  const handleCardPress = () => {
+    navigation.navigate('AIChannelPlayerPage', {
+      type: type as 'subscribe' | 'official',
+      source: "list",
+      radioId: radioId
+    });
+  };
+
+  const handlePlayPress = () => {
+    // TODO: Implement play functionality
+    NativeModules.Log.d("airadio_card", `handlePlayPress radioId = ${radioId}`)
+    loadEpisodeListInfo(radioId);
+  };
+
+  const theme = useContext(ThemeContext);
 
   return (
-    <Touch activeOpacity={1} onPress={onPress}>
+    <Touch activeOpacity={1} onPress={handleCardPress}>
       <View
         style={[
           styles.container, 
           width ? { width } : null,
           style
         ]}>
-        {/* 使用LinearGradient替换背景色 */}
         <LinearGradient
           colors={[gradientColors.topLeft, gradientColors.bottomRight]}
           start={{x: 0, y: 0}}
@@ -90,7 +98,6 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
           style={styles.gradientBackground}
         >
           <View style={styles.cardContent}>
-            {/* 左上标题 */}
             <View style={styles.titleContainer}>
               <GlobalText 
                 style={[styles.cardTitle]} 
@@ -103,7 +110,6 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
                 numberOfLines={1} ellipsizeMode='tail'>
                 {description}
               </GlobalText>
-              
             </View>
 
             {type !== 'official' && (
@@ -120,22 +126,23 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
               </View>
             )}
             
-            {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
-            <View style={styles.playButtonContainer}>
+            <TouchableOpacity 
+              style={styles.playButtonContainer}
+              onPress={handlePlayPress}
+              activeOpacity={0.8}
+            >
               <Image
                 style={styles.playPauseIcon}
                 source={banner_icon_play}
               />
-            </View>
+            </TouchableOpacity>
             
-            {/* 右下角封面遮罩 */}
             <Image
               style={styles.coverMask}
               source={banner_cover_mask}
               resizeMode="cover"
             />
             
-            {/* 右下角封面图片 */}
             <View style={styles.coverContainer}>
               <Image
                 style={styles.coverImage}
@@ -147,7 +154,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
         </LinearGradient>
       </View>
     </Touch>
-  )
+  );
 };
 
 const styles = StyleSheet.create({
@@ -201,11 +208,18 @@ const styles = StyleSheet.create({
     left: xmCarUIHSpace(24),
     bottom: xmCarUIVSpace(32),
     zIndex: 10,
+    width: xmCarUIEle(100),
+    height: xmCarUIEle(100),
+    marginLeft: xmCarUIEle(-30),  // 向左偏移以保持图标在原位置
+    marginBottom: xmCarUIEle(-30), // 向下偏移以保持图标在原位置
   },
   // 播放/暂停图标
   playPauseIcon: {
     width: xmCarUIEle(40),
     height: xmCarUIEle(40),
+    position: 'absolute',
+    right: xmCarUIEle(30),  // 将图标定位到容器的右侧
+    top: xmCarUIEle(30),    // 将图标定位到容器的顶部
   },
   // 封面容器
   coverContainer: {
