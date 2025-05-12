@@ -39,8 +39,10 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, [isLandscape, width]);
 
   useEffect(() => {
+    NativeModules.RNAudioPlayer.isEntryPlayer(true);
     NativeModules.Page.fullScreen(true);
     return () => {
+      NativeModules.RNAudioPlayer.isEntryPlayer(false);
       NativeModules.Page.fullScreen(false);
     };
   }, []);

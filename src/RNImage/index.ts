@@ -33,6 +33,7 @@ export interface ThemeImages {
   ic_aichannel_follow: ImageSourcePropType;
   ic_aichannel_followed: ImageSourcePropType;
   ic_aichannel_play: ImageSourcePropType;
+  ic_aichannel_pause: ImageSourcePropType;
   ic_aichannel_previous: ImageSourcePropType;
   ic_aichannel_next: ImageSourcePropType;
   ic_aichannel_player_back: ImageSourcePropType;

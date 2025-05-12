@@ -30,6 +30,7 @@ const bg_aichannel_banner_item = require('./light/bg_aichannel_banner_item.png')
 const ic_aichannel_follow = require('./light/ic_aichannel_follow.webp')
 const ic_aichannel_followed = require('./light/ic_aichannel_followed.webp')
 const ic_aichannel_play = require('./light/ic_aichannel_play.webp')
+const ic_aichannel_pause = require('./light/ic_aichannel_pause.webp')
 const ic_aichannel_previous = require('./light/ic_aichannel_previous.webp')
 const ic_aichannel_next = require('./light/ic_aichannel_next.webp')
 const ic_aichannel_player_back = require('./light/ic_aichannel_player_back.webp')
@@ -62,6 +63,7 @@ const light: ThemeImages = {
   ic_aichannel_follow,
   ic_aichannel_followed,
   ic_aichannel_play,
+  ic_aichannel_pause,
   ic_aichannel_previous,
   ic_aichannel_next,
   ic_aichannel_player_back,

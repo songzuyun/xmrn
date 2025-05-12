@@ -381,7 +381,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
     aiChannelState = FRAMEWORK_STATUS.AICHANNEL_IDEL;
     const episodeInfo = await _getEpisodeInfo(radio_id);
     NativeModules.Log.d("airadio_create", "episodeInfo status : " + episodeInfo.status);
-    if (episodeInfo.status === 3) {
+    if (episodeInfo.status === 2) {
       NativeModules.Log.d("airadio_create", "调用websocket event: " + radio_id);
       updateAiChannel(radio_id);
       return FRAMEWORK_STATUS.AICHANNEL_UPDATING;

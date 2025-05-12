@@ -146,6 +146,10 @@ const AIChannelListPage: React.FC = () => {
     navigation.navigate('AIChannelPlayerPage', {"type": item.type as 'subscribe' | 'official', "source": "list", "radioId": item.radio_id});
   };
 
+  const handlePlayPress = (item: AIChannelItem): void => {
+    
+  };
+
   const renderSection = ({ item }: { item: ChannelSection }) => (
     <View style={styles.sectionContainer}>
       <View>
@@ -188,7 +192,7 @@ const AIChannelListPage: React.FC = () => {
                 type={channelItem.type}
                 radioId={channelItem.radio_id}
                 onPress={() => handleJumpPlayer(channelItem, item.titletype === 1 ? 'subscribe' : 'official')}
-                onPlayPress={() => handleJumpPlayer(channelItem, item.titletype === 1 ? 'subscribe' : 'official')}
+                onPlayPress={() => handlePlayPress(channelItem)}
                 style={{
                   width: itemWidth,
                   marginRight: colIdx !== itemCount - 1 ? LAYOUT_CONSTANTS.BANNERSPACE : 0,
