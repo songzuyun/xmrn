@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, StyleSheet, FlatList, useWindowDimensions, Image } from 'react-native';
 import { xmCarUIEle, xmCarUIHSpace } from '../../utils/bigScreen';
 import { NativeModules } from 'react-native';
@@ -8,10 +8,11 @@ import { getItemsPerRow, ListType } from '../../utils/layoutUtils';
 import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
 import Header from '../../components/Header';
 import { Touch } from '@xmly/rn-components';
-import ic_aichannel_create from '../../appImages/ic_aichannel_create';
 import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { RootNavigationProps } from '../../routes/type';
+import useRNImage from '../../hooks/useRNImage';
+import { ThemeContext } from '../../context/themeContext';
 
 interface AIChannelListDetailPageProps {
   route: {
@@ -32,6 +33,8 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   const [itemWidth, setItemWidth] = useState(0);
   const { myList, recommendList } = useAIChannel();
   const { handleLoadMore } = useWebSocket();
+  const themeImages = useRNImage()
+  const theme = useContext(ThemeContext);
 
   useEffect(() => {
     if (containerWidth) {
@@ -63,7 +66,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     const marginRight = isLastInRow ? 0 : BANNERSPACE;
 
     return (
-      <View style={[styles.itemContainer, { width: itemWidth, marginRight }]}>
+      <View style={[styles.itemContainer, { width: itemWidth, marginRight }, {backgroundColor: theme.bg_color}]}>
         <AIChannelCard
           creatorUid={item.creator_uid}
           radioId={item.radio_id}
@@ -76,14 +79,14 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
         />
       </View>
     );
-  };
+  };  
 
   const handleEndReached = () => {
     handleLoadMore(type)
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
       <View style={styles.header}>
         <Header title={type === 'subscribe' ? '我的' : '推荐'} />
         {type === 'subscribe' && (
@@ -91,7 +94,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
             style={{ justifyContent: 'center', alignItems: 'center', alignSelf: 'center', height: xmCarUIEle(56) }}
             onPress={handleJumpCreate}
           >
-            <Image style={styles.createIcon} source={ic_aichannel_create} />
+            <Image style={styles.createIcon} source={themeImages.ic_aichannel_create} />
           </Touch>
         )}
       </View>
