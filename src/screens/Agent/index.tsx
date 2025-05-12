@@ -498,6 +498,11 @@ const styles = StyleSheet.create({
     paddingLeft: xmCarUIVSpace(70),
     paddingRight: xmCarUIVSpace(70),
   },
+  createRadioSection: {
+    width: '100%',
+    padding:xmCarUIVSpace(16),
+    height:xmCarUIFix(300),
+  },
 });
 
 
