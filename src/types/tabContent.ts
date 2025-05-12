@@ -1,4 +1,5 @@
 import {ModuleType} from './moduleType'
+import {PageData} from "./cardContent";
 
 export type TabContentListItem<T> = {
     id: number
@@ -180,6 +181,8 @@ export type GuessItemData = {
     category_id: number
     category_name: string
 }
+
+export type AnnouncerAlbumItemList = PageData<AlbumT>
 
 export type SimilarAlbumItemList = SimilarAlbumItemData[]
 
