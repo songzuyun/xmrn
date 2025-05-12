@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, useContext } from 'react';
 import {
   Modal,
   View,
@@ -20,7 +20,9 @@ import { requestAgentSug } from '../../services/requestAgentSug';
 import ContentComponent from './components/ContentComponent';
 import { ActionButton } from './components/SearchAlbumComponent';
 import { ItemActionButton } from './components/OneKeyListenCompont';
-
+import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIVSpace } from '../../utils/bigScreen';
+// import { ThemeContext } from '../context/themeContext';
+import { ThemeContext } from '../../context/themeContext'
 
 export interface Item {
   itemType: string;
@@ -58,6 +60,8 @@ export interface DialogParams {
 const dialogId = Date.now().toString()
 
 const Agent: React.FC = () => {
+  const theme = useContext(ThemeContext);
+  const isShow = useRef(false);
   const [visible, setVisible] = useState<boolean>(true);
   const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'replying' | 'album' | 'track' | 'aiSearch'>('suggestion');
   const [recognizeResult, setRecognizeResult] = useState<string>('');
@@ -75,6 +79,7 @@ const Agent: React.FC = () => {
   const [isSuggestionsFetched, setIsSuggestionsFetched] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
+
 
   useEffect(() => {
     stateRef.current = state;
@@ -285,6 +290,7 @@ const Agent: React.FC = () => {
           console.log('PlayList')
           setState('replying')
           setShowContentComponent(true)
+          isShow.current = true
           let contentType = directive.payload.contentType
           if (contentType === 'searchAlbum') {
             setContentType('album')
@@ -311,13 +317,16 @@ const Agent: React.FC = () => {
           break
         case 'Suggestions':
           console.log('state ==>', state)
-          if (stateRef.current === 'album') {
-            setAlbumSuggestions(directive.payload.suggestions)
-          } else if (stateRef.current === 'track') {
-            setTrackSuggestions(directive.payload.suggestions)
-          } else if (stateRef.current === 'aiSearch') {
-            setAiSearchSuggestions(directive.payload.suggestions)
-          }
+          setAlbumSuggestions(directive.payload.suggestions)
+          // setTrackSuggestions(directive.payload.suggestions)
+          // if (stateRef.current === 'album') {
+          //   setAlbumSuggestions(directive.payload.suggestions)
+          // } else if (stateRef.current === 'track') {
+          // 列表
+          //   setTrackSuggestions(directive.payload.suggestions)
+          // } else if (stateRef.current === 'aiSearch') {
+          //   setAiSearchSuggestions(directive.payload.suggestions)
+          // }
           break
         case 'RecognizeResult':
           setRecognizeResult(directive.payload.text);
@@ -379,10 +388,13 @@ const Agent: React.FC = () => {
       <View style={styles.backdrop}>
         {/* 遮罩层，点击关闭 */}
         <TouchableWithoutFeedback onPress={() => handleCloseDialog()}>
-          <View style={styles.overlay} />
+          <View style={[styles.overlay]} />
         </TouchableWithoutFeedback>
         {/* 弹窗内容，不响应关闭事件 */}
-        <View style={styles.cardContainer}>
+        <View style={[styles.cardContainer,
+        { borderRadius: xmCarUIFix(isShow.current ? 20 : 80) },
+        { backgroundColor: theme.dialog_content_bg_color }
+        ]} >
           {/* 上半部分：聊天组件 */}
 
           <View style={styles.chatSection}>
@@ -412,7 +424,7 @@ const Agent: React.FC = () => {
           </View>
 
           {/* 分割线 */}
-          <View style={styles.divider} />
+          <View style={[styles.divider,{ backgroundColor: theme.dialog_content_bg_color }]} />
           {/* 下半部分：内容反馈组件，根据state动态切换 */}
           {showContentComponent && (<View style={styles.contentSection}>
             <ContentComponent
@@ -447,76 +459,35 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   cardContainer: {
-    width: '90%',
-    maxWidth: 900,
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    overflow: 'hidden',
+    maxWidth: xmCarUIFix(1300),
     alignSelf: 'center',
     zIndex: 2,
+    overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.1,
-        shadowRadius: 8,
+        shadowColor: '#3146AC',
+        shadowOffset: { width: 0, height: xmCarUIFix(4) },
+        shadowOpacity: 0.18,
+        shadowRadius: xmCarUIFix(40),
       },
       android: {
-        elevation: 8,
+        elevation: xmCarUIFix(4),
       },
     }),
   },
   chatSection: {
-    width: '100%',
-    padding: 16,
+    alignSelf: 'center',
+    maxWidth: xmCarUIFix(800)
   },
   divider: {
-    height: 1,
-    backgroundColor: '#F0F0F0',
+    height: xmCarUIFix(1),
   },
   contentSection: {
-    width: '100%',
-    padding: 16,
-    height: 500,
-  },
-  text: {
-    fontSize: 18,
-    color: '#333',
-    fontWeight: '500',
-    marginTop: 8,
-  },
-  message: {
-    fontSize: 20,
-    color: '#333',
-    fontWeight: '600',
-    textAlign: 'center',
-    marginBottom: 16,
-  },
-  button: {
-    fontSize: 30,
-    color: '#333',
-    fontWeight: '600',
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  flexContainer: {
-    flex: 1,
-    width: '100%',
-    flexDirection: 'column',
-  },
-  chatContainer: {
-    height: '40%', // 固定上半部分高度
-    width: '100%',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    paddingBottom: 16,
-  },
-  contentContainer: {
-    flex: 1, // 占剩余空间
-    width: '100%',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
+    height: xmCarUIFix(656),
+    paddingLeft: xmCarUIVSpace(70),
+    paddingRight: xmCarUIVSpace(70),
   },
 });
+
 
 export default Agent;
