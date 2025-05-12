@@ -10,6 +10,34 @@ import { useNavigation } from '@react-navigation/native';
 import GlobalText from '../../components/GlobalText';
 import AIChannelPlayerInfo from '../../components/AIChannelPlayerInfo';
 
+const samplePartData = [
+  { id: '1', title: '哪吒2被曝字幕有翻译问题' },
+  { id: '2', title: '普京公开称支持俄乌停火提议' },
+  { id: '3', title: '"忍龙"到底是不是原始版本' },
+  { id: '4', title: '2025版中国龙银质纪念币将发行' },
+  { id: '5', title: '宇宙番外篇之MBTI守则：F' },
+  { id: '6', title: '宇宙番外篇之MBTI守则：真' },
+  { id: '7', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '8', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '9', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '10', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '11', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '12', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '13', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '14', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '15', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '16', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '17', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '18', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '19', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '20', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '21', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '22', title: '宇宙番外篇之MBTI守则：焦' },
+  { id: '23', title: '宇宙番外篇之MBTI守则：焦' },
+  
+  
+];
+
 interface AIChannelPlayerPageProps {
   route: {
     params: {

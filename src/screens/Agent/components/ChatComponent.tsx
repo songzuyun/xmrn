@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Image, StyleSheet, Animated } from 'react-native';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { View, Text, Image, StyleSheet, Animated, TextStyle } from 'react-native';
+import { xmCarUIEle, xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
+import { ThemeContext } from '../../../context/themeContext';
 
 type StatusType = 'listening' | 'thinking' | 'suggestion' | 'replying';
 
@@ -43,6 +45,7 @@ const limitText = (text: string | undefined, maxLength = 6): string => {
 };
 
 const ChatComponent: React.FC<ChatComponentProps> = (props) => {
+  const theme = useContext(ThemeContext);
   const { icon, type } = props;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slideAnim] = useState(new Animated.Value(0));
@@ -108,8 +111,8 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
     switch (type) {
       case 'listening':
         return (
-          <>
-            <View style={styles.iconWaveContainer}>
+          <View style={styles.listeningBox}>
+            <View style={[styles.iconWaveContainer, styles.iconListening]}>
               <Image source={icon} style={styles.icon} resizeMode="contain" />
               <View style={styles.waveBars}>
                 {animations.map((anim, idx) => (
@@ -123,38 +126,35 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
                 ))}
               </View>
             </View>
-            <Text style={styles.text}>{props.text || '聆听中...'}</Text>
-          </>
+            <Text numberOfLines={1} ellipsizeMode="clip" style={[styles.text, styles.maxText,{ color: theme.listColor }]}>{props.text || '聆听中...'}</Text>
+          </View>
         );
-
       case 'replying':
         return (
           <>
             <View style={styles.iconWaveContainer}>
               <Image source={icon} style={styles.icon} resizeMode="contain" />
             </View>
-            <Text style={styles.text}>{props.text}</Text>
+            <Text style={[styles.text, styles.replyingText,{ color: theme.listColor }]} numberOfLines={1}>{props.text}</Text>
           </>
         );
-
       case 'thinking':
         return (
           <>
             <Image source={icon} style={styles.icon} resizeMode="contain" />
             <View style={styles.textContainer}>
-              <Text style={styles.text}>{props.text}</Text>
-              <Text style={styles.subtitle}>{props.subtitle || '思考中...'}</Text>
+              <Text style={[styles.text,{ color: theme.listColor }]} numberOfLines={1}>{limitText(props.text || '')}</Text>
+              <Text style={[styles.subtitle,{ color: theme.mediumTextColor }]}>{props.subtitle || '思考中...'}</Text>
             </View>
           </>
         );
-
       case 'suggestion': {
         const { subtitle, titleList } = props.type === 'suggestion' ? props : { subtitle: '', titleList: [] };
         return (
           <>
             <Image source={icon} style={styles.icon} resizeMode="contain" />
             <View style={styles.textContainer}>
-              <Text style={styles.subtitle}>{subtitle}</Text>
+              <Text style={[styles.subtitle,{ color: theme.mediumTextColor }]}>{subtitle}</Text>
               <View style={styles.titleContainer}>
                 <Animated.View
                   style={[
@@ -163,7 +163,7 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
                   ]}
                 >
                   <Text
-                    style={styles.title}
+                    style={[styles.title,{color: theme.listColor}]}
                     numberOfLines={1}
                     ellipsizeMode="tail"
                   >
@@ -189,65 +189,89 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 18,
-    paddingHorizontal: 32,
-    width: 360
+    maxWidth: xmCarUIFix(800),
+    paddingLeft: xmCarUIHSpace(40),
+    paddingRight: xmCarUIHSpace(70)
   },
 
   iconWaveContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: 16,
   },
+
   icon: {
-    width: 56,
-    height: 56,
-    marginRight: 16,
-  },
-  waveBars: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    height: 24,
-    width: 22,
-    justifyContent: 'space-between',
-  },
-  bar: {
-    width: 4,
-    height: 16,
-    borderRadius: 2,
-    backgroundColor: '#FF4D4F',
-    marginHorizontal: 1,
+    width: xmCarUIIcon(140),
+    height: xmCarUIIcon(140),
   },
   textContainer: {
     flexDirection: 'column',
     justifyContent: 'center',
+    height: xmCarUIFix(91),
+    width: xmCarUIIcon(280)
+  },
+  listeningBox: {
+    maxWidth: xmCarUIFix(800),
+    height: xmCarUIFix(140),
+    justifyContent: 'center',
+    paddingRight: xmCarUIHSpace(70)
+  },
+  replyingText: {
+    maxWidth: xmCarUIFix(380)
+  },
+  maxText: {
+    maxWidth: xmCarUIFix(576),
+    marginLeft: xmCarUIHSpace(220),
+    overflow: 'hidden',
+    textAlign: 'right'
+  },
+  iconListening: {
+    position: 'absolute',
+    left: xmCarUIHSpace(40),
+    zIndex: 1
   },
   text: {
-    fontSize: 24,
-    color: '#222',
+    fontSize: xmCarUIFont(36),
     fontWeight: '500',
   },
+
   subtitle: {
-    fontSize: 20,
-    color: '#B0B0B0',
-    marginBottom: 4,
+    fontSize: xmCarUIShortFont(28),
   },
+
   titleContainer: {
-    height: 28,
+    height: xmCarUIFix(50),
     overflow: 'hidden',
     justifyContent: 'center',
     flex: 1,
   },
+
   titleWrapper: {
     width: '100%',
     justifyContent: 'center',
   },
+
   title: {
-    color: '#222',
-    fontSize: 24,
+    fontSize: xmCarUIShortFont(24),
     fontWeight: 'bold',
-    lineHeight: 28,
+    lineHeight: xmCarUIFix(28),
     flexWrap: 'wrap',
+  },
+
+  waveBars: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    height: xmCarUIFix(24),
+    width: xmCarUIFix(22),
+    justifyContent: 'space-between',
+    marginRight: xmCarUIVSpace(10)
+  },
+
+  bar: {
+    width: xmCarUIFix(4),
+    height: xmCarUIFix(16),
+    borderRadius: xmCarUIFix(2),
+    backgroundColor: '#FF4D4F',
+    marginHorizontal: xmCarUIHSpace(1),
   },
 });
 

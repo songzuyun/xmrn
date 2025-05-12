@@ -31,7 +31,7 @@ import themes from '../../theme'
 import useTabs from '../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { AlbumLayoutProvider } from '../../context/AlbumlayoutContext'
-import Dialog from '../../screens/Dialog/AIChannelPartListDialog'
+import Dialog from '../Dialog'
 
 import { PlayProgressProvider } from '../../context/playProgressContext'
 import { PlayerPageInfoProvider } from '../../context/playerPageInfoContext'

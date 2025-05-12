@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions } from 'react-native';
-
+import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
+import { ThemeContext } from '../../../context/themeContext';
 export interface Item {
   itemType: string;
   id: string;
@@ -27,13 +28,20 @@ interface SearchAlbumComponentProps {
 }
 
 const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title, items, actions }) => {
+  const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
   const NUM_COLUMNS = 4;
   const CARD_GAP = 30;
   const CONTAINER_PADDING = 20;
-  const CARD_SIZE = 180; // 固定卡片宽度
+  const CARD_SIZE = 208; // 固定卡片宽度
   const SEQ_OVERFLOW = 22;
-  
+
+  const MAX_ROWS = 2;//两行
+  const ROW_GAP = 60; // 行间距
+
+  // 计算最大高度（两排的总高度 + 间距 + 内边距）
+  const MAX_HEIGHT = (CARD_SIZE * MAX_ROWS) + (ROW_GAP * (MAX_ROWS - 1)) + (CONTAINER_PADDING * 2);
+
   // 计算实际每个卡片占用的总宽度（包括序号溢出空间）
   const CARD_TOTAL_WIDTH = CARD_SIZE + SEQ_OVERFLOW;
   // 根据卡片实际占用宽度计算弹窗宽度
@@ -48,17 +56,17 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
         styles.albumCardWrapper,
         { width: CARD_TOTAL_WIDTH },
         !isLastInRow && { marginRight: CARD_GAP }
-      ]}> 
+      ]}>
         <View style={[styles.albumCard, { width: CARD_SIZE }]}>
           <View style={[styles.coverWrapper, { width: CARD_SIZE, height: CARD_SIZE }]}>
             <Image source={require('../../../images/img_album.png')} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
             <View style={styles.playBtn}>
-                <Text style={styles.playIcon}>▶</Text>
-              </View>
-            <View style={styles.albumIndex}><Text style={styles.indexText}>{index + 1}</Text></View>
+              <Text style={styles.playIcon}>▶</Text>
+            </View>
+            <View style={[styles.albumIndex,{ backgroundColor: theme.dialog_content_bg_color }]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
-          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE }]} numberOfLines={1}>{item.title}</Text>
+          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },,{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
       </View>
     );
@@ -66,26 +74,32 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
 
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT }]}>
-      <FlatList
-        data={items}
-        renderItem={renderAlbum}
-        keyExtractor={item => String(item.id)}
-        numColumns={4}
-        scrollEnabled={false}
-        columnWrapperStyle={styles.row}
-        contentContainerStyle={styles.albumList}
-      />
+      <View style={{ height: MAX_HEIGHT, overflow: 'hidden' }}>
+        <FlatList
+          data={items}
+          renderItem={renderAlbum}
+          keyExtractor={item => String(item.id)}
+          numColumns={4}
+          scrollEnabled={true}
+          columnWrapperStyle={styles.row}
+          contentContainerStyle={[
+            styles.albumList,
+            { paddingVertical: CONTAINER_PADDING } // 添加垂直内边距
+          ]}
+          style={{ height: MAX_HEIGHT }} // 设置固定高度
+        />
+      </View>
       {/* 底部操作按钮 */}
       {actions && actions.length > 0 && (
         <View style={styles.actionsRow}>
           {actions.map((btn, idx) => (
             <TouchableOpacity
               key={btn.label + idx}
-              style={styles.actionBtn}
+              style={[styles.actionBtn,{ backgroundColor: theme.dialog_button_color }]}
               activeOpacity={0.7}
               onPress={btn.onPress}
             >
-              <Text style={styles.actionText}>{btn.label}</Text>
+              <Text style={[styles.actionText,{ color: theme.listColor }]}>{btn.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -96,39 +110,39 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 18,
-    padding: 20,
-    marginVertical: 16,
+    borderRadius: xmCarUIFix(12),
+    paddingTop: xmCarUIHSpace(20),
     alignSelf: 'center',
     backgroundColor: 'transparent',
   },
   albumList: {
-    marginBottom: 16,
-    paddingTop: 22,
+    marginBottom: xmCarUIVSpace(16),
+    paddingTop: xmCarUIVSpace(22),
   },
   row: {
     flexDirection: 'row',
-    marginBottom: 16,
+    marginBottom: xmCarUIVSpace(16),
   },
   albumCardWrapper: {
     alignItems: 'flex-start',
-    marginBottom: 8,
+    // marginBottom: xmCarUIVSpace(8),
   },
   albumCard: {
     alignItems: 'center',
-    borderRadius: 18,
+    borderRadius: xmCarUIFix(18),
     backgroundColor: 'transparent',
   },
   coverWrapper: {
-    borderRadius: 18,
+    borderRadius: xmCarUIFix(18),
     backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: xmCarUIFix(16)
   },
   cover: {
     width: '100%',
     height: '100%',
-    borderRadius: 18,
+    borderRadius: xmCarUIFix(18),
     resizeMode: 'cover',
   },
   vipBadge: {
@@ -136,83 +150,92 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     backgroundColor: '#FF8C4B',
-    borderTopLeftRadius: 18,
-    borderBottomRightRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    borderTopLeftRadius: xmCarUIFix(18),
+    borderBottomRightRadius: xmCarUIFix(12),
+    paddingHorizontal: xmCarUIHSpace(12),
+    paddingVertical: xmCarUIVSpace(6),
     zIndex: 2,
-    minWidth: 44,
+    minWidth: xmCarUIFix(44),
     alignItems: 'center',
     justifyContent: 'center',
   },
   vipText: {
-    fontSize: 16,
+    fontSize: xmCarUIShortFont(16),
     color: '#fff',
     fontWeight: 'bold',
-    letterSpacing: 1,
+    letterSpacing: xmCarUIHSpace(1),
   },
   playBtn: {
     position: 'absolute',
-    left: 10,
-    bottom: 10,
+    left: xmCarUIHSpace(10),
+    bottom: xmCarUIVSpace(10),
     backgroundColor: 'rgba(255,255,255,0.85)',
-    borderRadius: 20,
-    width: 40,
-    height: 40,
+    borderRadius: xmCarUIFix(20),
+    width: xmCarUIFix(40),
+    height: xmCarUIFix(40),
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 2,
   },
   playIcon: {
     color: '#888',
-    fontSize: 22,
+    fontSize: xmCarUIIcon(22),
     fontWeight: 'bold',
-    marginLeft: 2,
+    marginLeft: xmCarUIHSpace(2),
   },
   albumIndex: {
     position: 'absolute',
-    top: -22,
-    right: -22,
-    backgroundColor: '#F5F6F7',
-    borderRadius: 24,
-    width: 44,
-    height: 44,
+    top: xmCarUIVSpace(-22),
+    right: xmCarUIHSpace(-22),
+    borderRadius: xmCarUIFix(24),
+    width: xmCarUIFix(48),
+    height: xmCarUIFix(48),
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 3,
   },
   indexText: {
-    color: '#222',
-    fontSize: 20,
+    // color: '#222',
+    fontSize: xmCarUIShortFont(30),
     fontWeight: 'bold',
+    textAlign: 'center',
+    flex: 1,
+    textAlignVertical: 'center', // Android 垂直居中
+    justifyContent: 'center', // iOS 垂直居中（需配合父容器）
   },
   albumTitle: {
-    fontSize: 17,
-    color: '#222',
+    fontSize: xmCarUIShortFont(24),
+    // color: '#222',
     fontWeight: '600',
-    marginTop: 8,
-    marginBottom: 8,
+    marginBottom: xmCarUIVSpace(8),
   },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginTop: 20,
-    marginBottom: 12,
-    paddingHorizontal: 8,
+    // position: 'absolute',
+    // bottom: xmCarUIVSpace(100),
   },
   actionBtn: {
-    backgroundColor: 'transparent',
-    borderRadius: 14,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    marginRight: 12,
+    // backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    shadowColor: '#3146AC',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    elevation: 5, // Android阴影
+    paddingVertical: xmCarUIVSpace(16),
+    paddingHorizontal:xmCarUIVSpace(32),
+    marginRight:xmCarUIVSpace(32),
+    justifyContent: 'center',
     alignItems: 'center',
   },
   actionText: {
-    fontSize: 17,
-    color: '#222',
+    fontSize: xmCarUIFont(28),
+    // color: '#222',
     fontWeight: '600',
-  },
+    textAlign: 'center'
+  }
 });
+
 // “找专辑”意图的反馈结果列表组件
 export default React.memo(SearchAlbumComponent); 

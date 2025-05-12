@@ -25,6 +25,9 @@ export interface ThemeImages {
   default_none_content: ImageSourcePropType;
   default_none_wifi: ImageSourcePropType;
   icon_player: ImageSourcePropType;
+
+  // AI频道相关图片
+  ic_aichannel_create: ImageSourcePropType;
 }
 
 // 导出主题

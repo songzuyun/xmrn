@@ -24,6 +24,7 @@ const icon_delete = require('../images/icon_delete.webp')
 const default_none_content = require('../images/default_none_content.webp')
 const default_none_wifi = require('../images/default_none_wifi.webp')
 const icon_player = require('../images/icon_player.webp')
+const ic_aichannel_create = require('./light/ic_aichannel_create.webp')
 
 const light: ThemeImages = {
   icon_yigou,
@@ -45,6 +46,8 @@ const light: ThemeImages = {
   default_none_content,
   default_none_wifi,
   icon_player,
+  // AI频道相关图片
+  ic_aichannel_create,
 }
 
 export default light 

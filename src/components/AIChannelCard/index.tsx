@@ -1,17 +1,15 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, ViewStyle, TextStyle, ImageStyle, NativeModules } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { View, StyleSheet, Image, TouchableOpacity, ViewStyle, NativeModules } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace, xmCarUIVSpace } from '../../utils/bigScreen';
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortSpace, xmCarUIVSpace } from '../../utils/bigScreen';
 import banner_icon_play from '../../appImages/banner_icon_play';
 import GlobalText from '../GlobalText';
 import { ThemeContext } from '../../context/themeContext';
 import { Touch } from '@xmly/rn-components';
-import banner_cover_mask from '../../appImages/banner_cover_mask';
 import ic_aichannel_card_more from '../../appImages/ic_aichannel_card_more';
 import { getItemBackgroundColor } from '../../utils';
-import { ItemType } from '../../utils/getItemBackgroundColor';
-import useApp from '../../hooks/useApp';
 import UnsubscribeConfirmManager from '../../screens/Dialog/AIChannelUnsubscribeDialog/UnsubscribeConfirmManager';
+import banner_cover_mask from '../../appImages/banner_cover_mask';
 
 interface AIChannelCardProps {
   radioId: string;
@@ -95,13 +93,13 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
             {/* 左上标题 */}
             <View style={styles.titleContainer}>
               <GlobalText 
-                style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]} 
+                style={[styles.cardTitle]} 
                 numberOfLines={1} ellipsizeMode='tail'>
                 {title}
               </GlobalText>
               
               <GlobalText 
-                style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
+                style={[styles.cardSubTitle]} 
                 numberOfLines={1} ellipsizeMode='tail'>
                 {description}
               </GlobalText>
@@ -131,11 +129,11 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
             </View>
             
             {/* 右下角封面遮罩 */}
-            {/* <Image
+            <Image
               style={styles.coverMask}
               source={banner_cover_mask}
               resizeMode="cover"
-            /> */}
+            />
             
             {/* 右下角封面图片 */}
             <View style={styles.coverContainer}>
@@ -178,14 +176,14 @@ const styles = StyleSheet.create({
     paddingRight: xmCarUIHSpace(85), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
     overflow: 'hidden',
     fontWeight: '600',
-    color: 'white', // 将在使用时动态设置为theme.module_title_color
+    color: '#FFFFFF', // 将在使用时动态设置为theme.module_title_color
     marginBottom: xmCarUIVSpace(8),
   },
   // 卡片副标题
   cardSubTitle: {
     fontSize: xmCarUIFont(24),
     lineHeight: xmCarUIFont(34),
-    color: 'rgba(255, 255, 255, 0.8)', // 将在使用时动态设置theme的相关颜色
+    color: '#FFFFFF', // 将在使用时动态设置theme的相关颜色
     paddingRight: xmCarUIHSpace(140), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
     overflow: 'hidden'
   },
