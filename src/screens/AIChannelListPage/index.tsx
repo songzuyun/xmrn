@@ -12,12 +12,12 @@ import { getItemsPerRow, ListType } from '../../utils/layoutUtils';
 import Header from '../../components/Header';
 import icon_header_arrow from '../../appImages/icon_header_arrow';
 import GlobalText from '../../components/GlobalText';
-import ic_aichannel_create from '../../appImages/ic_aichannel_create';
 import ic_aichannel_item_create from '../../appImages/ic_aichannel_item_create';
 import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel';
 import AIChannelCreateGlobalModal from '../../components/AIChannelCreateGlobalModal';
 import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
 import AgentDialogManager from '../Agent/AgentDialogManager';
+import useRNImage from '../../hooks/useRNImage';
 
 /**
  * Represents a section in the channel list
@@ -65,6 +65,7 @@ const AIChannelListPage: React.FC = () => {
   const [itemWidth, setItemWidth] = useState(0);
   const [itemCount, setItemCount] = useState(3);
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
+  const themeImages = useRNImage()
   // const { setCurrentAIChannelItem, loadEpisodeListInfo } = useWebSocket();
 
   const { 
@@ -158,7 +159,7 @@ const AIChannelListPage: React.FC = () => {
             </View>
             {item.titletype === 1 && item.data.length > 0 && (
               <Touch onPress={handleJumpCreate}>
-                <Image style={styles.createIcon} source={ic_aichannel_create} />
+                <Image style={styles.createIcon} source={themeImages.ic_aichannel_create} />
               </Touch>
             )}
           </View>
@@ -210,7 +211,7 @@ const AIChannelListPage: React.FC = () => {
   );
 
   return (
-    <View style={[styles.container]}>
+    <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
       <View style={styles.header}>
         <Header title={route.params?.title || 'AI频道'} />
       </View>
@@ -238,7 +239,6 @@ const AIChannelListPage: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
   },
   header: {
     flexDirection: 'column',
@@ -266,15 +266,9 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
   },
-  sectionTitle: {
-    fontSize: xmCarUIShortFont(36),
-    fontWeight: 'bold',
-    color: '#222',
-  },
   label: {
     fontSize: xmCarUIFont(36),
     fontWeight: '600',
-    color: '#131313',
     lineHeight: xmCarUIFont(44),
   },
   arrowIcon: {

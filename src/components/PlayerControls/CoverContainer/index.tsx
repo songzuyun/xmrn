@@ -379,7 +379,6 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     docFullscreenLyricsContainer: {
       flex: 1,
       width: '100%',
-      backgroundColor: 'red',
     } as ViewStyle,
   };
 }, [isLandscape, docfullscreen]);
