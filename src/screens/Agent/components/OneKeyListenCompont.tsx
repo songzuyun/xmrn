@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useContext } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIPic, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
-
+import { ThemeContext } from '../../../context/themeContext';
 
 export interface Item {
   itemType: string;
@@ -39,6 +39,7 @@ export interface OneKeyListenCompontProps {
 }
 
 const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, items, actions }) => {
+   const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
   const POPUP_WIDTH = 900;
   const POPUP_HEIGHT = Math.round(windowHeight * 0.8);
@@ -58,7 +59,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
     <View style={styles.itemContainer}>
       {/* 序号 */}
       <View style={styles.indexBox}>
-        <Text style={[styles.indexText, index < 3 && styles.indexTop]}>{index + 1}</Text>
+        <Text style={[styles.indexText, index < 3 && styles.indexTop,{ color: theme.listColor }]}>{index + 1}</Text>
       </View>
       {/* 封面+角标+播放按钮 */}
       <View style={styles.coverWrapper}>
@@ -81,7 +82,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
       </View>
       {/* 信息区 */}
       <View style={styles.infoBox}>
-        <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
+        <Text style={[styles.title,{ color: theme.listColor }]} numberOfLines={1}>{item.title}</Text>
         <View style={styles.metaRow}>
           <Text style={styles.albumText} numberOfLines={1}>专辑：{item.albumTitle}</Text>
           <Text style={styles.timeRow} numberOfLines={1}>
@@ -116,11 +117,11 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
           {actions.map((btn, idx) => (
             <TouchableOpacity
               key={btn.label + idx}
-              style={styles.actionBtn}
+              style={[styles.actionBtn,{ backgroundColor: theme.dialog_button_color}]}
               activeOpacity={0.7}
               onPress={btn.onPress}
             >
-              <Text style={styles.actionText}>{btn.label}</Text>
+              <Text style={[styles.actionText,,{ color: theme.listColor }]}>{btn.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -156,7 +157,6 @@ const styles = StyleSheet.create({
   },
   indexText: {
     fontSize: xmCarUIShortFont(32),
-    color: '#464652',
     fontWeight: 'bold',
   },
   indexTop: {
@@ -223,7 +223,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: xmCarUIShortFont(26),
-    color: '#222',
     marginBottom: xmCarUIVSpace(12),
     maxWidth: xmCarUIFix(400),
   },
@@ -252,21 +251,12 @@ const styles = StyleSheet.create({
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    // marginTop: xmCarUIVSpace(10),
-    // marginBottom: xmCarUIVSpace(2),
-    // paddingHorizontal: xmCarUIHSpace(2),
     width:'100%',
   },
   actionBtn: {
-    // borderRadius: xmCarUIFix(20),
-    // paddingVertical: xmCarUIVSpace(14),
-    // paddingHorizontal: xmCarUIHSpace(24),
-    // marginRight: xmCarUIHSpace(16),
-    // alignItems: 'center',
     borderRadius: 12,
     shadowColor: '#3146AC',
     shadowOffset: { width: 0, height: 1 },
-    backgroundColor:'#fff',
     shadowOpacity: 0.18,
     shadowRadius: 20,
     elevation: 5, // Android阴影
@@ -278,7 +268,6 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: xmCarUIFont(18),
-    color: '#222',
     fontWeight: '600',
     textAlign: 'center'
   },

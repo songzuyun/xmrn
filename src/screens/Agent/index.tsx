@@ -21,7 +21,6 @@ import ContentComponent from './components/ContentComponent';
 import { ActionButton } from './components/SearchAlbumComponent';
 import { ItemActionButton } from './components/OneKeyListenCompont';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIVSpace } from '../../utils/bigScreen';
-// import { ThemeContext } from '../context/themeContext';
 import { ThemeContext } from '../../context/themeContext';
 import CreateRadioComponent from './components/CreateRadioComponent';
 
@@ -62,7 +61,7 @@ const dialogId = Date.now().toString()
 
 const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const theme = useContext(ThemeContext);
-  const isShow = useRef(false);
+  const [isShow, setIsShow] = useState(false);
   const [visible, setVisible] = useState<boolean>(true);
   const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'replying' | 'album' | 'track' | 'aiSearch'>('suggestion');
   const [recognizeResult, setRecognizeResult] = useState<string>('');
@@ -295,7 +294,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           console.log('PlayList')
           setState('replying')
           setShowContentComponent(true)
-          isShow.current = true
+          setIsShow(true)
           let contentType = directive.payload.contentType
           if (contentType === 'searchAlbum') {
             setContentType('album')
@@ -397,7 +396,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         </TouchableWithoutFeedback>
         {/* 弹窗内容，不响应关闭事件 */}
         <View style={[styles.cardContainer,
-        { borderRadius: xmCarUIFix(isShow.current ? 20 : 80) },
+        { borderRadius: xmCarUIFix(isShow ? 20 : 80) },
         { backgroundColor: theme.dialog_content_bg_color }
         ]} >
           {/* 上半部分：聊天组件 */}

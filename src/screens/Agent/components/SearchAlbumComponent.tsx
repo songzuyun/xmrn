@@ -66,7 +66,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
             </View>
             <View style={[styles.albumIndex,{ backgroundColor: theme.dialog_content_bg_color }]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
-          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },,{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
+          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
       </View>
     );
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: xmCarUIFix(12),
     paddingTop: xmCarUIHSpace(20),
-    alignSelf: 'center',
+    alignSelf: 'center',  
     backgroundColor: 'transparent',
   },
   albumList: {
@@ -125,7 +125,6 @@ const styles = StyleSheet.create({
   },
   albumCardWrapper: {
     alignItems: 'flex-start',
-    // marginBottom: xmCarUIVSpace(8),
   },
   albumCard: {
     alignItems: 'center',
@@ -195,7 +194,6 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   indexText: {
-    // color: '#222',
     fontSize: xmCarUIShortFont(30),
     fontWeight: 'bold',
     textAlign: 'center',
@@ -205,7 +203,6 @@ const styles = StyleSheet.create({
   },
   albumTitle: {
     fontSize: xmCarUIShortFont(24),
-    // color: '#222',
     fontWeight: '600',
     marginBottom: xmCarUIVSpace(8),
   },
@@ -216,7 +213,6 @@ const styles = StyleSheet.create({
     // bottom: xmCarUIVSpace(100),
   },
   actionBtn: {
-    // backgroundColor: '#FFFFFF',
     borderRadius: 12,
     shadowColor: '#3146AC',
     shadowOffset: { width: 0, height: 1 },
@@ -231,7 +227,6 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: xmCarUIFont(28),
-    // color: '#222',
     fontWeight: '600',
     textAlign: 'center'
   }
