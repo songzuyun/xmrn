@@ -48,18 +48,28 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
   const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)) + (CONTAINER_PADDING * 2);
   const POPUP_HEIGHT = Math.round(windowHeight * 0.60);
 
+  // 专辑卡片点击逻辑
+  const handleAlbumPress = (item: Item, index: number) => {
+    // TODO: 在这里实现点击后的业务逻辑，如播放、弹窗、埋点等
+    console.log('点击专辑:', item, 'index:', index);
+  };
+
   // 渲染专辑卡片
   const renderAlbum = ({ item, index }: { item: Item; index: number }) => {
     const isLastInRow = (index + 1) % NUM_COLUMNS === 0;
     return (
-      <View style={[
-        styles.albumCardWrapper,
-        { width: CARD_TOTAL_WIDTH },
-        !isLastInRow && { marginRight: CARD_GAP }
-      ]}>
+      <TouchableOpacity
+        activeOpacity={1}
+        onPress={() => handleAlbumPress(item, index)}
+        style={[
+          styles.albumCardWrapper,
+          { width: CARD_TOTAL_WIDTH },
+          !isLastInRow && { marginRight: CARD_GAP }
+        ]}
+      >
         <View style={[styles.albumCard, { width: CARD_SIZE }]}>
           <View style={[styles.coverWrapper, { width: CARD_SIZE, height: CARD_SIZE }]}>
-            <Image source={require('../../../images/img_album.png')} style={styles.cover} resizeMode="cover" />
+            <Image source={{ uri: item.cover }} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
@@ -68,7 +78,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
           </View>
           <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   };
 

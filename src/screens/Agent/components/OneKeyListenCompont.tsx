@@ -44,6 +44,15 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
   const POPUP_WIDTH = 900;
   const POPUP_HEIGHT = Math.round(windowHeight * 0.8);
 
+  // 播放逻辑：点击 item 时触发
+  const handleItemPress = useCallback(
+    (item: Item, index: number) => () => {
+      // TODO: 在这里实现播放逻辑
+      console.log('播放音频:', item, '索引:', index);
+    },
+    []
+  );
+
   // 性能优化: getItemLayout
   const getItemLayout = useCallback((_: any, index: number) => ({
     length: 160, // 增加高度以匹配实际内容
@@ -56,7 +65,11 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
 
   // 渲染Track项
   const renderItem = useCallback(({ item, index }: { item: Item; index: number }) => (
-    <View style={styles.itemContainer}>
+    <TouchableOpacity
+      style={styles.itemContainer}
+      activeOpacity={1}
+      onPress={handleItemPress(item, index)}
+    >
       {/* 序号 */}
       <View style={styles.indexBox}>
         <Text style={[styles.indexText, index < 3 && styles.indexTop,{ color: theme.listColor }]}>{index + 1}</Text>
@@ -90,8 +103,8 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
           </Text>
         </View>
       </View>
-    </View>
-  ), []);
+    </TouchableOpacity>
+  ), [handleItemPress]);
 
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, maxHeight: POPUP_HEIGHT }]}>
