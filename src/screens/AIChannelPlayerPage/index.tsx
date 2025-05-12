@@ -12,7 +12,7 @@ import PlayControls from '../../components/AIChannelPlayControls';
 import ic_aichannel_palyer_list from '../../appImages/ic_aichannel_palyer_list';
 import { useNavigation } from '@react-navigation/native';
 import GlobalText from '../../components/GlobalText';
-import ChannelListDialog from '../Dialog/AIChannelPartListDialog/ChannelListDialog';
+import ChannelListDialog from '../Dialog/AIChannelPartListDialog';
 import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
 import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
 import requestAIChannelUnsubscribe from '../../services/requestAIChannelUnsubscribe';

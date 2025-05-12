@@ -13,12 +13,12 @@ const ImageResources: {
   light: ImageResource
 } = {
   dark: {
-    icon_dialog_close: require('../images/dark/icon_dialog_close.webp'),
-    icon_dialog_back: require('../images/dark/icon_dialog_back.webp')
+    icon_dialog_close: require('../RNImage/dark/icon_dialog_close.webp'),
+    icon_dialog_back: require('../RNImage/dark/icon_dialog_back.webp')
   },
   light: {
-    icon_dialog_close: require('../images/light/icon_dialog_close.webp'),
-    icon_dialog_back: require('../images/light/icon_dialog_back.webp')
+    icon_dialog_close: require('../RNImage/light/icon_dialog_close.webp'),
+    icon_dialog_back: require('../RNImage/light/icon_dialog_back.webp')
   }
 }
 

@@ -11,6 +11,14 @@ import DarkModeContext from '../../../context/darkModeContext'
 import ImageLoader from '../../../utils/imageLoader'
 import GlobalText from '../../../components/GlobalText'
 import { useAISubtitle } from '../../../context/AISubtitleContext'
+import {useNavigation} from "@react-navigation/native"
+import {RootNavigationProps} from "../../../routes/type"
+
+interface AlbumInfo {
+  title: string
+  id: number
+  announcerId: number
+}
 
 const MoreSettingsDialog = () => {
   const [visible, setVisible] = useState(false)
@@ -19,7 +27,9 @@ const MoreSettingsDialog = () => {
   const { isEnabled: aiSubtitleEnabled, setEnabled: setAiSubtitleEnabled } = useAISubtitle()
   const [skipMethod, setSkipMethod] = useState('')
   const skipSettingsRef = useRef<SkipSettings | null>(null)
-  const { layoutOrientation } = useContainerSize();
+  const albumInfoRef = useRef<AlbumInfo | null>(null)
+  const { layoutOrientation } = useContainerSize()
+  // const navigation = useNavigation<RootNavigationProps>()
 
 
   useEffect(() => {
@@ -100,12 +110,20 @@ const MoreSettingsDialog = () => {
 
   // 页面初始化跳过片头片尾配置读取
   //  AI文稿是否支持
+  // 专辑信息
   useEffect(() => {
     getSkipEnable()
     getAiSubtitleInfo()
+    getAlbumInfo()
     //这里会请求两次
   }, [visible])
 
+
+  const getAlbumInfo = async () => {
+    const albumInfo = await NativeModules.AlbumConfig.getAlbumInfo()
+    console.log('albumInfo', albumInfo)
+    albumInfoRef.current = albumInfo
+  }
 
   const setSkipConfig = async (value: boolean) => {
     try {
@@ -157,8 +175,11 @@ const MoreSettingsDialog = () => {
 
   const handleAlbumPagePress = useCallback(() => {
     console.log('handleSpecialPress', "关闭弹窗")
+    // navigation.navigate('AlbumDetailPage', {
+    //   title: albumInfoRef.current?.title || '',
+    //   albumId: albumInfoRef.current?.id || 0,
+    // })
     handleClose()
-
   }, [])
 
   const handleAnnouncerPagePress = useCallback(() => {
