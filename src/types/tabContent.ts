@@ -181,6 +181,16 @@ export type GuessItemData = {
     category_name: string
 }
 
+export type SimilarAlbumItemList = SimilarAlbumItemData[]
+
+export type SimilarAlbumItemData = {
+    album: AlbumT
+    rec_src: string
+    rec_track: string
+    rec_reason: string
+    content_type: number
+}
+
 // 最近常听列表
 export type TabContentRecentListenList = TabContentListItem<{
     item_list: RecentListenItemData[]

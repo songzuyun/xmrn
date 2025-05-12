@@ -48,7 +48,7 @@ const AlbumDetailPage: React.FC = () => {
     const [isSubscribed, setIsSubscribed] = useState(false);
     const [trackList, setTrackList] = useState<TrackItem[] | null>(null);
     const {width, height} = useWindowDimensions();
-    const isLandscape = true;
+    const isLandscape = useMemo(() => width > height, [width, height]);
     const [isInOrder, setIsInOrder] = useState(true)
 
     useEffect(() => {
@@ -186,11 +186,9 @@ const AlbumDetailPage: React.FC = () => {
         }
     }, [isLoggedIn, albumId, isSubscribed, albumDetail]);
 
-    const handleFindSimilar = useCallback(() => {
-        if (albumDetail) {
-            NativeModules.XMToast.showToast("相似专辑")
-        }
-    }, [albumDetail, albumId]);
+    const handleFindSimilar = (() => {
+        navigation.navigate('SimilarAlbumPage', {albumId: albumId, title: "相似专辑"})
+    });
 
     const getPlayButtonText = () => {
         if (isCurrentAlbum) {
