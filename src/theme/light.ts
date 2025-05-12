@@ -70,6 +70,17 @@ const light: ThemeStyle = {
   regularTextColor: '#ACACAF',   // 次要信息
   lightTextColor: '#BBBBBB',     // 弱文字
   thinTextColor: '#DCDCDC',      // 空文本、占位符文本、禁用按钮
+
+  // AI频道相关颜色
+  aichannel_banner_item_bg_color: '#FFFFFF',
+  aichannel_player_leftseciton_bg_color: "rgba(247, 249, 252, 0.6)",
+  aichannel_player_rightseciton_bg_color: "#FFFFFF",
+  aichannel_player_banner_title_color: "rgba(44, 44, 60, 1)",
+  aichannel_player_banner_subtitle_color: "rgba(44, 44, 60, 0.6)",
+  aichannel_player_list_number_color: "#2C2C3C",
+  aichannel_player_list_title_color: "#2C2C3C",
+  aichannel_player_overlay_bg_color: 'rgba(246, 247, 248, 0.7)',
+  aichannel_player_channel_list_text_color: "#2C2C3C",
 }
 
 export default light

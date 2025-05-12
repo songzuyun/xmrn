@@ -25,7 +25,16 @@ const default_none_content = require('../images/default_none_content.webp')
 const default_none_wifi = require('../images/default_none_wifi.webp')
 const icon_player = require('../images/icon_player.webp')
 const ic_aichannel_create = require('./light/ic_aichannel_create.webp')
-
+const bg_aichannel_player_header = require('./light/bg_aichannel_player_header.png')
+const bg_aichannel_banner_item = require('./light/bg_aichannel_banner_item.png')
+const ic_aichannel_follow = require('./light/ic_aichannel_follow.webp')
+const ic_aichannel_followed = require('./light/ic_aichannel_followed.webp')
+const ic_aichannel_play = require('./light/ic_aichannel_play.webp')
+const ic_aichannel_previous = require('./light/ic_aichannel_previous.webp')
+const ic_aichannel_next = require('./light/ic_aichannel_next.webp')
+const ic_aichannel_player_back = require('./light/ic_aichannel_player_back.webp')
+const ic_aichannel_player_channel_list = require('./light/ic_aichannel_player_channel_list.webp')
+const ic_aichannel_player_list = require('./light/ic_aichannel_palyer_list.webp')
 const light: ThemeImages = {
   icon_yigou,
   icon_settings,
@@ -48,6 +57,16 @@ const light: ThemeImages = {
   icon_player,
   // AI频道相关图片
   ic_aichannel_create,
+  bg_aichannel_player_header,
+  bg_aichannel_banner_item,
+  ic_aichannel_follow,
+  ic_aichannel_followed,
+  ic_aichannel_play,
+  ic_aichannel_previous,
+  ic_aichannel_next,
+  ic_aichannel_player_back,
+  ic_aichannel_player_channel_list,
+  ic_aichannel_player_list,
 }
 
 export default light 

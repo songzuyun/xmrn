@@ -77,7 +77,7 @@ const AIChannelPartList: React.FC = () => {
             style={styles.playingIcon}
           />
         ) : (
-          <GlobalText style={styles.number}>
+          <GlobalText style={[styles.number, {color: theme.aichannel_player_list_number_color}]}>
             {index + 1}
           </GlobalText>
         )}
@@ -86,6 +86,7 @@ const AIChannelPartList: React.FC = () => {
       <GlobalText 
         style={[
           styles.title,
+          {color: theme.aichannel_player_list_title_color},
           selectedPartId === item.id && styles.selectedText
         ]}
         numberOfLines={1}
@@ -97,7 +98,7 @@ const AIChannelPartList: React.FC = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container]}>
       <FlatList
         data={samplePartData}
         renderItem={renderItem}
@@ -112,7 +113,6 @@ const AIChannelPartList: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
   },
   loadingContainer: {
     flex: 1,

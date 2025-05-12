@@ -1,10 +1,10 @@
-import React, { memo } from 'react';
+import React, { memo, useContext } from 'react';
 import { View, StyleSheet, Image, Animated, TouchableOpacity, ImageSourcePropType, ImageBackground } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
-import ic_aichannel_follow from '../../appImages/ic_aichannel_follow';
-import ic_aichannel_followed from '../../appImages/ic_aichannel_followed';
 import GlobalText from '../GlobalText';
 import { AIChannelItem } from '../../models/AIChannel';
+import useRNImage from '../../hooks/useRNImage';
+import { ThemeContext } from '../../context/themeContext';
 
 interface ChannelItemProps {
   item: AIChannelItem;
@@ -17,9 +17,13 @@ const ChannelItem: React.FC<ChannelItemProps> = memo(({
   onAddPress,
   backgroundImage,
 }) => {
+
+  const theme = useContext(ThemeContext);
+  const themeImages = useRNImage() 
+
   const renderContent = () => (
     <View style={styles.channelBgContainer}>
-      <View style={styles.channelItem}>
+      <View style={[styles.channelItem, {backgroundColor: theme.aichannel_banner_item_bg_color}]}>
         <Image 
           source={{ uri: item.cover }} 
           style={styles.channelImage} 
@@ -27,13 +31,13 @@ const ChannelItem: React.FC<ChannelItemProps> = memo(({
         />
         <View style={styles.contentContainer}>
           <View style={styles.textContainer}>
-            <GlobalText style={styles.channelTitle}>{item.title}</GlobalText>
-            <GlobalText style={styles.channelDescription}>{item.tag}</GlobalText>
+            <GlobalText style={[styles.channelTitle, {color: theme.aichannel_player_banner_title_color}]}>{item.title}</GlobalText>
+            <GlobalText style={[styles.channelDescription, {color: theme.aichannel_player_banner_subtitle_color}]}>{item.tag}</GlobalText>
           </View>
           {item.type === 'official' && (
             <TouchableOpacity style={styles.addButtonContainer} onPress={onAddPress}>
               <Image
-                source={item.subscribe ? ic_aichannel_followed : ic_aichannel_follow}
+                source={item.subscribe ? themeImages.ic_aichannel_followed : themeImages.ic_aichannel_follow}
                 style={styles.addButton}
                 resizeMode="contain"
               />
