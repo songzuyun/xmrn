@@ -37,6 +37,7 @@ export const FRAMEWORK_STATUS = {
 } as const;
 
 export const AI_CHANNEL_STATUS = {
+  IDLE: 0,
   LOADING: 1,
   LOADED: 2,
   ERROR: 3,
@@ -95,12 +96,11 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 let aiChannelState: typeof FRAMEWORK_STATUS[keyof typeof FRAMEWORK_STATUS] = FRAMEWORK_STATUS.AICHANNEL_IDEL;
 
 const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [aiChannelInfoStatus, setAIChannelInfoStatus] = useState<number>(AI_CHANNEL_STATUS.LOADED);
+  const [aiChannelInfoStatus, setAIChannelInfoStatus] = useState<number>(AI_CHANNEL_STATUS.IDLE);
+  const createRadioIDRef = useRef<string>("");
 
   let agentWorking: boolean = false
   let aiChannelWorking: boolean = false
-
-  let createRadioID: string = ""
 
   let updateRadioID: string = ""
 
@@ -194,6 +194,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
       radioId: radioId
     });
     let contextUpdateEvent = JSON.stringify({ event: updateEvent, context });
+    NativeModules.Agent.startInteractive()
     NativeModules.Agent.sendTextMessage(contextUpdateEvent)
     NativeModules.Log.d("airadio_create", "websocket event 已发送： updateAIChannelDialogId = " + updateAIChannelDialogId + ", updateAIChannelMessageId = " + updateAIChannelMessageId)
   }
@@ -235,6 +236,8 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
       }
     );
 
+    let isSendPaly = false
+
     const textMessageListener = DeviceEventEmitter.addListener(
       WEBSOCKET_STATE.TEXT_MESSAGE,
       async (message: string) => {
@@ -249,24 +252,56 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
               NativeModules.Log.d("airadio_create", "text message: " + message)
 
               if (directive.name == 'WrittenAnswer') {
-                  const writtenAnswerDirective = directive as WrittenAnswerDirective;
+
+                const writtenAnswerDirective = directive as WrittenAnswerDirective;
+
+                if (!isSendPaly) {
+                  isSendPaly = true
+                  console.log("发送给 sdk , radioid: " + writtenAnswerDirective.payload.radioId + ", episodeid: " + writtenAnswerDirective.payload.episodeId) 
+                  const promise = NativeModules.RNAudioPlayer.playWithAiRadio(
+                    writtenAnswerDirective.payload.radioId, 
+                    writtenAnswerDirective.payload.episodeId, 
+                    null
+                  )
+                  promise.then((res: any) => {
+                    console.log("airadio_create sdk 播放成功: " + res)
+                  }).catch((err: any) => {
+                    console.log("airadio_create sdk 播放失败: " + err)
+                  })
+                  
+                }
+
+                  
 
                   NativeModules.Log.d("airadio_create", "获取当前radio_id ： " + writtenAnswerDirective.payload.radioId) 
 
                   if (writtenAnswerDirective.payload.business == "part") {
-                    
+                    console.log("airadio_create sdk 添加part: " + writtenAnswerDirective.payload.radioId + ", " + writtenAnswerDirective.payload.episodeId + ", " + writtenAnswerDirective.payload.id + ", " + writtenAnswerDirective.payload.text)
+                    const promise2 = NativeModules.RNAudioPlayer.addAiRadioPart(
+                      writtenAnswerDirective.payload.radioId,
+                      writtenAnswerDirective.payload.episodeId,
+                      writtenAnswerDirective.payload.id,
+                      writtenAnswerDirective.payload.text
+                    )
+                    promise2.then((res: any) => {
+                      console.log("airadio_create sdk 添加part成功: " + res)
+                    }).catch((err: any) => {
+                      console.log("airadio_create sdk 添加part失败: " + err)
+                    })
                   }
 
                   if (writtenAnswerDirective.payload.final) {
+                      isSendPaly = false
                       NativeModules.Log.d("airadio_create", "框架获取结束。。。。。。 writtenAnswerDirective.payload.final： " + writtenAnswerDirective.payload.final)  
                       if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_CREATING) {
-                          createRadioID = writtenAnswerDirective.payload.radioId
+                          createRadioIDRef.current = writtenAnswerDirective.payload.radioId
+                          NativeModules.Log.d("airadio_create", "框架获取结束。。。。。。 createRadioID = " + createRadioIDRef.current)
                           const aiChannel = await fetchAIChannels(GET_AICHANNEL_PAGE_SOURCE.CREATE_AI_CHANNEL, RADIO_TYPE.SUBSCRIBE)
                           if (aiChannel) {    
                               setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADED);
                               console.log('airadio_create', "框架请求完成，重新获取我的电台列表：");
                               aiChannel.forEach((item, index) => {
-                                  if (item.radio_id == createRadioID) {
+                                  if (item.radio_id == createRadioIDRef.current) {
                                     console.log('airadio_create', `当前创建的 radio ${index} 详细信息:
                                         radio_id: ${item.radio_id}
                                         title: ${item.title}
@@ -284,6 +319,8 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                           }
                       }
                       if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDATING) {
+                          createRadioIDRef.current = writtenAnswerDirective.payload.radioId
+                          NativeModules.Log.d("airadio_create", "框架获取结束。。。。。。 createRadioID = " + createRadioIDRef.current)
                           setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADED);
                           aiChannelState = FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE
                       }
@@ -293,6 +330,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
               if (directive.name === "PlayUrl") {
                   const playUrlDirective = directive as PlayUrlDirective;
                   // 处理 PlayUrl 指令
+                  
               }
 
               if (directive.name == 'Noop') {
@@ -429,7 +467,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
 
   return (
     <WebSocketContext.Provider value={{ 
-      createRadioID,
+      createRadioID: createRadioIDRef.current,
       createAiChannel,
       getPlayInfo,
       updateAiChannel,

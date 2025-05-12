@@ -74,12 +74,12 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
   }, [type, myList, recommendList]);
 
   useEffect(() => {
-    console.log('airadio_create', "currentRadioId:" + radioId + " createRadioID:" + createRadioID + " pageSource:" + radioId)
+    NativeModules.Log.d('airadio_create', "currentRadioId:" + radioId + " createRadioID:" + createRadioID + " pageSource:" + source)
     if (radioId) {
         if (radioId === createRadioID && source == "create_radio") {
         NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
       } else {
-        console.log('airadio_create', "设置isloading 为 true");
+        NativeModules.Log.d('airadio_create', "设置isloading 为 true");
         handleLoadEpisodeListInfo(radioId);
       }
     }

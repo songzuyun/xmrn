@@ -44,7 +44,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
       NativeModules.Page.fullScreen(false);
     };
   }, []);
-
+  
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
