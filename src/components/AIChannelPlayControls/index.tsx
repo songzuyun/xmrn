@@ -1,28 +1,32 @@
-import React from 'react';
+import React, { useContext, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import ic_aichannel_previous from '../../appImages/ic_aichannel_previous';
 import ic_aichannel_play from '../../appImages/ic_aichannel_play';
 import ic_aichannel_next from '../../appImages/ic_aichannel_next';
+import PlayStatusContext from '../../context/playStatusContext';
 
-interface PlayControlsProps {
-  onPrevPress: () => void;
-  onPlayPress: () => void;
-  onNextPress: () => void;
-  isPlaying?: boolean;
-}
+const PlayControls: React.FC = () => {
 
-const PlayControls: React.FC<PlayControlsProps> = ({
-  onPrevPress,
-  onPlayPress,
-  onNextPress,
-  isPlaying = false,
-}) => {
+  const playStatus = useContext(PlayStatusContext);
+
+  const handlePrevPress = () => {
+
+  };
+
+  const handlePlayPress = () => {
+
+  };
+
+  const handleNextPress = () => {
+
+  };
+
   return (
     <View style={styles.container}>
       <TouchableOpacity 
         style={styles.button} 
-        onPress={onPrevPress}
+        onPress={handlePrevPress}
         activeOpacity={0.7}
       >
         <Image 
@@ -34,7 +38,7 @@ const PlayControls: React.FC<PlayControlsProps> = ({
 
       <TouchableOpacity 
         style={styles.playButton} 
-        onPress={onPlayPress}
+        onPress={handlePlayPress}
         activeOpacity={0.7}
       >
         <Image 
@@ -46,7 +50,7 @@ const PlayControls: React.FC<PlayControlsProps> = ({
 
       <TouchableOpacity 
         style={styles.button} 
-        onPress={onNextPress}
+        onPress={handleNextPress}
         activeOpacity={0.7}
       >
         <Image 

@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
+import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIPic, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 
 
 export interface Item {
@@ -73,10 +74,10 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
           </View>
         )}
         <TouchableOpacity style={styles.playOverlayBtn} activeOpacity={0.7}>
-            <View style={styles.playCircle}>
-              <Text style={styles.playIcon}>▶</Text>
-            </View>
-          </TouchableOpacity>
+          <View style={styles.playCircle}>
+            <Text style={styles.playIcon}>▶</Text>
+          </View>
+        </TouchableOpacity>
       </View>
       {/* 信息区 */}
       <View style={styles.infoBox}>
@@ -93,7 +94,8 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
 
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, maxHeight: POPUP_HEIGHT }]}>
-      <FlatList
+      <View style={{paddingBottom:xmCarUIHSpace(60)}}>
+          <FlatList
         data={items}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
@@ -107,6 +109,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
         initialNumToRender={5}
         updateCellsBatchingPeriod={50}
       />
+      </View>
       {/* 底部操作按钮 */}
       {actions && actions.length > 0 && (
         <View style={styles.actionsRow}>
@@ -128,33 +131,31 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 18,
-    padding: 24,
     alignSelf: 'center',
   },
   list: {
     flexGrow: 0,
-    marginBottom: 12,
+    marginBottom: xmCarUIVSpace(12),
   },
   listContent: {
-    paddingBottom: 8,
+    paddingBottom: xmCarUIVSpace(8),
   },
   itemContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 0,
-    paddingVertical: 20,
-    paddingHorizontal: 22,
-    marginBottom: 8,
-    height: 160, // 固定高度以匹配getItemLayout
+    paddingVertical: xmCarUIVSpace(20),
+    paddingHorizontal: xmCarUIHSpace(22),
+    marginBottom: xmCarUIVSpace(8),
+    height: xmCarUIFix(160), // 固定高度以匹配getItemLayout
   },
   indexBox: {
-    width: 56,
+    width: xmCarUIFix(56),
     alignItems: 'center',
-    marginRight: 18,
+    marginRight: xmCarUIHSpace(18),
   },
   indexText: {
-    fontSize: 32,
+    fontSize: xmCarUIShortFont(32),
     color: '#464652',
     fontWeight: 'bold',
   },
@@ -162,17 +163,17 @@ const styles = StyleSheet.create({
     color: '#464652',
   },
   coverWrapper: {
-    width: 120,
-    height: 120,
-    marginRight: 28,
+    width: xmCarUIPic(120),
+    height: xmCarUIPic(120),
+    marginRight: xmCarUIHSpace(28),
     position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
   },
   cover: {
-    width: 120,
-    height: 120,
-    borderRadius: 12,
+    width: xmCarUIPic(120),
+    height: xmCarUIPic(120),
+    borderRadius: xmCarUIFix(12),
     backgroundColor: '#EEE',
   },
   vipCorner: {
@@ -180,39 +181,39 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     backgroundColor: '#FF8C4B',
-    borderTopLeftRadius: 12,
-    borderBottomRightRadius: 24,
-    paddingHorizontal: 12,
+    borderTopLeftRadius: xmCarUIFix(12),
+    borderBottomRightRadius: xmCarUIFix(24),
+    paddingHorizontal: xmCarUIHSpace(12),
     paddingVertical: 0,
     zIndex: 2,
   },
   vipCornerText: {
     color: '#fff',
-    fontSize: 18,
+    fontSize: xmCarUIFont(18),
     fontWeight: 'bold',
     letterSpacing: 1,
   },
   playOverlayBtn: {
     position: 'absolute',
-    left: 8,
-    bottom: 8,
-    width: 36,
-    height: 36,
+    left: xmCarUIHSpace(8),
+    bottom: xmCarUIVSpace(8),
+    width: xmCarUIIcon(36),
+    height: xmCarUIIcon(36),
     zIndex: 1,
   },
   playCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: xmCarUIIcon(36),
+    height: xmCarUIIcon(36),
+    borderRadius: xmCarUIFix(18),
     backgroundColor: 'rgba(0,0,0,0.35)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   playIcon: {
     color: '#fff',
-    fontSize: 20,
+    fontSize: xmCarUIIcon(20),
     fontWeight: 'bold',
-    marginLeft: 2,
+    marginLeft: xmCarUIHSpace(2),
   },
   infoBox: {
     flex: 1,
@@ -221,10 +222,10 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   title: {
-    fontSize: 26,
+    fontSize: xmCarUIShortFont(26),
     color: '#222',
-    marginBottom: 12,
-    maxWidth: 400,
+    marginBottom: xmCarUIVSpace(12),
+    maxWidth: xmCarUIFix(400),
   },
   metaRow: {
     flexDirection: 'row',
@@ -232,42 +233,55 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   albumText: {
-    fontSize: 20,
+    fontSize: xmCarUIFont(20),
     color: '#888',
-    marginRight: 32,
-    maxWidth: 260,
+    marginRight: xmCarUIHSpace(32),
+    maxWidth: xmCarUIFix(260),
   },
   timeRow: {
-    fontSize: 20,
+    fontSize: xmCarUIFont(20),
     color: '#B0B0B0',
     flexDirection: 'row',
     alignItems: 'center',
   },
   clockIcon: {
-    fontSize: 20,
+    fontSize: xmCarUIIcon(20),
     color: '#B0B0B0',
-    marginRight: 6,
+    marginRight: xmCarUIHSpace(6),
   },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginTop: 10,
-    marginBottom: 2,
-    paddingHorizontal: 2,
+    // marginTop: xmCarUIVSpace(10),
+    // marginBottom: xmCarUIVSpace(2),
+    // paddingHorizontal: xmCarUIHSpace(2),
+    width:'100%',
   },
   actionBtn: {
-    borderRadius: 20,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    marginRight: 16,
+    // borderRadius: xmCarUIFix(20),
+    // paddingVertical: xmCarUIVSpace(14),
+    // paddingHorizontal: xmCarUIHSpace(24),
+    // marginRight: xmCarUIHSpace(16),
+    // alignItems: 'center',
+    borderRadius: 12,
+    shadowColor: '#3146AC',
+    shadowOffset: { width: 0, height: 1 },
+    backgroundColor:'#fff',
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    elevation: 5, // Android阴影
+    paddingVertical: xmCarUIVSpace(16),
+    paddingHorizontal:xmCarUIVSpace(32),
+    marginRight:xmCarUIVSpace(32),
+    justifyContent: 'center',
     alignItems: 'center',
   },
   actionText: {
-    fontSize: 18,
+    fontSize: xmCarUIFont(18),
     color: '#222',
     fontWeight: '600',
+    textAlign: 'center'
   },
 });
-
 // "找声音"意图的反馈的一键听声音列表组件
 export default React.memo(OneKeyListenCompont); 

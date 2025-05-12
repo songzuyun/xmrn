@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, FlatList, D
 import { xmCarUIEle } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import { useContext } from 'react'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useRoute } from '@react-navigation/native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
     requestHotWords,
@@ -41,6 +41,7 @@ import { formatPlayCount } from '../../utils'
 import { playTrack, navigateToPlayPage } from '../../utils/player'
 import GlobalText from '../../components/GlobalText'
 import useRNImage from '../../hooks/useRNImage'
+import AllCategoryItem from '../../screens/HomePage/ListItem/AllCategoryList/AllCategoryItem'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -166,13 +167,15 @@ const getImageUrlByType = (item: SearchTypeItem, lastItem: UnifiedSearchItem): S
 
 interface SearchPageProps {
     showTwoColumns?: boolean;  // 是否显示两列
+    defaultKeyword?: string;   // 默认搜索文本
 }
 
 // 搜索页面组件
-const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
+const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps) => {
     const theme = useContext(ThemeContext)
     const navigation = useNavigation()
-    const { 
+    const route = useRoute()
+    const {
         icon_back: backIcon,
         icon_search: searchIcon,
         icon_close_circle_small: closeIcon,
@@ -183,8 +186,26 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         default_none_wifi: wifiImage,
         icon_player: playerIcon
     } = useRNImage()
+
+    // 打印路由参数
+    useEffect(() => {
+        console.log('SearchPage route params:', route.params);
+        console.log('SearchPage props:', {
+            showTwoColumns,
+            defaultKeyword,
+            searchBarWidth: showTwoColumns
+                ? SCREEN_WIDTH - xmCarUIEle(56) * 2
+                : xmCarUIEle(640)
+        });
+    }, [route.params, showTwoColumns, defaultKeyword]);
+
+    // 从路由参数中获取值
+    const routeParams = route.params as SearchPageProps | undefined;
+    const finalDefaultKeyword = defaultKeyword || routeParams?.defaultKeyword;
+    const finalShowTwoColumns = showTwoColumns || routeParams?.showTwoColumns;
+
     // 搜索输入框内容
-    const [searchText, setSearchText] = useState('')
+    const [searchText, setSearchText] = useState(finalDefaultKeyword || '')
     // 搜索建议（联想词）列表
     const [searchResults, setSearchResults] = useState<UnifiedSearchItem[]>([])
     // 是否处于tab模式（显示tab和tab下的内容）
@@ -226,7 +247,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     const [isNetworkError, setIsNetworkError] = useState(false);
 
     // 计算搜索框宽度
-    const searchBarWidth = showTwoColumns
+    const searchBarWidth = finalShowTwoColumns
         ? SCREEN_WIDTH - xmCarUIEle(56) * 2  // 两列布局：屏幕宽度减去两边边距
         : xmCarUIEle(640);  // 一列布局：固定640
 
@@ -293,6 +314,13 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
             setSearchResults([]);
         }
     };
+
+    // 如果有默认搜索文本，自动触发搜索
+    useEffect(() => {
+        if (finalDefaultKeyword) {
+            handleSuggestItemClick(finalDefaultKeyword);
+        }
+    }, [finalDefaultKeyword]);
 
     // 更新缓存的辅助函数
     const updateTabCache = (tab: string, data: any[], page: number, hasMore: boolean, totalPages: number, keyword: string) => {
@@ -572,11 +600,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         setHasMore(true)
         setTabDataCache({}) // 清空缓存，因为搜索关键词改变了
 
-        const result = await handleFeaturedSearch(title, 1);
-        console.log("handleFeaturedSearch", result);
-        setFeaturedList(result);
-        // 更新缓存
-        updateTabCache('精选', result, 1, false, 1, title) // 精选设置hasMore为false
+        await fetchSearchData(title, SearchTab.FEATURED, 1, false)
     };
 
     // 精选tab专用搜索，组装分组数据（带header）
@@ -613,10 +637,14 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                         if (moduleIndex == 0) {
                             let lastItem = dataItem.items[0]
                             const items = dataItem.items.map(item => {
+                                var itemId = item.id
+                                if ('uid' in item) {
+                                    itemId = (item as AlbumAnchorModuleItem).uid
+                                }
                                 return {
                                     type: 'bestMatch',
                                     searchType: dataItem.type,
-                                    id: lastItem.id,
+                                    id: itemId,
                                     title: getTitleByType(dataItem.type, item),
                                     imageUrl: getImageUrlByType(dataItem, item),
                                     intro: lastItem.intro,
@@ -630,10 +658,14 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                         } else {
                             if (dataItem.items && dataItem.items.length > 0) {
                                 const items = dataItem.items.map(item => {
+                                    var itemId = item.id
+                                    if ('uid' in item) {
+                                        itemId = (item as AlbumAnchorModuleItem).uid
+                                    }
                                     return {
                                         type: 'Common',
                                         searchType: dataItem.type,
-                                        id: item.id,
+                                        id: itemId,
                                         title: getTitleByType(dataItem.type, item),
                                         imageUrl: getImageUrlByType(dataItem, item),
                                         intro: item.intro ?? null,
@@ -662,11 +694,18 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         console.log('精选搜索完成，结果数量:', unifiedResults.length)
         return unifiedResults;
     };
-
+    const navigateToAlbumDetail = (item: { title: string; id: string | number }) => {
+        navigation.navigate('AlbumDetailPage', {
+            title: item.title,
+            albumId: item.id,
+        });
+    };
     // 处理搜索结果项点击
     const handleSearchItemClick = async (item: CommonItem | BestMatchItemType) => {
+        console.log('handlePress handleSearchItemClick = ' + JSON.stringify(item))
         switch (item.searchType) {
-            case 'album':
+            default:
+                navigateToAlbumDetail(item);
                 break;
             case 'track':
                 if (item && item.album_id) {
@@ -679,9 +718,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
 
     // 处理搜索结果项点击
     const handleCommonSearchItemClick = async (item: UnifiedSearchItem) => {
-        console.log('handlePress searchType = ' + item)
+        console.log('handlePress handleCommonSearchItemClick = ' + JSON.stringify(item))
         switch (selectedTab) {
             default:
+                navigateToAlbumDetail(item);
                 break;
             case SearchTab.TRACK:
                 const track = item as TrackV2
@@ -1022,7 +1062,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
             return (
                 <View style={[
                     selectedTab === SearchTab.FEATURED ? styles.singleItemContainer : styles.gridItemContainer,
-                    selectedTab !== SearchTab.FEATURED && showTwoColumns && { marginRight: index % 2 === 0 ? xmCarUIEle(56) : 0 }
+                    selectedTab !== SearchTab.FEATURED && finalShowTwoColumns && { marginRight: index % 2 === 0 ? xmCarUIEle(56) : 0 }
                 ]}>
                     {renderItem({ item })}
                 </View>
@@ -1068,10 +1108,10 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         return (
             <View style={styles.searchResultsContainer}>
                 <FlatList
-                    key={`${selectedTab}_${selectedTab === SearchTab.FEATURED ? 1 : (showTwoColumns ? 2 : 1)}`}
+                    key={`${selectedTab}_${selectedTab === SearchTab.FEATURED ? 1 : (finalShowTwoColumns ? 2 : 1)}`}
                     data={processedData}
                     renderItem={renderGridItem}
-                    numColumns={selectedTab === SearchTab.FEATURED ? 1 : (showTwoColumns ? 2 : 1)}
+                    numColumns={selectedTab === SearchTab.FEATURED ? 1 : (finalShowTwoColumns ? 2 : 1)}
                     keyExtractor={item => getItemKey(item)}
                     style={styles.searchResults}
                     contentContainerStyle={[
@@ -1080,7 +1120,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                             paddingHorizontal: xmCarUIEle(56)
                         }
                     ]}
-                    columnWrapperStyle={selectedTab === SearchTab.FEATURED ? undefined : (showTwoColumns ? styles.gridColumnWrapper : undefined)}
+                    columnWrapperStyle={selectedTab === SearchTab.FEATURED ? undefined : (finalShowTwoColumns ? styles.gridColumnWrapper : undefined)}
                     ListEmptyComponent={null}
                     onEndReached={handleLoadMore}
                     onEndReachedThreshold={0.5}
@@ -1101,6 +1141,19 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
                         autoscrollToTopThreshold: 10
                     }}
                     scrollEventThrottle={16}
+                    onScrollBeginDrag={() => {
+                        // 开始滚动时暂停图片加载
+                        Image.prefetch = () => Promise.resolve(false);
+                    }}
+                    onScrollEndDrag={() => {
+                        // 结束滚动时恢复图片加载
+                        Image.prefetch = require('react-native').Image.prefetch;
+                    }}
+                    scrollEnabled={true}
+                    directionalLockEnabled={true}
+                    alwaysBounceVertical={false}
+                    bounces={false}
+                    overScrollMode="never"
                 />
             </View>
         );
@@ -1111,7 +1164,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
         const imageSize = xmCarUIEle(120);
         const commonItemWidth = selectedTab === SearchTab.FEATURED
             ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2
-            : showTwoColumns
+            : finalShowTwoColumns
                 ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
                 : SCREEN_WIDTH - xmCarUIEle(56) * 2;
 
@@ -1215,7 +1268,7 @@ const SearchPage = ({ showTwoColumns = false }: SearchPageProps) => {
     const renderAlbumItem = ({ item }: { item: CommonItem }) => {
         const albumItemWidth = selectedTab === SearchTab.FEATURED
             ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2
-            : showTwoColumns
+            : finalShowTwoColumns
                 ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
                 : SCREEN_WIDTH - xmCarUIEle(56) * 2;
 

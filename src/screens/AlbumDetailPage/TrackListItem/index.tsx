@@ -10,14 +10,16 @@ import {TrackItem} from '../../../context/AlbumListContext'
 import {ThemeContext} from '../../../context/themeContext'
 import listen_history_tag from "../../../appImages/listen_history_tag";
 import icon_play from "../../../appImages/icon_play";
+import player_list_current_icon from "../../../appImages/player_list_current_icon";
 
 interface TrackListItemProps {
     item: TrackItem
     index: number
+    isCurrentPlaying: boolean
     onPress?: () => void
 }
 
-const TrackListItem: React.FC<TrackListItemProps> = ({item, index, onPress}) => {
+const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlaying, onPress}) => {
     const theme = useContext(ThemeContext)
     return (
         <TouchableOpacity
@@ -26,7 +28,11 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, onPress}) => 
             onPress={onPress}
         >
             <View style={styles.leftIcon}>
-                <GlobalText style={[styles.indexText, {color: theme.titleColor}]}>{item.playIndex}</GlobalText>
+                {isCurrentPlaying ? (
+                    <View style={styles.playingIconContainer}>
+                        <Image source={player_list_current_icon} style={styles.playingIcon}/>
+                    </View>
+                ) : <GlobalText style={[styles.indexText, {color: theme.titleColor}]}>{item.playIndex}</GlobalText>}
             </View>
             <View style={styles.content}>
                 <GlobalText style={[styles.title, {color: theme.titleColor}]}
@@ -79,6 +85,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: xmCarUIHSpace(16),
+    },
+    playingIconContainer:{
+        width: xmCarUIEle(64),
+        height: xmCarUIEle(64),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    playingIcon: {
+        width: xmCarUIEle(32),
+        height: xmCarUIEle(32),
     },
     indexText: {
         fontSize: xmCarUIEle(32),

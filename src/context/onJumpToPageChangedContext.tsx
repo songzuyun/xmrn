@@ -43,11 +43,19 @@ export const OnJumpToPageChangedProvider: React.FC<OnJumpToPageChangedProviderPr
         const pageIndexToRoute: Record<number, string> = {
           0: 'HomePage',
           1: 'PlayPage',
+          2: 'SearchPage',
           // 如有更多页面，继续补充
         };
         const routeName = pageIndexToRoute[event.page];
-        // console.log('routeName', routeName);
-        // console.log('navigationRef.current', navigationRef.current);
+        console.log('routeName', routeName);
+        console.log('navigationRef.current', navigationRef.current);
+        console.log('event.params', event.params);
+        console.log('完整导航参数:', {
+            routeName,
+            params: event.params,
+            page: event.page,
+            fullEvent: event
+        });
         if (routeName && navigationRef.current) {
           navigationRef.current.navigate(routeName, event.params || undefined);
         }

@@ -50,6 +50,10 @@ export type RootStackParamList = {
         cardId?: string
         trackId?: string
     }
+    SearchPage: {
+        showTwoColumns?: boolean,
+        defaultKeyword?: string
+    }
     AlbumDetailPage: {
         title: string
         albumId: number
@@ -57,6 +61,7 @@ export type RootStackParamList = {
     AIChannelPlayerPage: {
         type: 'subscribe' | 'official';
         source: string;
+        radioId: string;
     }
     AIChannelListPage: undefined
     AIChannelListDetailPage: {

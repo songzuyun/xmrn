@@ -15,6 +15,8 @@ import TrackListItem from "../TrackListItem";
 interface TrackListProps {
     backgroundColor: string
     data: TrackItem[] | null
+    isCurrentPlaying: boolean
+    playingTrackId: string | undefined
     onRefresh?: () => Promise<void>
     onLoadMore?: () => Promise<void>
     onItemPress?: (item: TrackItem) => void
@@ -23,6 +25,8 @@ interface TrackListProps {
 const TrackList: React.FC<TrackListProps> = ({
     backgroundColor,
     data,
+                                                 isCurrentPlaying,
+                                                 playingTrackId,
     onRefresh,
     onLoadMore,
     onItemPress,
@@ -32,6 +36,13 @@ const TrackList: React.FC<TrackListProps> = ({
     const loadingRef = useRef(false)
 
     console.log('🎵🎵🎵 TrackList 数据长度:', data?.length)
+
+    const getTrackId = (mediaId: string | undefined): string | null => {
+        if (!mediaId) return null;
+        // 尝试匹配两种可能的格式：/track?track_id=... 或 /track?album_id=...&track_id=...
+        const match = mediaId.match(/track_id=(\d+)/);
+        return match ? match[1] : null;
+    };
 
     // 下拉刷新
     const handleRefresh = useCallback(async () => {
@@ -61,6 +72,7 @@ const TrackList: React.FC<TrackListProps> = ({
         <TrackListItem
             item={item}
             index={index}
+            isCurrentPlaying={isCurrentPlaying && getTrackId(item.mediaId) === playingTrackId}
             onPress={() => onItemPress?.(item)}
         />
     )
