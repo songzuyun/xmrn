@@ -18,6 +18,7 @@ const BannerList = ({ data }: Props) => {
   const bannerSpace = xmCarUIHSpace(32) // banner间距
   const { containerWidth } = useContainerSize();
 
+  console.log('data = ', data)
   useEffect(() => {
     if (containerWidth) {
       const count = getItemsPerRow(containerWidth, ListType.Banner)

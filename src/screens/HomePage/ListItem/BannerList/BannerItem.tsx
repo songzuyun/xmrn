@@ -49,6 +49,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const playStatus = useContext(PlayStatusContext)
   const navigation = useNavigation()
   const currentTime = Date.now()
+  console.log('item = ', item)
   let card_segment_list =
     item.type === BannerCardType.CARD
       ? (() => {
@@ -121,8 +122,12 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     } else if (item.track) {
         setCardSubTitle( item.track.title)
         setAlbumCover( item.track?.image?.url)
+    } else if (item.ai_radio_info) {
+      setCardSubTitle( item.ai_radio_info.title)
+      setAlbumCover( item.ai_radio_info.cover)
     }
   }, [playStatus.mediaInfo, trackId, cardSubTitle])
+
   console.log('cardSubTitle = ', cardSubTitle)
   useEffect(() => {
     if (albumCover) {
@@ -137,7 +142,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
   const handlePressJump = useCallback(() => {
     let link
-    console.log('handlePressJump card_id = ', item?.card?.id)
+    console.log('handlePressJump card_id = ', item?.card?.id , 'item.type = ', item)
     if (item.type === BannerCardType.CARD) {
       if (card_segment_list) {
         // 特殊逻辑
@@ -205,6 +210,14 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     } else if (item.type === BannerCardType.CHANNEL_PAGE) {
       // 定位到该tab下
       // TODO:
+    } else if (item.type === BannerCardType.AI_RADIO) {
+      // 定位到该tab下
+      // TODO:
+      navigation.navigate('AIChannelListPage')
+    } else if (item.type === BannerCardType.AI_RADIO_LIST) {
+      // 定位到该tab下
+      // TODO:
+      navigation.navigate('AIChannelListPage')
     }
     if (link) {
       NativeModules.Page.start(link)
@@ -283,6 +296,78 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     }
   }
 
+  const renderBannerAIRadioItem = () => {
+    // console.log('card = ', JSON.stringify(item?.card) )
+    // console.log('albumCover = ', albumCover)
+    // if (albumCover) {
+      // console.log('isPlaying = ', isPlaying)
+      // console.log('playStatus.mediaInfo.card_id = ', playStatus.mediaInfo?.card_id)
+      // console.log('playerId = ', playerId)
+      return (
+        <Touch activeOpacity={1} onPress={handlePressJump}>
+          <View
+            style={[
+              styles.container, 
+              width ? { width } : null,
+              style
+            ]}>
+            {/* 使用LinearGradient替换背景色 */}
+            <LinearGradient
+              colors={[gradientColors.topLeft, gradientColors.bottomRight]}
+              start={{x: 0, y: 0}}
+              end={{x: 1, y: 1}}
+              style={styles.gradientBackground}
+            >
+              <View style={styles.cardContent}>
+                {/* 左上标题 */}
+                <View style={styles.titleContainer}>
+                  <GlobalText 
+                    style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]} 
+                    numberOfLines={1} ellipsizeMode='tail'>
+                    {item.ai_radio_info?.title}
+                  </GlobalText>
+                  
+                  <GlobalText 
+                    style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
+                    numberOfLines={1} ellipsizeMode='tail'>
+                    {cardSubTitle}
+                  </GlobalText>
+                  
+                </View>
+                
+                {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
+                <View style={styles.playButtonContainer}>
+                  <Image
+                    style={styles.playPauseIcon}
+                    source={isPlaying ? banner_icon_pause : banner_icon_play}
+                  />
+                </View>
+                
+                {/* 右下角封面遮罩 */}
+                <Image
+                  style={styles.coverMask}
+                  source={banner_cover_mask}
+                  resizeMode="cover"
+                />
+                
+                {/* 右下角封面图片 */}
+                <View style={styles.coverContainer}>
+                  <Image
+                    style={styles.coverImage}
+                    source={{ uri: item.ai_radio_info?.cover }}
+                    resizeMode="cover"
+                  />
+                </View>
+              </View>
+            </LinearGradient>
+          </View>
+        </Touch>
+      )
+    // } else {
+    //   return null
+    // }
+  }
+
   const renderBannerImageItem = () => {
     const imgCover =
       item.type === BannerCardType.CARD
@@ -290,9 +375,10 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         : item.type === BannerCardType.PAID_GUIDE ||
           item.type === BannerCardType.LOGIN_GUIDE ||
           item.type === BannerCardType.H5 ||
-          item.type === BannerCardType.CHANNEL_PAGE
+          item.type === BannerCardType.CHANNEL_PAGE ||
+          item.type === BannerCardType.AI_RADIO_LIST
         ? item.image
-        : null
+        : "https://imagev2.xmcdn.com/storages/07b1-audiofreehighqps/78/C7/GAqh9sAL3PLqABAAAAOc7K0V.png"
     if (!imgCover) return null
     return (
       <Touch activeOpacity={1} onPress={handlePressJump}>
@@ -537,7 +623,11 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     return renderBannerVipItem()
   } else if (item.type === BannerCardType.CHILD_VIP) {
     return renderBannerChildVipItem()
-  } else {
+  } else if (item.type === BannerCardType.AI_RADIO) {
+    return renderBannerAIRadioItem()
+  }else if (item.type === BannerCardType.AI_RADIO_LIST) {
+    return renderBannerImageItem()
+  }else {
     return null
   }
 }

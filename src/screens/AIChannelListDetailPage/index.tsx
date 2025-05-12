@@ -26,14 +26,12 @@ const SIDE_PADDING = xmCarUIHSpace(56);
 
 const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route }) => {
   const navigation = useNavigation<RootNavigationProps>();
-  const isFocused = useIsFocused();
   const { type } = route.params;
   const { containerWidth } = useContainerSize();
   const [itemCount, setItemCount] = useState(3);
   const [itemWidth, setItemWidth] = useState(0);
   const { myList, recommendList } = useAIChannel();
   const { handleLoadMore } = useWebSocket();
-  const { setCurrentAIChannelItem, loadEpisodeListInfo, aiChannelState } = useWebSocket();
 
   useEffect(() => {
     if (containerWidth) {
@@ -52,20 +50,12 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     }
   }, [containerWidth, BANNERSPACE]);
 
-  // useEffect(() => {
-  //   if (isFocused && aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE) {
-  //     NativeModules.Log.d("airadio_list", "电台列表详情页跳转到播放页。。。。")
-  //     navigation.navigate('AIChannelPlayerPage', {"type": type});
-  //   }
-  // }, [aiChannelState, isFocused])
-
   const handleJumpCreate = (): void => {
     
   };
 
   const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
-    setCurrentAIChannelItem(item);
-    loadEpisodeListInfo(item.radio_id);
+      navigation.navigate('AIChannelPlayerPage', {"type": item.type as 'subscribe' | 'official', "source": "list", "radioId": item.radio_id});
   };
 
   const renderItem = ({ item, index }: { item: AIChannelItem; index: number }) => {

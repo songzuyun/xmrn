@@ -12,20 +12,17 @@ import {
 } from 'react-native';
 import { xmCarUIEle, xmCarUIHSpace } from '../../utils/bigScreen';
 import bg_aichannel_banner_item from '../../appImages/bg_aichannel_banner_item';
+import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
+import ChannelItem from '../AIChannelBannerItem';
+import requestAIChannelUnsubscribe from '../../services/requestAIChannelUnsubscribe';
+import requestAIChannelSubscribe from '../../services/requestAIChannelSubscribe';
+import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService';
 
 interface BannerProps {
-  data: Array<any>;
-  renderItem: (
-    item: any, 
-    index: number, 
-    options?: {
-      backgroundImage?: any;
-    }
-  ) => React.ReactNode;
   screenWidth: number;
-  currentRadioId?: string;
-  onLastVisibleItemExceedHalf?: () => void;
-  onIndexChange?: (index: number) => void;
+  type: 'subscribe' | 'official';
+  source: string;
+  radioId: string;
 }
 
 const ITEM_SPACING = xmCarUIHSpace(32);
@@ -37,40 +34,117 @@ const areArraysEqual = (prevData: any[], nextData: any[]): boolean => {
   
   return prevData.every((item, index) => {
     const nextItem = nextData[index];
-    return item.id === nextItem.id;
+    return item.id == nextItem.id;
   });
 };
 
-const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth, currentRadioId, onLastVisibleItemExceedHalf, onIndexChange }) => {
+const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const prevDataRef = useRef(data);
+  const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
+  const { handleLoadMore, createRadioID, loadEpisodeListInfo, setAIChannelInfoStatus } = useWebSocket();
 
-  console.log('banner 数据发生变化，重新绘制', {
-    screenWidth,
-    currentRadioId,
-    dataLength: data.length,
-    currentIndex
-  });
-
-  // Only log when data actually changes
-  useEffect(() => {
-    if (!areArraysEqual(prevDataRef.current, data)) {
-      console.log('banner 数据发生变化，重新绘制', {
-        screenWidth,
-        currentRadioId,
-        dataLength: data.length,
-        currentIndex
-      });
-      prevDataRef.current = data;
+  const channelData = useMemo((): AIChannelItem[] => {
+    NativeModules.Log.d("airadio_player", "getChannelData");
+    if (type === 'subscribe') {
+      console.log('myList:', myList);
+      return myList || [];
     }
-  }, [data, screenWidth, currentRadioId, currentIndex]);
-  
+    console.log('recommendList:', recommendList);
+    return recommendList || [];
+  }, [type, myList, recommendList]);
+
   const { ITEM_WIDTH, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH } = useMemo(() => {
     const ITEM_WIDTH = (screenWidth - (ITEM_COUNT - 1) * ITEM_SPACING) / (ITEM_COUNT - 2 + 0.16);
     const HALF_ITEM_WIDTH = ITEM_WIDTH / 2;
     const PARTIAL_ITEM_WIDTH = ITEM_WIDTH * 0.08;
     return { ITEM_WIDTH, HALF_ITEM_WIDTH, PARTIAL_ITEM_WIDTH };
   }, [screenWidth]);
+
+  useEffect(() => {
+    console.log('AIChannelPlayerPage type:', type);
+    if (type === 'subscribe' && myList == null) {
+      fetchMyChannels(false);
+    }
+    if (type === 'official' && recommendList == null) {
+      fetchRecommendChannels(false);
+    }
+  }, [type, myList, recommendList]);
+
+  useEffect(() => {
+    console.log('airadio_create', "currentRadioId:" + radioId + " createRadioID:" + createRadioID + " pageSource:" + radioId)
+    if (radioId) {
+        if (radioId === createRadioID && source == "create_radio") {
+        NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
+      } else {
+        console.log('airadio_create', "设置isloading 为 true");
+        handleLoadEpisodeListInfo(radioId);
+      }
+    }
+  }, [type, source, radioId]);
+
+  useEffect(() => {
+    NativeModules.Log.d("aichannel_banner", "useEffect 一直在被执行，currentRadioId = " + radioId + ", data.length = " + channelData.length)
+
+    console.log('自动滚动 data.length = ' +  channelData.length)
+    if (radioId && channelData.length > 0) {
+      channelData.forEach((item, index) => {
+        console.log(`Banner item ${index}:`, item);
+      });
+      const targetIndex = channelData.findIndex(item => String(item.radio_id) === String(radioId));
+      console.log('自动滚动 targetIndex = ' + targetIndex)
+      if (targetIndex >= 0) {
+        const scrollToX = targetIndex * (ITEM_WIDTH + ITEM_SPACING);
+        console.log('自动滚动 scrollToX = ' + scrollToX)
+        requestAnimationFrame(() => {
+          scrollViewRef.current?.scrollTo({
+            x: scrollToX,
+            animated: true,
+          });
+        });
+        setCurrentIndex(targetIndex);
+      }
+    }
+  }, [radioId, ITEM_WIDTH, ITEM_SPACING]);
+
+  const handleLoadEpisodeListInfo = (radioId: string) => {
+    setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING);
+    NativeModules.Log.d("airadio_create", "播放页正在处理的 radio_id:" + radioId)
+    loadEpisodeListInfo(radioId);
+  }
+
+  const handleAddPress = async (item: AIChannelItem) => {
+    console.log('Add pressed for item:', item);
+    if (item.subscribe) {
+      const response = await requestAIChannelUnsubscribe(item.radio_id)
+      const result = typeof response === 'string' ? JSON.parse(response) : response;
+      NativeModules.Log.d("aichannel_list", '当前取消关注状态码, status = ' + result.status);
+      if (result.status === 200) {
+        NativeModules.Log.d("aichannel_list", '取消关注成功，重新刷新电台列表');
+        fetchMyChannels(true);
+        fetchRecommendChannels(true);
+      } else {
+        NativeModules.Log.d("airadio_create", "Modal: 取消关注失败")
+      }
+    } else {
+      const response = await requestAIChannelSubscribe(item.radio_id)
+      const result = typeof response === 'string' ? JSON.parse(response) : response;
+      NativeModules.Log.d("aichannel_list", '当前关注状态码, status = ' + result.status);
+      if (result.status === 200) {
+        NativeModules.Log.d("aichannel_list", '关注成功，重新刷新电台列表');
+        fetchMyChannels(true);
+        fetchRecommendChannels(true);
+      } else {
+        NativeModules.Log.d("airadio_create", "Modal: 关注失败")  
+      }
+    }
+  };
+
+  console.log('banner 数据发生变化，重新绘制', {
+    screenWidth,
+    radioId,
+    dataLength: channelData.length,
+    currentIndex
+  });
 
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -99,7 +173,10 @@ const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth, currentR
     }
 
     setCurrentIndex(targetIndex);
-    onIndexChange?.(targetIndex);
+    if (channelData[targetIndex]) {
+      // setCurrentRadioId(channelData[targetIndex].radio_id);
+      handleLoadEpisodeListInfo(channelData[targetIndex].radio_id);
+    }
 
     requestAnimationFrame(() => {
       scrollViewRef.current?.scrollTo({
@@ -109,55 +186,28 @@ const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth, currentR
     });
 
     // Check if the last visible item's index exceeds half of the total data length
-    if (targetIndex >= Math.floor(data.length / 2)) {
-      onLastVisibleItemExceedHalf?.();
+    if (targetIndex >= Math.floor(channelData.length / 2)) {
+      handleLoadMore(type);
     }
-  }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH, data.length, onLastVisibleItemExceedHalf, onIndexChange]);
+  }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH, channelData, radioId]);
 
-  const renderBannerItem = useCallback((item: any, index: number) => {
+  const renderBannerItem = useCallback((item: AIChannelItem, index: number) => {
     return (
       <View
         key={index}
         style={{ 
           width: ITEM_WIDTH,
-          marginRight: index === data.length - 1 ? 0 : ITEM_SPACING 
+          marginRight: index === channelData.length - 1 ? 0 : ITEM_SPACING 
         }}
       >
-        {renderItem(
-          item, 
-          index,
-          index === currentIndex ? {
-            backgroundImage: bg_aichannel_banner_item,
-          } : undefined
-        )}
+        <ChannelItem 
+          item={item} 
+          onAddPress={() => handleAddPress(item)}
+          backgroundImage={index === currentIndex ? bg_aichannel_banner_item : undefined}
+        />
       </View>
     );
-  }, [ITEM_WIDTH, ITEM_SPACING, currentIndex, renderItem]);
-
-  useEffect(() => {
-
-    NativeModules.Log.d("aichannel_banner", "useEffect 一直在被执行，currentRadioId = " + currentRadioId + ", data.length = " + data.length)
-
-    console.log('自动滚动 data.length = ' +  data.length)
-    if (currentRadioId && data.length > 0) {
-      data.forEach((item, index) => {
-        console.log(`Banner item ${index}:`, item);
-      });
-      const targetIndex = data.findIndex(item => String(item.id) === String(currentRadioId));
-      console.log('自动滚动 targetIndex = ' + targetIndex)
-      if (targetIndex > 0) {
-        const scrollToX = targetIndex * (ITEM_WIDTH + ITEM_SPACING);
-        console.log('自动滚动 scrollToX = ' + scrollToX)
-        requestAnimationFrame(() => {
-          scrollViewRef.current?.scrollTo({
-            x: scrollToX,
-            animated: true,
-          });
-        });
-        setCurrentIndex(targetIndex);
-      }
-    }
-  }, [currentRadioId, data, ITEM_WIDTH, ITEM_SPACING]);
+  }, [ITEM_WIDTH, ITEM_SPACING, currentIndex]);
 
   return (
     <View style={styles.container}>
@@ -178,7 +228,7 @@ const Banner: React.FC<BannerProps> = ({ data, renderItem, screenWidth, currentR
         ]}
         onMomentumScrollEnd={handleScrollEnd}
       >
-        {data.map(renderBannerItem)}
+        {channelData.map(renderBannerItem)}
       </ScrollView>
     </View>
   );
@@ -195,5 +245,8 @@ const styles = StyleSheet.create({
 
 export default memo(Banner, (prevProps, nextProps) => {
   // Only re-render if data actually changes
-  return areArraysEqual(prevProps.data, nextProps.data);
+  return prevProps.screenWidth == nextProps.screenWidth &&
+         prevProps.type == nextProps.type &&
+         prevProps.source == nextProps.source &&
+         prevProps.radioId == nextProps.radioId;
 }); 

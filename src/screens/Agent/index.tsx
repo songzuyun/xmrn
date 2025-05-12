@@ -22,7 +22,8 @@ import { ActionButton } from './components/SearchAlbumComponent';
 import { ItemActionButton } from './components/OneKeyListenCompont';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIVSpace } from '../../utils/bigScreen';
 // import { ThemeContext } from '../context/themeContext';
-import { ThemeContext } from '../../context/themeContext'
+import { ThemeContext } from '../../context/themeContext';
+import CreateRadioComponent from './components/CreateRadioComponent';
 
 export interface Item {
   itemType: string;
@@ -52,34 +53,33 @@ export const AI_AGENT_EVENTS = {
   BINARY_MESSAGE: 'receiveBinaryMessage',
 } as const;
 
-// 弹窗参数接口定义
-export interface DialogParams {
+// 参数接口定义
+export interface AgentParams {
   scene?: string;          // 场景 1 = 创建AI电台, 2 = 主页搜索进入
 }
 
 const dialogId = Date.now().toString()
 
-const Agent: React.FC = () => {
+const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const theme = useContext(ThemeContext);
   const isShow = useRef(false);
   const [visible, setVisible] = useState<boolean>(true);
   const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'replying' | 'album' | 'track' | 'aiSearch'>('suggestion');
   const [recognizeResult, setRecognizeResult] = useState<string>('');
+  const [reply, setReply] = useState<string>('');
   const [items, setItems] = useState<Item[]>([]);
-  const [albumSuggestions, setAlbumSuggestions] = useState<string[]>([]);
-  const [trackSuggestions, setTrackSuggestions] = useState<string[]>([]);
-  const [aiSearchSuggestions, setAiSearchSuggestions] = useState<string[]>([]);
-  const [suggestionTitles, setSuggestionTitles] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [sugTitles, setSugTitles] = useState<string[]>([]);
   const [contentType, setContentType] = useState<string>('album');
 
-  const [dialogParams, setDialogParams] = useState<DialogParams>({ scene: "2" });
   const { containerWidth } = useContainerSize();
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const stateRef = useRef(state);
   const [isSuggestionsFetched, setIsSuggestionsFetched] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  const [showChatComponent, setShowChatComponent] = useState<boolean>(true);
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
-
+  const [showCreateRadioComponent, setShowCreateRadioComponent] = useState<boolean>(false);
 
   useEffect(() => {
     stateRef.current = state;
@@ -93,11 +93,11 @@ const Agent: React.FC = () => {
 
   const trackActions: ItemActionButton[] = useMemo(
     () =>
-      trackSuggestions.map(label => ({
+      suggestions.map(label => ({
         label,
         onPress: () => handleTrackActionPress(label),
       })),
-    [trackSuggestions, handleTrackActionPress]
+    [suggestions, handleTrackActionPress]
   );
 
   // album
@@ -108,11 +108,11 @@ const Agent: React.FC = () => {
 
   const albumActions: ActionButton[] = useMemo(
     () =>
-      albumSuggestions.map(label => ({
+      suggestions.map(label => ({
         label,
         onPress: () => handleAlbumActionPress(label),
       })),
-    [albumSuggestions, handleAlbumActionPress]
+    [suggestions, handleAlbumActionPress]
   );
 
   // aiSearch
@@ -123,11 +123,11 @@ const Agent: React.FC = () => {
 
   const aiSearchActions: ItemActionButton[] = useMemo(
     () =>
-      aiSearchSuggestions.map(label => ({
+      suggestions.map(label => ({
         label,
         onPress: () => handleAiSearchActionPress(label),
       })),
-    [aiSearchSuggestions, handleAiSearchActionPress]
+    [suggestions, handleAiSearchActionPress]
   );
 
   // 获取s列表
@@ -139,7 +139,7 @@ const Agent: React.FC = () => {
         const sugs: AgentSug[] = JSON.parse(res);
         const sugList = sugs.map(item => item.sug);
         console.log('sugList', sugList);
-        if (isMounted) setSuggestionTitles(sugList);
+        if (isMounted) setSugTitles(sugList);
       } catch (error) {
         console.error('Failed to fetch sug:', error);
       } finally {
@@ -154,8 +154,14 @@ const Agent: React.FC = () => {
   useEffect(() => {
     const connectStateListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_STATE, (result: boolean) => {
       if (result) {
-        sendSearchScentEvent();
+        console.log('dialogParams.scene ==>', params?.scene)
+        if (params?.scene === '1') {
+          sendCreateRadioScentEvent();
+        } else if (params?.scene === '2') {
+          sendSearchScentEvent();
+        }
         setIsConnected(true);
+        NativeModules.Agent.startInteractive();
       }
     });
     const connectErrorListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_ERROR, (errCode: number) => {
@@ -177,7 +183,6 @@ const Agent: React.FC = () => {
     return () => {
       connectStateListener.remove();
       connectErrorListener.remove();
-      setDialogParams({});
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
@@ -307,26 +312,26 @@ const Agent: React.FC = () => {
             clearTimeout(timerRef.current);
           }
           timerRef.current = setTimeout(() => {
-            setSuggestionTitles(['播放第1个', '播放第2个'])
+            setSugTitles(['播放第1个', '播放第2个'])
             setState('suggestion');
             startRecord(directive.payload.items);
           }, 3000);
           break
         case 'WrittenAnswer':
           console.log('WrittenAnswer')
+          if (params?.scene === '2' && stateRef.current === 'aiSearch') {
+            // AI搜索场景
+            setReply(directive.payload.text)
+          } else if (params?.scene === '1') {
+            // 创建电台场景
+            setShowChatComponent(false)
+            setShowContentComponent(false)
+            setShowCreateRadioComponent(true)
+          }
           break
         case 'Suggestions':
-          console.log('state ==>', state)
-          setAlbumSuggestions(directive.payload.suggestions)
-          // setTrackSuggestions(directive.payload.suggestions)
-          // if (stateRef.current === 'album') {
-          //   setAlbumSuggestions(directive.payload.suggestions)
-          // } else if (stateRef.current === 'track') {
-          // 列表
-          //   setTrackSuggestions(directive.payload.suggestions)
-          // } else if (stateRef.current === 'aiSearch') {
-          //   setAiSearchSuggestions(directive.payload.suggestions)
-          // }
+          console.log('suggestions ==>', directive.payload.suggestions)
+          setSuggestions(directive.payload.suggestions)
           break
         case 'RecognizeResult':
           setRecognizeResult(directive.payload.text);
@@ -397,7 +402,7 @@ const Agent: React.FC = () => {
         ]} >
           {/* 上半部分：聊天组件 */}
 
-          <View style={styles.chatSection}>
+          {showChatComponent && (<View style={styles.chatSection}>
             <ChatComponent
               icon={ai_icon}
               type={
@@ -419,9 +424,9 @@ const Agent: React.FC = () => {
                     ? '试着说'
                     : ''
               }
-              titleList={state === 'suggestion' ? suggestionTitles : []}
+              titleList={state === 'suggestion' ? sugTitles : []}
             />
-          </View>
+          </View>)}
 
           {/* 分割线 */}
           <View style={[styles.divider,{ backgroundColor: theme.dialog_content_bg_color }]} />
@@ -431,6 +436,7 @@ const Agent: React.FC = () => {
               contentType={contentType}
               icon={ai_icon}
               title={recognizeResult}
+              reply={reply}
               albumItems={items}
               trackItems={items}
               aiSearchItems={items}
@@ -438,6 +444,11 @@ const Agent: React.FC = () => {
               trackActions={trackActions}
               aiSearchActions={aiSearchActions}
             />
+          </View>)}
+          {/* 创建电台组件 */}
+          {showCreateRadioComponent && (<View style={styles.createRadioSection}>
+            <CreateRadioComponent
+              onCancel={handleCloseDialog} />
           </View>)}
 
         </View>

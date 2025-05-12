@@ -10,6 +10,7 @@ import UnsubscribeConfirmDialog from '../AIChannelUnsubscribeDialog'
  * 1. 更多设置弹窗
  * 2. 跳过设置弹窗
  * 3. 频道列表弹窗
+ * 4. 取消订阅确认弹窗
  * 
  */
 const Dialog = () => {
@@ -18,7 +19,7 @@ const Dialog = () => {
       <MoreSettingsDialog />
       <SkipSettingsDialog />
       <SpeedDialog />
-      <ChannelListDialog visible={false} onClose={() => {}} items={[]} />
+      <ChannelListDialog />
       <UnsubscribeConfirmDialog />
     </>
   )

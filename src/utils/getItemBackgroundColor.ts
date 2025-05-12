@@ -142,32 +142,32 @@ const getHSLValuesByHueBanner = (h: number): { topLeft: number[], bottomRight: n
     topLeft = [12, 80, 55];
     bottomRight = [22, 80, 75];
   } else if (h >= 21 && h <= 30) { // 橙黄
-    topLeft = [27, 85, 55];
-    bottomRight = [37, 85, 75];
+    topLeft = [27, 100, 55];
+    bottomRight = [42, 98, 60];
   } else if (h >= 31 && h <= 49) { // 橙黄
-    topLeft = [42, 85, 55];
-    bottomRight = [52, 85, 75];
+    topLeft = [47, 100, 43];
+    bottomRight = [52, 85, 70];
   } else if (h >= 50 && h <= 60) { // 黄
-    topLeft = [57, 80, 55];
-    bottomRight = [67, 80, 75];
+    topLeft = [57, 100, 40];
+    bottomRight = [67, 77, 70];
   } else if (h >= 61 && h <= 80) { // 黄绿
-    topLeft = [77, 80, 55];
-    bottomRight = [87, 80, 75];
+    topLeft = [77, 85, 40];
+    bottomRight = [87, 80, 72];
   } else if (h >= 81 && h <= 140) { // 绿
-    topLeft = [127, 70, 55];
-    bottomRight = [137, 70, 75];
+    topLeft = [127, 60, 45];
+    bottomRight = [137, 67, 75];
   } else if (h >= 141 && h <= 174) { // 绿蓝
-    topLeft = [157, 80, 55];
-    bottomRight = [167, 80, 75];
+    topLeft = [157, 80, 40];
+    bottomRight = [167, 80, 73];
   } else if (h >= 175 && h <= 194) { // 绿蓝
-    topLeft = [177, 80, 55];
-    bottomRight = [187, 80, 75];
+    topLeft = [177, 80, 38];
+    bottomRight = [190, 80, 77];
   } else if (h >= 195 && h <= 214) { // 蓝
-    topLeft = [207, 85, 55];
-    bottomRight = [217, 85, 75];
+    topLeft = [210, 100, 47];
+    bottomRight = [200, 100, 60];
   } else if (h >= 215 && h <= 234) { // 蓝紫
     topLeft = [227, 85, 65];
-    bottomRight = [237, 85, 85];
+    bottomRight = [237, 85, 82];
   } else if (h >= 235 && h <= 270) { // 冷紫
     topLeft = [257, 85, 65];
     bottomRight = [267, 85, 85];

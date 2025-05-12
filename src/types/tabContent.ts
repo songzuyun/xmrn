@@ -21,6 +21,8 @@ export enum BannerCardType {
     CHANNEL_PAGE = 5, // 5 - 频道页
     VIP_SVIP = 6, // 6 - VIP/SVIP
     CHILD_VIP = 7, // 7 - 儿童VIP
+    AI_RADIO = 8, // 8 - AI 电台频道
+    AI_RADIO_LIST = 10, // 10 - AI 电台频道列表
 }
 
 export type BannerItemData = {
@@ -33,6 +35,17 @@ export type BannerItemData = {
     tab_type: string | null
     vip_info: string | null
     track: TrackT
+    ai_radio_info: AiRadioInfo | null
+}
+
+export type AiRadioInfo = {
+    type: string
+    radio_id: number
+    title: string
+    sub_title: string
+    tag: string
+    cover: string
+    subscribe: boolean
 }
 
 export interface CardItemData {

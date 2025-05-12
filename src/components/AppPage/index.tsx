@@ -1,4 +1,4 @@
-import React, { PropsWithChildren, useEffect, useMemo, useState } from 'react'
+import React, { PropsWithChildren, useEffect, useMemo, useState, useCallback } from 'react'
 import isEqual from 'lodash.isequal'
 import NativeInfoContext from '../../context/nativeInfoContext'
 import {
@@ -14,7 +14,7 @@ import {
   StatusBar,
   StatusBarStyle,
   StyleProp,
-  ViewStyle,
+  ViewStyle
 } from 'react-native'
 import DarkModeContext from '../../context/darkModeContext'
 import rnEnv from '../../utils/rnEnv'
@@ -31,16 +31,18 @@ import themes from '../../theme'
 import useTabs from '../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { AlbumLayoutProvider } from '../../context/AlbumlayoutContext'
-import { initDialog, destroyDialog } from '../../screens/Dialog/initDialog'
 import Dialog from '../../screens/Dialog/AIChannelPartListDialog'
 
 import { PlayProgressProvider } from '../../context/playProgressContext'
 import { PlayerPageInfoProvider } from '../../context/playerPageInfoContext'
 import { OnJumpToPageChangedProvider } from '../../context/onJumpToPageChangedContext'
 
-import Agent from '../../screens/Agent'
-import { WebSocketProvider } from '../../context/webSocketService'
+import Agent, { AgentParams } from '../../screens/Agent'
+import { WebSocketProvider, Params } from '../../context/webSocketService'
+import { AISubtitleProvider } from '../../context/AISubtitleContext'
 import { TrackListProvider } from '../../context/AlbumListContext'
+import AudioRecordPermissionDialog from '../AudioRecordPermissionDialog'
+import { useAudioPermission } from '../../hooks/useAudioPermission'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -150,18 +152,18 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     setPlayList(list)
   }
 
-  const [showAgent, setShowAgent] = useState(false);
+  const [showAgent, setShowAgent] = useState<{ visible: boolean; params?: AgentParams }>({ visible: false });
+  const { checkPermission, requestPermission } = useAudioPermission();
+  const [showPermissionDialog, setShowPermissionDialog] = useState(false);
 
-
-  useEffect(() => {
-    // 初始化弹窗系统
-    initDialog()
-
-    return () => {
-      // 清理弹窗系统
-      destroyDialog()
+  const handleShowAgent = useCallback(async (params?: AgentParams) => {
+    const status = await checkPermission();
+    if (status === 'granted') {
+      setShowAgent({ visible: true, params });
+    } else {
+      setShowPermissionDialog(true);
     }
-  }, [])
+  }, [checkPermission]);
 
   useEffect(() => {
     const userInfoUpdatedListener = AccountEventEmitter.addListener(
@@ -260,18 +262,16 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   }, []);
   useEffect(() => {
     // 监听显示事件
-    const showListener = DeviceEventEmitter.addListener('showAgentDialog', () => {
-      setShowAgent(true);
-    });
+    const showListener = DeviceEventEmitter.addListener('showAgentDialog', handleShowAgent);
     // 监听隐藏事件
     const hideListener = DeviceEventEmitter.addListener('hideAgentDialog', () => {
-      setShowAgent(false);
+      setShowAgent({ visible: false });
     });
     return () => {
       showListener.remove();
       hideListener.remove();
     };
-  }, []);
+  }, [handleShowAgent]);
 
   const userInfoContextValue = useMemo(
     () => ({ loginStatus, detailInfo: userInfo }),
@@ -316,9 +316,17 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                             ) : null}
                             <AlbumLayoutProvider>
                               <WebSocketProvider>
-                                {children}
-                                {showAgent && <Agent />}
-                                <Dialog/>
+                                <AISubtitleProvider>
+                                  {children}
+                                  {showAgent.visible && <Agent params={showAgent.params} />}
+                                  <Dialog />
+                                  {showPermissionDialog && (
+                                    <AudioRecordPermissionDialog
+                                      visible={showPermissionDialog}
+                                      onClose={() => setShowPermissionDialog(false)}
+                                    />
+                                  )}
+                                </AISubtitleProvider>
                               </WebSocketProvider>
                             </AlbumLayoutProvider>
                           </ThemeContext.Provider>
