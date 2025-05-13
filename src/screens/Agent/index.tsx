@@ -63,7 +63,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const theme = useContext(ThemeContext);
   const [isShow, setIsShow] = useState(false);
   const [visible, setVisible] = useState<boolean>(true);
-  const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'replying' | 'album' | 'track' | 'aiSearch'>('suggestion');
+  const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'replying'>('suggestion');
   const [recognizeResult, setRecognizeResult] = useState<string>('');
   const [reply, setReply] = useState<string>('');
   const [items, setItems] = useState<Item[]>([]);
@@ -265,7 +265,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   };
 
   const handleCloseDialog = () => {
-    stopRecord()
+    NativeModules.Agent.stopInteractive();
     AgentDialogManager.hide()
   }
 
@@ -317,10 +317,15 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           }, 3000);
           break
         case 'WrittenAnswer':
-          console.log('WrittenAnswer')
-          if (params?.scene === '2' && stateRef.current === 'aiSearch') {
+          console.log('WrittenAnswer ===>', directive.payload.text)
+          if (params?.scene === '2' && stateRef.current === 'replying') {
             // AI搜索场景
-            setReply(directive.payload.text)
+            setReply(prev => prev + directive.payload.text)
+            if (items && items.length > 0) {
+              setShowContentComponent(true)
+              setShowChatComponent(false)
+              setShowCreateRadioComponent(false)
+            }
           } else if (params?.scene === '1') {
             // 创建电台场景
             setShowChatComponent(false)
