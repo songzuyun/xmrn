@@ -5,53 +5,19 @@ import GlobalText from '../GlobalText';
 import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService';
 import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
-/**
- * Interface for individual channel part item data
- */
-interface ChannelPartItem {
-  id: string | number;
-  title: string;
-  selected?: boolean;
-}
-
+import PlayListContext, { PlayItem } from '../../context/PlayListContext';
 /**
  * A numbered list component that displays AI channel parts with selection support
  */
 const AIChannelPartList: React.FC = () => {
-  const [selectedPartId, setSelectedPartId] = useState<string | number>();
+  const [selectedPartId, setSelectedPartId] = useState<string>();
   const { aiChannelInfoStatus } = useWebSocket();
+  const { playList } = useContext(PlayListContext);
   const theme = useContext(ThemeContext)
   const themeImages = useRNImage()
 
-  // Sample data - in a real app, this would come from an API or props
-  const samplePartData: ChannelPartItem[] = [
-    { id: '1', title: '哪吒2被曝字幕有翻译问题' },
-    { id: '2', title: '普京公开称支持俄乌停火提议' },
-    { id: '3', title: '"忍龙"到底是不是原始版本' },
-    { id: '4', title: '2025版中国龙银质纪念币将发行' },
-    { id: '5', title: '宇宙番外篇之MBTI守则：F' },
-    { id: '6', title: '宇宙番外篇之MBTI守则：真' },
-    { id: '7', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '8', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '9', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '10', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '11', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '12', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '13', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '14', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '15', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '16', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '17', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '18', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '19', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '20', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '21', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '22', title: '宇宙番外篇之MBTI守则：焦' },
-    { id: '23', title: '宇宙番外篇之MBTI守则：焦' },
-  ];
-
-  const handlePartPress = useCallback((item: ChannelPartItem) => {
-    setSelectedPartId(item.id);
+  const handlePartPress = useCallback((item: PlayItem) => {
+    setSelectedPartId(item.mediaId);
   }, []);
 
   if (aiChannelInfoStatus == AI_CHANNEL_STATUS.LOADING) {
@@ -63,8 +29,8 @@ const AIChannelPartList: React.FC = () => {
     );
   }
 
-  console.log('AIChannelPartList 被重新绘制。。。。');
-  const renderItem = ({ item, index }: { item: ChannelPartItem; index: number }) => (
+  console.log("AIChannelPartList", "playList: " + JSON.stringify(playList));
+  const renderItem = ({ item, index }: { item: PlayItem; index: number }) => (
     <TouchableOpacity
       style={[
         styles.itemContainer,
@@ -72,7 +38,7 @@ const AIChannelPartList: React.FC = () => {
       onPress={() => handlePartPress(item)}
     >
       <View style={styles.itemIndex}>
-        {selectedPartId === item.id ? (
+        {selectedPartId === item.mediaId ? (
           <Image 
             source={themeImages.ic_aichannel_item_playing}
             style={styles.playingIcon}
@@ -88,7 +54,7 @@ const AIChannelPartList: React.FC = () => {
         style={[
           styles.title,
           {color: theme.aichannel_player_list_title_color},
-          selectedPartId === item.id && styles.selectedText
+          selectedPartId === item.mediaId && styles.selectedText
         ]}
         numberOfLines={1}
         ellipsizeMode="tail"
@@ -101,9 +67,9 @@ const AIChannelPartList: React.FC = () => {
   return (
     <View style={[styles.container]}>
       <FlatList
-        data={samplePartData}
+        data={playList}
         renderItem={renderItem}
-        keyExtractor={item => item.id.toString()}
+        keyExtractor={item => item.mediaId}
         style={styles.listContainer}
         showsVerticalScrollIndicator={false}
       />
