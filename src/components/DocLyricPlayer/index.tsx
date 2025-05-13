@@ -365,7 +365,8 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
                         style={[
                           styles.ktvTextBase,
                           {
-                            color: "#FFFFFF",
+                            // color: "#FFFFFF",
+                            color: '#000000',
                             fontSize: textStyle.fontSize
                           }
                         ]}

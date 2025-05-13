@@ -69,7 +69,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: 'red',
   },
   button: {
     width: xmCarUIShortSpace(48),

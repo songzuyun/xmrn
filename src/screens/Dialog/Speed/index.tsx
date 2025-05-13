@@ -206,7 +206,7 @@ const SpeedDialog = () => {
         onPress={handleClose}
       >
         <Touch
-          style={[styles.content, isPortrait ? { width: '80%', height: '60%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}
+          style={[styles.content, isPortrait ? { width: '80%', height: '48%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}
           activeOpacity={1}
           onPress={(e: any) => e.stopPropagation()}
         >
@@ -239,7 +239,7 @@ const SpeedDialog = () => {
           </View>
 
           {/* 倍速选择器 */}
-          <View style={styles.speedSelector}>
+          <View style={[styles.speedSelector, { marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(163) }]}>
             <View style={[styles.speedOptionsContainer, { backgroundColor: themeContext.dialog_speed_track_color }]}>
               <View
                 style={[styles.speedOptions, { backgroundColor: themeContext.dialog_speed_track_color }]}
@@ -284,7 +284,7 @@ const SpeedDialog = () => {
           </View>
 
           {/* 仅应用于当前专辑开关 */}
-          <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
+          <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color , marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240) }]}>
             <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>只应用到本专辑</GlobalText>
             <Switch
               value={onlyForAlbum}

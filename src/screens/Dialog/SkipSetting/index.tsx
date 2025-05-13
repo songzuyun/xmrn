@@ -102,7 +102,7 @@ const SkipSettingsDialog = () => {
         onPress={handleClose}
       >
         <Touch
-           style={[styles.content, isPortrait ? { width: '80%', height: '40%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]} 
+           style={[styles.content, isPortrait ? { width: '80%', height: xmCarUIEle(820) } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]} 
           activeOpacity={1}
           onPress={(e: any) => e.stopPropagation()}
         >
@@ -123,7 +123,7 @@ const SkipSettingsDialog = () => {
             <GlobalText style={[styles.recommendText, { color: themeContext.textColor, backgroundColor: themeContext.dialog_button_color }]}>定位到建议位置</GlobalText>
           </Touch> : <View/>}
 
-          <View style={styles.sliderContainer}>
+          <View style={[styles.sliderContainer, { paddingHorizontal: isPortrait ? xmCarUIEle(36) : xmCarUIEle(110) }]}>
             {/* 片头 */}
             <View style={styles.sliderSection}>
               <GlobalText style={[styles.sliderLabel, { color: themeContext.titleColor }]}>跳过片头 ({formatTime(Math.floor(settings.initIntro / 1000 || 0))})</GlobalText>
@@ -163,7 +163,7 @@ const SkipSettingsDialog = () => {
                       }}
                     />
                     {recommendButtonVisible ? <View style={{ position: 'relative', left: `${(settings.recommendIntro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
-                      <Image style={{ width: xmCarUIEle(140) }} source={require('../../../images/skip_location.webp')} />
+                      <Image style={[{ width: xmCarUIEle(140) }, { tintColor: themeContext.dialog_button_color}]} source={require('../../../RNImage/light/ic_recommend_tag.webp')} />
                       <GlobalText style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color ,color: themeContext.titleColor}]}>建议位置</GlobalText>
                     </View> : <View style={{ width: xmCarUIEle(140), height: xmCarUIEle(55) }}/>}
                   </View>
@@ -213,7 +213,7 @@ const SkipSettingsDialog = () => {
                       }}
                     />
                     {recommendButtonVisible ? <View style={{ position: 'relative', left: `${(settings.recommendOutro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
-                      <Image style={{ width: xmCarUIEle(140) }} source={require('../../../images/skip_location.webp')} />
+                      <Image style={{ width: xmCarUIEle(140) }} source={require('../../../RNImage/light/ic_recommend_tag.webp')} />
                       <GlobalText style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color ,color: themeContext.titleColor}]}>建议位置</GlobalText>
                     </View> : <View/>}
                   </View>
@@ -300,7 +300,6 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     marginTop: xmCarUIEle(30),
     marginBottom: xmCarUIEle(10),
-    paddingHorizontal: xmCarUIEle(110),
     alignSelf: 'center',
     justifyContent: 'center', // 垂直居中
     alignItems: 'center', // 水平居中
@@ -354,7 +353,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: xmCarUIEle(120),
   },
   cancelButton: {
-    flex: 0.3,
+    width: xmCarUIEle(320),
     backgroundColor: '#F5F5F5',
     borderRadius: xmCarUIEle(8),
     paddingVertical: xmCarUIEle(12),
@@ -367,7 +366,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   saveButton: {
-    flex: 0.3,
+    width: xmCarUIEle(300),
     backgroundColor: '#FF4444',
     borderRadius: xmCarUIEle(8),
     paddingVertical: xmCarUIEle(12),

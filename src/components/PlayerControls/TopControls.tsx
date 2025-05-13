@@ -44,6 +44,7 @@ const TopControls: React.FC = () => {
   const handleListPress = () => {
     // TODO: 实现列表点击逻辑
     console.log('List pressed');
+    NativeModules.RNAudioPlayer.showMediaListDialog()
   };
   
   return (

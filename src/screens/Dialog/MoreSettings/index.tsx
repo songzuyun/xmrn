@@ -178,9 +178,9 @@ const MoreSettingsDialog = () => {
 
   const handleAnnouncerPagePress = useCallback(() => {
     console.log('handleSpecialPress', "关闭弹窗")
+    DeviceEventEmitter.emit("jump", { page: "AnnouncerAlbumPage" })
     handleClose()
-
-  }, [])
+  }, [albumInfoRef.current])
 
   const isPortrait = layoutOrientation === 1
   console.log('🎨🎨🎨 布局方向', layoutOrientation)
@@ -203,7 +203,7 @@ const MoreSettingsDialog = () => {
         onPress={handleClose}
       >
         <Touch
-          style={[styles.content, isPortrait ? { width: '80%', height: '40%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}
+          style={[styles.content, isPortrait ? { width: '80%', height: xmCarUIEle(820) } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}
           activeOpacity={1}
           onPress={(e: any) => e.stopPropagation()}
         >
@@ -217,7 +217,7 @@ const MoreSettingsDialog = () => {
             <View style={{ width: xmCarUIEle(40) }} />
           </View>
 
-          <View style={styles.settingsList}>
+          <View style={[styles.settingsList, { marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240) }]}>
             {/* 跳过片尾和跳过方式 */}
             <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }, { backgroundColor: themeContext.dialog_setting_item_color }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>

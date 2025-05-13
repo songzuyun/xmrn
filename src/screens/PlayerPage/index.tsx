@@ -20,6 +20,7 @@ interface AlbumInfo {
   title: string
   id: number
   announcerId: number
+  announcerName: string
 }
 
 const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => {
@@ -42,14 +43,18 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     albumInfoRef.current = albumInfo
   }
 
-  const jumpToPage = useCallback(({ page }: { page: string }) => {
+  const jumpToPage = useCallback(({ page }) => {
     console.log('PlayerPage jumpToPage', page);
-    // NativeModules.Page.fullScreen(false)
-    if (page === "AlbumDetailPage") {
-      if (albumInfoRef.current) {
+    if (albumInfoRef.current) {
+      if (page === "AlbumDetailPage") {
         navigation.navigate('AlbumDetailPage', {
           albumId: albumInfoRef.current?.id,
           title: albumInfoRef.current?.title
+        })
+      } else if (page === "AnnouncerAlbumPage") {
+        navigation.navigate('AnnouncerAlbumPage', {
+          announcerId: albumInfoRef.current?.announcerId,
+          title: albumInfoRef.current?.announcerName
         })
       } else {
         console.log('PlayerPage albumInfoRef.current is null');
