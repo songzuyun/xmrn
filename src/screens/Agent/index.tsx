@@ -459,9 +459,6 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // position: 'relative',
     paddingTop:xmCarUIVSpace(60)
   },
   overlay: {
