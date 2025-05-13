@@ -64,7 +64,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
             </View>
-            <View style={[styles.albumIndex,{ backgroundColor: theme.dialog_content_bg_color }]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
+            <View style={[styles.albumIndex,{ backgroundColor: theme.dialog_content_bg_color },{borderColor:theme.dialog_content_bg_color}]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
           <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
@@ -192,6 +192,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 3,
+     borderWidth: xmCarUIFix(1),
   },
   indexText: {
     fontSize: xmCarUIShortFont(30),

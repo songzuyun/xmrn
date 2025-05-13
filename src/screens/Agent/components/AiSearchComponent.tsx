@@ -64,7 +64,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
             </View>
-            <View style={styles.albumIndex}><Text style={styles.indexText}>{index + 1}</Text></View>
+            <View style={[styles.albumIndex,{ backgroundColor: theme.dialog_content_bg_color},{borderColor:theme.dialog_content_bg_color}]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
           <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    marginBottom: xmCarUIVSpace(24),
+    marginBottom: xmCarUIVSpace(28),
     paddingLeft: 16
   },
   albumCardWrapper: {
@@ -187,7 +187,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: xmCarUIFix(-22),
     right: xmCarUIFix(-22),
-    backgroundColor: '#F5F6F7',
     borderRadius: xmCarUIFix(24),
     width: xmCarUIFix(44),
     height: xmCarUIFix(44),
@@ -198,6 +197,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.04,
     shadowRadius: xmCarUIFix(4),
     shadowOffset: { width: 0, height: xmCarUIFix(1) },
+    borderWidth: xmCarUIFix(1),
   },
   indexText: {
     color: '#222',
