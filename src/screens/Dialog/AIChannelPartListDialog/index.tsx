@@ -3,12 +3,13 @@ import { View, StyleSheet, Modal, TouchableOpacity, Image } from 'react-native';
 import { xmCarUIShortSpace } from '../../../utils/bigScreen';
 import AIChannelPartList from '../../../components/AIChannelPartList';
 import GlobalText from '../../../components/GlobalText';
-import ic_aichannel_partlist_dialog_close from '../../../appImages/ic_aichannel_partlist_dialog_close';
 import ChannelListDialogManager from './ChannelListDialogManager';
 import { ThemeContext } from '../../../context/themeContext';
+import useRNImage from '../../../hooks/useRNImage';
 
 const ChannelListDialog: React.FC = () => {
   const theme = useContext(ThemeContext);
+  const themeImages = useRNImage();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -34,12 +35,12 @@ const ChannelListDialog: React.FC = () => {
       animationType="fade"
       onRequestClose={handleClose}
     >
-      <View style={[styles.container]}>
-        <View style={[styles.content]}>
+      <View style={[styles.container, { backgroundColor: theme.dialog_mask_color }]}>
+        <View style={[styles.content, { backgroundColor: theme.dialog_content_bg_color }]}>
           <View style={styles.header}>
             <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
               <Image 
-                source={ic_aichannel_partlist_dialog_close} 
+                source={themeImages.ic_aichannel_partlist_dialog_close} 
                 style={styles.closeIcon} 
                 resizeMode="cover"
               />
@@ -85,8 +86,10 @@ const styles = StyleSheet.create({
   closeButton: {
     position: 'absolute',
     left: xmCarUIShortSpace(28),
-    width: xmCarUIShortSpace(48),
-    height: xmCarUIShortSpace(48),
+    width: xmCarUIShortSpace(100),
+    height: xmCarUIShortSpace(100),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   closeIcon: {
     width: xmCarUIShortSpace(48),

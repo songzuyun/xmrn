@@ -12,7 +12,6 @@ import { getItemsPerRow, ListType } from '../../utils/layoutUtils';
 import Header from '../../components/Header';
 import icon_header_arrow from '../../appImages/icon_header_arrow';
 import GlobalText from '../../components/GlobalText';
-import ic_aichannel_item_create from '../../appImages/ic_aichannel_item_create';
 import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel';
 import AIChannelCreateGlobalModal from '../../components/AIChannelCreateGlobalModal';
 import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
@@ -165,7 +164,7 @@ const AIChannelListPage: React.FC = () => {
         <View style={styles.row}>
           <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}> 
             <Image 
-              source={ic_aichannel_item_create} 
+              source={themeImages.ic_aichannel_item_create} 
               style={[styles.createItemImage, { width: itemWidth, height: xmCarUIShortFont(220) }]} 
               resizeMode="contain"
             />
@@ -189,7 +188,7 @@ const AIChannelListPage: React.FC = () => {
                 }}
               />
             ))}
-            {item.titletype === 1 && rowIdx === 0 && row.length < itemCount && (
+            {/* {item.titletype === 1 && rowIdx === 0 && row.length < itemCount && (
               <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}> 
                 <Image 
                   source={ic_aichannel_item_create} 
@@ -197,7 +196,7 @@ const AIChannelListPage: React.FC = () => {
                   resizeMode="contain"
                 />
               </Touch>
-            )}
+            )} */}
           </View>
         ))
       )}

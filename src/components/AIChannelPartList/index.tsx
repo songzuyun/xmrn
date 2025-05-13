@@ -1,10 +1,10 @@
 import React, { memo, useEffect, useRef, useState, useCallback, useContext } from 'react';
 import { View, StyleSheet, TouchableOpacity, Image, FlatList, NativeModules } from 'react-native';
 import { xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
-import ic_aichannel_item_playing from '../../appImages/ic_aichannel_item_playing';
 import GlobalText from '../GlobalText';
 import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService';
 import { ThemeContext } from '../../context/themeContext';
+import useRNImage from '../../hooks/useRNImage';
 /**
  * Interface for individual channel part item data
  */
@@ -21,6 +21,7 @@ const AIChannelPartList: React.FC = () => {
   const [selectedPartId, setSelectedPartId] = useState<string | number>();
   const { aiChannelInfoStatus } = useWebSocket();
   const theme = useContext(ThemeContext)
+  const themeImages = useRNImage()
 
   // Sample data - in a real app, this would come from an API or props
   const samplePartData: ChannelPartItem[] = [
@@ -73,7 +74,7 @@ const AIChannelPartList: React.FC = () => {
       <View style={styles.itemIndex}>
         {selectedPartId === item.id ? (
           <Image 
-            source={ic_aichannel_item_playing}
+            source={themeImages.ic_aichannel_item_playing}
             style={styles.playingIcon}
           />
         ) : (
