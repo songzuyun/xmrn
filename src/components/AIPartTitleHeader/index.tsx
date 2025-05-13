@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Image, StyleSheet, ImageSourcePropType } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIEle } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
+import { ThemeContext } from '../../context/themeContext';
 
 interface TitleHeaderProps {
   image: ImageSourcePropType;
@@ -10,6 +11,7 @@ interface TitleHeaderProps {
 }
 
 const AiPartTitleHeader: React.FC<TitleHeaderProps> = ({ image, title, subtitle }) => {
+  const theme = useContext(ThemeContext);
   return (
     <View style={styles.container}>
       <Image 
@@ -18,8 +20,8 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = ({ image, title, subtitle 
         resizeMode="cover"
       />
       <View style={styles.textContainer}>
-        <GlobalText style={styles.title}>{title}</GlobalText>
-        <GlobalText style={styles.subtitle}>{subtitle}</GlobalText>
+        <GlobalText style={[styles.title, {color: theme.aichannel_player_banner_title_color}]}>{title}</GlobalText>
+        <GlobalText style={[styles.subtitle, {color: theme.aichannel_player_banner_subtitle_color}]}>{subtitle}</GlobalText>
       </View>
     </View>
   );

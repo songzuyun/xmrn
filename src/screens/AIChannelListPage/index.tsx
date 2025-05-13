@@ -12,7 +12,6 @@ import { getItemsPerRow, ListType } from '../../utils/layoutUtils';
 import Header from '../../components/Header';
 import icon_header_arrow from '../../appImages/icon_header_arrow';
 import GlobalText from '../../components/GlobalText';
-import ic_aichannel_item_create from '../../appImages/ic_aichannel_item_create';
 import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel';
 import AIChannelCreateGlobalModal from '../../components/AIChannelCreateGlobalModal';
 import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
@@ -142,10 +141,6 @@ const AIChannelListPage: React.FC = () => {
     navigation.navigate('AIChannelListDetailPage', { type });
   };
 
-  const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
-    navigation.navigate('AIChannelPlayerPage', {"type": item.type as 'subscribe' | 'official', "source": "list", "radioId": item.radio_id});
-  };
-
   const renderSection = ({ item }: { item: ChannelSection }) => (
     <View style={styles.sectionContainer}>
       <View>
@@ -169,7 +164,7 @@ const AIChannelListPage: React.FC = () => {
         <View style={styles.row}>
           <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}> 
             <Image 
-              source={ic_aichannel_item_create} 
+              source={themeImages.ic_aichannel_item_create} 
               style={[styles.createItemImage, { width: itemWidth, height: xmCarUIShortFont(220) }]} 
               resizeMode="contain"
             />
@@ -187,15 +182,13 @@ const AIChannelListPage: React.FC = () => {
                 imageUrl={channelItem.cover}
                 type={channelItem.type}
                 radioId={channelItem.radio_id}
-                onPress={() => handleJumpPlayer(channelItem, item.titletype === 1 ? 'subscribe' : 'official')}
-                onPlayPress={() => handleJumpPlayer(channelItem, item.titletype === 1 ? 'subscribe' : 'official')}
                 style={{
                   width: itemWidth,
                   marginRight: colIdx !== itemCount - 1 ? LAYOUT_CONSTANTS.BANNERSPACE : 0,
                 }}
               />
             ))}
-            {item.titletype === 1 && rowIdx === 0 && row.length < itemCount && (
+            {/* {item.titletype === 1 && rowIdx === 0 && row.length < itemCount && (
               <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}> 
                 <Image 
                   source={ic_aichannel_item_create} 
@@ -203,7 +196,7 @@ const AIChannelListPage: React.FC = () => {
                   resizeMode="contain"
                 />
               </Touch>
-            )}
+            )} */}
           </View>
         ))
       )}

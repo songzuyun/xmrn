@@ -1,25 +1,36 @@
-import React, { useContext, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import React, { useContext, useMemo, useState } from 'react';
+import { View, StyleSheet, TouchableOpacity, Image, NativeModules } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
-import ic_aichannel_previous from '../../appImages/ic_aichannel_previous';
-import ic_aichannel_play from '../../appImages/ic_aichannel_play';
-import ic_aichannel_next from '../../appImages/ic_aichannel_next';
-import PlayStatusContext from '../../context/playStatusContext';
+import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
+import useRNImage from '../../hooks/useRNImage';
+import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 
 const PlayControls: React.FC = () => {
 
   const playStatus = useContext(PlayStatusContext);
+  const { pageInfo } = useContext(PlayerPageInfoContext);
+  const themeImages = useRNImage()
+
+  const { hasPrevious, hasNext } = useMemo(() => ({
+    hasPrevious: pageInfo.hasPrevious,
+    hasNext: pageInfo.hasNext
+  }), [pageInfo.hasPrevious, pageInfo.hasNext]);
 
   const handlePrevPress = () => {
-
+    console.log("PlayControls", "点击了 上一曲，hasnext:" + hasPrevious)
+    if (!hasPrevious) return;
+    NativeModules.RNAudioPlayer.playPre();
   };
 
   const handlePlayPress = () => {
-
+    console.log("PlayControls", "点击了 暂停和播放。。。。")
+    NativeModules.RNAudioPlayer.playPause();
   };
 
   const handleNextPress = () => {
-
+    console.log("PlayControls", "点击了 下一曲，hasnext:" + hasNext)
+    if (!hasNext) return;
+    NativeModules.RNAudioPlayer.playNext();
   };
 
   return (
@@ -30,7 +41,7 @@ const PlayControls: React.FC = () => {
         activeOpacity={0.7}
       >
         <Image 
-          source={ic_aichannel_previous}
+          source={themeImages.ic_aichannel_previous}
           style={styles.icon}
           resizeMode="cover"
         />
@@ -41,8 +52,9 @@ const PlayControls: React.FC = () => {
         onPress={handlePlayPress}
         activeOpacity={0.7}
       >
+        
         <Image 
-          source={ic_aichannel_play}
+          source={playStatus.state === PlaybackState.STATE_PLAYING ?  themeImages.ic_aichannel_pause : themeImages.ic_aichannel_play}
           style={styles.playIcon}
           resizeMode="stretch"
         />
@@ -54,7 +66,7 @@ const PlayControls: React.FC = () => {
         activeOpacity={0.7}
       >
         <Image 
-          source={ic_aichannel_next}
+          source={themeImages.ic_aichannel_next}
           style={styles.icon}
           resizeMode="cover"
         />
@@ -77,8 +89,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   playButton: {
-    width: xmCarUIShortSpace(96),
-    height: xmCarUIShortSpace(96),
+    width: xmCarUIShortSpace(144),
+    height: xmCarUIShortSpace(144),
     justifyContent: 'center',
     alignItems: 'center',
     marginHorizontal: xmCarUIEle(64),
@@ -88,8 +100,8 @@ const styles = StyleSheet.create({
     height: xmCarUIShortSpace(48),
   },
   playIcon: {
-    width: xmCarUIShortSpace(96),
-    height: xmCarUIShortSpace(96),
+    width: xmCarUIShortSpace(144),
+    height: xmCarUIShortSpace(144),
   },
 });
 

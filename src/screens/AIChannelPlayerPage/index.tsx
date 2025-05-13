@@ -1,42 +1,13 @@
-import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useMemo, useCallback, useContext } from 'react';
 import { View, StyleSheet, Animated, NativeModules, Dimensions, Text, Image, TouchableOpacity, ImageBackground, ScaledSize, useWindowDimensions } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import Banner from '../../components/AIChannelBanner';
 import AIChannelPartList from '../../components/AIChannelPartList';
-import bg_aichannel_player_back from '../../appImages/bg_aichannel_player_back';
-import bg_aichannel_player_channel_list from '../../appImages/bg_aichannel_player_channel_list';
-import bg_aichannel_player_header from '../../appImages/bg_aichannel_player_header';
 import { useNavigation } from '@react-navigation/native';
 import GlobalText from '../../components/GlobalText';
 import AIChannelPlayerInfo from '../../components/AIChannelPlayerInfo';
-
-const samplePartData = [
-  { id: '1', title: '哪吒2被曝字幕有翻译问题' },
-  { id: '2', title: '普京公开称支持俄乌停火提议' },
-  { id: '3', title: '"忍龙"到底是不是原始版本' },
-  { id: '4', title: '2025版中国龙银质纪念币将发行' },
-  { id: '5', title: '宇宙番外篇之MBTI守则：F' },
-  { id: '6', title: '宇宙番外篇之MBTI守则：真' },
-  { id: '7', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '8', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '9', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '10', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '11', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '12', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '13', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '14', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '15', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '16', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '17', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '18', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '19', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '20', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '21', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '22', title: '宇宙番外篇之MBTI守则：焦' },
-  { id: '23', title: '宇宙番外篇之MBTI守则：焦' },
-  
-  
-];
+import { ThemeContext } from '../../context/themeContext';
+import useRNImage from '../../hooks/useRNImage';
 
 interface AIChannelPlayerPageProps {
   route: {
@@ -55,6 +26,8 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation();
   const { type, source, radioId } = route.params;
+  const theme = useContext(ThemeContext);
+  const themeImages = useRNImage()
 
   const isLandscape = useMemo(() => {
     return width > height;
@@ -66,12 +39,14 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, [isLandscape, width]);
 
   useEffect(() => {
+    NativeModules.RNAudioPlayer.isEntryPlayer(true);
     NativeModules.Page.fullScreen(true);
     return () => {
+      NativeModules.RNAudioPlayer.isEntryPlayer(false);
       NativeModules.Page.fullScreen(false);
     };
   }, []);
-
+  
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
@@ -81,10 +56,10 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, [navigation]);
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.leftSection, { width: screenWidth }]}>
+    <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+      <View style={[styles.leftSection, { width: screenWidth, backgroundColor: theme.aichannel_player_leftseciton_bg_color }]}>
         <ImageBackground 
-          source={bg_aichannel_player_header} 
+          source={themeImages.bg_aichannel_player_header} 
           style={[styles.headerBackground, { width: screenWidth }]}
           resizeMode="stretch"
         />
@@ -96,7 +71,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
               activeOpacity={0.7}
             >
               <Image 
-                source={bg_aichannel_player_back} 
+                source={themeImages.ic_aichannel_player_back} 
                 style={styles.backIcon}
                 resizeMode="stretch"
               />
@@ -107,11 +82,11 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
               onPress={handleChannelListPress}
             >
               <Image 
-                source={bg_aichannel_player_channel_list} 
+                source={themeImages.ic_aichannel_player_channel_list} 
                 style={styles.channelListIcon}
                 resizeMode="contain"
               />
-              <GlobalText style={[styles.channelListText]}>
+              <GlobalText style={[styles.channelListText, {color: theme.aichannel_player_channel_list_text_color}]}>
                 {"频道列表"}
               </GlobalText>
             </TouchableOpacity>
@@ -128,11 +103,11 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
         </View>
       </View>
 
-      <View style={[styles.rightSection, { display: isLandscape ? 'flex' : 'none' }]}>
+      <View style={[styles.rightSection, { display: isLandscape ? 'flex' : 'none' }, {backgroundColor: theme.aichannel_player_rightseciton_bg_color}]}>
         <View style={styles.partListContainer}>
           <View style={styles.listWrapper}>
             <AIChannelPartList />
-            <View style={styles.fadeOverlay} />
+            <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} />
           </View>
         </View>
       </View>
@@ -145,7 +120,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
   },
   leftSection: {
     backgroundColor: '#F7F9FC',
@@ -175,7 +149,6 @@ const styles = StyleSheet.create({
   rightSection: {
     width: '25%',
     height: '100%',
-    backgroundColor: '#FFFFFF',
   },
   backButton: {
     width: xmCarUIShortSpace(48),
@@ -219,7 +192,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     marginLeft: xmCarUIEle(120),
-    backgroundColor: 'red',
   },
   partListContainer: {
     flex: 1,

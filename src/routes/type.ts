@@ -1,4 +1,6 @@
 import {StackNavigationProp, StackScreenProps} from '@react-navigation/stack'
+import SimilarAlbumPage from "../screens/SimilarAlbumPage";
+import AnnouncerAlbumPage from "../screens/AnnouncerAlbumPage";
 
 // 页面跳转参数
 export type RootStackParamList = {
@@ -25,6 +27,14 @@ export type RootStackParamList = {
         sceneName?: string
         sceneId?: string
         sceneNamespace?: string
+    }
+    SimilarAlbumPage: {
+        albumId: string
+        title: string
+    }
+    AnnouncerAlbumPage: {
+        announcerId: string
+        title: string
     }
     SceneDetail: {
         sceneId: string
@@ -87,6 +97,11 @@ export type AlbumListPageNavigationProp = StackScreenProps<
     'AlbumListPage'
 >
 
+export type AnnouncerAlbumPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'AnnouncerAlbumPage'
+>
+
 export type RankListPageNavigationProp = StackScreenProps<
     RootStackParamList,
     'RankListPage'
@@ -105,6 +120,11 @@ export type CategoryListPageNavigationProp = StackScreenProps<
 export type SceneListPageNavigationProp = StackScreenProps<
     RootStackParamList,
     'SceneListPage'
+>
+
+export type SimilarAlbumPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'SimilarAlbumPage'
 >
 
 export type PlayHistoryPageNavigationProp = StackScreenProps<

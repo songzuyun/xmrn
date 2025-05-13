@@ -48,7 +48,7 @@ const AlbumDetailPage: React.FC = () => {
     const [isSubscribed, setIsSubscribed] = useState(false);
     const [trackList, setTrackList] = useState<TrackItem[] | null>(null);
     const {width, height} = useWindowDimensions();
-    const isLandscape = true;
+    const isLandscape = useMemo(() => width > height, [width, height]);
     const [isInOrder, setIsInOrder] = useState(true)
 
     useEffect(() => {
@@ -186,11 +186,9 @@ const AlbumDetailPage: React.FC = () => {
         }
     }, [isLoggedIn, albumId, isSubscribed, albumDetail]);
 
-    const handleFindSimilar = useCallback(() => {
-        if (albumDetail) {
-            NativeModules.XMToast.showToast("相似专辑")
-        }
-    }, [albumDetail, albumId]);
+    const handleFindSimilar = (() => {
+        navigation.navigate('SimilarAlbumPage', {albumId: albumId, title: "相似专辑"})
+    });
 
     const getPlayButtonText = () => {
         if (isCurrentAlbum) {
@@ -261,6 +259,13 @@ const AlbumDetailPage: React.FC = () => {
         NativeModules.RNAlbumDetail.togglePlayOrder()
     }
 
+    const handleAuthorClick = () => {
+        navigation.navigate('AnnouncerAlbumPage', {
+            announcerId: albumDetail?.announcer?.id,
+            title: albumDetail?.announcer?.nickname
+        })
+    };
+
     if (fetchStatus === FetchStatus.loading) {
         return (
             <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
@@ -310,14 +315,17 @@ const AlbumDetailPage: React.FC = () => {
                     <View style={styles.rightContent}>
                         <Text style={[styles.albumTitle, {color: theme.titleColor}]}
                               numberOfLines={1}>{albumDetail.title}</Text>
-                        <View style={styles.authorContainerLandscape}>
+                        <TouchableOpacity
+                            activeOpacity={1}
+                            style={styles.authorContainerLandscape}
+                            onPress={handleAuthorClick}>
                             <Image
                                 source={{uri: albumDetail.announcer?.avatar_url}}
                                 style={styles.avatar}
                             />
                             <Text
                                 style={[styles.authorName, {color: theme.textColor}]}>{albumDetail.announcer?.nickname}</Text>
-                        </View>
+                        </TouchableOpacity>
                         <Text
                             style={[styles.statsText, styles.statsTextLandscape, {color: theme.regularTextColor}]}>播放量{' '}
                             <Text style={styles.statsNumber}>{formatPlayCount(albumDetail.play_count)}</Text>
@@ -362,14 +370,17 @@ const AlbumDetailPage: React.FC = () => {
                     <View style={styles.infoContentPortrait}>
                         <Text style={[styles.albumTitle, {color: theme.titleColor}]}
                               numberOfLines={1}>{albumDetail.title}</Text>
-                        <View style={styles.authorContainerPortrait}>
+                        <TouchableOpacity
+                            activeOpacity={1}
+                            style={styles.authorContainerPortrait}
+                            onPress={handleAuthorClick}>
                             <Image
                                 source={{uri: albumDetail.announcer?.avatar_url}}
                                 style={styles.avatar}
                             />
                             <Text
                                 style={[styles.authorName, {color: theme.textColor}]}>{albumDetail.announcer?.nickname}</Text>
-                        </View>
+                        </TouchableOpacity>
                         <Text
                             style={[styles.statsText, styles.statsTextPortrait, {color: theme.regularTextColor}]}>播放量{' '}
                             <Text style={styles.statsNumber}>{formatPlayCount(albumDetail.play_count)}</Text>

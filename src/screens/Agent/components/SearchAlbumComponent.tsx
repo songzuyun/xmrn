@@ -48,27 +48,37 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
   const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)) + (CONTAINER_PADDING * 2);
   const POPUP_HEIGHT = Math.round(windowHeight * 0.60);
 
+  // 专辑卡片点击逻辑
+  const handleAlbumPress = (item: Item, index: number) => {
+    // TODO: 在这里实现点击后的业务逻辑，如播放、弹窗、埋点等
+    console.log('点击专辑:', item, 'index:', index);
+  };
+
   // 渲染专辑卡片
   const renderAlbum = ({ item, index }: { item: Item; index: number }) => {
     const isLastInRow = (index + 1) % NUM_COLUMNS === 0;
     return (
-      <View style={[
-        styles.albumCardWrapper,
-        { width: CARD_TOTAL_WIDTH },
-        !isLastInRow && { marginRight: CARD_GAP }
-      ]}>
+      <TouchableOpacity
+        activeOpacity={1}
+        onPress={() => handleAlbumPress(item, index)}
+        style={[
+          styles.albumCardWrapper,
+          { width: CARD_TOTAL_WIDTH },
+          !isLastInRow && { marginRight: CARD_GAP }
+        ]}
+      >
         <View style={[styles.albumCard, { width: CARD_SIZE }]}>
           <View style={[styles.coverWrapper, { width: CARD_SIZE, height: CARD_SIZE }]}>
-            <Image source={require('../../../images/img_album.png')} style={styles.cover} resizeMode="cover" />
+            <Image source={{ uri: item.cover }} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
             </View>
-            <View style={[styles.albumIndex,{ backgroundColor: theme.dialog_content_bg_color }]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
+            <View style={[styles.albumIndex,{ backgroundColor: theme.agent_dialog_bg_color },{borderColor:theme.agent_dialog_bg_color}]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
-          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },,{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
+          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   };
 
@@ -95,7 +105,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
           {actions.map((btn, idx) => (
             <TouchableOpacity
               key={btn.label + idx}
-              style={[styles.actionBtn,{ backgroundColor: theme.dialog_button_color }]}
+              style={[styles.actionBtn,{ backgroundColor: theme.agent_dialog_btn_color }]}
               activeOpacity={0.7}
               onPress={btn.onPress}
             >
@@ -112,7 +122,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: xmCarUIFix(12),
     paddingTop: xmCarUIHSpace(20),
-    alignSelf: 'center',
+    alignSelf: 'center',  
     backgroundColor: 'transparent',
   },
   albumList: {
@@ -125,7 +135,6 @@ const styles = StyleSheet.create({
   },
   albumCardWrapper: {
     alignItems: 'flex-start',
-    // marginBottom: xmCarUIVSpace(8),
   },
   albumCard: {
     alignItems: 'center',
@@ -193,9 +202,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 3,
+     borderWidth: xmCarUIFix(1),
   },
   indexText: {
-    // color: '#222',
     fontSize: xmCarUIShortFont(30),
     fontWeight: 'bold',
     textAlign: 'center',
@@ -205,7 +214,6 @@ const styles = StyleSheet.create({
   },
   albumTitle: {
     fontSize: xmCarUIShortFont(24),
-    // color: '#222',
     fontWeight: '600',
     marginBottom: xmCarUIVSpace(8),
   },
@@ -216,7 +224,6 @@ const styles = StyleSheet.create({
     // bottom: xmCarUIVSpace(100),
   },
   actionBtn: {
-    // backgroundColor: '#FFFFFF',
     borderRadius: 12,
     shadowColor: '#3146AC',
     shadowOffset: { width: 0, height: 1 },
@@ -231,7 +238,6 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: xmCarUIFont(28),
-    // color: '#222',
     fontWeight: '600',
     textAlign: 'center'
   }

@@ -1,4 +1,5 @@
 import {ModuleType} from './moduleType'
+import {PageData} from "./cardContent";
 
 export type TabContentListItem<T> = {
     id: number
@@ -179,6 +180,18 @@ export type GuessItemData = {
     rec_reason: string
     category_id: number
     category_name: string
+}
+
+export type AnnouncerAlbumItemList = PageData<AlbumT>
+
+export type SimilarAlbumItemList = SimilarAlbumItemData[]
+
+export type SimilarAlbumItemData = {
+    album: AlbumT
+    rec_src: string
+    rec_track: string
+    rec_reason: string
+    content_type: number
 }
 
 // 最近常听列表

@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useState, useCallback, useEffect, memo } from 'react';
+import React, { useRef, useMemo, useState, useCallback, useEffect, memo, useContext } from 'react';
 import {
   View,
   ScrollView,
@@ -10,13 +10,14 @@ import {
   NativeModules,
   Dimensions,
 } from 'react-native';
-import { xmCarUIEle, xmCarUIHSpace } from '../../utils/bigScreen';
-import bg_aichannel_banner_item from '../../appImages/bg_aichannel_banner_item';
+import { xmCarUIHSpace } from '../../utils/bigScreen';
 import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
 import ChannelItem from '../AIChannelBannerItem';
 import requestAIChannelUnsubscribe from '../../services/requestAIChannelUnsubscribe';
 import requestAIChannelSubscribe from '../../services/requestAIChannelSubscribe';
 import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService';
+import useRNImage from '../../hooks/useRNImage';
+import { ThemeContext } from '../../context/themeContext';
 
 interface BannerProps {
   screenWidth: number;
@@ -42,6 +43,8 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
   const [currentIndex, setCurrentIndex] = useState(0);
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
   const { handleLoadMore, createRadioID, loadEpisodeListInfo, setAIChannelInfoStatus } = useWebSocket();
+  const theme = useContext(ThemeContext);
+  const themeImages = useRNImage()
 
   const channelData = useMemo((): AIChannelItem[] => {
     NativeModules.Log.d("airadio_player", "getChannelData");
@@ -71,12 +74,12 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
   }, [type, myList, recommendList]);
 
   useEffect(() => {
-    console.log('airadio_create', "currentRadioId:" + radioId + " createRadioID:" + createRadioID + " pageSource:" + radioId)
+    NativeModules.Log.d('airadio_create', "currentRadioId:" + radioId + " createRadioID:" + createRadioID + " pageSource:" + source)
     if (radioId) {
         if (radioId === createRadioID && source == "create_radio") {
         NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
       } else {
-        console.log('airadio_create', "设置isloading 为 true");
+        NativeModules.Log.d('airadio_create', "设置isloading 为 true");
         handleLoadEpisodeListInfo(radioId);
       }
     }
@@ -201,9 +204,9 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
         }}
       >
         <ChannelItem 
-          item={item} 
+          item={item}
           onAddPress={() => handleAddPress(item)}
-          backgroundImage={index === currentIndex ? bg_aichannel_banner_item : undefined}
+          backgroundImage={index === currentIndex ? themeImages.bg_aichannel_banner_item : undefined}
         />
       </View>
     );

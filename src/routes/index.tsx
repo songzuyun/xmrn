@@ -9,6 +9,8 @@ import isEqual from 'lodash.isequal'
 import { navigationRef } from '../utils/navigationService'
 import AIChannelListPage from '../screens/AIChannelListPage'
 import AIChannelListDetailPage from '../screens/AIChannelListDetailPage'
+import SimilarAlbumPage from "../screens/SimilarAlbumPage";
+import AnnouncerAlbumPage from "../screens/AnnouncerAlbumPage";
 
 let RootStack = createStackNavigator<RootStackParamList>()
 
@@ -112,6 +114,18 @@ const Router = ({
         </RootStack.Screen>
 
         <RootStack.Screen
+            name='SimilarAlbumPage'
+            options={{ animationEnabled: false }}>
+          {(props) => (
+              <LazyScreen
+                  {...props}
+                  fallback={null}
+                  factory={() => import('../screens/SimilarAlbumPage')}
+              />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
           name='PlayHistoryPage'
           options={{ animationEnabled: false }}>
           {(props) => (
@@ -191,6 +205,18 @@ const Router = ({
               fallback={null}
               factory={() => import('../screens/AlbumDetailPage')}
             />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
+            name='AnnouncerAlbumPage'
+            options={{ animationEnabled: false }}>
+          {(props) => (
+              <LazyScreen
+                  {...props}
+                  fallback={null}
+                  factory={() => import('../screens/AnnouncerAlbumPage')}
+              />
           )}
         </RootStack.Screen>
 

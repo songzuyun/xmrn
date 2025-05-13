@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, ImageSourcePropType } from 'react-native';
-
+import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
+import { ThemeContext } from '../../../context/themeContext';
 // 添加图片资源声明
 const IMAGES = {
   albumCover: require('../../../images/img_album.png') as ImageSourcePropType,
@@ -33,72 +34,79 @@ interface AiSearchComponentProps {
 }
 
 const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, actions }) => {
+  const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
   const NUM_COLUMNS = 4;
   const CARD_GAP = 30;
-  const CONTAINER_PADDING = 20;
-  const CARD_SIZE = 180; // 固定卡片宽度
-  const SEQ_OVERFLOW = 22;
+  const CARD_SIZE = 208; // 固定卡片宽度
+  const SEQ_OVERFLOW = 30;
 
   // 计算实际每个卡片占用的总宽度（包括序号溢出空间）
   const CARD_TOTAL_WIDTH = CARD_SIZE + SEQ_OVERFLOW;
   // 根据卡片实际占用宽度计算弹窗宽度
-  const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)) + (CONTAINER_PADDING * 2);
+  const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)+ xmCarUIFix(20));
   const POPUP_HEIGHT = Math.round(windowHeight * 0.60);
+
+  const handleItemPress = (item: Item, index: number) => {
+    // 这里处理点击后的业务逻辑
+    console.log('点击item:', item, 'index:', index);
+  };
 
   // 渲染专辑卡片
   const renderAlbum = ({ item, index }: { item: Item; index: number }) => {
-    const isLastInRow = (index + 1) % NUM_COLUMNS === 0;
+    const isLastInRow = index === items.length - 1;
     return (
-      <View style={[
-        styles.albumCardWrapper,
-        { width: CARD_TOTAL_WIDTH },
-        !isLastInRow && { marginRight: CARD_GAP }
-      ]}>
+      <TouchableOpacity
+        activeOpacity={1}
+        onPress={() => handleItemPress(item, index)}
+        style={[
+          styles.albumCardWrapper,
+          { width: CARD_TOTAL_WIDTH },
+          !isLastInRow && { marginRight: CARD_GAP }
+        ]}
+      >
         <View style={[styles.albumCard, { width: CARD_SIZE }]}>
-          <View style={[styles.coverWrapper, { width: CARD_SIZE, height: CARD_SIZE }]}>
+          <View style={[{ width: CARD_SIZE, height: CARD_SIZE }]}>
             <Image source={IMAGES.albumCover} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
             </View>
-            <View style={styles.albumIndex}><Text style={styles.indexText}>{index + 1}</Text></View>
+            <View style={[styles.albumIndex, { backgroundColor: theme.dialog_content_bg_color }, { borderColor: theme.dialog_content_bg_color }]}><Text style={[styles.indexText, { color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
-          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE }]} numberOfLines={1}>{item.title}</Text>
+          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE }, { color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   };
 
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT, maxHeight: POPUP_HEIGHT }]}>
       {/* 推荐文本 */}
-      <View style={styles.infoBox}>
-        <Text style={styles.infoText}>{reply}</Text>
+      <View style={[styles.infoBox, { backgroundColor: theme.dialog_content_bg_color }]}>
+        <Text style={styles.infoText} numberOfLines={5} >{reply}</Text>
       </View>
-
-      {/* 专辑网格 */}
-      <FlatList
-        data={items}
-        renderItem={renderAlbum}
-        keyExtractor={item => String(item.id)}
-        numColumns={4}
-        scrollEnabled={true}
-        showsVerticalScrollIndicator={false}
-        columnWrapperStyle={styles.row}
-        contentContainerStyle={styles.albumList}
-      />
+        {/* 专辑网格 */}
+        <FlatList
+          data={items}
+          renderItem={renderAlbum}
+          keyExtractor={item => String(item.id)}
+          horizontal={true}               // 开启横向滚动
+          scrollEnabled={true}
+          showsHorizontalScrollIndicator={false} // 隐藏横向滚动条
+          contentContainerStyle={[styles.albumList]}
+        />
       {/* 底部操作按钮 */}
       {actions && actions.length > 0 && (
-        <View style={styles.actionsRow}>
+        <View style={[styles.actionsRow, { backgroundColor: theme.agent_dialog_bg_color }]}>
           {actions.map((btn, idx) => (
             <TouchableOpacity
               key={btn.label + idx}
-              style={styles.actionBtn}
+              style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
               activeOpacity={0.7}
               onPress={btn.onPress}
             >
-              <Text style={styles.actionText}>{btn.label}</Text>
+              <Text style={[styles.actionText, { color: theme.listColor }]}>{btn.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -106,47 +114,26 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
     </View>
   );
 };
-
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
-    borderRadius: 18,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
-    marginVertical: 16,
+    borderRadius: xmCarUIFix(12),
     alignSelf: 'center',
   },
   albumList: {
-    marginBottom: 16,
-    paddingTop: 22,
+    paddingTop: xmCarUIVSpace(30),
   },
-  row: {
-    flexDirection: 'row',
-    marginBottom: 16,
-  },
+
   albumCardWrapper: {
     alignItems: 'flex-start',
-    marginBottom: 8,
   },
   albumCard: {
     alignItems: 'center',
-    borderRadius: 18,
-    backgroundColor: '#fff',
-  },
-  coverWrapper: {
-    borderRadius: 18,
-    backgroundColor: '#fff',
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderRadius: xmCarUIFix(18),
   },
   cover: {
     width: '100%',
     height: '100%',
-    borderRadius: 18,
+    borderRadius: xmCarUIFix(18),
     resizeMode: 'cover',
   },
   vipBadge: {
@@ -154,110 +141,109 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     backgroundColor: '#FF8C4B',
-    borderTopLeftRadius: 18,
-    borderBottomRightRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    borderTopLeftRadius: xmCarUIFix(18),
+    borderBottomRightRadius: xmCarUIFix(12),
+    paddingHorizontal: xmCarUIFix(12),
+    paddingVertical: xmCarUIFix(6),
     zIndex: 2,
-    minWidth: 44,
+    minWidth: xmCarUIFix(44),
     alignItems: 'center',
     justifyContent: 'center',
   },
   vipText: {
-    fontSize: 16,
+    fontSize: xmCarUIFont(16),
     color: '#fff',
     fontWeight: 'bold',
-    letterSpacing: 1,
+    letterSpacing: xmCarUIFont(1),
   },
   playBtn: {
     position: 'absolute',
-    left: 10,
-    bottom: 10,
+    left: xmCarUIFix(10),
+    bottom: xmCarUIFix(10),
     backgroundColor: 'rgba(255,255,255,0.85)',
-    borderRadius: 20,
-    width: 40,
-    height: 40,
+    borderRadius: xmCarUIFix(20),
+    width: xmCarUIFix(40),
+    height: xmCarUIFix(40),
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 2,
     shadowColor: '#000',
     shadowOpacity: 0.06,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: xmCarUIFix(4),
+    shadowOffset: { width: 0, height: xmCarUIFix(1) },
   },
   playIcon: {
     color: '#888',
-    fontSize: 22,
+    fontSize: xmCarUIIcon(22),
     fontWeight: 'bold',
-    marginLeft: 2,
+    marginLeft: xmCarUIFix(2),
   },
   albumIndex: {
     position: 'absolute',
-    top: -22,
-    right: -22,
-    backgroundColor: '#F5F6F7',
-    borderRadius: 24,
-    width: 44,
-    height: 44,
+    top: xmCarUIFix(-22),
+    right: xmCarUIFix(-22),
+    borderRadius: xmCarUIFix(24),
+    width: xmCarUIFix(44),
+    height: xmCarUIFix(44),
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 3,
     shadowColor: '#000',
     shadowOpacity: 0.04,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: xmCarUIFix(4),
+    shadowOffset: { width: 0, height: xmCarUIFix(1) },
+    borderWidth: xmCarUIFix(1),
   },
   indexText: {
     color: '#222',
-    fontSize: 20,
+    fontSize: xmCarUIFont(20),
     fontWeight: 'bold',
   },
   albumTitle: {
-    fontSize: 17,
-    color: '#222',
+    fontSize: xmCarUIShortFont(17),
     fontWeight: '600',
-    marginTop: 8,
-    marginBottom: 8,
+    marginTop: xmCarUIVSpace(8),
+    marginBottom: xmCarUIVSpace(8),
   },
   actionsRow: {
+    width: '100%',
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginTop: 20,
-    marginBottom: 12,
-    paddingHorizontal: 8,
+    position: 'absolute',
+    bottom: xmCarUIVSpace(60),
+    paddingVertical: xmCarUIFix(40),
   },
   actionBtn: {
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    marginRight: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
+    borderRadius: 12,
+    shadowColor: '#3146AC',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    elevation: 5, // Android阴影
+    paddingVertical: xmCarUIVSpace(16),
+    paddingHorizontal: xmCarUIVSpace(32),
+    marginRight: xmCarUIVSpace(32),
+    justifyContent: 'center',
     alignItems: 'center',
   },
   actionText: {
-    fontSize: 17,
-    color: '#222',
+    fontSize: xmCarUIFont(17),
     fontWeight: '600',
   },
   infoBox: {
-    borderWidth: 1,
-    borderColor: '#3A7BFF',
-    borderRadius: 8,
-    padding: 16,
-    backgroundColor: '#F7FAFF',
-    marginBottom: 20,
+    width: '100%',
+    borderRadius: xmCarUIFix(8),
+    marginBottom: xmCarUIVSpace(20),
     alignSelf: 'center',
+    paddingVertical: xmCarUIFix(20),
+    paddingHorizontal: xmCarUIFix(40)
   },
   infoText: {
     color: '#222',
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: xmCarUIFont(24),
+    lineHeight: xmCarUIFont(34),
   },
 });
+
 // “ai问答”意图的反馈结果列表组件
 export default React.memo(AiSearchComponent); 
