@@ -117,6 +117,8 @@ const getLabelByType = (type: string, defaultTitle: string | null): string => {
             return '广播';
         case 'categoryAlbum':
             return '推荐专辑';
+        case 'serialAlbum':
+            return '系列专辑';
         default:
             return '';
     }
@@ -138,31 +140,38 @@ const getTitleByType = (type: string, item: UnifiedSearchItem): String => {
 }
 
 const getImageUrlByType = (item: SearchTypeItem, lastItem: UnifiedSearchItem): String | undefined => {
+    let imageUrl: String | undefined;
     switch (item.type) {
+        case 'serialAlbum':
         case 'categoryAlbum':
         case 'album':
             let albumItems = lastItem as AlbumV2
             if (albumItems) {
-                return albumItems.cover?.middle.url;
+                imageUrl = albumItems.cover?.middle.url;
             }
+            break;
         case 'track':
             let trackItems = lastItem as TrackV2
             if (trackItems) {
-                return trackItems?.image?.url;
+                imageUrl = trackItems?.image?.url;
             }
+            break;
         case 'user':
             let userItems = lastItem as AlbumAnchorModuleItem
             if (userItems) {
-                return userItems.small_pic;
+                imageUrl = userItems.small_pic;
             }
+            break;
         case 'live':
             let liveItems = lastItem as LiveModel
             if (liveItems) {
-                return liveItems.cover_middle
+                imageUrl = liveItems.cover_middle
             }
+            break;
         default:
-            return undefined;
+            imageUrl = undefined;
     }
+    return imageUrl;
 }
 
 interface SearchPageProps {
@@ -1266,12 +1275,13 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
 
     // 渲染专辑/普通item项
     const renderAlbumItem = ({ item }: { item: CommonItem }) => {
+        const w = SCREEN_WIDTH > SCREEN_HEIGHT ? SCREEN_WIDTH : SCREEN_HEIGHT
         const albumItemWidth = selectedTab === SearchTab.FEATURED
-            ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2
+            ? w - xmCarUIEle(520) - xmCarUIEle(56) * 2
             : finalShowTwoColumns
-                ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
-                : SCREEN_WIDTH - xmCarUIEle(56) * 2;
-
+                ? (w - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
+                : w - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
+        console.log('屏幕宽度:', w, 'item宽度:', albumItemWidth, SCREEN_WIDTH > SCREEN_HEIGHT ? '横屏' : '竖屏');
         return (
             <TouchableOpacity
                 style={[

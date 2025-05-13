@@ -114,17 +114,6 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
           <View style={styles.listeningBox}>
             <View style={[styles.iconWaveContainer, styles.iconListening]}>
               <Image source={icon} style={styles.icon} resizeMode="contain" />
-              <View style={styles.waveBars}>
-                {animations.map((anim, idx) => (
-                  <Animated.View
-                    key={idx}
-                    style={[
-                      styles.bar,
-                      { transform: [{ scaleY: anim }] },
-                    ]}
-                  />
-                ))}
-              </View>
             </View>
             <Text numberOfLines={1} ellipsizeMode="clip" style={[styles.text, styles.maxText,{ color: theme.listColor }]}>{props.text || '聆听中...'}</Text>
           </View>
@@ -156,12 +145,6 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
             <View style={styles.textContainer}>
               <Text style={[styles.subtitle,{ color: theme.mediumTextColor }]}>{subtitle}</Text>
               <View style={styles.titleContainer}>
-                <Animated.View
-                  style={[
-                    styles.titleWrapper,
-                    { transform: [{ translateY: slideAnim }] }
-                  ]}
-                >
                   <Text
                     style={[styles.title,{color: theme.listColor}]}
                     numberOfLines={1}
@@ -169,7 +152,6 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
                   >
                     {limitText(titleList[currentIndex] || '')}
                   </Text>
-                </Animated.View>
               </View>
             </View>
           </>
@@ -220,13 +202,12 @@ const styles = StyleSheet.create({
   },
   maxText: {
     maxWidth: xmCarUIFix(576),
-    marginLeft: xmCarUIHSpace(220),
+    marginLeft: xmCarUIHSpace(140),
     overflow: 'hidden',
     textAlign: 'right'
   },
   iconListening: {
     position: 'absolute',
-    left: xmCarUIHSpace(40),
     zIndex: 1
   },
   text: {
@@ -245,33 +226,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  titleWrapper: {
-    width: '100%',
-    justifyContent: 'center',
-  },
-
   title: {
     fontSize: xmCarUIShortFont(24),
     fontWeight: 'bold',
     lineHeight: xmCarUIFix(28),
     flexWrap: 'wrap',
-  },
-
-  waveBars: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    height: xmCarUIFix(24),
-    width: xmCarUIFix(22),
-    justifyContent: 'space-between',
-    marginRight: xmCarUIVSpace(10)
-  },
-
-  bar: {
-    width: xmCarUIFix(4),
-    height: xmCarUIFix(16),
-    borderRadius: xmCarUIFix(2),
-    backgroundColor: '#FF4D4F',
-    marginHorizontal: xmCarUIHSpace(1),
   },
 });
 
