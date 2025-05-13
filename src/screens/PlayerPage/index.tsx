@@ -39,8 +39,12 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
 
   const getAlbumInfo = async () => {
     const albumInfo = await NativeModules.AlbumConfig.getAlbumInfo()
-    console.log('albumInfo', albumInfo)
-    albumInfoRef.current = albumInfo
+    if (albumInfo) {
+      console.log('albumInfo', albumInfo)
+      albumInfoRef.current = albumInfo
+    } else {
+      console.log('PlayerPage albumInfo is null');
+    }
   }
 
   const jumpToPage = useCallback(({ page }) => {
@@ -53,7 +57,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
         })
       } else if (page === "AnnouncerAlbumPage") {
         navigation.navigate('AnnouncerAlbumPage', {
-          announcerId: String(albumInfoRef.current?.announcerId),
+          announcerId: albumInfoRef.current?.announcerId,
           title: albumInfoRef.current?.announcerName
         })
       } else {
