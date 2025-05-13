@@ -53,7 +53,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
         })
       } else if (page === "AnnouncerAlbumPage") {
         navigation.navigate('AnnouncerAlbumPage', {
-          announcerId: albumInfoRef.current?.announcerId,
+          announcerId: String(albumInfoRef.current?.announcerId),
           title: albumInfoRef.current?.announcerName
         })
       } else {
