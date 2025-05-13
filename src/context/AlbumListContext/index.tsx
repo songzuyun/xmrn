@@ -8,6 +8,7 @@ export interface TrackItem {
     duration: string
     updateTime: string
     playCount: string
+    tagUrlList: string[]
 }
 
 export interface TrackListContextType {

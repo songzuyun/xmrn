@@ -20,5 +20,5 @@ const requestAlbumList = ({
 export default requestAlbumList
 
 export function requestAlbumDetail(album_id: number) {
-  return NativeModules.Http.get({url: `/api/v2/albums/${album_id}`})
+  return NativeModules.Http.get({url: `/api/v2/albums/${album_id}?extra_fields=5,6`})
 }
