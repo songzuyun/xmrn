@@ -138,7 +138,6 @@ const SubscribePage = () => {
             <View style={styles.tabsWrapper}>
                 <ScrollView
                     horizontal
-                    showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.tabsContainer}
                     style={styles.scrollView}>
                     {filterTabs.map((tab) => (

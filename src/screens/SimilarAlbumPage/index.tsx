@@ -91,7 +91,7 @@ const SimilarAlbumPage = () => {
 
     const renderSceneContent = () => {
         return (
-            <ScrollAnalyticWapper viewStyle={{flex: 1}}>
+            <ScrollAnalyticWapper viewStyle={{flex: 1}} showsVerticalScrollIndicator={false}>
                 {fetchStatus === FetchStatus.loading && (
                     <View style={styles.loadWrapper}>
                         <Text style={[styles.loadMore, {color: theme.album_page_sub_title_color}]}>
@@ -150,6 +150,7 @@ const SimilarAlbumPage = () => {
                 onEndReached={onEndReached}
                 onEndReachedThreshold={0.1}
                 ListFooterComponent={renderListFooter}
+                showsVerticalScrollIndicator={false}
             />
         </View>
     }
