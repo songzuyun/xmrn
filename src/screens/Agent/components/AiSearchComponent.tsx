@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, ImageSourcePropType } from 'react-native';
+import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, ImageSourcePropType, NativeModules } from 'react-native';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
 // 添加图片资源声明
@@ -50,6 +50,17 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   const handleItemPress = (item: Item, index: number) => {
     // 这里处理点击后的业务逻辑
     console.log('点击item:', item, 'index:', index);
+    if (item.itemType === 'album') {
+      NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+        console.log('playWithAlbum success', res)
+      })
+    }else if (item.itemType === 'track' || item.itemType === 'fragment') {
+      NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+        console.log('playWithTrack success', res)
+      })
+    } else {
+      console.log('itemType is not album or track', item)
+    }
   };
 
   // 渲染专辑卡片

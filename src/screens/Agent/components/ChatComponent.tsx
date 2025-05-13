@@ -155,8 +155,6 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
             <View style={styles.textContainer}>
               <Text style={[styles.text, { color: theme.listColor }]} numberOfLines={1}>{limitText(props.text || '')}</Text>
               <Text style={[styles.subtitle, { color: theme.mediumTextColor }]}>{props.subtitle || '思考中...'}</Text>
-              <Text style={[styles.text, { color: theme.listColor }]} numberOfLines={1}>{limitText(props.text || '')}</Text>
-              <Text style={[styles.subtitle, { color: theme.mediumTextColor }]}>{props.subtitle || '思考中...'}</Text>
             </View>
           </>
         );

@@ -291,10 +291,10 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           console.log('ttsFinish')
           break
         case 'PlayList':
-          console.log('PlayList')
-          setState('replying')
-          setShowContentComponent(true)
-          setIsShow(true)
+          console.log('PlayList ===>')
+          //setState('replying')
+          //setShowContentComponent(true)
+          //setIsShow(true)
           let contentType = directive.payload.contentType
           if (contentType === 'searchAlbum') {
             setContentType('album')
@@ -318,14 +318,19 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           break
         case 'WrittenAnswer':
           console.log('WrittenAnswer ===>', directive.payload.text)
-          if (params?.scene === '2' && stateRef.current === 'replying') {
+      setState('replying')
+         // setShowContentComponent(true)
+          setIsShow(true)
+
+          if (params?.scene === '2') {
             // AI搜索场景
-            setReply(prev => prev + directive.payload.text)
-            if (items && items.length > 0) {
+           setReply(directive.payload.text)
+            //if (items && items.length > 0) {
               setShowContentComponent(true)
-              setShowChatComponent(false)
+              setShowChatComponent(true)
               setShowCreateRadioComponent(false)
-            }
+            //}
+           
           } else if (params?.scene === '1') {
             // 创建电台场景
             setShowChatComponent(false)
