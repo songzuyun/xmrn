@@ -39,6 +39,7 @@ export interface ThemeImages {
   ic_aichannel_player_back: ImageSourcePropType;
   ic_aichannel_player_channel_list: ImageSourcePropType;
   ic_aichannel_player_list: ImageSourcePropType;
+  ic_aichannel_card_more: ImageSourcePropType;
 }
 
 // 导出主题

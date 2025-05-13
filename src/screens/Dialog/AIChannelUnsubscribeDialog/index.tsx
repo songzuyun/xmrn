@@ -97,7 +97,6 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '44%',
-    height: xmCarUIShortSpace(288),
     borderRadius: xmCarUIShortSpace(16),
     paddingHorizontal: xmCarUIShortSpace(68),
     paddingTop: xmCarUIShortSpace(68),

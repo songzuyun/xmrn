@@ -29,6 +29,7 @@ const ic_aichannel_next = require('./dark/ic_aichannel_next.webp')
 const ic_aichannel_player_back = require('./dark/ic_aichannel_player_back.webp')
 const ic_aichannel_player_channel_list = require('./dark/ic_aichannel_player_channel_list.webp')
 const ic_aichannel_player_list = require('./dark/ic_aichannel_palyer_list.webp')
+const ic_aichannel_card_more = require('./light/ic_aichannel_card_more.webp')
 const dark: ThemeImages = {
   icon_yigou,
   icon_settings,
@@ -54,6 +55,7 @@ const dark: ThemeImages = {
   ic_aichannel_player_back,
   ic_aichannel_player_channel_list,
   ic_aichannel_player_list,
+  ic_aichannel_card_more,
 }
 
 export default dark 

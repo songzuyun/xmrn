@@ -6,13 +6,13 @@ import banner_icon_play from '../../appImages/banner_icon_play';
 import GlobalText from '../GlobalText';
 import { ThemeContext } from '../../context/themeContext';
 import { Touch } from '@xmly/rn-components';
-import ic_aichannel_card_more from '../../appImages/ic_aichannel_card_more';
 import { getItemBackgroundColor } from '../../utils';
 import UnsubscribeConfirmManager from '../../screens/Dialog/AIChannelUnsubscribeDialog/UnsubscribeConfirmManager';
 import banner_cover_mask from '../../appImages/banner_cover_mask';
 import { useNavigation } from '@react-navigation/native';
 import { RootNavigationProps } from '../../routes/type';
 import { useWebSocket } from '../../context/webSocketService';
+import useRNImage from '../../hooks/useRNImage';
 
 interface AIChannelCardProps {
   radioId: string;
@@ -50,6 +50,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
     topLeft: 'rgba(0, 0, 0, 0.5)',
     bottomRight: 'rgba(0, 0, 0, 0.5)'
   });
+  const themeImages = useRNImage()
 
   useEffect(() => {
     if (imageUrl) {
@@ -120,7 +121,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
                 >
                   <Image
                     style={{ width: '100%', height: '100%' }}
-                    source={ic_aichannel_card_more}
+                    source={themeImages.ic_aichannel_card_more}
                   />
                 </TouchableOpacity>
               </View>
