@@ -28,6 +28,18 @@ export interface ThemeImages {
 
   // AI频道相关图片
   ic_aichannel_create: ImageSourcePropType;
+  bg_aichannel_player_header: ImageSourcePropType;
+  bg_aichannel_banner_item: ImageSourcePropType;
+  ic_aichannel_follow: ImageSourcePropType;
+  ic_aichannel_followed: ImageSourcePropType;
+  ic_aichannel_play: ImageSourcePropType;
+  ic_aichannel_pause: ImageSourcePropType;
+  ic_aichannel_previous: ImageSourcePropType;
+  ic_aichannel_next: ImageSourcePropType;
+  ic_aichannel_player_back: ImageSourcePropType;
+  ic_aichannel_player_channel_list: ImageSourcePropType;
+  ic_aichannel_player_list: ImageSourcePropType;
+  ic_aichannel_card_more: ImageSourcePropType;
 }
 
 // 导出主题

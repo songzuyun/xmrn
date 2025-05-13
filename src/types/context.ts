@@ -102,8 +102,6 @@ export interface AppConfig {
     package: string;
     page: string;
     params: AppParams;
-    displayList?: Item[];
-    player?: PlayerConfig;
 }
 
 /**

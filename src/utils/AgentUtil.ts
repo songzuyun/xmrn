@@ -100,12 +100,12 @@ export function createEventContext(displayList?: Item[]): Context {
             package: 'com.ximalaya.iox',
             page: '',
             params: {
-                outputMode: OutputMode.Audio
+                outputMode: OutputMode.Audio,
+                displayList: displayList,
+                player: {
+                    playCommandType: PlayCommandType.Local
+                }
             },
-            displayList: displayList,
-            player: {
-                playCommandType: PlayCommandType.Local
-            }
         },
     };
 };

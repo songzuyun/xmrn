@@ -4,9 +4,9 @@ import { xmCarUIShortSpace, xmCarUIEle } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import AiPartTitleHeader from '../AIPartTitleHeader';
 import PlayControls from '../AIChannelPlayControls';
-import ic_aichannel_palyer_list from '../../appImages/ic_aichannel_palyer_list';
 import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService';
 import ChannelListDialogManager from '../../screens/Dialog/AIChannelPartListDialog/ChannelListDialogManager';
+import useRNImage from '../../hooks/useRNImage';
 
 interface AIChannelPlayerInfoProps {
   isLandscape: boolean;
@@ -30,6 +30,7 @@ const AIChannelStateManager: React.FC<{ children: React.ReactNode }> = memo(({ c
 
 // 抽离UI展示逻辑到单独的组件
 const AIChannelPlayerInfoContent: React.FC<AIChannelPlayerInfoProps> = memo(({ isLandscape }) => {
+  const themeImages = useRNImage()
   const handlePartListPress = () => {
      ChannelListDialogManager.show();
   };
@@ -48,7 +49,7 @@ const AIChannelPlayerInfoContent: React.FC<AIChannelPlayerInfoProps> = memo(({ i
           onPress={handlePartListPress}
           activeOpacity={0.7}>
           <Image 
-            source={ic_aichannel_palyer_list} 
+            source={themeImages.ic_aichannel_player_list} 
             style={[styles.playerListIcon,  
             { display: isLandscape ? 'none' : 'flex'}]} />
         </TouchableOpacity>
@@ -98,7 +99,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     marginLeft: xmCarUIEle(120),
-    backgroundColor: 'red',
   },
   playControlsWrapper: {
     flex: 1,

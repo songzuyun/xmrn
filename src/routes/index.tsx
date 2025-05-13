@@ -10,6 +10,7 @@ import { navigationRef } from '../utils/navigationService'
 import AIChannelListPage from '../screens/AIChannelListPage'
 import AIChannelListDetailPage from '../screens/AIChannelListDetailPage'
 import SimilarAlbumPage from "../screens/SimilarAlbumPage";
+import AnnouncerAlbumPage from "../screens/AnnouncerAlbumPage";
 
 let RootStack = createStackNavigator<RootStackParamList>()
 
@@ -204,6 +205,18 @@ const Router = ({
               fallback={null}
               factory={() => import('../screens/AlbumDetailPage')}
             />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
+            name='AnnouncerAlbumPage'
+            options={{ animationEnabled: false }}>
+          {(props) => (
+              <LazyScreen
+                  {...props}
+                  fallback={null}
+                  factory={() => import('../screens/AnnouncerAlbumPage')}
+              />
           )}
         </RootStack.Screen>
 

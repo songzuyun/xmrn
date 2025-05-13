@@ -75,7 +75,6 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
           imageUrl={item.cover}
           type={type}
           width={itemWidth}
-          onPress={() => handleJumpPlayer(item, type)}
         />
       </View>
     );

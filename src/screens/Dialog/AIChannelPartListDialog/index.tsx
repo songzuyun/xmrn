@@ -1,54 +1,53 @@
-import React, { memo } from 'react';
+import React, { memo, useContext, useState, useEffect } from 'react';
 import { View, StyleSheet, Modal, TouchableOpacity, Image } from 'react-native';
 import { xmCarUIShortSpace } from '../../../utils/bigScreen';
 import AIChannelPartList from '../../../components/AIChannelPartList';
 import GlobalText from '../../../components/GlobalText';
 import ic_aichannel_partlist_dialog_close from '../../../appImages/ic_aichannel_partlist_dialog_close';
+import ChannelListDialogManager from './ChannelListDialogManager';
+import { ThemeContext } from '../../../context/themeContext';
 
-interface ChannelListDialogProps {
-  visible: boolean;
-  onClose: () => void;
-  items: Array<{
-    id: string | number;
-    title: string;
-    selected?: boolean;
-  }>;
-  onItemPress?: (item: { id: string | number; title: string }) => void;
-  selectedId?: string | number;
-}
+const ChannelListDialog: React.FC = () => {
+  const theme = useContext(ThemeContext);
+  const [visible, setVisible] = useState(false);
 
-const ChannelListDialog: React.FC<ChannelListDialogProps> = ({
-  visible,
-  onClose,
-  items,
-  onItemPress,
-  selectedId,
-}) => {
+  useEffect(() => {
+    const handleChange = ({ visible }: { visible: boolean }) => {
+      setVisible(visible);
+    };
+
+    ChannelListDialogManager.on('change', handleChange);
+
+    return () => {
+      ChannelListDialogManager.removeListener('change', handleChange);
+    };
+  }, []);
+
+  const handleClose = () => {
+    ChannelListDialogManager.hide();
+  };
+
   return (
     <Modal
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
-      <View style={styles.container}>
-        <View style={styles.content}>
+      <View style={[styles.container]}>
+        <View style={[styles.content]}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+            <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
               <Image 
                 source={ic_aichannel_partlist_dialog_close} 
                 style={styles.closeIcon} 
                 resizeMode="cover"
-                />
+              />
             </TouchableOpacity>
-            <GlobalText style={styles.title}>频道列表</GlobalText>
+            <GlobalText style={[styles.title, { color: theme.titleColor }]}>频道列表</GlobalText>
           </View>
           <View style={styles.listContainer}>
-            <AIChannelPartList
-              items={items}
-              onItemPress={onItemPress}
-              selectedId={selectedId}
-            />
+            <AIChannelPartList />
           </View>
         </View>
       </View>
@@ -59,15 +58,15 @@ const ChannelListDialog: React.FC<ChannelListDialogProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E7EAF0',
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#E7EAF0',
   },
   content: {
     width: '80%',
     height: '40%',
-    backgroundColor: '#FFFFFF',
     borderRadius: xmCarUIShortSpace(16),
+    backgroundColor: 'white',
     overflow: 'hidden',
   },
   header: {
@@ -81,7 +80,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: xmCarUIShortSpace(32),
     fontWeight: '600',
-    color: '#2C2C3C',
     textAlign: 'center',
   },
   closeButton: {
