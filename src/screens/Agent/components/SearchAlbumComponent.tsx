@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, NativeModules } from 'react-native';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
 export interface Item {
@@ -52,6 +52,11 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
   const handleAlbumPress = (item: Item, index: number) => {
     // TODO: 在这里实现点击后的业务逻辑，如播放、弹窗、埋点等
     console.log('点击专辑:', item, 'index:', index);
+    NativeModules.RNAudioPlayer.playWithAlbum(item.id,'agent').then((res: any) => {
+      console.log('playWithAlbum success', res)
+    }).catch((err: any) => {
+      console.log('playWithAlbum error', err)
+    })
   };
 
   // 渲染专辑卡片
