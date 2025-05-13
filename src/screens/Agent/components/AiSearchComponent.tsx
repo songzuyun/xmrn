@@ -81,7 +81,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   };
 
   return (
-    <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT, maxHeight: POPUP_HEIGHT }]}>
+    <View style={[styles.container, { width: POPUP_WIDTH, maxHeight: POPUP_HEIGHT }]}>
       {/* 推荐文本 */}
       <View style={[styles.infoBox, { backgroundColor: theme.dialog_content_bg_color }]}>
         <Text style={styles.infoText} numberOfLines={5} >{reply}</Text>
@@ -118,6 +118,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: xmCarUIFix(12),
     alignSelf: 'center',
+    paddingBottom:150
   },
   albumList: {
     paddingTop: xmCarUIVSpace(30),
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     position: 'absolute',
-    bottom: xmCarUIVSpace(60),
+    bottom: xmCarUIVSpace(10),
     paddingVertical: xmCarUIFix(40),
   },
   actionBtn: {

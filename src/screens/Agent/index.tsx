@@ -389,7 +389,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       statusBarTranslucent
       onRequestClose={() => handleCloseDialog()}
     >
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop,  {justifyContent: isShow ? 'center':'flex-start'}]}>
         {/* 遮罩层，点击关闭 */}
         <TouchableWithoutFeedback onPress={() => handleCloseDialog()}>
           <View style={[styles.overlay]} />
@@ -424,6 +424,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
                     : ''
               }
               titleList={state === 'suggestion' ? sugTitles : []}
+              isShow={isShow}
             />
           </View>)}
 
@@ -491,7 +492,7 @@ const styles = StyleSheet.create({
     height: xmCarUIFix(1),
   },
   contentSection: {
-    height: xmCarUIFix(656),
+    maxHeight:xmCarUIFix(656),
     paddingLeft: xmCarUIVSpace(70),
     paddingRight: xmCarUIVSpace(70),
   },
