@@ -81,6 +81,9 @@ const dark: ThemeStyle = {
   aichannel_player_list_title_color: "#FFFFFF",
   aichannel_player_overlay_bg_color: 'rgba(19, 19, 19, 0.7)',
   aichannel_player_channel_list_text_color: "#FFFFFF",
+  //agent弹窗相关
+  agent_dialog_bg_color: '#282828',
+  agent_dialog_btn_color:'#66666b',
 }
 
 export default dark

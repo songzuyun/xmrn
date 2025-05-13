@@ -397,7 +397,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         {/* 弹窗内容，不响应关闭事件 */}
         <View style={[styles.cardContainer,
         { borderRadius: xmCarUIFix(isShow ? 20 : 80) },
-        { backgroundColor: theme.dialog_content_bg_color }
+        { backgroundColor: theme.agent_dialog_bg_color }
         ]} >
           {/* 上半部分：聊天组件 */}
 
@@ -459,9 +459,10 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
+    // justifyContent: 'center',
+    // alignItems: 'center',
+    // position: 'relative',
+    paddingTop:xmCarUIVSpace(60)
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,

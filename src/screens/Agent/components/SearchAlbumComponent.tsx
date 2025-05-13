@@ -74,7 +74,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
             </View>
-            <View style={[styles.albumIndex,{ backgroundColor: theme.dialog_content_bg_color },{borderColor:theme.dialog_content_bg_color}]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
+            <View style={[styles.albumIndex,{ backgroundColor: theme.agent_dialog_bg_color },{borderColor:theme.agent_dialog_bg_color}]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
           <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
@@ -105,7 +105,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
           {actions.map((btn, idx) => (
             <TouchableOpacity
               key={btn.label + idx}
-              style={[styles.actionBtn,{ backgroundColor: theme.dialog_button_color }]}
+              style={[styles.actionBtn,{ backgroundColor: theme.agent_dialog_btn_color }]}
               activeOpacity={0.7}
               onPress={btn.onPress}
             >

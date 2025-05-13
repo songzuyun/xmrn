@@ -38,14 +38,13 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   const { height: windowHeight } = useWindowDimensions();
   const NUM_COLUMNS = 4;
   const CARD_GAP = 30;
-  const CONTAINER_PADDING = 20;
   const CARD_SIZE = 208; // 固定卡片宽度
-  const SEQ_OVERFLOW = 22;
+  const SEQ_OVERFLOW = 30;
 
   // 计算实际每个卡片占用的总宽度（包括序号溢出空间）
   const CARD_TOTAL_WIDTH = CARD_SIZE + SEQ_OVERFLOW;
   // 根据卡片实际占用宽度计算弹窗宽度
-  const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)) + (CONTAINER_PADDING * 2);
+  const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)+ xmCarUIFix(20));
   const POPUP_HEIGHT = Math.round(windowHeight * 0.60);
 
   const handleItemPress = (item: Item, index: number) => {
@@ -55,7 +54,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
 
   // 渲染专辑卡片
   const renderAlbum = ({ item, index }: { item: Item; index: number }) => {
-    const isLastInRow = (index + 1) % NUM_COLUMNS === 0;
+    const isLastInRow = index === items.length - 1;
     return (
       <TouchableOpacity
         activeOpacity={1}
@@ -67,15 +66,15 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
         ]}
       >
         <View style={[styles.albumCard, { width: CARD_SIZE }]}>
-          <View style={[styles.coverWrapper, { width: CARD_SIZE, height: CARD_SIZE }]}>
+          <View style={[{ width: CARD_SIZE, height: CARD_SIZE }]}>
             <Image source={IMAGES.albumCover} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
             </View>
-            <View style={[styles.albumIndex,{ backgroundColor: theme.dialog_content_bg_color},{borderColor:theme.dialog_content_bg_color}]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
+            <View style={[styles.albumIndex, { backgroundColor: theme.dialog_content_bg_color }, { borderColor: theme.dialog_content_bg_color }]}><Text style={[styles.indexText, { color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
-          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
+          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE }, { color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
       </TouchableOpacity>
     );
@@ -84,35 +83,30 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT, maxHeight: POPUP_HEIGHT }]}>
       {/* 推荐文本 */}
-      <View style={[styles.infoBox,{ backgroundColor: theme.dialog_button_color }]}>
+      <View style={[styles.infoBox, { backgroundColor: theme.dialog_content_bg_color }]}>
         <Text style={styles.infoText} numberOfLines={5} >{reply}</Text>
       </View>
-      <View style={{paddingBottom:xmCarUIHSpace(390)}}>
         {/* 专辑网格 */}
         <FlatList
           data={items}
           renderItem={renderAlbum}
           keyExtractor={item => String(item.id)}
-          numColumns={4}
+          horizontal={true}               // 开启横向滚动
           scrollEnabled={true}
-          showsVerticalScrollIndicator={false}
-          columnWrapperStyle={styles.row}
-          contentContainerStyle={styles.albumList}
+          showsHorizontalScrollIndicator={false} // 隐藏横向滚动条
+          contentContainerStyle={[styles.albumList]}
         />
-      </View>
-
-
       {/* 底部操作按钮 */}
       {actions && actions.length > 0 && (
-        <View style={[styles.actionsRow, { backgroundColor: theme.dialog_content_bg_color }]}>
+        <View style={[styles.actionsRow, { backgroundColor: theme.agent_dialog_bg_color }]}>
           {actions.map((btn, idx) => (
             <TouchableOpacity
               key={btn.label + idx}
-              style={[styles.actionBtn, { backgroundColor: theme.dialog_button_color }]}
+              style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
               activeOpacity={0.7}
               onPress={btn.onPress}
             >
-              <Text style={[styles.actionText,{ color: theme.listColor }]}>{btn.label}</Text>
+              <Text style={[styles.actionText, { color: theme.listColor }]}>{btn.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -128,21 +122,13 @@ const styles = StyleSheet.create({
   albumList: {
     paddingTop: xmCarUIVSpace(30),
   },
-  row: {
-    flexDirection: 'row',
-    marginBottom: xmCarUIVSpace(28),
-    paddingLeft: 16
-  },
+
   albumCardWrapper: {
     alignItems: 'flex-start',
   },
   albumCard: {
     alignItems: 'center',
     borderRadius: xmCarUIFix(18),
-  },
-  coverWrapper: {
-    // justifyContent: 'center',
-    // alignItems: 'center',
   },
   cover: {
     width: '100%',
@@ -220,7 +206,7 @@ const styles = StyleSheet.create({
     marginBottom: xmCarUIVSpace(8),
   },
   actionsRow: {
-    width:'100%',
+    width: '100%',
     flexDirection: 'row',
     justifyContent: 'flex-start',
     position: 'absolute',
@@ -245,7 +231,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   infoBox: {
-    width:'100%',
+    width: '100%',
     borderRadius: xmCarUIFix(8),
     marginBottom: xmCarUIVSpace(20),
     alignSelf: 'center',

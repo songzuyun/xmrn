@@ -12,7 +12,7 @@ const CreateRadioComponent: React.FC<CreateRadioComponentProps> = ({ onCancel })
   const theme = useContext(ThemeContext);
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.dialog_content_bg_color }]}>
+    <View style={[styles.container, { backgroundColor: theme.agent_dialog_bg_color }]}>
       <View style={styles.contentBox}>
         <View style={styles.iconBox}>
           {/* TODO: 替换为正式icon资源 */}
@@ -25,7 +25,7 @@ const CreateRadioComponent: React.FC<CreateRadioComponentProps> = ({ onCancel })
         <GlobalText style={[styles.title, { color: theme.listColor }]}>频道生成中，请稍后...</GlobalText>
       </View>
       <TouchableOpacity
-        style={[styles.cancelBtn,{ backgroundColor: theme.dialog_content_bg_color }]}
+        style={[styles.cancelBtn,{ backgroundColor: theme.agent_dialog_bg_color }]}
         activeOpacity={1}
         onPress={onCancel}
       >

@@ -130,7 +130,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
           {actions.map((btn, idx) => (
             <TouchableOpacity
               key={btn.label + idx}
-              style={[styles.actionBtn,{ backgroundColor: theme.dialog_button_color}]}
+              style={[styles.actionBtn,{ backgroundColor: theme.agent_dialog_btn_color}]}
               activeOpacity={0.7}
               onPress={btn.onPress}
             >

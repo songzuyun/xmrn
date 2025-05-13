@@ -30,26 +30,26 @@ const light: ThemeStyle = {
   vip_renew_btn_bg_color_3_end: '#CBDEFA',
   scene_listen_item_bg_color: '#FFFFFF',
 
-   // 搜索组件特定颜色
-   search_header_text_color: '#131313',
-   search_bar_bg_color: '#FFFFFF',
-   search_input_text_color: '#333333',
-   search_placeholder_color: '#ACACAF99',
-   search_icon_color: '#999999',
-   search_clear_icon_color: '#999999',
-   search_suggestions_bg_color: 'rgba(255, 255, 255, 0.50)',
-   search_suggestions_text_color: '#131313',
-   search_suggestions_highlight_color: '#FF4444',
-   search_suggestions_separator_color: '#F0F0F0',
-   search_tag_bg_color: '#FFFFFF',
-   search_tag_text_color: '#262626',
-   search_play_count_color: '#ACACAF',
-   search_play_count_icon_color: '#999999',
-   search_empty_text_color: '#8D8D91',
-   search_item_title_color: '#131313',
-   search_item_subtitle_color: '#ACACAF',
-   search_tab_selected_color: '#131313',
-   search_tab_unselected_color: '#444444',
+  // 搜索组件特定颜色
+  search_header_text_color: '#131313',
+  search_bar_bg_color: '#FFFFFF',
+  search_input_text_color: '#333333',
+  search_placeholder_color: '#ACACAF99',
+  search_icon_color: '#999999',
+  search_clear_icon_color: '#999999',
+  search_suggestions_bg_color: 'rgba(255, 255, 255, 0.50)',
+  search_suggestions_text_color: '#131313',
+  search_suggestions_highlight_color: '#FF4444',
+  search_suggestions_separator_color: '#F0F0F0',
+  search_tag_bg_color: '#FFFFFF',
+  search_tag_text_color: '#262626',
+  search_play_count_color: '#ACACAF',
+  search_play_count_icon_color: '#999999',
+  search_empty_text_color: '#8D8D91',
+  search_item_title_color: '#131313',
+  search_item_subtitle_color: '#ACACAF',
+  search_tab_selected_color: '#131313',
+  search_tab_unselected_color: '#444444',
 
   //弹窗相关
   dialog_mask_color: 'rgba(250, 250, 250, 0.8)',
@@ -81,6 +81,10 @@ const light: ThemeStyle = {
   aichannel_player_list_title_color: "#2C2C3C",
   aichannel_player_overlay_bg_color: 'rgba(246, 247, 248, 0.7)',
   aichannel_player_channel_list_text_color: "#2C2C3C",
+  //agent弹窗相关
+  agent_dialog_bg_color: '#FFFFFF',
+  agent_dialog_btn_color:'#FFFFFF'
+  
 }
 
 export default light
