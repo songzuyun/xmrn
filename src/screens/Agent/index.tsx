@@ -82,7 +82,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const [showChatComponent, setShowChatComponent] = useState<boolean>(true);
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
   const [showCreateRadioComponent, setShowCreateRadioComponent] = useState<boolean>(false);
-  const { createAiChannel, isConnected, connect, aiChannelInfoStatus, setAIChannelInfoStatus, createRadioID} = useWebSocket()
+  const { createAiChannel, isConnected, connect, aiChannelInfoStatus, updateAIChannelStatus, createRadioID} = useWebSocket()
 
   useEffect(() => {
     stateRef.current = state;
@@ -158,7 +158,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       console.log('airadio_create', "关闭创建电台弹窗。。。")
       AgentDialogManager.hide()
       params?.navigation?.navigate('AIChannelPlayerPage', {"type": 'subscribe', "source": "create_radio", "radioId": createRadioID});
-      setAIChannelInfoStatus(AI_CHANNEL_STATUS.IDLE)
+      // setAIChannelInfoStatus(AI_CHANNEL_STATUS.IDLE)
     }
   }, [aiChannelInfoStatus])
 
@@ -166,6 +166,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   useEffect(() => {
 
     if (params?.scene === '1') {
+      updateAIChannelStatus(AI_CHANNEL_STATUS.LOADING)
       console.log('airadio_create', "进入创建电台。。。。。")
       createAiChannel();
       NativeModules.Agent.startInteractive();
@@ -182,7 +183,6 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         //   createAiChannel();
         // } else 
         if (params?.scene === '2') {
-          setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING)
           sendSearchScentEvent();
           NativeModules.Agent.startInteractive();
         }

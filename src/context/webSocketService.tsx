@@ -77,7 +77,7 @@ interface WebSocketContextType {
   loadEpisodeListInfo: (radio_id: string) => Promise<number>;
   handleLoadMore: (type: string) => void;
   aiChannelInfoStatus: number;
-  setAIChannelInfoStatus: (status: number) => void;
+  updateAIChannelStatus: (status: typeof AI_CHANNEL_STATUS[keyof typeof AI_CHANNEL_STATUS]) => void;
   isConnected: boolean;
 }
 
@@ -102,6 +102,19 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
   const createRadioIDRef = useRef<string>("");
   const [isConnected, setIsConnected] = useState(false);
   let isConnectedStatic = false;
+
+  /**
+   * Updates the AI channel status with the provided status
+   * @param status - The new status to set for the AI channel
+   */
+  const updateAIChannelStatus = useCallback((status: typeof AI_CHANNEL_STATUS[keyof typeof AI_CHANNEL_STATUS]): void => {
+    setAIChannelInfoStatus(status);
+    if (status === AI_CHANNEL_STATUS.LOADED) {
+      setTimeout(() => {
+        setAIChannelInfoStatus(AI_CHANNEL_STATUS.IDLE);
+      }, 500);
+    }
+  }, []);
 
   let agentWorking: boolean = false
   let aiChannelWorking: boolean = false
@@ -332,7 +345,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                           NativeModules.Log.d("airadio_create", "框架获取结束。。。。。。 createRadioID = " + createRadioIDRef.current)
                           const aiChannel = await fetchAIChannels(GET_AICHANNEL_PAGE_SOURCE.CREATE_AI_CHANNEL, RADIO_TYPE.SUBSCRIBE)
                           if (aiChannel) {    
-                              setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADED);
+                              updateAIChannelStatus(AI_CHANNEL_STATUS.LOADED);
                               console.log('airadio_create', "框架请求完成，重新获取我的电台列表：");
                               aiChannel.forEach((item, index) => {
                                   if (item.radio_id == createRadioIDRef.current) {
@@ -355,7 +368,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                       if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDATING) {
                           createRadioIDRef.current = writtenAnswerDirective.payload.radioId
                           NativeModules.Log.d("airadio_create", "框架获取结束。。。。。。 createRadioID = " + createRadioIDRef.current)
-                          setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADED);
+                          updateAIChannelStatus(AI_CHANNEL_STATUS.LOADED);
                           aiChannelState = FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE
                       }
                   }
@@ -426,6 +439,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const loadEpisodeListInfo = useCallback(async (radio_id: string): Promise<number> => {
     aiChannelState = FRAMEWORK_STATUS.AICHANNEL_IDEL;
+    updateAIChannelStatus(AI_CHANNEL_STATUS.LOADING);
     const episodeInfo = await _getEpisodeInfo(radio_id);
     NativeModules.Log.d("airadio_create", "episodeInfo status : " + episodeInfo.status);
     if (episodeInfo.status === 3) {
@@ -475,7 +489,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
         }
       }
       aiChannelState = FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE;
-      setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADED);
+      updateAIChannelStatus(AI_CHANNEL_STATUS.LOADED);
       return FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE;
     }
     if (retryCount >= maxRetries) {
@@ -558,7 +572,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
       loadEpisodeListInfo,
       handleLoadMore,
       aiChannelInfoStatus,
-      setAIChannelInfoStatus,
+      updateAIChannelStatus,
       isConnected
     }}>
       {children}
