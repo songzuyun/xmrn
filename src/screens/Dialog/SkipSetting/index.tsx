@@ -69,13 +69,14 @@ const SkipSettingsDialog = () => {
 
 
   const handleResetToRecommended = useCallback(() => {
+    console.log('🎨🎨🎨 重置到推荐位置', settings.recommendIntro, settings.recommendOutro)
     // 重置到推荐位置
     setSettings((prev) => ({
       ...prev,
       initIntro: settings.recommendIntro,
       initOutro: settings.recommendOutro
     }))
-  }, [])
+  }, [settings])
 
   const formatTime = (seconds: number) => {
     return `${seconds}s`

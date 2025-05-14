@@ -35,6 +35,7 @@ import banner_icon_play from '../../../../appImages/banner_icon_play'
 import banner_icon_pause from '../../../../appImages/banner_icon_pause'
 import { getItemBackgroundColor } from '../../../../utils'
 import GlobalText from '../../../../components/GlobalText'
+import { useWebSocket } from '../../../../context/webSocketService'
 
 type Props = {
   item: BannerItemData
@@ -49,6 +50,8 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const playStatus = useContext(PlayStatusContext)
   const navigation = useNavigation()
   const currentTime = Date.now()
+  const { loadEpisodeListInfo } = useWebSocket()
+
   // console.log('item = ', item)
   let card_segment_list =
     item.type === BannerCardType.CARD
@@ -140,9 +143,17 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     }
   }, [albumCover])
 
-  const handlePressJump = useCallback(() => {
+
+  const handlePressPlayIcon = useCallback(() => {
+    console.log('handlePressPlayIcon item.type = ', item.type)
+    if (item.type === BannerCardType.AI_RADIO) {
+      loadEpisodeListInfo(item.ai_radio_info?.id)
+    }
+  }, [item.type, isPlaying])
+
+  const handlePressCardJump = useCallback(() => {
     let link
-    console.log('handlePressJump card_id = ', item?.card?.id, 'item.type = ', item)
+    console.log('handlePressCardJump card_id = ', item?.card?.id, 'item.type = ', item)
     if (item.type === BannerCardType.CARD) {
       if (card_segment_list) {
         // 特殊逻辑
@@ -212,6 +223,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     } else if (item.type === BannerCardType.AI_RADIO) {
       // 定位到该tab下
       if (item.ai_radio_info) {
+        console.log('item.ai_radio_info = ', item.ai_radio_info)
         navigation.navigate('AIChannelPlayerPage', {
           type: item.ai_radio_info?.type,
           source: "list",
@@ -238,7 +250,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
       // console.log('playStatus.mediaInfo.card_id = ', playStatus.mediaInfo?.card_id)
       // console.log('playerId = ', playerId)
       return (
-        <Touch activeOpacity={1} onPress={handlePressJump}>
+        <Touch activeOpacity={1} onPress={handlePressCardJump}>
           <View
             style={[
               styles.container,
@@ -302,9 +314,11 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     }
   }
 
+  // 渲染AI电台卡片
   const renderBannerAIRadioItem = () => {
     return (
-      <Touch activeOpacity={1} onPress={handlePressJump}>
+      // <Touch activeOpacity={1} onPress={handlePressCardJump}>
+      <Touch activeOpacity={1} >
         <View
           style={[
             styles.container,
@@ -335,13 +349,19 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
               </View>
 
-              {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
-              <View style={styles.playButtonContainer}>
+              <Touch
+                style={styles.playButtonContainer}
+                activeOpacity={1}
+                onPress={(e: any) => {
+                  // 阻止事件冒泡到父组件
+                  e.stopPropagation();
+                  handlePressPlayIcon();
+                }}>
                 <Image
                   style={styles.playPauseIcon}
                   source={isPlaying ? banner_icon_pause : banner_icon_play}
                 />
-              </View>
+              </Touch>
 
               {/* 右下角封面遮罩 */}
               <Image
@@ -381,7 +401,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
           : "https://imagev2.xmcdn.com/storages/07b1-audiofreehighqps/78/C7/GAqh9sAL3PLqABAAAAOc7K0V.png"
     if (!imgCover) return null
     return (
-      <Touch activeOpacity={1} onPress={handlePressJump}>
+      <Touch activeOpacity={1} onPress={handlePressCardJump}>
         <View style={[
           styles.container,
           width ? { width } : null,
@@ -402,7 +422,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
   const renderBannerVipItem = () => {
     return (
-      <Touch activeOpacity={1} onPress={handlePressJump}>
+      <Touch activeOpacity={1} onPress={handlePressCardJump}>
         <View style={[
           styles.container,
           width ? { width } : null,
@@ -511,7 +531,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   }
   const renderBannerChildVipItem = () => {
     return (
-      <Touch activeOpacity={1} onPress={handlePressJump}>
+      <Touch activeOpacity={1} onPress={handlePressCardJump}>
         <View style={[
           styles.container,
           width ? { width } : null,

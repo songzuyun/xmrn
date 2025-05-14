@@ -71,16 +71,19 @@ const SpeedDialog = () => {
     SpeedManager.hide()
   }, [])
 
+  // 点击刻度-选择速度
   const handleSpeedSelect = useCallback((speed: number) => {
     // 只有当速度值发生变化时才更新
-    if (cacheSpeed.current !== speed) {
+    console.log('点击刻度-选择速度', speed, cacheSpeed.current, currentSpeed)
+    if (currentSpeed !== speed) {
+      cacheSpeed.current = currentSpeed
       setCurrentSpeed(speed)
       updateSlidePosition(speed)
-      cacheSpeed.current = speed
-      NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, speed)
+      NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum,  cacheSpeed.current, speed)
     }
-  }, [updateSlidePosition])
+  }, [updateSlidePosition, currentSpeed])
 
+  // 点击加减按钮-调整速度
   const handleSpeedAdjust = useCallback((increment: boolean) => {
     setCurrentSpeed(prevSpeed => {
       const newSpeed = increment
@@ -91,8 +94,8 @@ const SpeedDialog = () => {
       // 只有当速度值发生变化时才更新
       if (cacheSpeed.current !== roundedSpeed) {
         updateSlidePosition(roundedSpeed)
-        cacheSpeed.current = roundedSpeed
-        NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, roundedSpeed)
+        cacheSpeed.current = prevSpeed
+        NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum,  prevSpeed, roundedSpeed)
       }
 
       return roundedSpeed
@@ -103,7 +106,7 @@ const SpeedDialog = () => {
     setOnlyForAlbum(value)
     // TODO: 调用原生方法设置是否仅应用于当前专辑
     console.log('🎨🎨🎨 设置是否仅应用于当前专辑', value, currentSpeed, cacheSpeed.current)
-    NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(value, currentSpeed)
+    NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(value, cacheSpeed.current, currentSpeed)
   }, [currentSpeed])
 
   // 生成刻度线
@@ -131,13 +134,13 @@ const SpeedDialog = () => {
   };
 
   const isDarkMode = useContext(DarkModeContext)
-  console.log('🎨🎨🎨 深浅色', isDarkMode)
+  console.log('深浅色', isDarkMode)
 
   const themeContext = useContext(ThemeContext)
-  console.log('🎨🎨🎨 主题', themeContext)
+  console.log('主题', themeContext)
 
   const isPortrait = layoutOrientation === 1
-  console.log('🎨🎨🎨 布局方向', layoutOrientation)
+  console.log('布局方向', layoutOrientation)
 
   const panResponder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -149,6 +152,9 @@ const SpeedDialog = () => {
       const maxMove = trackWidth - sliderWidth
       const currentValue = Number(JSON.stringify(slideAnim))
 
+      //手指按下时，缓存当前速度
+      cacheSpeed.current = currentSpeed
+      console.log('🎨🎨🎨 手指按下时，缓存当前速度', cacheSpeed.current, currentSpeed)
       // 直接使用当前值作为起始位置
       slideAnim.setOffset(0)
       slideAnim.setValue(currentValue)
@@ -172,9 +178,8 @@ const SpeedDialog = () => {
 
       // 只有当速度值发生变化时才更新
       if (roundedSpeed >= MIN_SPEED && roundedSpeed <= MAX_SPEED && cacheSpeed.current !== roundedSpeed) {
+        console.log('🎨🎨🎨 手指移动时，更新当前速度', roundedSpeed)
         setCurrentSpeed(roundedSpeed)
-        cacheSpeed.current = roundedSpeed
-        NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, roundedSpeed)
       }
     },
     onPanResponderRelease: () => {
@@ -184,7 +189,11 @@ const SpeedDialog = () => {
         toValue: currentValue,
         duration: 200,
         useNativeDriver: false
-      }).start()
+      }).start(() => {
+        console.log('🎨🎨🎨 松手时使用简单的动画过渡到最终位置', cacheSpeed.current, currentSpeed)
+        // 动画完成后保存当前速度设置
+        NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, cacheSpeed.current, currentSpeed)
+      })
       lastOffset.current = currentValue
     }
   }), [trackWidth])
@@ -358,6 +367,8 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(42),
     color: '#FFFFFF',
     fontWeight: 'bold',
+    textAlign: 'center',
+    alignSelf: 'center',
   },
   speedSelector: {
     height: xmCarUIEle(124),
