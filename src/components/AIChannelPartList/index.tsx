@@ -19,6 +19,8 @@ const AIChannelPartList: React.FC = () => {
   const theme = useContext(ThemeContext)
   const themeImages = useRNImage()
 
+  console.log("ai_part_list", "列表 开始渲染")
+
   const handlePartPress = useCallback((item: PlayItem) => {
       NativeModules.RNAudioPlayer.playWithMediaId(item.mediaId);
   }, []);

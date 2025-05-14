@@ -18,7 +18,7 @@ const Dialog = () => {
       <MoreSettingsDialog />
       <SkipSettingsDialog />
       <SpeedDialog />
-      <ChannelListDialog visible={false} onClose={() => {}} items={[]} />
+      <ChannelListDialog />
       <UnsubscribeConfirmDialog />
     </>
   )
