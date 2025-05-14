@@ -148,7 +148,7 @@ const AIChannelListPage: React.FC = () => {
               <GlobalText style={[styles.label, { color: theme.module_title_color }]}> 
                 {item.title}
               </GlobalText>
-              {item.titletype === 1 && item.data.length > 0 && (
+              {item.data.length > 0 && (
                 <Image style={styles.arrowIcon} source={icon_header_arrow} />
               )}
             </View>
