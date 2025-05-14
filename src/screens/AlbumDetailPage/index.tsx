@@ -3,7 +3,6 @@ import {
     View,
     Text,
     StyleSheet,
-    ScrollView,
     TouchableOpacity,
     Image,
     useWindowDimensions,
@@ -29,6 +28,7 @@ import {TrackItem} from '../../context/AlbumListContext';
 import TrackListContext from '../../context/AlbumListContext';
 import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
+import GlobalText from "../../components/GlobalText";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -285,12 +285,26 @@ const AlbumDetailPage: React.FC = () => {
         );
     };
 
-    const renderStatsInfo = () => {
+    const renderLandscapeStatsInfo = () => {
         if (!albumDetail) return null;
 
         return (
             <View
-                style={[styles.statsView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
+                style={[styles.statsLandscapeView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
+                {getCommentTag()}
+                <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)}/>
+                <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)}/>
+                <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'}/>
+            </View>
+        );
+    }
+
+    const renderPortraitStatsInfo = () => {
+        if (!albumDetail) return null;
+
+        return (
+            <View
+                style={[styles.statsPortraitView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
                 {getCommentTag()}
                 <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)}/>
                 <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)}/>
@@ -364,7 +378,7 @@ const AlbumDetailPage: React.FC = () => {
                     </View>
                     <View style={styles.rightContent}>
                         <Text style={[styles.albumTitleLandscape, {color: theme.titleColor}]}
-                              numberOfLines={1}>{albumDetail.title}</Text>
+                              numberOfLines={1} ellipsizeMode={"tail"}>{albumDetail.title}</Text>
                         <TouchableOpacity
                             activeOpacity={1}
                             style={styles.authorContainerLandscape}
@@ -376,7 +390,7 @@ const AlbumDetailPage: React.FC = () => {
                             <Text
                                 style={[styles.authorName, {color: theme.textColor}]}>{albumDetail.announcer?.nickname}</Text>
                         </TouchableOpacity>
-                        {renderStatsInfo()}
+                        {renderLandscapeStatsInfo()}
                         <View style={styles.actionButtonsLandscape}>
                             <TouchableOpacity
                                 activeOpacity={1}
@@ -414,7 +428,10 @@ const AlbumDetailPage: React.FC = () => {
                     </View>
                     <View style={styles.infoContentPortrait}>
                         <Text style={[styles.albumTitlePortrait, {color: theme.titleColor}]}
-                              numberOfLines={1}>{albumDetail.title}</Text>
+                              numberOfLines={1}
+                              ellipsizeMode={"tail"}>
+                            {albumDetail.title}
+                        </Text>
                         <TouchableOpacity
                             activeOpacity={1}
                             style={styles.authorContainerPortrait}
@@ -426,7 +443,7 @@ const AlbumDetailPage: React.FC = () => {
                             <Text
                                 style={[styles.authorName, {color: theme.textColor}]}>{albumDetail.announcer?.nickname}</Text>
                         </TouchableOpacity>
-                        {renderStatsInfo()}
+                        {renderPortraitStatsInfo()}
                         <View style={styles.actionButtonsPortrait}>
                             <TouchableOpacity
                                 activeOpacity={1}
@@ -478,7 +495,6 @@ const AlbumDetailPage: React.FC = () => {
             </View>
             <View style={styles.playListContainer}>
                 <TrackList
-                    backgroundColor={theme.bg_color}
                     data={trackList}
                     isCurrentPlaying={isCurrentAlbum}
                     playingTrackId={playStatus.mediaInfo?.track_id}
@@ -534,6 +550,7 @@ const styles = StyleSheet.create({
     albumTitleLandscape: {
         fontSize: xmCarUIEle(40),
         textAlignVertical: 'center',
+        paddingRight: xmCarUIEle(10),
     },
     albumTitlePortrait: {
         fontSize: xmCarUIEle(40),
@@ -583,15 +600,12 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-start',
-        marginTop: xmCarUIEle(8),
-        marginBottom: xmCarUIEle(8),
     },
     authorContainerPortrait: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        marginTop: xmCarUIEle(8),
-        marginBottom: xmCarUIEle(8),
+        marginTop: xmCarUIEle(16),
         width: '100%',
     },
     avatar: {
@@ -600,9 +614,14 @@ const styles = StyleSheet.create({
         borderRadius: xmCarUIEle(40),
         marginRight: xmCarUIEle(8),
     },
-    statsView: {
+    statsLandscapeView: {
         flexDirection: 'row',
         alignItems: 'center',
+    },
+    statsPortraitView: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: xmCarUIEle(16),
     },
     statsNumber: {
         color: '#131313',
@@ -636,7 +655,6 @@ const styles = StyleSheet.create({
     actionButtonsLandscape: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: xmCarUIEle(16),
     },
     actionButtonsPortrait: {
         flexDirection: 'row',
@@ -652,8 +670,6 @@ const styles = StyleSheet.create({
     },
     landscapeContainer: {
         flexDirection: 'row',
-        alignItems: 'flex-end',
-        width: '100%',
         paddingHorizontal: xmCarUIEle(88),
         paddingTop: xmCarUIEle(20),
         paddingBottom: xmCarUIEle(56),

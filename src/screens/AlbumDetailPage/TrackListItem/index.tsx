@@ -115,7 +115,6 @@ const styles = StyleSheet.create({
         paddingVertical: xmCarUIVSpace(22),
         paddingStart: xmCarUIHSpace(65),
         paddingEnd: xmCarUIHSpace(24),
-        backgroundColor: 'white',
     },
     leftIcon: {
         alignItems: 'center',

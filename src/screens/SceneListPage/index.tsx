@@ -157,6 +157,7 @@ const SceneListPage = () => {
         const items = contentList?.scene?.data?.body || [];
         return <View style={styles.content}>
             <FlashList
+                showsVerticalScrollIndicator={false}
                 data={items}
                 renderItem={isAlbumItems ? renderAlbumItems : renderTrackItems}
                 estimatedItemSize={200}

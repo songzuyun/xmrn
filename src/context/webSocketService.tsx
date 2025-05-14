@@ -156,13 +156,13 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
   }, []);
 
   const createAiChannel = useCallback(() => {
-    aiChannelWorking = true;
     aiChannelState = FRAMEWORK_STATUS.AICHANNEL_CREATING;
     connect();
   }, [connect]);
 
   const createAiChannelEvent = () => {    
     
+    aiChannelWorking = true;
     createAIChannelDialogId = Date.now().toString()
     createAIChannelMessageId = Date.now().toString();
 
@@ -179,7 +179,6 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const getPlayInfo = useCallback((id: string, radioId: string, episodeId: string) => {
-    aiChannelWorking = true;
     aiChannelState = FRAMEWORK_STATUS.AICHANNEL_GET_PLAY_INFOING;
     playInfoID = id;
     playInfoRadioID = radioId;
@@ -188,6 +187,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [connect]);
 
   const getPlayInfoEvent = (id: string, radioId: string, episodeId: string) => {
+    aiChannelWorking = true;
     getPlayInfoDialogId = Date.now().toString()
     getPlayInfoMessageId = Date.now().toString();
     let context = createEventContext();
@@ -249,12 +249,6 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
   }, []);
 
   useEffect(() => {
-    // NativeModules.Agent.initConnectionSDK().then((res: any) => {
-    //   NativeModules.Log.d("airadio_create", 'initConnectionSDK success: ' + res)
-    // }).catch((err: any) => {
-    //   NativeModules.Log.d("airadio_create", 'initConnectionSDK error: ' + err);
-    // });
-
     const connectStateListener = DeviceEventEmitter.addListener(
       WEBSOCKET_STATE.CONNECT_STATE,
       (result: boolean) => {
@@ -393,17 +387,24 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                   
               }
 
-              // if (directive.name == 'Noop') {
-              //     aiChannelWorking = false
-              //     createAIChannelDialogId = null;
-              //     createAIChannelMessageId = null;
-              //     getPlayInfoDialogId = null;
-              //     getPlayInfoMessageId = null;
-              //     updateAIChannelDialogId = null;
-              //     updateAIChannelMessageId = null;
-              //     aiChannelState = FRAMEWORK_STATUS.AICHANNEL_IDEL
-              //     NativeModules.Log.d("airadio_create", "设置状态为 AICHANNEL_IDEL")
-              // }
+             
+              if (aiChannelState == FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE 
+                || aiChannelState == FRAMEWORK_STATUS.AICHANNEL_CREATE_COMPLETE 
+                || aiChannelState == FRAMEWORK_STATUS.AICHANNEL_GET_PLAY_INFOING) {
+
+                  if (directive.name == 'Noop') {
+                      aiChannelWorking = false
+                      createAIChannelDialogId = null;
+                      createAIChannelMessageId = null;
+                      getPlayInfoDialogId = null;
+                      getPlayInfoMessageId = null;
+                      updateAIChannelDialogId = null;
+                      updateAIChannelMessageId = null;
+                      aiChannelState = FRAMEWORK_STATUS.AICHANNEL_IDEL
+                      NativeModules.Log.d("airadio_create", "设置状态为 AICHANNEL_IDEL")
+                  }
+
+                }
           // }
         } catch (error) {
           NativeModules.Log.d("airadio_create", "解析消息失败: " + error);

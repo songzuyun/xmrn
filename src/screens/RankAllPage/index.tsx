@@ -126,6 +126,7 @@ const RankAllPage = () => {
                     </View>
                 ) : (
                     <FlashList
+                        showsVerticalScrollIndicator={false}
                         data={rankItemList}
                         numColumns={2}
                         estimatedItemSize={200}

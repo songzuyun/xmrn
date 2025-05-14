@@ -28,6 +28,7 @@ import AlbumItem from "./AlbumItem";
 import ListFooter from "./ListFooter";
 import {getItemsPerRow, ListType} from "../../utils/layoutUtils";
 import {ThemeContext} from "../../context/themeContext";
+import {safetyToString} from "@xmly/rn-utils";
 
 interface RouteParams {
     categoryId: number
@@ -118,7 +119,7 @@ const CategoryListPage = () => {
 
     const fetchCategories = async () => {
         try {
-            const response = await requestCategory(categoryId)
+            const response = await requestCategory(safetyToString(categoryId))
             const categoryDetail: categoryDetails = JSON.parse(response)
 
             const newSortOptions = categoryDetail.sort_list
@@ -257,22 +258,15 @@ const CategoryListPage = () => {
                 {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
                     <View style={styles.content}>
                         <FlashList
+                            showsVerticalScrollIndicator={false}
                             data={contentList}
                             numColumns={itemsPerRow}
-                            horizontal={false}
-                            bounces={false}
                             keyExtractor={(_, index) => `${index}_${_.id}`}
                             renderItem={renderItem}
-                            estimatedItemSize={xmCarUIEle(240)}
-                            getItemType={(_) => 'Album'}
                             onScroll={handleScroll}
                             onEndReached={onEndReached}
                             onEndReachedThreshold={0.5}
                             ListFooterComponent={renderListFooter}
-                            estimatedListSize={{
-                                width: containerWidth || 300,
-                                height: Math.max(100, (containerHeight - TAB_HEADER_MARGIN_BOTTOM) || 500),
-                            }}
                         />
                     </View>
                 )}
@@ -299,7 +293,7 @@ const CategoryListPage = () => {
         try {
             const currentPageNo = pageNo.current
             const res = await requestCategoryAlbum(
-                categoryId,
+                safetyToString(categoryId),
                 currentSelection.sort?.value || '',
                 currentSelection.tab?.id_str || '',
                 currentPageNo

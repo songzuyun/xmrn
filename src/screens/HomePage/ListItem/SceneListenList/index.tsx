@@ -212,6 +212,7 @@ const ListenItem = memo(
 const SceneListenList = ({ data }: Props) => {
   const [itemsPerRow, setItemsPerRow] = useState(3) // 默认每行3个
   const [itemWidth, setItemWidth] = useState(0) // 计算得到的项目宽度
+  const [currentAlbumCover, setCurrentAlbumCover] = useState<string | null>(null) // 添加状态变量存储当前专辑封面
   const { isDarkMode } = useApp()
   const { default_album_cover: defaultSource } = useRNImage()
   const defaultBgColor = isDarkMode
@@ -220,6 +221,31 @@ const SceneListenList = ({ data }: Props) => {
   const playStatus = useContext(PlayStatusContext)
   const { containerWidth, isLoading } = useContainerSize()
   const navigation = useNavigation()
+  
+  // 新增useEffect，监听album_id变化并获取封面
+  useEffect( () => {
+    const albumId = playStatus.mediaInfo?.album_id
+    if (!albumId) {
+      return
+    }
+    console.log('获取专辑封面，album_id =', albumId)
+    const getCurrentAlbumCover = async () => {
+      try {
+        const initialStatus = await NativeModules.RNAudioPlayer.getCurrentAlbumCover()
+        console.log('initialStatus = ', initialStatus)
+        
+        // 判断initialStatus是否存在，以及是否包含cover属性
+        if (initialStatus && typeof initialStatus === 'object' && initialStatus.cover) {
+          console.log('获取专辑封面成功:', initialStatus.cover)
+          setCurrentAlbumCover(initialStatus.cover)
+        }
+      } catch (error) {
+        console.log('获取专辑封面失败:', error)
+      }
+    }
+    getCurrentAlbumCover()
+  }, [playStatus.mediaInfo?.album_id])
+  
   useEffect(() => {
     if (!isLoading && containerWidth) {
       // 直接使用containerWidth计算布局
@@ -288,7 +314,8 @@ const SceneListenList = ({ data }: Props) => {
           const foundItem = newDisplayItems.splice(foundIndex, 1)[0]
           // 更新为最新的播放信息
           foundItem.title = playStatus.mediaInfo.title || foundItem.title
-          foundItem.cover = playStatus.mediaInfo.cover || foundItem.cover
+          // 优先使用获取到的专辑封面
+          foundItem.cover = currentAlbumCover || playStatus.mediaInfo.cover || foundItem.cover
           foundItem.tag = '正在收听'
           foundItem.play_source = playStatus.mediaInfo.play_source || foundItem.play_source
           foundItem.track_id = parseInt(playStatus.mediaInfo.track_id) || foundItem.track_id
@@ -300,7 +327,8 @@ const SceneListenList = ({ data }: Props) => {
           const newItem: MyRecentListenItemData = {
             album_id: currentPlayingAlbumId,
             title: playStatus.mediaInfo.title || '',
-            cover: playStatus.mediaInfo.cover || '',
+            // 优先使用获取到的专辑封面
+            cover: currentAlbumCover || playStatus.mediaInfo.cover || '',
             tag: '正在收听',
             play_source: playStatus.mediaInfo.play_source || '',
             track_id: parseInt(playStatus.mediaInfo.track_id) || 0,
