@@ -42,7 +42,7 @@ const areArraysEqual = (prevData: any[], nextData: any[]): boolean => {
 const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
-  const { handleLoadMore, createRadioID, loadEpisodeListInfo, setAIChannelInfoStatus } = useWebSocket();
+  const { handleLoadMore, createRadioID, loadEpisodeListInfo } = useWebSocket();
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
 
@@ -110,7 +110,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
   }, [radioId, ITEM_WIDTH, ITEM_SPACING]);
 
   const handleLoadEpisodeListInfo = (radioId: string) => {
-    setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING);
+    // setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING);
     NativeModules.Log.d("airadio_create", "播放页正在处理的 radio_id:" + radioId)
     loadEpisodeListInfo(radioId);
   }

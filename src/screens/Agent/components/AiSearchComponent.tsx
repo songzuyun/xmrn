@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, ImageSourcePropType } from 'react-native';
+import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, ImageSourcePropType, NativeModules } from 'react-native';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
 // 添加图片资源声明
@@ -50,6 +50,17 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   const handleItemPress = (item: Item, index: number) => {
     // 这里处理点击后的业务逻辑
     console.log('点击item:', item, 'index:', index);
+    if (item.itemType === 'album') {
+      NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+        console.log('playWithAlbum success', res)
+      })
+    }else if (item.itemType === 'track' || item.itemType === 'fragment') {
+      NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+        console.log('playWithTrack success', res)
+      })
+    } else {
+      console.log('itemType is not album or track', item)
+    }
   };
 
   // 渲染专辑卡片
@@ -81,7 +92,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   };
 
   return (
-    <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT, maxHeight: POPUP_HEIGHT }]}>
+    <View style={[styles.container, { width: POPUP_WIDTH, maxHeight: POPUP_HEIGHT }]}>
       {/* 推荐文本 */}
       <View style={[styles.infoBox, { backgroundColor: theme.dialog_content_bg_color }]}>
         <Text style={styles.infoText} numberOfLines={5} >{reply}</Text>
@@ -118,6 +129,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: xmCarUIFix(12),
     alignSelf: 'center',
+    paddingBottom:150
   },
   albumList: {
     paddingTop: xmCarUIVSpace(30),
@@ -210,7 +222,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     position: 'absolute',
-    bottom: xmCarUIVSpace(60),
+    bottom: xmCarUIVSpace(10),
     paddingVertical: xmCarUIFix(40),
   },
   actionBtn: {

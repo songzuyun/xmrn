@@ -7,6 +7,7 @@ import {
   FlatList,
   TouchableOpacity,
   useWindowDimensions,
+  NativeModules,
 } from 'react-native';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIPic, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
@@ -39,7 +40,7 @@ export interface OneKeyListenCompontProps {
 }
 
 const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, items, actions }) => {
-   const theme = useContext(ThemeContext);
+  const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
   const POPUP_WIDTH = 900;
   const POPUP_HEIGHT = Math.round(windowHeight * 0.8);
@@ -49,6 +50,11 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
     (item: Item, index: number) => () => {
       // TODO: 在这里实现播放逻辑
       console.log('播放音频:', item, '索引:', index);
+      NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+        console.log('playWithTrack success', res)
+      }).catch((err: any) => {
+        console.log('playWithTrack error', err)
+      })
     },
     []
   );
@@ -72,7 +78,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
     >
       {/* 序号 */}
       <View style={styles.indexBox}>
-        <Text style={[styles.indexText, index < 3 && styles.indexTop,{ color: theme.listColor }]}>{index + 1}</Text>
+        <Text style={[styles.indexText, index < 3 && styles.indexTop, { color: theme.listColor }]}>{index + 1}</Text>
       </View>
       {/* 封面+角标+播放按钮 */}
       <View style={styles.coverWrapper}>
@@ -95,7 +101,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
       </View>
       {/* 信息区 */}
       <View style={styles.infoBox}>
-        <Text style={[styles.title,{ color: theme.listColor }]} numberOfLines={1}>{item.title}</Text>
+        <Text style={[styles.title, { color: theme.listColor }]} numberOfLines={1}>{item.title}</Text>
         <View style={styles.metaRow}>
           <Text style={styles.albumText} numberOfLines={1}>专辑：{item.albumTitle}</Text>
           <Text style={styles.timeRow} numberOfLines={1}>
@@ -108,33 +114,33 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
 
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, maxHeight: POPUP_HEIGHT }]}>
-      <View style={{paddingBottom:xmCarUIHSpace(60)}}>
-          <FlatList
-        data={items}
-        renderItem={renderItem}
-        keyExtractor={keyExtractor}
-        getItemLayout={getItemLayout}
-        showsVerticalScrollIndicator={false}
-        style={styles.list}
-        contentContainerStyle={styles.listContent}
-        removeClippedSubviews={true}
-        maxToRenderPerBatch={5}
-        windowSize={5}
-        initialNumToRender={5}
-        updateCellsBatchingPeriod={50}
-      />
+      <View style={{ paddingBottom: xmCarUIHSpace(110) }}>
+        <FlatList
+          data={items}
+          renderItem={renderItem}
+          keyExtractor={keyExtractor}
+          getItemLayout={getItemLayout}
+          showsVerticalScrollIndicator={false}
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
+          removeClippedSubviews={true}
+          maxToRenderPerBatch={5}
+          windowSize={5}
+          initialNumToRender={5}
+          updateCellsBatchingPeriod={50}
+        />
       </View>
       {/* 底部操作按钮 */}
       {actions && actions.length > 0 && (
-        <View style={styles.actionsRow}>
+        <View style={[styles.actionsRow, { backgroundColor: theme.agent_dialog_bg_color }]}>
           {actions.map((btn, idx) => (
             <TouchableOpacity
               key={btn.label + idx}
-              style={[styles.actionBtn,{ backgroundColor: theme.agent_dialog_btn_color}]}
+              style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
               activeOpacity={0.7}
               onPress={btn.onPress}
             >
-              <Text style={[styles.actionText,,{ color: theme.listColor }]}>{btn.label}</Text>
+              <Text style={[styles.actionText, , { color: theme.listColor }]}>{btn.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -264,7 +270,10 @@ const styles = StyleSheet.create({
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    width:'100%',
+    width: '100%',
+    position: 'absolute',
+    bottom: xmCarUIVSpace(10),
+    paddingVertical: xmCarUIFix(40),
   },
   actionBtn: {
     borderRadius: 12,
@@ -274,8 +283,8 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 5, // Android阴影
     paddingVertical: xmCarUIVSpace(16),
-    paddingHorizontal:xmCarUIVSpace(32),
-    marginRight:xmCarUIVSpace(32),
+    paddingHorizontal: xmCarUIVSpace(32),
+    marginRight: xmCarUIVSpace(32),
     justifyContent: 'center',
     alignItems: 'center',
   },

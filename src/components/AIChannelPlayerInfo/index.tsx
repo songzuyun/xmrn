@@ -8,6 +8,7 @@ import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService'
 import ChannelListDialogManager from '../../screens/Dialog/AIChannelPartListDialog/ChannelListDialogManager';
 import useRNImage from '../../hooks/useRNImage';
 import DocLyricPlayer from '../DocLyricPlayer';
+import LottieView from 'lottie-react-native';
 
 interface AIChannelPlayerInfoProps {
   isLandscape: boolean;
@@ -21,7 +22,12 @@ const AIChannelStateManager: React.FC<{ children: React.ReactNode }> = memo(({ c
     console.log('airadio_create', "AIChannelPlayerInfo 是否正在加载中。。。: " + aiChannelInfoStatus);
     return (
       <View style={styles.loadingContainer}>
-        <GlobalText style={styles.loadingText}>加载中...</GlobalText>
+        <LottieView
+          source={require('../../assets/animations/aichannel_partlist.json')}
+          autoPlay
+          loop
+          resizeMode="contain"
+        />
       </View>
     );
   }

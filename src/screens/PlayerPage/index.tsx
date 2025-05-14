@@ -81,9 +81,22 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   useEffect(() => {
     NativeModules.RNAudioPlayer.isEntryPlayer(true);
     NativeModules.Page.fullScreen(true);
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      // 页面获得焦点时重新设置全屏
+      NativeModules.Page.fullScreen(true);
+      NativeModules.RNAudioPlayer.isEntryPlayer(true);
+    });
+    
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      // 页面失去焦点时退出全屏
+      NativeModules.Page.fullScreen(false);
+      NativeModules.RNAudioPlayer.isEntryPlayer(false);
+    });
     return () => {
       NativeModules.Page.fullScreen(false);
       NativeModules.RNAudioPlayer.isEntryPlayer(false);
+      unsubscribeFocus()
+      unsubscribeBlur()
     };
   }, []);
 

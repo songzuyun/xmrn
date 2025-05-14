@@ -49,7 +49,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const playStatus = useContext(PlayStatusContext)
   const navigation = useNavigation()
   const currentTime = Date.now()
-  console.log('item = ', item)
+  // console.log('item = ', item)
   let card_segment_list =
     item.type === BannerCardType.CARD
       ? (() => {

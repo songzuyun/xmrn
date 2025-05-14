@@ -157,8 +157,10 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   const [showPermissionDialog, setShowPermissionDialog] = useState(false);
 
   const handleShowAgent = useCallback(async (params?: AgentParams) => {
+    console.log('angent_dialog', "显示弹窗。。。。。")
     const status = await checkPermission();
     if (status === 'granted') {
+      console.log('angent_dialog', "已显示。。。。")
       setShowAgent({ visible: true, params });
     } else {
       setShowPermissionDialog(true);

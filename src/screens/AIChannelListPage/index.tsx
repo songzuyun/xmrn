@@ -82,9 +82,9 @@ const AIChannelListPage: React.FC = () => {
 
   const handleJumpCreate = useCallback((): void => {
     NativeModules.Log.d("aichannel_list", "handleJumpCreate 被调用几次。。。。。");
-    setIsCreateModalVisible(true);
+    // setIsCreateModalVisible(true);
     // 这里调用Agent进行创建AI电台
-    // AgentDialogManager.show({ scene: '1' })
+    AgentDialogManager.show({ scene: '1', navigation: navigation })
   }, []);
 
   useEffect(() => {
@@ -221,10 +221,10 @@ const AIChannelListPage: React.FC = () => {
           contentContainerStyle={styles.listContent}
         />
       )}
-      <AIChannelCreateGlobalModal 
+      {/* <AIChannelCreateGlobalModal 
         visible={isCreateModalVisible}
         onClose={handleCloseModal}
-      />
+      /> */}
     </View>
   );
 };

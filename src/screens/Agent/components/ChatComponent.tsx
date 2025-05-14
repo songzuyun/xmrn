@@ -2,12 +2,14 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, Text, Image, StyleSheet, Animated, TextStyle } from 'react-native';
 import { xmCarUIEle, xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
+import LottieView from 'lottie-react-native';
 
 type StatusType = 'listening' | 'thinking' | 'suggestion' | 'replying';
 
 interface BaseIndicatorProps {
   icon: any;
   type: StatusType;
+  isShow: boolean
 }
 
 interface ListeningProps extends BaseIndicatorProps {
@@ -46,7 +48,7 @@ const limitText = (text: string | undefined, maxLength = 6): string => {
 
 const ChatComponent: React.FC<ChatComponentProps> = (props) => {
   const theme = useContext(ThemeContext);
-  const { icon, type } = props;
+  const { icon, type, isShow } = props;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slideAnim] = useState(new Animated.Value(0));
   const animations = Array.from({ length: BAR_COUNT }, () => useRef(new Animated.Value(1)).current);
@@ -113,27 +115,46 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
         return (
           <View style={styles.listeningBox}>
             <View style={[styles.iconWaveContainer, styles.iconListening]}>
-              <Image source={icon} style={styles.icon} resizeMode="contain" />
+              <LottieView
+                source={require('../../../assets/animations/listening.json')}
+                autoPlay
+                loop
+                style={styles.icon}
+                resizeMode="contain"
+              />
             </View>
-            <Text numberOfLines={1} ellipsizeMode="clip" style={[styles.text, styles.maxText,{ color: theme.listColor }]}>{props.text || '聆听中...'}</Text>
+            <Text numberOfLines={1} ellipsizeMode="clip" style={[styles.text, styles.maxText, { color: theme.listColor }]}>{props.text || '聆听中...'}</Text>
           </View>
         );
       case 'replying':
         return (
           <>
             <View style={styles.iconWaveContainer}>
-              <Image source={icon} style={styles.icon} resizeMode="contain" />
+              <LottieView
+                source={require('../../../assets/animations/default.json')} // 指向你的 JSON 文件
+                autoPlay
+                loop
+                style={styles.icon}
+                resizeMode="contain"
+              />
+
             </View>
-            <Text style={[styles.text, styles.replyingText,{ color: theme.listColor }]} numberOfLines={1}>{props.text}</Text>
+            <Text style={[styles.text, styles.replyingText, { color: theme.listColor }]} numberOfLines={1}>{props.text}</Text>
           </>
         );
       case 'thinking':
         return (
           <>
-            <Image source={icon} style={styles.icon} resizeMode="contain" />
+            <LottieView
+              source={require('../../../assets/animations/thinking.json')}
+              autoPlay
+              loop
+              style={styles.icon}
+              resizeMode="contain"
+            />
             <View style={styles.textContainer}>
-              <Text style={[styles.text,{ color: theme.listColor }]} numberOfLines={1}>{limitText(props.text || '')}</Text>
-              <Text style={[styles.subtitle,{ color: theme.mediumTextColor }]}>{props.subtitle || '思考中...'}</Text>
+              <Text style={[styles.text, { color: theme.listColor }]} numberOfLines={1}>{limitText(props.text || '')}</Text>
+              <Text style={[styles.subtitle, { color: theme.mediumTextColor }]}>{props.subtitle || '思考中...'}</Text>
             </View>
           </>
         );
@@ -141,17 +162,31 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
         const { subtitle, titleList } = props.type === 'suggestion' ? props : { subtitle: '', titleList: [] };
         return (
           <>
-            <Image source={icon} style={styles.icon} resizeMode="contain" />
+            <LottieView
+              source={require('../../../assets/animations/default.json')}
+              autoPlay
+              loop
+              style={styles.icon}
+              resizeMode="contain"
+            />
+
             <View style={styles.textContainer}>
-              <Text style={[styles.subtitle,{ color: theme.mediumTextColor }]}>{subtitle}</Text>
+              <Text style={[styles.subtitle, { color: theme.mediumTextColor }]}>{subtitle}</Text>
               <View style={styles.titleContainer}>
+                <Animated.View
+                  style={[
+                    styles.titleWrapper,
+                    { transform: [{ translateY: slideAnim }] }
+                  ]}
+                >
                   <Text
-                    style={[styles.title,{color: theme.listColor}]}
+                    style={[styles.title, { color: theme.listColor }]}
                     numberOfLines={1}
                     ellipsizeMode="tail"
                   >
                     {limitText(titleList[currentIndex] || '')}
                   </Text>
+                </Animated.View>
               </View>
             </View>
           </>
@@ -185,6 +220,10 @@ const styles = StyleSheet.create({
     width: xmCarUIIcon(140),
     height: xmCarUIIcon(140),
   },
+  iconTwo: {
+    width: xmCarUIIcon(120),
+    height: xmCarUIIcon(120),
+  },
   textContainer: {
     flexDirection: 'column',
     justifyContent: 'center',
@@ -216,7 +255,7 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    fontSize: xmCarUIShortFont(28),
+    fontSize: xmCarUIShortFont(24),
   },
 
   titleContainer: {
@@ -231,6 +270,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     lineHeight: xmCarUIFix(28),
     flexWrap: 'wrap',
+  },
+  titleWrapper: {
+    width: '100%',
+    justifyContent: 'center',
   },
 });
 

@@ -6,7 +6,7 @@ import AiSearchComponent from './AiSearchComponent';
 import type { Item } from '../index';
 
 interface ContentComponentProps {
-  contentType: 'album' | 'track' | 'aiSearch' | 'channelGenerating' | string;
+  contentType: 'album' | 'track' | 'aiSearch' | string;
   icon: any;
   title: string;
   albumItems: Item[];
