@@ -1,6 +1,5 @@
 import React, { memo, useState, useCallback, useEffect, useRef, useContext } from 'react'
-import { View, StyleSheet, Modal, Switch, NativeModules, Image, DeviceEventEmitter } from 'react-native'
-import { Touch } from '@xmly/rn-components'
+import { View, StyleSheet, Modal, Switch, NativeModules, Image, DeviceEventEmitter, Text, ScrollView, TouchableWithoutFeedback, TouchableOpacity } from 'react-native'
 import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import MoreSettingsManager from './MoreSettingsManager'
 import SkipSettingsManager from '../SkipSetting/SkipSettingsManager'
@@ -15,7 +14,8 @@ import { useAISubtitle } from '../../../context/AISubtitleContext'
 interface AlbumInfo {
   title: string
   id: number
-  announcerId: number
+  announcerId: string
+  announcerName: string
 }
 
 const MoreSettingsDialog = () => {
@@ -59,7 +59,7 @@ const MoreSettingsDialog = () => {
       recommendIntro: skipSettingsRef.current?.recommendIntro || 0,
       recommendOutro: skipSettingsRef.current?.recommendOutro || 0
     })
-  }, [])
+  }, [skipSettingsRef])
 
   // 获取跳过片头片尾配置
   const getSkipEnable = async () => {
@@ -118,8 +118,12 @@ const MoreSettingsDialog = () => {
 
   const getAlbumInfo = async () => {
     const albumInfo = await NativeModules.AlbumConfig.getAlbumInfo()
-    console.log('albumInfo', albumInfo)
-    albumInfoRef.current = albumInfo
+    if (albumInfo) {
+      console.log('albumInfo', albumInfo)
+      albumInfoRef.current = albumInfo
+    } else {
+      console.log('PlayerPage albumInfo is null');
+    }
   }
 
   const setSkipConfig = async (value: boolean) => {
@@ -195,92 +199,110 @@ const MoreSettingsDialog = () => {
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
-    >
-      <Touch
-        style={[styles.container, { backgroundColor: themeContext.dialog_mask_color }]}
-        activeOpacity={1}
-        onPress={handleClose}
-      >
-        <Touch
-          style={[styles.content, isPortrait ? { width: '80%', height: xmCarUIEle(820) } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}
-          activeOpacity={1}
-          onPress={(e: any) => e.stopPropagation()}
-        >
-          <View style={styles.header}>
-            <Touch style={styles.closeButton} onPress={handleClose}>
-              <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={ImageLoader.loadImage('icon_dialog_close')} />
-            </Touch>
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>更多功能</GlobalText>
-            </View>
-            <View style={{ width: xmCarUIEle(40) }} />
-          </View>
-
-          <View style={[styles.settingsList, { marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240) }]}>
-            {/* 跳过片尾和跳过方式 */}
-            <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }, { backgroundColor: themeContext.dialog_setting_item_color }]}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
-                <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过片尾</GlobalText>
-                <Switch
-                  value={skipTailEnabled}
-                  onValueChange={handleSkipTailSwitchChange}
-                  trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
-                  thumbColor={'#FFFFFF'}
-                  accessibilityLabel="跳过片尾"
-                />
-
+      animationType="fade">
+      <TouchableWithoutFeedback onPress={handleClose}>
+        <View style={[styles.container, { backgroundColor: themeContext.dialog_mask_color }]}>
+          <TouchableWithoutFeedback>
+            <View style={[styles.content, isPortrait ? { width: '80%', height: '50%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}>
+              <View style={styles.header}>
+                <TouchableWithoutFeedback onPress={handleClose}>
+                  <View style={styles.closeButton}>
+                    <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={ImageLoader.loadImage('icon_dialog_close')} />
+                  </View>
+                </TouchableWithoutFeedback>
+                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                  <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>更多功能</GlobalText>
+                </View>
+                <View style={{ width: xmCarUIEle(40) }} />
               </View>
+              <ScrollView
+                style={[styles.settingsList, { marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240) }]}
+                onStartShouldSetResponder={() => false}
+                onMoveShouldSetResponder={() => false}
+                showsVerticalScrollIndicator={false}
+              >
+                {/* 跳过片尾和跳过方式 */}
+                <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }, { backgroundColor: themeContext.dialog_setting_item_color }]}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
+                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过片尾</GlobalText>
+                    <Switch
+                      value={skipTailEnabled}
+                      onValueChange={handleSkipTailSwitchChange}
+                      trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
+                      thumbColor={'#FFFFFF'}
+                      accessibilityLabel="跳过片尾"
+                    />
+                  </View>
 
-              {skipTailEnabled && (
-                <Touch style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }} onPress={handleSkipMethodPress}>
-                  <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过方式</GlobalText>
-                  <View style={styles.settingRight}>
-                    <GlobalText style={styles.settingValue}>{skipMethod}</GlobalText>
+                  {skipTailEnabled && (
+                    <TouchableOpacity 
+                      onPress={handleSkipMethodPress}
+                      activeOpacity={0.7}
+                    >
+                      <View style={{ flexDirection: 'row', justifyContent: "space-between", alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
+                        <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过方式</GlobalText>
+                        <View style={styles.settingRight}>
+                          <GlobalText style={styles.settingValue}>{skipMethod}</GlobalText>
+                          <GlobalText style={styles.arrow}>›</GlobalText>
+                        </View>
+                      </View>
+                    </TouchableOpacity>
+                  )}
+                </View>
+
+                {/* AI文稿 */}
+                <TouchableOpacity>
+                  <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
+                    <View style={{ width: '50%' }}>
+                      <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>AI文稿</GlobalText>
+                      {!aiSubtitleSupport && (
+                        <GlobalText style={{
+                          marginTop: xmCarUIEle(8),
+                          fontSize: xmCarUIFont(24),
+                          color: '#999999',
+                          fontWeight: '500'
+                        }}>当前声音无AI文稿</GlobalText>
+                      )}
+                    </View>
+                    <Switch
+                      disabled={!aiSubtitleSupport}
+                      value={aiSubtitleEnabled}
+                      onValueChange={handleAiSubtitleSwitchChange}
+                      trackColor={{ false: '#EBEDF0', true: '#FF5100' }}
+                      thumbColor={'#FFFFFF'}
+                      accessibilityLabel="AI文稿"
+                      style={{ opacity: !aiSubtitleSupport ? 0.3 : 1 }}
+                    />
+                  </View>
+                </TouchableOpacity>
+
+                {/* 专辑链接 */}
+                <TouchableOpacity 
+                  onPress={handleAlbumPagePress}
+                  activeOpacity={0.7}
+                >
+                  <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
+                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">专辑：{albumInfoRef.current?.title}</GlobalText>
                     <GlobalText style={styles.arrow}>›</GlobalText>
                   </View>
-                </Touch>
-              )}
+                </TouchableOpacity>
+
+                {/* 主播链接 */}
+                <TouchableOpacity 
+                  onPress={handleAnnouncerPagePress}
+                  activeOpacity={0.7}
+                >
+                  <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
+                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">主播：{albumInfoRef.current?.announcerName}</GlobalText>
+                    <GlobalText style={styles.arrow}>›</GlobalText>
+                  </View>
+                </TouchableOpacity>
+
+              </ScrollView>
             </View>
-
-            {/* AI文稿 */}
-            <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
-              <View style={{   width: '50%' }}>
-                <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>AI文稿</GlobalText>
-                {!aiSubtitleSupport && (
-                  <GlobalText style={{
-                    marginTop: xmCarUIEle(8),
-                    fontSize: xmCarUIFont(24), 
-                    color: '#999999', 
-                    fontWeight: '500' 
-                  }}>当前声音无AI文稿</GlobalText>
-                )}
-              </View>
-              <Switch
-                disabled={!aiSubtitleSupport}
-                value={aiSubtitleEnabled}
-                onValueChange={handleAiSubtitleSwitchChange}
-                trackColor={{ false: '#EBEDF0', true: '#FF5100' }}
-                thumbColor={'#FFFFFF'} 
-                accessibilityLabel="AI文稿"
-                style={{ opacity: !aiSubtitleSupport ? 0.3 : 1 }}
-              />
-            </View>
-
-            {/* 专辑链接 */}
-            <Touch style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]} onPress={handleAlbumPagePress}>
-              <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>专辑：忽左忽右</GlobalText>
-              <GlobalText style={styles.arrow}>›</GlobalText>
-            </Touch>
-
-            {/* 主播链接 */}
-            <Touch style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]} onPress={handleAnnouncerPagePress}>
-              <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>主播：喜马读书君</GlobalText>
-              <GlobalText style={styles.arrow}>›</GlobalText>
-            </Touch>
-          </View>
-        </Touch>
-      </Touch>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
     </Modal>
   )
 }
@@ -325,7 +347,6 @@ const styles = StyleSheet.create({
     color: '#999999',
   },
   settingsList: {
-    marginHorizontal: xmCarUIEle(240),
     marginBottom: xmCarUIEle(64),
     marginTop: xmCarUIEle(51),
   },
@@ -342,6 +363,8 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(28),
     color: '#444444',
     fontWeight: '500',
+    flex: 1,
+    flexShrink: 1,
   },
   settingRight: {
     flexDirection: 'row',

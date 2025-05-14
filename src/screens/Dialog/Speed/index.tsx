@@ -1,5 +1,5 @@
 import React, { memo, useState, useCallback, useEffect, useMemo, useContext, useRef } from 'react'
-import { View, StyleSheet, Modal, Switch, TouchableOpacity, Animated, NativeModules, ToastAndroid, PanResponder, LayoutChangeEvent, Image } from 'react-native'
+import { View, StyleSheet, Modal, Switch, TouchableOpacity, Animated, NativeModules, ToastAndroid, PanResponder, LayoutChangeEvent, Image, TouchableWithoutFeedback } from 'react-native'
 import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import SpeedManager from './SpeedManager'
@@ -118,7 +118,7 @@ const SpeedDialog = () => {
         <TouchableOpacity
           key={scaleValue}
           style={styles.scaleOption}
-          // onPress={() => handleSpeedSelect(Number(scaleValue.toFixed(1)))}
+        // onPress={() => handleSpeedSelect(Number(scaleValue.toFixed(1)))}
         >
           <GlobalText style={[
             styles.scaleText,
@@ -200,101 +200,99 @@ const SpeedDialog = () => {
       transparent
       animationType="fade"
     >
-      <Touch
-        style={[styles.container, { backgroundColor: themeContext.dialog_mask_color }]}
-        activeOpacity={1}
+      <TouchableWithoutFeedback
         onPress={handleClose}
       >
-        <Touch
-          style={[styles.content, isPortrait ? { width: '80%', height: '48%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}
-          activeOpacity={1}
-          onPress={(e: any) => e.stopPropagation()}
-        >
-          {/* 标题和关闭按钮 */}
-          <View style={styles.header}>
-            <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-              <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={ImageLoader.loadImage('icon_dialog_close')} />
-            </TouchableOpacity>
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>当前倍速</GlobalText>
+        <View style={[styles.container, { backgroundColor: themeContext.dialog_mask_color }]}>
+          <TouchableWithoutFeedback>
+             <View  style={[styles.content, isPortrait ? { width: '80%', height: '48%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}>
+            {/* 标题和关闭按钮 */}
+            <View style={styles.header}>
+              <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
+                <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={ImageLoader.loadImage('icon_dialog_close')} />
+              </TouchableOpacity>
+              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>当前倍速</GlobalText>
+              </View>
+              <View style={{ width: xmCarUIEle(40) }} />
             </View>
-            <View style={{ width: xmCarUIEle(40) }} />
-          </View>
 
-          {/* 当前倍速显示 */}
-          <View style={styles.currentSpeedContainer}>
-            <TouchableOpacity
-              style={[styles.speedButton, { backgroundColor: isDarkMode? "#FFFFFF" : "#131313" }]}
-              onPress={() => handleSpeedAdjust(false)}
-            >
-              <GlobalText style={[styles.buttonText, { color: isDarkMode? "#131313" : "#FFFFFF" }]}>-</GlobalText>
-            </TouchableOpacity>
-            <GlobalText style={[styles.currentSpeed, { color: themeContext.titleColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
-            <TouchableOpacity
-              style={[styles.speedButton, { backgroundColor: isDarkMode? "#FFFFFF" : "#131313" }]}
-              onPress={() => handleSpeedAdjust(true)}
-            >
-              <GlobalText style={[styles.buttonText, { color: isDarkMode? "#131313" : "#FFFFFF" }]}>+</GlobalText>
-            </TouchableOpacity>
-          </View>
-
-          {/* 倍速选择器 */}
-          <View style={[styles.speedSelector, { marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(163) }]}>
-            <View style={[styles.speedOptionsContainer, { backgroundColor: themeContext.dialog_speed_track_color }]}>
-              <View
-                style={[styles.speedOptions, { backgroundColor: themeContext.dialog_speed_track_color }]}
-                onLayout={handleTrackLayout}
+            {/* 当前倍速显示 */}
+            <View style={styles.currentSpeedContainer}>
+              <TouchableOpacity
+                style={[styles.speedButton, { backgroundColor: isDarkMode ? "#FFFFFF" : "#131313" }]}
+                onPress={() => handleSpeedAdjust(false)}
               >
-                {speeds.map((speed, index) => (
-                  <React.Fragment key={speed}>
-                    <TouchableOpacity
-                      style={styles.speedOption}
-                      onPress={() => handleSpeedSelect(speed)}
-                    >
-                      <GlobalText style={[
-                        styles.speedText,
-                        { color: themeContext.listColor },
-                        Math.abs(currentSpeed - speed) < 0.05 && styles.speedTextActive
-                      ]}>{speed.toFixed(1)}x</GlobalText>
-                    </TouchableOpacity>
-                    {index < speeds.length - 1 && (
-                      <View style={styles.scaleContainer}>
-                        {renderScales(speed, speeds[index + 1])}
-                      </View>
-                    )}
-                  </React.Fragment>
-                ))}
-                <Animated.View
-                  {...panResponder.panHandlers}
-                  style={[
-                    styles.slider,
-                    {
-                      backgroundColor: themeContext.slider_thumb_color,
-                      left: slideAnim.interpolate({
-                        inputRange: [-2, 110],
-                        outputRange: ['0%', '100%']
-                      })
-                    }
-                  ]}
+                <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>-</GlobalText>
+              </TouchableOpacity>
+              <GlobalText style={[styles.currentSpeed, { color: themeContext.titleColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
+              <TouchableOpacity
+                style={[styles.speedButton, { backgroundColor: isDarkMode ? "#FFFFFF" : "#131313" }]}
+                onPress={() => handleSpeedAdjust(true)}
+              >
+                <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>+</GlobalText>
+              </TouchableOpacity>
+            </View>
+
+            {/* 倍速选择器 */}
+            <View style={[styles.speedSelector, { marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(163) }]}>
+              <View style={[styles.speedOptionsContainer, { backgroundColor: themeContext.dialog_speed_track_color }]}>
+                <View
+                  style={[styles.speedOptions, { backgroundColor: themeContext.dialog_speed_track_color }]}
+                  onLayout={handleTrackLayout}
                 >
-                  <GlobalText style={[styles.sliderText, { color: themeContext.listColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
-                </Animated.View>
+                  {speeds.map((speed, index) => (
+                    <React.Fragment key={speed}>
+                      <TouchableOpacity
+                        style={styles.speedOption}
+                        onPress={() => handleSpeedSelect(speed)}
+                      >
+                        <GlobalText style={[
+                          styles.speedText,
+                          { color: themeContext.listColor },
+                          Math.abs(currentSpeed - speed) < 0.05 && styles.speedTextActive
+                        ]}>{speed.toFixed(1)}x</GlobalText>
+                      </TouchableOpacity>
+                      {index < speeds.length - 1 && (
+                        <View style={styles.scaleContainer}>
+                          {renderScales(speed, speeds[index + 1])}
+                        </View>
+                      )}
+                    </React.Fragment>
+                  ))}
+                  <Animated.View
+                    {...panResponder.panHandlers}
+                    style={[
+                      styles.slider,
+                      {
+                        backgroundColor: themeContext.slider_thumb_color,
+                        left: slideAnim.interpolate({
+                          inputRange: [-2, 110],
+                          outputRange: ['0%', '100%']
+                        })
+                      }
+                    ]}
+                  >
+                    <GlobalText style={[styles.sliderText, { color: themeContext.listColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
+                  </Animated.View>
+                </View>
               </View>
             </View>
-          </View>
 
-          {/* 仅应用于当前专辑开关 */}
-          <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color , marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240) }]}>
-            <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>只应用到本专辑</GlobalText>
-            <Switch
-              value={onlyForAlbum}
-              onValueChange={handleOnlyForAlbumChange}
-              trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
-              thumbColor={'#FFFFFF'}
-            />
-          </View>
-        </Touch>
-      </Touch>
+            {/* 仅应用于当前专辑开关 */}
+            <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color, marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240) }]}>
+              <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>只应用到本专辑</GlobalText>
+              <Switch
+                value={onlyForAlbum}
+                onValueChange={handleOnlyForAlbumChange}
+                trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
+                thumbColor={'#FFFFFF'}
+              />
+            </View>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
     </Modal>
   )
 }

@@ -23,7 +23,7 @@ const SkipSettingsDialog = () => {
     recommendIntro: 0,
     recommendOutro: 0
   })
-  const { layoutOrientation} = useContainerSize();
+  const { layoutOrientation } = useContainerSize();
 
   console.log('settings', settings)
 
@@ -94,145 +94,141 @@ const SkipSettingsDialog = () => {
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
-    >
-      <Touch
-        style={styles.container}
-        activeOpacity={1}
-        onPress={handleClose}
-      >
-        <Touch
-           style={[styles.content, isPortrait ? { width: '80%', height: xmCarUIEle(820) } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]} 
-          activeOpacity={1}
-          onPress={(e: any) => e.stopPropagation()}
-        >
-          <View style={styles.header}>
-            <Touch style={styles.backButton} onPress={handleClose}>
-              <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={
-                ImageLoader.loadImage('icon_dialog_back')} />
-            </Touch>
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-              <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>跳过头尾</GlobalText>
-            </View>
-            <View style={{ width: xmCarUIEle(40) }} />
-          </View>
+      animationType="fade">
+      <TouchableWithoutFeedback
+        onPress={handleClose}>
+        <View style={styles.container}>
+          <TouchableWithoutFeedback>
+            <View style={[styles.content, isPortrait ? { width: '80%', height: xmCarUIEle(820) } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}>
+              <View style={styles.header}>
+                <Touch style={styles.backButton} onPress={handleClose}>
+                  <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={
+                    ImageLoader.loadImage('icon_dialog_back')} />
+                </Touch>
+                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                  <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>跳过头尾</GlobalText>
+                </View>
+                <View style={{ width: xmCarUIEle(40) }} />
+              </View>
 
-          {recommendButtonVisible ? <Touch
-            style={[styles.recommendButton, { backgroundColor: themeContext.dialog_content_bg_color }]}
-            onPress={handleResetToRecommended}>
-            <GlobalText style={[styles.recommendText, { color: themeContext.textColor, backgroundColor: themeContext.dialog_button_color }]}>定位到建议位置</GlobalText>
-          </Touch> : <View/>}
+              {recommendButtonVisible ? <Touch
+                style={[styles.recommendButton, { backgroundColor: themeContext.dialog_content_bg_color }]}
+                onPress={handleResetToRecommended}>
+                <GlobalText style={[styles.recommendText, { color: themeContext.textColor, backgroundColor: themeContext.dialog_button_color }]}>定位到建议位置</GlobalText>
+              </Touch> : <View />}
 
-          <View style={[styles.sliderContainer, { paddingHorizontal: isPortrait ? xmCarUIEle(36) : xmCarUIEle(110) }]}>
-            {/* 片头 */}
-            <View style={styles.sliderSection}>
-              <GlobalText style={[styles.sliderLabel, { color: themeContext.titleColor }]}>跳过片头 ({formatTime(Math.floor(settings.initIntro / 1000 || 0))})</GlobalText>
-              <View style={{
-                width: '100%',
-                flexDirection: 'row',
-              }}>
-                <GlobalText style={[styles.timeText, { color: themeContext.titleColor }]}>0s</GlobalText>
-                <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
-                  <View style={{ width: '100%', position: 'relative', top: '0%' }}>
-                    <CustomSlider 
-                      style={styles.slider}
-                      minimumValue={0}
-                      maximumValue={120 * 1000}
-                      step={1000}
-                      value={settings.initIntro || 0}
-                      onValueChange={(value: number) => setSettings(prev => ({ ...prev, initIntro: value }))}
-                      minimumTrackTintColor={theme.slider_active_color}
-                      maximumTrackTintColor={theme.slider_inactive_color}
-                      thumbTintColor={theme.slider_thumb_color}
-                      trackStyle={{
-                        height: xmCarUIEle(16),
-                        borderRadius: xmCarUIEle(30)
-                      }}
-                      thumbStyle={{
-                        width: xmCarUIEle(24),
-                        height: xmCarUIEle(24),
-                        borderRadius: xmCarUIEle(12),
-                        shadowColor: '#000',
-                        shadowOffset: {
-                          width: 0,
-                          height: 2,
-                        },
-                        shadowOpacity: 0.25,
-                        shadowRadius: 3.84,
-                        elevation: 5,
-                      }}
-                    />
-                    {recommendButtonVisible ? <View style={{ position: 'relative', left: `${(settings.recommendIntro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
-                      <Image style={[{ width: xmCarUIEle(140) }, { tintColor: themeContext.dialog_button_color}]} source={require('../../../RNImage/light/ic_recommend_tag.webp')} />
-                      <GlobalText style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color ,color: themeContext.titleColor}]}>建议位置</GlobalText>
-                    </View> : <View style={{ width: xmCarUIEle(140), height: xmCarUIEle(55) }}/>}
+              <View style={[styles.sliderContainer, { paddingHorizontal: isPortrait ? xmCarUIEle(36) : xmCarUIEle(110) }]}>
+                {/* 片头 */}
+                <View style={styles.sliderSection}>
+                  <GlobalText style={[styles.sliderLabel, { color: themeContext.titleColor }]}>跳过片头 ({formatTime(Math.floor(settings.initIntro / 1000 || 0))})</GlobalText>
+                  <View style={{
+                    width: '100%',
+                    flexDirection: 'row',
+                  }}>
+                    <GlobalText style={[styles.timeText, { color: themeContext.titleColor }]}>0s</GlobalText>
+                    <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
+                      <View style={{ width: '100%', position: 'relative', top: '0%' }}>
+                        <CustomSlider
+                          style={styles.slider}
+                          minimumValue={0}
+                          maximumValue={120 * 1000}
+                          step={1000}
+                          value={settings.initIntro || 0}
+                          onValueChange={(value: number) => setSettings(prev => ({ ...prev, initIntro: value }))}
+                          minimumTrackTintColor={theme.slider_active_color}
+                          maximumTrackTintColor={theme.slider_inactive_color}
+                          thumbTintColor={theme.slider_thumb_color}
+                          trackStyle={{
+                            height: xmCarUIEle(16),
+                            borderRadius: xmCarUIEle(30)
+                          }}
+                          thumbStyle={{
+                            width: xmCarUIEle(24),
+                            height: xmCarUIEle(24),
+                            borderRadius: xmCarUIEle(12),
+                            shadowColor: '#000',
+                            shadowOffset: {
+                              width: 0,
+                              height: 2,
+                            },
+                            shadowOpacity: 0.25,
+                            shadowRadius: 3.84,
+                            elevation: 5,
+                          }}
+                        />
+                        {recommendButtonVisible ? <View style={{ position: 'relative', left: `${(settings.recommendIntro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
+                          <Image style={[{ width: xmCarUIEle(140) }, { tintColor: themeContext.dialog_button_color }]} source={require('../../../RNImage/light/ic_recommend_tag.webp')} />
+                          <GlobalText style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color, color: themeContext.titleColor }]}>建议位置</GlobalText>
+                        </View> : <View style={{ width: xmCarUIEle(140), height: xmCarUIEle(55) }} />}
+                      </View>
+                    </View>
+                    <GlobalText style={[styles.timeText, { color: themeContext.titleColor }]}>{formatTime(120)}</GlobalText>
                   </View>
                 </View>
-                <GlobalText style={[styles.timeText, { color: themeContext.titleColor }]}>{formatTime(120)}</GlobalText>
-              </View>
-            </View>
 
-            {/* 片尾 */}
-            <View style={styles.sliderSection}>
-              <GlobalText style={[styles.sliderLabel, { color: themeContext.titleColor }]}>跳过片尾 ({formatTime(Math.floor(settings.initOutro / 1000 || 0))})</GlobalText>
-              <View style={{
-                width: '100%',
-                flexDirection: 'row',
-              }}>
-                <GlobalText style={[styles.timeText, { color: themeContext.titleColor }]}>0s</GlobalText>
-                <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
-                  <View style={{ width: '100%', position: 'relative', top: '0%' }}>
-                    <CustomSlider
-                      style={styles.slider}
-                      minimumValue={0}
-                      maximumValue={120 * 1000}
-                      step={1000}
-                      value={settings.initOutro || 0}
-                      onValueChange={(value: number) => {
-                        setSettings(prev => ({ ...prev, initOutro: value }))
-                      }}
-                      minimumTrackTintColor={theme.slider_active_color}
-                      maximumTrackTintColor={theme.slider_inactive_color}
-                      thumbTintColor={theme.slider_thumb_color}
-                      trackStyle={{
-                        height: xmCarUIEle(16),
-                        borderRadius: xmCarUIEle(30)
-                      }}
-                      thumbStyle={{
-                        width: xmCarUIEle(24),
-                        height: xmCarUIEle(24),
-                        borderRadius: xmCarUIEle(12),
-                        shadowColor: '#000',
-                        shadowOffset: {
-                          width: 0,
-                          height: 2,
-                        },
-                        shadowOpacity: 0.25,
-                        shadowRadius: 3.84,
-                        elevation: 5,
-                      }}
-                    />
-                    {recommendButtonVisible ? <View style={{ position: 'relative', left: `${(settings.recommendOutro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
-                      <Image style={{ width: xmCarUIEle(140) }} source={require('../../../RNImage/light/ic_recommend_tag.webp')} />
-                      <GlobalText style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color ,color: themeContext.titleColor}]}>建议位置</GlobalText>
-                    </View> : <View/>}
+                {/* 片尾 */}
+                <View style={styles.sliderSection}>
+                  <GlobalText style={[styles.sliderLabel, { color: themeContext.titleColor }]}>跳过片尾 ({formatTime(Math.floor(settings.initOutro / 1000 || 0))})</GlobalText>
+                  <View style={{
+                    width: '100%',
+                    flexDirection: 'row',
+                  }}>
+                    <GlobalText style={[styles.timeText, { color: themeContext.titleColor }]}>0s</GlobalText>
+                    <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
+                      <View style={{ width: '100%', position: 'relative', top: '0%' }}>
+                        <CustomSlider
+                          style={styles.slider}
+                          minimumValue={0}
+                          maximumValue={120 * 1000}
+                          step={1000}
+                          value={settings.initOutro || 0}
+                          onValueChange={(value: number) => {
+                            setSettings(prev => ({ ...prev, initOutro: value }))
+                          }}
+                          minimumTrackTintColor={theme.slider_active_color}
+                          maximumTrackTintColor={theme.slider_inactive_color}
+                          thumbTintColor={theme.slider_thumb_color}
+                          trackStyle={{
+                            height: xmCarUIEle(16),
+                            borderRadius: xmCarUIEle(30)
+                          }}
+                          thumbStyle={{
+                            width: xmCarUIEle(24),
+                            height: xmCarUIEle(24),
+                            borderRadius: xmCarUIEle(12),
+                            shadowColor: '#000',
+                            shadowOffset: {
+                              width: 0,
+                              height: 2,
+                            },
+                            shadowOpacity: 0.25,
+                            shadowRadius: 3.84,
+                            elevation: 5,
+                          }}
+                        />
+                        {recommendButtonVisible ? <View style={{ position: 'relative', left: `${(settings.recommendOutro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
+                          <Image style={{ width: xmCarUIEle(140) }} source={require('../../../RNImage/light/ic_recommend_tag.webp')} />
+                          <GlobalText style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color, color: themeContext.titleColor }]}>建议位置</GlobalText>
+                        </View> : <View />}
+                      </View>
+                    </View>
+                    <GlobalText style={[styles.timeText, { color: themeContext.titleColor }]}>{formatTime(120)}</GlobalText>
                   </View>
                 </View>
-                <GlobalText style={[styles.timeText, { color: themeContext.titleColor }]}>{formatTime(120)}</GlobalText>
+              </View>
+
+              <View style={styles.footer}>
+                <Touch style={styles.saveButton} onPress={handleSave}>
+                  <GlobalText style={styles.saveText}>保存</GlobalText>
+                </Touch>
+                <Touch style={[styles.cancelButton, { backgroundColor: themeContext.dialog_button_color }]} onPress={handleClose}>
+                  <GlobalText style={[styles.cancelText, { color: themeContext.titleColor }]}>取消</GlobalText>
+                </Touch>
               </View>
             </View>
-          </View>
-
-          <View style={styles.footer}>
-            <Touch style={styles.saveButton} onPress={handleSave}>
-              <GlobalText style={styles.saveText}>保存</GlobalText>
-            </Touch>
-            <Touch style={[styles.cancelButton, { backgroundColor: themeContext.dialog_button_color }]} onPress={handleClose}>
-              <GlobalText style={[styles.cancelText, { color: themeContext.titleColor }]}>取消</GlobalText>
-            </Touch>
-          </View>
-        </Touch>
-      </Touch>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
     </Modal>
   )
 }

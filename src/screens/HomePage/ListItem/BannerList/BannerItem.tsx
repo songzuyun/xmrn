@@ -53,15 +53,15 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   let card_segment_list =
     item.type === BannerCardType.CARD
       ? (() => {
-          // 先尝试筛选符合时间条件的片段
-          const filteredList = item.card?.card_segment_list.filter((segment) => {
-            const durationBegin = segment.duration_begin ?? 0
-            const durationEnd = segment.duration_end ?? 0
-            return durationBegin < currentTime && currentTime < durationEnd
-          })
-          // 如果筛选结果为空或不存在，则返回原始列表
-          return filteredList?.length ? filteredList : item.card?.card_segment_list
-        })()
+        // 先尝试筛选符合时间条件的片段
+        const filteredList = item.card?.card_segment_list.filter((segment) => {
+          const durationBegin = segment.duration_begin ?? 0
+          const durationEnd = segment.duration_end ?? 0
+          return durationBegin < currentTime && currentTime < durationEnd
+        })
+        // 如果筛选结果为空或不存在，则返回原始列表
+        return filteredList?.length ? filteredList : item.card?.card_segment_list
+      })()
       : item.card?.card_segment_list
   // console.log('item list = ', JSON.stringify(item.card?.card_segment_list))
   // console.log('card_segment_list = ', JSON.stringify(card_segment_list))
@@ -71,7 +71,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     topLeft: 'rgba(0, 0, 0, 0.5)',
     bottomRight: 'rgba(0, 0, 0, 0.5)'
   })
-  
+
   // 提取playerId和isPlaying变量到状态中
   const cardId = item?.card?.id.toString() || ''
   const [playerId, setPlayerId] = useState('')
@@ -79,14 +79,14 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const [cardSubTitle, setCardSubTitle] = useState('')
   // 添加trackId状态变量，用于记录当前播放的track_id
   const [trackId, setTrackId] = useState('')
-  const [albumCover,setAlbumCover] = useState('')
+  const [albumCover, setAlbumCover] = useState('')
   // 监听cardId的变化，更新playerId状态
   useEffect(() => {
     if (cardId) {
       setPlayerId(cardId)
     }
   }, [cardId])
-  
+
   // 监听播放状态和媒体信息变化，更新isPlaying状态
   useEffect(() => {
     if (playStatus.mediaInfo?.card_id !== playerId) {
@@ -103,7 +103,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
       }
     }
   }, [playStatus.state, playStatus.mediaInfo?.card_id, playerId, isPlaying])
-  
+
   // 更新副标题
   useEffect(() => {
     if (playStatus.mediaInfo?.title && playStatus.mediaInfo?.card_id === item.card?.id.toString()) {
@@ -120,11 +120,11 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         setAlbumCover(playStatus.mediaInfo.cover)
       }
     } else if (item.track) {
-        setCardSubTitle( item.track.title)
-        setAlbumCover( item.track?.image?.url)
+      setCardSubTitle(item.track.title)
+      setAlbumCover(item.track?.image?.url)
     } else if (item.ai_radio_info) {
-      setCardSubTitle( item.ai_radio_info.title)
-      setAlbumCover( item.ai_radio_info.cover)
+      setCardSubTitle(item.ai_radio_info.title)
+      setAlbumCover(item.ai_radio_info.cover)
     }
   }, [playStatus.mediaInfo, trackId, cardSubTitle])
 
@@ -142,7 +142,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
   const handlePressJump = useCallback(() => {
     let link
-    console.log('handlePressJump card_id = ', item?.card?.id , 'item.type = ', item)
+    console.log('handlePressJump card_id = ', item?.card?.id, 'item.type = ', item)
     if (item.type === BannerCardType.CARD) {
       if (card_segment_list) {
         // 特殊逻辑
@@ -154,7 +154,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
               // 没有二级页，可点播，那么有播放按钮，点击可播放
               NativeModules.RNAudioPlayer.playCard(item?.card?.id)
             }
-            navigation.navigate('PlayPage',{cardId: item?.card?.id})
+            navigation.navigate('PlayPage', { cardId: item?.card?.id })
           }
           return
         }
@@ -187,9 +187,8 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     } else if (item.type === BannerCardType.H5) {
       link = `tingcar://open?msg_type=h5&url=${item.link}`
     } else if (item.type === BannerCardType.PAID_GUIDE) {
-      link = `tingcar://open?msg_type=sku&product_id=${
-        item.item_id
-      }&source=${'banner'}`
+      link = `tingcar://open?msg_type=sku&product_id=${item.item_id
+        }&source=${'banner'}`
     } else if (
       item.type === BannerCardType.VIP_SVIP ||
       item.type === BannerCardType.CHILD_VIP
@@ -198,8 +197,8 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         item.type === BannerCardType.VIP_SVIP
           ? 'type=main'
           : item.type === BannerCardType.CHILD_VIP
-          ? 'type=child'
-          : ''
+            ? 'type=child'
+            : ''
       link = `tingcar://open?msg_type=purchase_dialog&extra=${encodeURIComponent(
         data,
       )}`
@@ -212,8 +211,15 @@ const BannerItem = ({ item, index, width, style }: Props) => {
       // TODO:
     } else if (item.type === BannerCardType.AI_RADIO) {
       // 定位到该tab下
-      // TODO:
-      navigation.navigate('AIChannelListPage')
+      if (item.ai_radio_info) {
+        navigation.navigate('AIChannelPlayerPage', {
+          type: item.ai_radio_info?.type,
+          source: "list",
+          radioId: item.ai_radio_info?.id
+        })
+      } else {
+        console.log('item.ai_radio_info = ', item.ai_radio_info)
+      }
     } else if (item.type === BannerCardType.AI_RADIO_LIST) {
       // 定位到该tab下
       // TODO:
@@ -235,34 +241,34 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         <Touch activeOpacity={1} onPress={handlePressJump}>
           <View
             style={[
-              styles.container, 
+              styles.container,
               width ? { width } : null,
               style
             ]}>
             {/* 使用LinearGradient替换背景色 */}
             <LinearGradient
               colors={[gradientColors.topLeft, gradientColors.bottomRight]}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 1}}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
               style={styles.gradientBackground}
             >
               <View style={styles.cardContent}>
                 {/* 左上标题 */}
                 <View style={styles.titleContainer}>
-                  <GlobalText 
-                    style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]} 
+                  <GlobalText
+                    style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]}
                     numberOfLines={1} ellipsizeMode='tail'>
                     {item.card?.card_title}
                   </GlobalText>
-                  
-                  <GlobalText 
-                    style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
+
+                  <GlobalText
+                    style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]}
                     numberOfLines={1} ellipsizeMode='tail'>
                     {cardSubTitle}
                   </GlobalText>
-                  
+
                 </View>
-                
+
                 {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
                 <View style={styles.playButtonContainer}>
                   <Image
@@ -270,14 +276,14 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                     source={isPlaying ? banner_icon_pause : banner_icon_play}
                   />
                 </View>
-                
+
                 {/* 右下角封面遮罩 */}
                 <Image
                   style={styles.coverMask}
                   source={banner_cover_mask}
                   resizeMode="cover"
                 />
-                
+
                 {/* 右下角封面图片 */}
                 <View style={styles.coverContainer}>
                   <Image
@@ -297,72 +303,66 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   }
 
   const renderBannerAIRadioItem = () => {
-    // console.log('card = ', JSON.stringify(item?.card) )
-    // console.log('albumCover = ', albumCover)
-    // if (albumCover) {
-      // console.log('isPlaying = ', isPlaying)
-      // console.log('playStatus.mediaInfo.card_id = ', playStatus.mediaInfo?.card_id)
-      // console.log('playerId = ', playerId)
-      return (
-        <Touch activeOpacity={1} onPress={handlePressJump}>
-          <View
-            style={[
-              styles.container, 
-              width ? { width } : null,
-              style
-            ]}>
-            {/* 使用LinearGradient替换背景色 */}
-            <LinearGradient
-              colors={[gradientColors.topLeft, gradientColors.bottomRight]}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 1}}
-              style={styles.gradientBackground}
-            >
-              <View style={styles.cardContent}>
-                {/* 左上标题 */}
-                <View style={styles.titleContainer}>
-                  <GlobalText 
-                    style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]} 
-                    numberOfLines={1} ellipsizeMode='tail'>
-                    {item.ai_radio_info?.title}
-                  </GlobalText>
-                  
-                  <GlobalText 
-                    style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]} 
-                    numberOfLines={1} ellipsizeMode='tail'>
-                    {cardSubTitle}
-                  </GlobalText>
-                  
-                </View>
-                
-                {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
-                <View style={styles.playButtonContainer}>
-                  <Image
-                    style={styles.playPauseIcon}
-                    source={isPlaying ? banner_icon_pause : banner_icon_play}
-                  />
-                </View>
-                
-                {/* 右下角封面遮罩 */}
+    return (
+      <Touch activeOpacity={1} onPress={handlePressJump}>
+        <View
+          style={[
+            styles.container,
+            width ? { width } : null,
+            style
+          ]}>
+          {/* 使用LinearGradient替换背景色 */}
+          <LinearGradient
+            colors={[gradientColors.topLeft, gradientColors.bottomRight]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.gradientBackground}
+          >
+            <View style={styles.cardContent}>
+              {/* 左上标题 */}
+              <View style={styles.titleContainer}>
+                <GlobalText
+                  style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]}
+                  numberOfLines={1} ellipsizeMode='tail'>
+                  {item.ai_radio_info?.title}
+                </GlobalText>
+
+                <GlobalText
+                  style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]}
+                  numberOfLines={1} ellipsizeMode='tail'>
+                  {cardSubTitle}
+                </GlobalText>
+
+              </View>
+
+              {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
+              <View style={styles.playButtonContainer}>
                 <Image
-                  style={styles.coverMask}
-                  source={banner_cover_mask}
+                  style={styles.playPauseIcon}
+                  source={isPlaying ? banner_icon_pause : banner_icon_play}
+                />
+              </View>
+
+              {/* 右下角封面遮罩 */}
+              <Image
+                style={styles.coverMask}
+                source={banner_cover_mask}
+                resizeMode="cover"
+              />
+
+              {/* 右下角封面图片 */}
+              <View style={styles.coverContainer}>
+                <Image
+                  style={styles.coverImage}
+                  source={{ uri: item.ai_radio_info?.cover }}
                   resizeMode="cover"
                 />
-                
-                {/* 右下角封面图片 */}
-                <View style={styles.coverContainer}>
-                  <Image
-                    style={styles.coverImage}
-                    source={{ uri: item.ai_radio_info?.cover }}
-                    resizeMode="cover"
-                  />
-                </View>
               </View>
-            </LinearGradient>
-          </View>
-        </Touch>
-      )
+            </View>
+          </LinearGradient>
+        </View>
+      </Touch>
+    )
     // } else {
     //   return null
     // }
@@ -377,13 +377,13 @@ const BannerItem = ({ item, index, width, style }: Props) => {
           item.type === BannerCardType.H5 ||
           item.type === BannerCardType.CHANNEL_PAGE ||
           item.type === BannerCardType.AI_RADIO_LIST
-        ? item.image
-        : "https://imagev2.xmcdn.com/storages/07b1-audiofreehighqps/78/C7/GAqh9sAL3PLqABAAAAOc7K0V.png"
+          ? item.image
+          : "https://imagev2.xmcdn.com/storages/07b1-audiofreehighqps/78/C7/GAqh9sAL3PLqABAAAAOc7K0V.png"
     if (!imgCover) return null
     return (
       <Touch activeOpacity={1} onPress={handlePressJump}>
         <View style={[
-          styles.container, 
+          styles.container,
           width ? { width } : null,
           style
         ]}>
@@ -404,20 +404,20 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     return (
       <Touch activeOpacity={1} onPress={handlePressJump}>
         <View style={[
-          styles.container, 
+          styles.container,
           width ? { width } : null,
           style
         ]}>
           <LinearGradient
             colors={
               userInfo.detailInfo?.isVip ||
-              userInfo.detailInfo?.isMasterClassVip
+                userInfo.detailInfo?.isMasterClassVip
                 ? ['#FDF3EC', '#FEE6E2']
                 : [theme.banner_card_bg_color, theme.banner_card_bg_color]
             }
             style={styles.innerContent}>
             {userInfo.detailInfo?.isVip ||
-            userInfo.detailInfo?.isMasterClassVip ? (
+              userInfo.detailInfo?.isMasterClassVip ? (
               <Image style={styles.innerBg} source={banner_vip_bg} />
             ) : null}
             <View
@@ -445,7 +445,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                     {
                       color:
                         userInfo.detailInfo.isVip ||
-                        userInfo.detailInfo.isMasterClassVip
+                          userInfo.detailInfo.isMasterClassVip
                           ? theme.banner_card_vip_title_color
                           : theme.banner_card_common_title_color,
                     },
@@ -460,7 +460,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                   {
                     color:
                       userInfo.detailInfo?.isVip ||
-                      userInfo.detailInfo?.isMasterClassVip
+                        userInfo.detailInfo?.isMasterClassVip
                         ? theme.banner_card_vip_sub_title_color
                         : theme.banner_card_common_sub_title_color,
                   },
@@ -475,7 +475,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
               </GlobalText>
               {userInfo.detailInfo?.isLogin ? (
                 !userInfo.detailInfo.isVip &&
-                !userInfo.detailInfo.isMasterClassVip ? (
+                  !userInfo.detailInfo.isMasterClassVip ? (
                   <View style={[styles.button, { backgroundColor: '#444444' }]}>
                     <GlobalText style={styles.buttonLabel}>开通会员</GlobalText>
                   </View>
@@ -513,7 +513,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     return (
       <Touch activeOpacity={1} onPress={handlePressJump}>
         <View style={[
-          styles.container, 
+          styles.container,
           width ? { width } : null,
           style
         ]}>
@@ -625,9 +625,9 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     return renderBannerChildVipItem()
   } else if (item.type === BannerCardType.AI_RADIO) {
     return renderBannerAIRadioItem()
-  }else if (item.type === BannerCardType.AI_RADIO_LIST) {
+  } else if (item.type === BannerCardType.AI_RADIO_LIST) {
     return renderBannerImageItem()
-  }else {
+  } else {
     return null
   }
 }
