@@ -406,8 +406,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
                         style={[
                           styles.ktvTextBase,
                           {
-                            // color: "#FFFFFF",
-                            color: '#000000',
+                            color: "#FFFFFF",
                             fontSize: textStyle.fontSize
                           }
                         ]}
@@ -424,34 +423,28 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
       }
       
       // 普通文本行
-      /* 
-      // 处理\n换行符的逻辑，后续可能会用到
+      // 处理包含\n换行符的文本
       if (line.text.includes('\n')) {
-        // 处理包含换行符的文本，拆分成多个GlobalText
-        return line.text.split('\n').map((textPart, partIndex) => (
-          <GlobalText
-            key={`${line.id}-${partIndex}`}
-            style={[styles.paragraphText, textStyle]}
-            onLayout={partIndex === 0 ? (event) => handleLineLayout(line.id, event) : undefined}
-          >
-            {textPart}
-          </GlobalText>
-        ));
-      } else {
-        // 无换行符的文本，保持原样
+        // 将包含换行符的文本拆分成多个GlobalText
+        const textParts = line.text.split('\n');
         return (
-          <GlobalText
+          <View 
             key={line.id}
-            style={[styles.paragraphText, textStyle]}
             onLayout={(event) => handleLineLayout(line.id, event)}
           >
-            {line.text}
-          </GlobalText>
+            {textParts.map((textPart, partIndex) => (
+              <GlobalText
+                key={`${line.id}-${partIndex}`}
+                style={[styles.paragraphText, textStyle]}
+              >
+                {textPart}
+              </GlobalText>
+            ))}
+          </View>
         );
       }
-      */
       
-      // 原来的逻辑
+      // 无换行符的文本，保持原样
       return (
         <GlobalText
           key={line.id}
