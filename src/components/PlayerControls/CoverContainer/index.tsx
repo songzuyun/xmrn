@@ -13,6 +13,7 @@ import { ThemeContext } from '../../../context/themeContext';
 import DocLyricPlayer from '../../DocLyricPlayer';
 import requestAIDoc from '../../../services/requestAIDoc';
 import CryptoJS from 'crypto-js';
+import { useAISubtitle } from '../../../context/AISubtitleContext';
 
 // AI文档返回结果接口
 interface AIDocResult {
@@ -119,6 +120,10 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   const isMounted = useRef(true);
   // 添加一个key状态，用于强制重新渲染
   const [renderKey, setRenderKey] = useState(0);
+  // 使用AI字幕上下文
+  const { isEnabled: isAISubtitleEnabled } = useAISubtitle();
+  // 添加状态来跟踪是否有歌词文档
+  const [hasDocument, setHasDocument] = useState(false);
 
   const isLandscape = useMemo(() => width > height, [width, height]);
   console.log('isLandscape', isLandscape)
@@ -140,6 +145,9 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   // 处理AI文档内容
   const handleAIDoc = async (docResult: AIDocResult) => {
     if (!isMounted.current) return;
+    
+    // 更新是否有文档的状态
+    setHasDocument(docResult.has_document);
     
     if (!docResult.has_document) {
       return;
@@ -191,6 +199,12 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   useEffect(() => {
     isMounted.current = true;
     
+    // 如果不使用AI文稿功能，直接退出
+    if (!isAISubtitleEnabled) {
+      console.log('AI文稿功能已关闭，跳过请求');
+      return;
+    }
+    
     if (title) {
       const trackId = playStatus.mediaInfo?.track_id;
       
@@ -235,7 +249,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     return () => {
       isMounted.current = false;
     };
-  }, [title, playStatus.mediaInfo?.track_id]);
+  }, [title, playStatus.mediaInfo?.track_id, isAISubtitleEnabled]);
 
   // Check if user is logged in using detailInfo.isLogin
   const isLoggedIn = useMemo(() => !!userInfo.detailInfo?.isLogin, [userInfo.detailInfo?.isLogin]);
@@ -460,12 +474,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </View>
               </View>
             </View>
-            <DocLyricPlayer 
-              style={dynamicStyles.docFullscreenLyricsContainer} 
-              lyricsData={lyricsData}
-              docfullscreen={docfullscreen}
-              onDocFullscreenToggle={onDocFullscreenToggle}
-            />
+            {isAISubtitleEnabled && hasDocument && (
+              <DocLyricPlayer 
+                style={dynamicStyles.docFullscreenLyricsContainer} 
+                lyricsData={lyricsData}
+                docfullscreen={docfullscreen}
+                onDocFullscreenToggle={onDocFullscreenToggle}
+              />
+            )}
           </>
         ) : (
           // 横屏 + 普通模式
@@ -526,12 +542,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     </View>
                   </Touch>
                 </View>
-                <DocLyricPlayer 
-                  style={dynamicStyles.lyricsContainer} 
-                  lyricsData={lyricsData}
-                  docfullscreen={docfullscreen}
-                  onDocFullscreenToggle={onDocFullscreenToggle}
-                />
+                {isAISubtitleEnabled && hasDocument && (
+                  <DocLyricPlayer 
+                    style={dynamicStyles.lyricsContainer} 
+                    lyricsData={lyricsData}
+                    docfullscreen={docfullscreen}
+                    onDocFullscreenToggle={onDocFullscreenToggle}
+                  />
+                )}
               </View>
             </View>
           </>
@@ -592,12 +610,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </Touch>
               </View>
             </View>
-            <DocLyricPlayer 
-              style={dynamicStyles.docFullscreenLyricsContainer} 
-              lyricsData={lyricsData}
-              docfullscreen={docfullscreen}
-              onDocFullscreenToggle={onDocFullscreenToggle}
-            />
+            {isAISubtitleEnabled && hasDocument && (
+              <DocLyricPlayer 
+                style={dynamicStyles.docFullscreenLyricsContainer} 
+                lyricsData={lyricsData}
+                docfullscreen={docfullscreen}
+                onDocFullscreenToggle={onDocFullscreenToggle}
+              />
+            )}
           </>
         ) : (
           // 竖屏 + 普通模式
@@ -654,15 +674,17 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               width: '100%', 
               marginTop: xmCarUIEle(48)
             }}>
-              <DocLyricPlayer 
-                style={{ 
-                  height: '100%', 
-                  width: '100%'
-                }}
-                lyricsData={lyricsData}
-                docfullscreen={docfullscreen}
-                onDocFullscreenToggle={onDocFullscreenToggle}
-              />
+              {isAISubtitleEnabled && hasDocument && (
+                <DocLyricPlayer 
+                  style={{ 
+                    height: '100%', 
+                    width: '100%'
+                  }}
+                  lyricsData={lyricsData}
+                  docfullscreen={docfullscreen}
+                  onDocFullscreenToggle={onDocFullscreenToggle}
+                />
+              )}
             </View>
           </View>
         )
