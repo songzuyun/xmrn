@@ -6,18 +6,20 @@ import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService'
 import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
 import PlayListContext, { PlayItem } from '../../context/PlayListContext';
+import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 /**
  * A numbered list component that displays AI channel parts with selection support
  */
 const AIChannelPartList: React.FC = () => {
-  const [selectedPartId, setSelectedPartId] = useState<string>();
+  // const [selectedPartId, setSelectedPartId] = useState<string>();
   const { aiChannelInfoStatus } = useWebSocket();
   const { playList } = useContext(PlayListContext);
+  const { pageInfo } = useContext(PlayerPageInfoContext);
   const theme = useContext(ThemeContext)
   const themeImages = useRNImage()
 
   const handlePartPress = useCallback((item: PlayItem) => {
-    setSelectedPartId(item.mediaId);
+      NativeModules.RNAudioPlayer.playWithMediaId(item.mediaId);
   }, []);
 
   if (aiChannelInfoStatus == AI_CHANNEL_STATUS.LOADING) {
@@ -38,7 +40,7 @@ const AIChannelPartList: React.FC = () => {
       onPress={() => handlePartPress(item)}
     >
       <View style={styles.itemIndex}>
-        {selectedPartId === item.mediaId ? (
+        {pageInfo.mediaId === item.mediaId ? (
           <Image 
             source={themeImages.ic_aichannel_item_playing}
             style={styles.playingIcon}
@@ -54,7 +56,7 @@ const AIChannelPartList: React.FC = () => {
         style={[
           styles.title,
           {color: theme.aichannel_player_list_title_color},
-          selectedPartId === item.mediaId && styles.selectedText
+          pageInfo.mediaId === item.mediaId && styles.selectedText
         ]}
         numberOfLines={1}
         ellipsizeMode="tail"

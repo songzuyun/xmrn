@@ -13,6 +13,9 @@ import { useNavigation } from '@react-navigation/native';
 import { RootNavigationProps } from '../../routes/type';
 import { useWebSocket } from '../../context/webSocketService';
 import useRNImage from '../../hooks/useRNImage';
+import { PlaybackState } from '../../context/playStatusContext';
+import PlayStatusContext from '../../context/playStatusContext';
+import banner_icon_pause from '../../appImages/banner_icon_pause';
 
 interface AIChannelCardProps {
   radioId: string;
@@ -51,6 +54,36 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
     bottomRight: 'rgba(0, 0, 0, 0.5)'
   });
   const themeImages = useRNImage()
+
+  const playStatus = useContext(PlayStatusContext)
+  const [playerId, setPlayerId] = useState('')
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  useEffect(() => {
+    if (radioId) {
+      setPlayerId(radioId)
+    }
+  }, [radioId])
+  
+  // 监听播放状态和媒体信息变化，更新isPlaying状态
+  useEffect(() => {
+    NativeModules.Log.d("airadio_card", "playStatus.mediaInfo = " + JSON.stringify(playStatus.mediaInfo, null, 2))
+    NativeModules.Log.d("airadio_card", `playStatus.mediaInfo?.card_id = ${playStatus.mediaInfo?.card_id}`)
+    NativeModules.Log.d("airadio_card", `playerId = ${playerId}`)
+    if (playStatus.mediaInfo?.card_id !== playerId) {
+      // 当card_id不匹配时，设置为非播放状态
+      if (isPlaying) {
+        setIsPlaying(false)
+      }
+    } else {
+      // 当card_id匹配时，根据播放状态设置isPlaying
+      if (playStatus.state === PlaybackState.STATE_PLAYING && !isPlaying) {
+        setIsPlaying(true)
+      } else if (playStatus.state === PlaybackState.STATE_PAUSED && isPlaying) {
+        setIsPlaying(false)
+      }
+    }
+  }, [playStatus.state, playStatus.mediaInfo?.card_id, playerId, isPlaying])
 
   useEffect(() => {
     if (imageUrl) {
@@ -134,7 +167,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
             >
               <Image
                 style={styles.playPauseIcon}
-                source={banner_icon_play}
+                source={isPlaying ? banner_icon_pause : banner_icon_play}
               />
             </TouchableOpacity>
             

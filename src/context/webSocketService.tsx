@@ -313,7 +313,9 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                       writtenAnswerDirective.payload.radioId,
                       writtenAnswerDirective.payload.episodeId,
                       writtenAnswerDirective.payload.id,
-                      writtenAnswerDirective.payload.text
+                      writtenAnswerDirective.payload.text,
+                      null,
+                      null
                     )
                     promise2.then((res: any) => {
                       console.log("airadio_createsdk 添加part成功: " + res)
@@ -437,6 +439,41 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
     }
     if (episodeInfo.part_list != null) {
       NativeModules.Log.d("airadio_create", "已经塞给SDK了， episodeInfo part_list: " + episodeInfo.part_list);
+      // Add each part to the AI radio
+
+      const promise = NativeModules.RNAudioPlayer.playWithAiRadio(
+        episodeInfo.radio_id + "",
+        episodeInfo.episode_id + "",
+        null
+      )
+
+      promise.then((res: any) => {
+        console.log("airadio_create sdk 播放成功: " + res)
+      }).catch((err: any) => {
+        console.log("airadio_create sdk 播放失败: " + err)
+      })
+
+      for (const part of episodeInfo.part_list) {
+        try {
+          const promise = NativeModules.RNAudioPlayer.addAiRadioPart(
+            episodeInfo.radio_id + "",
+            episodeInfo.episode_id + "",
+            part.part_id + "",
+            part.title + "",
+            part.play_url + "",
+            part.track_id + "",
+          );
+
+          promise.then((res: any) => {
+            console.log("airadio_create sdk 添加part成功: " + res)
+          }).catch((err: any) => {
+            console.log("airadio_create sdk 添加part失败: " + err)
+          })
+
+        } catch (error) {
+          console.error('Error adding AI radio part:', error);
+        }
+      }
       aiChannelState = FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE;
       setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADED);
       return FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE;
