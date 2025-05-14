@@ -95,6 +95,7 @@ const RankDetailPage = () => {
                     onEndReachedThreshold={0.1}
                     onEndReached={onEndReached}
                     ListFooterComponent={renderListFooter}
+                    showsVerticalScrollIndicator={false}
                 />
             </View>
         )

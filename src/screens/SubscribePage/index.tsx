@@ -226,6 +226,7 @@ const SubscribePage = () => {
         return (
             <View style={styles.content}>
                 <FlashList
+                    showsVerticalScrollIndicator={false}
                     data={subscribeList}
                     renderItem={renderSubscribeItem}
                     estimatedItemSize={200}

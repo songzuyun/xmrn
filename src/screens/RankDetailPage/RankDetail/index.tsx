@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
         marginTop: xmCarUIEle(32),
     },
     rankContainer: {
-        width: xmCarUIEle(66),
+        width: xmCarUIEle(100),
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -84,7 +84,6 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
     },
     cover: {
-        marginStart: xmCarUIEle(16),
     },
     contentContainer: {
         flex: 1,

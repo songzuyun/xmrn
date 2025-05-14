@@ -89,6 +89,7 @@ const RankAllPage = () => {
         return <View style={styles.tabsWrapper}>
             <ScrollView
                 horizontal
+                showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.tabsContainer}
                 style={styles.scrollView}>
                 {rankGroup.map(item => item.group_name).map((tab, index) => (
@@ -125,6 +126,7 @@ const RankAllPage = () => {
                     </View>
                 ) : (
                     <FlashList
+                        showsVerticalScrollIndicator={false}
                         data={rankItemList}
                         numColumns={2}
                         estimatedItemSize={200}

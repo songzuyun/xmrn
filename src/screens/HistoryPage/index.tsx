@@ -149,6 +149,7 @@ const PlayHistoryPage = () => {
             {fetchStatus === FetchStatus.finished && historyList.length > 0 && (
                 <View style={styles.content}>
                     <FlatList
+                        showsVerticalScrollIndicator={false}
                         data={historyList}
                         renderItem={renderHistoryItem}
                         keyExtractor={(item) => item.album?.id?.toString() || Math.random().toString()}
