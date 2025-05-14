@@ -3,7 +3,6 @@ import {
     View,
     Text,
     StyleSheet,
-    ScrollView,
     TouchableOpacity,
     Image,
     useWindowDimensions,
@@ -29,6 +28,7 @@ import {TrackItem} from '../../context/AlbumListContext';
 import TrackListContext from '../../context/AlbumListContext';
 import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
+import GlobalText from "../../components/GlobalText";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -378,7 +378,7 @@ const AlbumDetailPage: React.FC = () => {
                     </View>
                     <View style={styles.rightContent}>
                         <Text style={[styles.albumTitleLandscape, {color: theme.titleColor}]}
-                              numberOfLines={1}>{albumDetail.title}</Text>
+                              numberOfLines={1} ellipsizeMode={"tail"}>{albumDetail.title}</Text>
                         <TouchableOpacity
                             activeOpacity={1}
                             style={styles.authorContainerLandscape}
@@ -428,7 +428,10 @@ const AlbumDetailPage: React.FC = () => {
                     </View>
                     <View style={styles.infoContentPortrait}>
                         <Text style={[styles.albumTitlePortrait, {color: theme.titleColor}]}
-                              numberOfLines={1}>{albumDetail.title}</Text>
+                              numberOfLines={1}
+                              ellipsizeMode={"tail"}>
+                            {albumDetail.title}
+                        </Text>
                         <TouchableOpacity
                             activeOpacity={1}
                             style={styles.authorContainerPortrait}
@@ -540,12 +543,14 @@ const styles = StyleSheet.create({
         marginRight: xmCarUIEle(56),
     },
     rightContent: {
+        flex: 1,
         flexDirection: 'column',
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
     },
     albumTitleLandscape: {
         fontSize: xmCarUIEle(40),
         textAlignVertical: 'center',
+        paddingRight: xmCarUIEle(10),
     },
     albumTitlePortrait: {
         fontSize: xmCarUIEle(40),
@@ -665,7 +670,6 @@ const styles = StyleSheet.create({
     },
     landscapeContainer: {
         flexDirection: 'row',
-        width: '100%',
         paddingHorizontal: xmCarUIEle(88),
         paddingTop: xmCarUIEle(20),
         paddingBottom: xmCarUIEle(56),

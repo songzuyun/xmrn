@@ -100,9 +100,9 @@ const SubscribePage = () => {
             setLoading(true)
             const currentPageNo = pageNo
             const response = await requestMySubscribeList(currentPageNo, filterType)
-            const resParsed: SubscribeInfo = JSON.parse(response)
+            const resParsed = JSON.parse(response)
 
-            if (resParsed.items) {
+            if (resParsed && resParsed.code === '200') {
                 if (currentPageNo === 1) {
                     setSubscribeList(resParsed.items)
                 } else {
@@ -115,6 +115,9 @@ const SubscribePage = () => {
                 } else {
                     setHasMore(false)
                 }
+                setFetchStatus(FetchStatus.finished)
+            } else {
+                console.error('获取订阅数据失败', `code:${resParsed.code},massage:${resParsed.massage}`)
                 setFetchStatus(FetchStatus.finished)
             }
         } catch (error) {
@@ -183,7 +186,7 @@ const SubscribePage = () => {
                     </View>
                 )}
                 {fetchStatus === FetchStatus.error && (
-                    <View style={styles.content}>
+                    <View style={styles.errorStatus}>
                         <CommonView
                             label='噢，你的网络出国旅游了'
                             renderImage={() => (
@@ -200,7 +203,7 @@ const SubscribePage = () => {
                     </View>
                 )}
                 {fetchStatus === FetchStatus.finished && subscribeList.length === 0 && (
-                    <View style={styles.content}>
+                    <View style={styles.errorStatus}>
                         <CommonView
                             label='这里什么都没有，要不咱们看看别的'
                             renderImage={() => (
@@ -260,6 +263,11 @@ const styles = StyleSheet.create({
     content: {
         flex: 1,
         paddingHorizontal: xmCarUIEle(56),
+    },
+    errorStatus: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     loadMore: {
         color: 'rgba(255, 255, 255, 0.6)',

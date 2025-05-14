@@ -92,7 +92,7 @@ const RankDetailPage = () => {
                     data={rankDetailList}
                     renderItem={renderAlbumItems}
                     estimatedItemSize={200}
-                    onEndReachedThreshold={0.1}
+                    onEndReachedThreshold={0.5}
                     onEndReached={onEndReached}
                     ListFooterComponent={renderListFooter}
                     showsVerticalScrollIndicator={false}

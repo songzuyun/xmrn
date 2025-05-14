@@ -43,7 +43,7 @@ const Header = ({ title }: Props) => {
           style={[styles.iconArrow, { tintColor: theme.module_title_color }]}
         />
       </Touch>
-      <GlobalText style={[styles.title, { color: theme.module_title_color }]}>
+      <GlobalText style={[styles.title, { color: theme.module_title_color }]} numberOfLines={1}>
         {title}
       </GlobalText>
     </View>

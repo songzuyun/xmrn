@@ -18,6 +18,7 @@ import {FetchStatus} from "../../types/fetchStatus"
 import Header from "../../components/Header";
 import {RouteProp, useRoute} from "@react-navigation/native";
 import {HistoryItemData} from "../../types/tabContent";
+import default_none_content from "../../appImages/default_none_content";
 
 interface RouteParams {
     title: string
@@ -113,7 +114,7 @@ const PlayHistoryPage = () => {
                 </View>
             )}
             {fetchStatus === FetchStatus.error && (
-                <View style={styles.content}>
+                <View style={styles.errorStatus}>
                     <CommonView
                         label='噢，你的网络出国旅游了'
                         renderImage={() => (
@@ -130,17 +131,16 @@ const PlayHistoryPage = () => {
                 </View>
             )}
             {fetchStatus === FetchStatus.finished && historyList.length === 0 && (
-                <View style={styles.content}>
+                <View style={styles.errorStatus}>
                     <CommonView
-                        label='暂无历史播放记录'
+                        label='这里什么都没有，要不咱们看看别的'
                         renderImage={() => (
                             <Image
                                 style={{
-                                    width: xmCarUIEle(164),
-                                    height: xmCarUIEle(121),
-                                    marginBottom: xmCarUIEle(12),
+                                    width: xmCarUIEle(360),
+                                    height: xmCarUIEle(360),
                                 }}
-                                source={no_subscribe}
+                                source={default_none_content}
                             />
                         )}
                     />
@@ -173,6 +173,11 @@ const styles = StyleSheet.create({
     content: {
         flex: 1,
         paddingHorizontal: xmCarUIEle(56),
+    },
+    errorStatus: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     loadWrapper: {
         alignItems: 'center',
