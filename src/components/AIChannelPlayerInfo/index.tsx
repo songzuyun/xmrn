@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   },
   playControlsContainer: {
     height: xmCarUIShortSpace(96),
-    marginBottom: xmCarUIShortSpace(200),
+    marginBottom: xmCarUIShortSpace(80),
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -129,13 +129,14 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     marginLeft: xmCarUIEle(120),
+    zIndex: 10,
   },
   playControlsWrapper: {
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'absolute',
     flexDirection: 'row',
-    marginTop: xmCarUIEle(180),
   },
   docFullscreenLyricsContainer: {
     flex: 1,
