@@ -7,6 +7,7 @@ import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
 import PlayListContext, { PlayItem } from '../../context/PlayListContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
+import LottieView from 'lottie-react-native';
 /**
  * A numbered list component that displays AI channel parts with selection support
  */
@@ -26,7 +27,12 @@ const AIChannelPartList: React.FC = () => {
     console.log('airadio_create', "AIChannelPlayerInfo 是否正在加载中。。。: " + aiChannelInfoStatus);
     return (
       <View style={styles.loadingContainer}>
-        <GlobalText style={styles.loadingText}>加载中...</GlobalText>
+        <LottieView
+          source={require('../../assets/animations/aichannel_partlist.json')}
+          autoPlay
+          loop
+          resizeMode="contain"
+        />
       </View>
     );
   }

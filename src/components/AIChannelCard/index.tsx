@@ -67,7 +67,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   
   // 监听播放状态和媒体信息变化，更新isPlaying状态
   useEffect(() => {
-    NativeModules.Log.d("airadio_card", "playStatus.mediaInfo = " + JSON.stringify(playStatus.mediaInfo, null, 2))
+    NativeModules.Log.d("airadio_card", "playStatus.mediaInfo = " + JSON.stringify(playStatus.mediaInfo))
     NativeModules.Log.d("airadio_card", `playStatus.mediaInfo?.card_id = ${playStatus.mediaInfo?.card_id}`)
     NativeModules.Log.d("airadio_card", `playerId = ${playerId}`)
     if (playStatus.mediaInfo?.card_id !== playerId) {
