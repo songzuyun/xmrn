@@ -147,7 +147,9 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const handlePressPlayIcon = useCallback(() => {
     console.log('handlePressPlayIcon item.type = ', item.type)
     if (item.type === BannerCardType.AI_RADIO) {
-      loadEpisodeListInfo(item.ai_radio_info?.id)
+      if (item.ai_radio_info?.radio_id) {
+        loadEpisodeListInfo(item.ai_radio_info?.radio_id.toString())
+      }
     }
   }, [item.type, isPlaying])
 
@@ -227,7 +229,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         navigation.navigate('AIChannelPlayerPage', {
           type: item.ai_radio_info?.type,
           source: "list",
-          radioId: item.ai_radio_info?.id
+          radioId: item.ai_radio_info?.radio_id
         })
       } else {
         console.log('item.ai_radio_info = ', item.ai_radio_info)
