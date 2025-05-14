@@ -125,11 +125,13 @@ const getLabelByType = (type: string, defaultTitle: string | null): string => {
 }
 
 const getTitleByType = (type: string, item: UnifiedSearchItem): String => {
+    console.log("getTitleByType", "type: " + type, "item: " + item)
     switch (type) {
         case 'album':
         case 'track':
         case 'live':
         case 'categoryAlbum':
+        case 'serialAlbum':
             return item.title;
         case 'user':
             let data = item as AlbumAnchorModuleItem
