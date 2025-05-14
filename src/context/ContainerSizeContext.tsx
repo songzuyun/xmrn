@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, ReactNode } from
 import { getContainerWidth, getContainerHeight, getLayoutOrientation } from '../utils/containerSize';
 // import { useWindowDimensions } from "react-native";
 import { GlobalEventEmitter } from '@xmly/rn-sdk';
+import {NativeModules} from "react-native";
 
 interface ContainerSizeContextType {
   layoutOrientation: number;
@@ -41,6 +42,9 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
           containerHeight: height,
           isLoading: false,
         });
+
+        console.error('初始化容器尺寸失败', `width=${width}, height=${height}, orientation=${orientation}`);
+        NativeModules.Log.e("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
       } catch (error) {
         console.error('初始化容器尺寸失败', error);
         setContainerSize((prev) => ({ ...prev, isLoading: false }));
@@ -53,14 +57,28 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
 
 
   //Native变更主动通知RN更新容器尺寸
-  const handleLayoutSizeChange = (containerSize: ContainerSizeContextType): void => {
-    console.log('🎨🎨🎨 布局大小或方向更新', containerSize)
-    setContainerSize({
-      layoutOrientation: containerSize.layoutOrientation,
-      containerWidth: containerSize.containerWidth,
-      containerHeight: containerSize.containerHeight,
-      isLoading: false,
-    });
+  const handleLayoutSizeChange = async (containerSize: ContainerSizeContextType): Promise<void> => {
+    try {
+      console.log('🎨🎨🎨 布局大小或方向更新', containerSize)
+      NativeModules.Log.e("AndroidAutoSize", `containerSize=${containerSize.containerWidth}`);
+
+      const width = await getContainerWidth();
+      const height = await getContainerHeight();
+      const orientation = await getLayoutOrientation();
+
+      NativeModules.Log.e("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
+
+      setContainerSize({
+        layoutOrientation: orientation,
+        containerWidth: width,
+        containerHeight: height,
+        isLoading: false,
+      });
+    } catch (error) {
+      console.error('更新容器尺寸失败', error);
+      NativeModules.Log.e("AndroidAutoSize", `更新容器尺寸失败: ${error}`);
+      setContainerSize((prev) => ({ ...prev, isLoading: false }));
+    }
   }
 
   // 监听布局大小变化（屏幕旋转、切换分屏）
@@ -80,4 +98,4 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
       {children}
     </ContainerSizeContext.Provider>
   );
-}; 
+};
