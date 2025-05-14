@@ -116,11 +116,16 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   const handlePlayPress = () => {
     // TODO: Implement play functionality
     if (isPlaying) {
-      NativeModules.Log.d("airadio_card", `handlePlayPress radioId = ${radioId}`)
+      NativeModules.Log.d("airadio_card", `pause radioId = ${radioId}`)
       NativeModules.RNAudioPlayer.pause();
     } else {
-      NativeModules.Log.d("airadio_card", `handlePlayPress radioId = ${radioId}`)
-      loadEpisodeListInfo(radioId);
+      if (playStatus.state === PlaybackState.STATE_PAUSED) {
+        NativeModules.Log.d("airadio_card", `pause radioId = ${radioId}`)
+        NativeModules.RNAudioPlayer.play();
+      } else {
+        NativeModules.Log.d("airadio_card", `loadEpisodeListInfo radioId = ${radioId}`)
+        loadEpisodeListInfo(radioId);
+      }
     }
   };
 
