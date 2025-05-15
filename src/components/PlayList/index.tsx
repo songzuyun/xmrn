@@ -1,5 +1,5 @@
 import React, { useContext, useState, useRef, useEffect, ReactElement, useCallback } from 'react';
-import { View, StyleSheet, ActivityIndicator, Text, NativeScrollEvent, NativeSyntheticEvent, ViewToken as RNViewToken, TouchableOpacity, NativeModules, Platform, RefreshControl } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, Text, NativeScrollEvent, NativeSyntheticEvent, ViewToken as RNViewToken, TouchableOpacity, NativeModules, Platform, RefreshControl, Animated } from 'react-native';
 import BigList from 'react-native-big-list';
 import LinearGradient from 'react-native-linear-gradient';
 import IconFont from '../../components/IconFont';
@@ -8,7 +8,6 @@ import PlayListContext, { PlayItem } from '../../context/PlayListContext';
 import PlayStatusContext, { PlayStatusContextType, PlaybackState } from '../../context/playStatusContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import PlayListItem from '../PlayListItem';
-import PullToRefresh from '../PullToRefresh';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
 import { IconMap } from '../../constants/iconMap';
 
@@ -33,6 +32,23 @@ interface PlayListProps {
   backgroundColor: string;
 }
 
+// 修改防抖工具函数确保事件持久化
+const debounce = (func: Function, wait: number) => {
+  let timeout: NodeJS.Timeout | null = null;
+  return (...args: any[]) => {
+    // 处理React合成事件
+    if (args[0] && args[0].persist && args[0].nativeEvent) {
+      args[0].persist(); // 防止React回收事件对象
+    }
+    
+    if (timeout) clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      func(...args);
+      timeout = null;
+    }, wait);
+  };
+};
+
 const PlayList = ({ backgroundColor }: PlayListProps) => {
   // 获取上下文
   const theme = useContext(ThemeContext);
@@ -40,6 +56,10 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   const { pageInfo } = useContext(PlayerPageInfoContext);
   const playStatus = useContext(PlayStatusContext);
   const playerPageInfoCtx = useContext(PlayerPageInfoContext);
+  
+  // 添加动画相关状态
+  const [refreshHeaderHeight] = useState(xmCarUIShortSpace(60));
+  const pullDownAnim = useRef(new Animated.Value(0)).current;
   
   const currentMediaId = pageInfo.mediaId;
   
@@ -61,12 +81,16 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [canTriggerRefresh, setCanTriggerRefresh] = useState(false);
   const [isViewRendered, setIsViewRendered] = useState(false);
+  // 添加刷新锁定状态
+  const [isRefreshLocked, setIsRefreshLocked] = useState(false);
   
   const initialLayoutCompleted = useRef(false);
   
   // 所有的ref定义
   const listRef = useRef<any>(null);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const refreshTimeoutRef = useRef<NodeJS.Timeout | null>(null); // 添加刷新专用的超时引用
+  const lastRefreshTimeRef = useRef<number>(0); // 添加最后刷新时间引用
   const lastScrollY = useRef(0);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const visibilityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -82,6 +106,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   const hasRefreshedOnce = useRef(false);
   const shouldLocateToFirstVisibleItem = useRef(false);
   const positioningStartTimeRef = useRef<number | null>(null);
+  const isRefreshingRef = useRef(false); // 添加刷新状态引用，方便在异步操作中使用
   
   // 函数引用，用于避免循环依赖
   const handleLoadMoreRef = useRef<((...args: any[]) => any) | null>(null);
@@ -774,67 +799,480 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     }
   }, []);
 
-  const renderFooter = useCallback((): ReactElement => {
-    const shouldShowLoading = loadingMore && !canRefresh;
-    console.log('【上拉加载】Footer渲染状态:', {
-      isLastItemVisible,
-      loadingMore,
-      canRefresh,
-      shouldShowLoading
-    });
-
-    if (!shouldShowLoading) {
-      const isNearEnd = playList && playList.length > 10;
-      // 没有加载时显示可点击的"加载更多"按钮
-      if (isNearEnd && isLastItemVisible) {
-        return (
-          <TouchableOpacity 
-            style={[styles.loadingFooter, { 
-              height: xmCarUIShortSpace(60), 
-              paddingVertical: xmCarUIShortSpace(8),
-              backgroundColor: 'rgba(0,0,0,0.2)'
-            }]}
-            activeOpacity={0.6}
-            disabled={loadingMore}
-            onPress={() => {
-              if (!loadingMore) {
-                console.log('【上拉加载】点击加载更多按钮');
-                if (handleLoadMoreRef.current) {
-                  handleLoadMoreRef.current();
-                }
+  // 使用防抖包装handleScroll函数
+  const debouncedScroll = useCallback(
+    debounce((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      try {
+        if (!event || !event.nativeEvent) {
+          return;
+        }
+        
+        const currentY = event.nativeEvent.contentOffset.y;
+        
+        // 当列表滚动到顶部(Y≤0)且未处于刷新或加载状态时，设置可以刷新
+        if (currentY <= 0) {
+          // 在顶部时确保可以刷新
+          if (!canRefresh) {
+            console.log('【防抖滚动】设置canRefresh=true，因为已滚动到顶部');
+            setCanRefresh(true);
+          }
+          if (!canTriggerRefresh && !isRefreshing && !loadingMore && !isRefreshLocked) {
+            console.log('【防抖滚动】设置canTriggerRefresh=true，因为已滚动到顶部');
+            setCanTriggerRefresh(true);
+          }
+        }
+        
+        // 减少不必要的状态更新和操作，只在需要时更新
+        const shouldUpdateScrollState = Math.abs(currentY - lastScrollY.current) > 5;
+        
+        // 仅在有显著变化时才标记为已经滚动
+        if (shouldUpdateScrollState && !userHasScrolled.current) {
+          userHasScrolled.current = true;
+        }
+        
+        // 滚动时自动设置滚动状态，减少状态更新次数
+        if (!isScrolling && shouldUpdateScrollState) {
+          setIsScrolling(true);
+          
+          // 清除之前的定时器
+          if (scrollTimeoutRef.current) {
+            clearTimeout(scrollTimeoutRef.current);
+          }
+          
+          // 设置新的定时器
+          scrollTimeoutRef.current = setTimeout(() => {
+            setIsScrolling(false);
+            scrollTimeoutRef.current = null;
+            
+            // 滚动停止在顶部时才处理刷新
+            if (currentY <= 0 && !isRefreshing && !loadingMore && !isRefreshLocked) {
+              // 确保可以刷新
+              setCanRefresh(true);
+              setCanTriggerRefresh(true);
+            }
+          }, 200);
+        } else if (isScrolling && scrollTimeoutRef.current) {
+          // 清除之前的定时器
+          clearTimeout(scrollTimeoutRef.current);
+          
+          // 设置新的定时器
+          scrollTimeoutRef.current = setTimeout(() => {
+            setIsScrolling(false);
+            scrollTimeoutRef.current = null;
+          }, 200);
+        }
+        
+        // 计算滚动方向
+        const isScrollingDown = currentY > lastScrollY.current;
+        const scrollDelta = currentY - lastScrollY.current;
+        
+        // 更新最后一次滚动位置
+        lastScrollY.current = currentY;
+        
+        // 检测是否在顶部并且正在向下拉动
+        if (currentY <= 2) { // 放宽顶部检测条件（安卓上可能不会精确到0）
+          // 计算下拉距离 - 针对安卓进行优化
+          if (scrollDelta < 0) {
+            // 安卓下增加下拉敏感度
+            pullMoveY.current = Math.min(50, pullMoveY.current - scrollDelta * 1.5); 
+          } else {
+            pullMoveY.current = Math.max(0, pullMoveY.current - scrollDelta);
+          }
+          
+          // 只有在初始渲染完成后才处理下拉刷新
+          if (didInitialRender.current) {
+            // 如果下拉距离超过阈值，显示刷新头部
+            if (pullMoveY.current > 8 && !showRefreshHeader && !isRefreshing && !loadingMore && !isRefreshLocked) {
+              setShowRefreshHeader(true);
+            }
+            
+            // 如果正在下拉且达到触发条件，则触发刷新
+            const triggerThreshold = 15;
+            
+            // 只有当下拉距离超过阈值时才触发刷新，并确保只触发一次
+            if (pullMoveY.current > triggerThreshold && !isRefreshing && !loadingMore && !isRefreshLocked) {
+              if (!canTriggerRefresh) {
+                setCanTriggerRefresh(true);
               }
-            }}
-          >
-            <Text style={[styles.loadingText, { 
-              fontSize: xmCarUIShortFont(14), 
-              marginLeft: xmCarUIShortSpace(8), 
-              color: theme.textColor 
-            }]}>
-              点击加载更多
-            </Text>
-          </TouchableOpacity>
-        );
+              
+              // 延迟一小段时间，确保canTriggerRefresh状态已更新
+              setTimeout(() => {
+                if (!isRefreshing && !loadingMore && !isRefreshLocked && handleRefreshRef.current) {
+                  handleRefreshRef.current();
+                }
+              }, 50);
+            }
+          }
+        } else if (currentY > 10 && showRefreshHeader && !isRefreshing) {
+          // 已经离开顶部，重置下拉状态
+          setShowRefreshHeader(false);
+          pullMoveY.current = 0;
+        }
+        
+        // 检测是否滚动到底部，触发上拉加载
+        if (!loadingMore && isScrollingDown && event.nativeEvent.contentSize && event.nativeEvent.layoutMeasurement) {
+          const contentHeight = event.nativeEvent.contentSize.height;
+          const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
+          const scrollOffset = currentY;
+          
+          // 计算触发位置：当内容底部与可视区域底部的距离小于屏幕高度的20%时触发
+          const distanceFromBottom = contentHeight - scrollOffset - scrollViewHeight;
+          const triggerThreshold = scrollViewHeight * 0.2;
+          
+          // 当滚动到接近底部，且正在向下滚动时触发加载更多
+          if (distanceFromBottom < triggerThreshold) {
+            if (handleLoadMoreRef.current) {
+              handleLoadMoreRef.current();
+            }
+          }
+        }
+      } catch (error) {
+        console.log('【防抖滚动】捕获到错误:', error);
       }
-      return <View />;
+    }, 50),
+    [
+      isScrolling, 
+      canRefresh, 
+      isRefreshing, 
+      loadingMore, 
+      canTriggerRefresh, 
+      showRefreshHeader,
+      isRefreshLocked
+    ]
+  );
+
+  // 修改handleScroll函数实现，确保nativeEvent不会为null
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    // 立即保存需要的值，避免后续访问已回收的事件对象
+    if (event && event.nativeEvent) {
+      const currentY = event.nativeEvent.contentOffset.y;
+      const contentHeight = event.nativeEvent.contentSize?.height || 0;
+      const scrollViewHeight = event.nativeEvent.layoutMeasurement?.height || 0;
+      
+      // 保存必要的值到当前状态，避免在防抖函数中访问已回收的事件对象
+      lastScrollY.current = currentY;
+      
+      // 使用克隆的事件对象调用防抖函数
+      const safeEvent = {
+        nativeEvent: {
+          contentOffset: { y: currentY },
+          contentSize: { height: contentHeight, width: event.nativeEvent.contentSize?.width || 0 },
+          layoutMeasurement: { height: scrollViewHeight, width: event.nativeEvent.layoutMeasurement?.width || 0 }
+        }
+      } as NativeSyntheticEvent<NativeScrollEvent>;
+      
+      debouncedScroll(safeEvent);
+    } else {
+      console.log('【滚动】警告: 收到无效的滚动事件');
     }
+  }, [debouncedScroll]);
 
-    return (
-      <View style={[styles.loadingFooter, { height: xmCarUIShortSpace(60), paddingVertical: xmCarUIShortSpace(8) }]}>
-        <ActivityIndicator size="small" color={theme.textColor} />
-        <Text style={[styles.loadingText, { fontSize: xmCarUIShortFont(14), marginLeft: xmCarUIShortSpace(8), color: theme.textColor }]}>
-          正在加载下一页...
-        </Text>
-      </View>
-    );
-  }, [loadingMore, canRefresh, isLastItemVisible, playList, theme.textColor, handleLoadMoreRef]);
+  // 上拉加载更多处理函数
+  const handleLoadMore = useCallback(async () => {
+    if (loadingMoreRef.current) {
+      console.log('【上拉加载】正在加载中，忽略重复请求');
+      return;
+    }
+    
+    console.log('【上拉加载】开始获取下一页');
+    try {
+      console.log('【上拉加载】设置loadingMore为true');
+      loadingMoreRef.current = true;
+      setLoadingMore(true);
+      
+      // 锁定第一个可见项，防止加载过程中更新
+      isLockingFirstVisibleMediaId.current = true;
+      
+      // 记录当前第一个可见项
+      if (firstVisibleMediaIdRef.current && playList) {
+        const firstVisibleItem = playList.find(item => item.mediaId === firstVisibleMediaIdRef.current);
+        console.log('【上拉加载】记录当前第一个可见项:', {
+          mediaId: firstVisibleMediaIdRef.current,
+          item: firstVisibleItem,
+          loadingMore: true
+        });
+        
+        // 标记需要定位到第一个可见项
+        shouldLocateToFirstVisibleItem.current = true;
+      }
+      
+      // 调用加载API
+      await NativeModules.RNAudioPlayer.refreshList(true);
+      
+      // 数据返回后立即重置状态
+      console.log('【上拉加载】数据已返回，重置加载状态');
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+      // 解锁第一个可见项
+      isLockingFirstVisibleMediaId.current = false;
+      
+      // 清除可能已设置的超时定时器
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+        loadingTimeoutRef.current = null;
+      }
+      
+      // 如果当前播放项是最后一个，强制设置为可见
+      if (playList && currentMediaId) {
+        const currentTrackId = getTrackId(currentMediaId);
+        const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
+        if (currentIndex === playList.length - 1) {
+          console.log('【上拉加载】当前播放项是最后一个，强制设置为可见');
+          setIsCurrentItemVisible(true);
+        }
+      }
+      
+      // 仍然设置一个安全超时，以防数据返回但UI没有更新
+      loadingTimeoutRef.current = setTimeout(() => {
+        console.log('【上拉加载】安全超时触发，确保加载状态已重置');
+        if (loadingMoreRef.current) {
+          loadingMoreRef.current = false;
+          setLoadingMore(false);
+          isLockingFirstVisibleMediaId.current = false;
+        }
+        loadingTimeoutRef.current = null;
+      }, LOADING_TIMEOUT);
+      
+    } catch (error) {
+      console.log('【上拉加载】获取数据失败，设置loadingMore为false:', error);
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+      // 解锁第一个可见项
+      isLockingFirstVisibleMediaId.current = false;
+      // 重置标记
+      shouldLocateToFirstVisibleItem.current = false;
+    }
+  }, [playList, currentMediaId]);
 
-  // 渲染时也打印状态
-  console.log('【播放列表】渲染:', {
-    isListReady,
-    hasScrolled: hasScrolledToCurrentItem.current,
-    isCurrentItemVisible: isCurrentItemVisible
-  });
+  // 添加直接处理下拉触摸事件的状态和引用
+  const touchStartY = useRef(0);
+  const touchingList = useRef(false);
+  const [lastY, setLastY] = useState(0);
+  
+  // 直接处理触摸开始事件，不依赖于滚动
+  const handleTouchStart = useCallback((e: any) => {
+    // 只在列表顶部时记录触摸起点
+    if (lastScrollY.current <= 5 && !isRefreshing && !loadingMore && !isRefreshLocked) {
+      touchStartY.current = e.nativeEvent.pageY || e.nativeEvent.touches[0]?.pageY || 0;
+      touchingList.current = true;
+      console.log('【触摸事件】触摸开始，位置:', touchStartY.current);
+    }
+  }, [isRefreshing, loadingMore, isRefreshLocked]);
+  
+  // 处理触摸移动事件
+  const handleTouchMove = useCallback((e: any) => {
+    if (!touchingList.current || isRefreshing || loadingMore || isRefreshLocked) {
+      return;
+    }
+    
+    // 获取当前触摸位置
+    const touchY = e.nativeEvent.pageY || e.nativeEvent.touches[0]?.pageY || 0;
+    // 计算下拉距离
+    const pullDistance = touchY - touchStartY.current;
+    
+    // 只处理向下拉的情况
+    if (pullDistance > 0 && lastScrollY.current <= 5) {
+      // 更新下拉计数
+      pullMoveY.current = pullDistance;
+      setLastY(touchY);
+      
+      // 应用阻尼效果，让下拉感觉更自然，但不要太阻尼，增加响应度
+      const dampedDistance = Math.min(refreshHeaderHeight * 2, pullDistance * 0.8);
+      pullDownAnim.setValue(dampedDistance);
+      
+      console.log('【触摸事件】下拉中，距离:', pullDistance, '阻尼后距离:', dampedDistance);
+      
+      // 如果下拉距离超过阈值（非常小的阈值，刚好能显示刷新头部），显示刷新头部并立即触发刷新
+      if (pullDistance > 5 && !showRefreshHeader && !isRefreshing && !loadingMore && !isRefreshLocked) {
+        console.log('【触摸事件】显示刷新头部并立即触发刷新');
+        setShowRefreshHeader(true);
+        // 确保可以刷新
+        setCanRefresh(true);
+        setCanTriggerRefresh(true);
+        
+        // 立即触发刷新功能
+        if (handleRefreshRef.current) {
+          console.log('【触摸事件】直接触发刷新函数');
+          // 强制保持刷新动画位置
+          pullDownAnim.setValue(refreshHeaderHeight);
+          handleRefreshRef.current();
+        }
+      }
+    }
+  }, [isRefreshing, loadingMore, isRefreshLocked, showRefreshHeader, refreshHeaderHeight, pullDownAnim]);
+  
+  // 处理触摸结束事件
+  const handleTouchEnd = useCallback((e: any) => {
+    if (!touchingList.current) {
+      return;
+    }
+    
+    // 读取当前触摸位置
+    const touchY = lastY;
+    const pullDistance = touchY - touchStartY.current;
+    
+    console.log('【触摸事件】触摸结束，下拉距离:', pullDistance);
+    
+    // 重置触摸状态
+    touchingList.current = false;
+    touchStartY.current = 0;
+    
+    // 如果已经在刷新中，不做任何处理
+    if (isRefreshing || loadingMore || isRefreshLocked) {
+      console.log('【触摸事件】已在刷新中或锁定状态，不重复触发');
+      return;
+    }
+    
+    // 如果未触发刷新，则执行回弹动画
+    if (!showRefreshHeader) {
+      performSnapbackAnimation();
+    }
+    
+    // 重置下拉距离
+    pullMoveY.current = 0;
+  }, [isRefreshing, loadingMore, isRefreshLocked, showRefreshHeader, lastY]);
 
+  // 修改回弹动画函数，让刷新完成后立即回弹
+  const performSnapbackAnimation = useCallback(() => {
+    console.log('【触摸事件】执行回弹动画');
+        // 延迟1秒后执行回弹动画
+      setTimeout(() => {
+        // 回弹动画
+        Animated.spring(pullDownAnim, {
+          toValue: 0,
+          speed: 14,
+          bounciness: 4,
+          useNativeDriver: true
+        }).start(() => {
+          if (!isRefreshing) {
+            setShowRefreshHeader(false);
+          }
+        });
+      }, 1000);
+    
+    // 立即执行回弹动画
+
+  }, [isRefreshing, pullDownAnim]);
+
+  // 修改handleRefresh函数，确保在刷新完成后正确回弹
+  const handleRefresh = useCallback(async () => {
+    console.log('【下拉刷新】准备执行刷新，当前状态:', {
+      isRefreshing,
+      isRefreshingRef: isRefreshingRef.current,
+      loadingMore,
+      loadingMoreRef: loadingMoreRef.current,
+      isRefreshLocked,
+      canTriggerRefresh,
+      canRefresh
+    });
+    
+    // 防止重复触发刷新
+    if (loadingMore || isRefreshingRef.current || isRefreshLocked) {
+      console.log('【下拉刷新】已经在刷新中或处于锁定状态，忽略重复请求');
+      // 即使忽略刷新请求，也应该执行回弹动画
+      performSnapbackAnimation();
+      return;
+    }
+    
+    console.log('【下拉刷新】开始执行刷新流程');
+    
+    // 保持刷新头部展示的位置
+    pullDownAnim.setValue(refreshHeaderHeight);
+    
+    // 设置刷新状态和锁定
+    isRefreshingRef.current = true;
+    lastRefreshTimeRef.current = Date.now();
+    setIsRefreshing(true);
+    setShowRefreshHeader(true);
+    setCanTriggerRefresh(false);
+    setIsRefreshLocked(true);
+    
+    try {
+      // 锁定第一个可见项，防止刷新过程中更新
+      isLockingFirstVisibleMediaId.current = true;
+      
+      // 设置加载状态
+      setLoadingMore(true);
+      loadingMoreRef.current = true;
+      
+      // 执行刷新
+      console.log('【下拉刷新】调用刷新API: NativeModules.RNAudioPlayer.refreshList(false)');
+      try {
+        await NativeModules.RNAudioPlayer.refreshList(false);
+        console.log('【下拉刷新】刷新API调用成功');
+      } catch (apiError) {
+        console.error('【下拉刷新】刷新API调用失败:', apiError);
+        // 尽管API可能失败，继续执行以重置状态
+      }
+      
+      // 重置刷新状态
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+      setIsRefreshing(false);
+      isLockingFirstVisibleMediaId.current = false;
+      isRefreshingRef.current = false;
+      
+      // 执行回弹动画
+      console.log('【下拉刷新】刷新完成，执行回弹动画');
+      performSnapbackAnimation();
+      
+      // 清除可能已设置的超时定时器
+      if (refreshTimeoutRef.current) {
+        clearTimeout(refreshTimeoutRef.current);
+        refreshTimeoutRef.current = null;
+      }
+      
+      // 延迟解锁刷新功能
+      setTimeout(() => {
+        console.log('【下拉刷新】刷新冷却期结束，解除刷新锁定');
+        setIsRefreshLocked(false);
+        setCanTriggerRefresh(true);
+        setShowRefreshHeader(false);
+      }, 2000);
+      
+      // 刷新列表，确保数据更新
+      console.log('【下拉刷新】延迟500ms后二次刷新列表数据');
+      setTimeout(() => {
+        try {
+          // 尝试请求更新列表
+          console.log('【下拉刷新】执行二次刷新');
+          NativeModules.RNAudioPlayer.refreshList(false).catch((error: any) => {
+            console.log('【下拉刷新】二次刷新列表失败:', error);
+          });
+        } catch (error) {
+          console.log('【下拉刷新】二次刷新列表失败:', error);
+        }
+      }, 500);
+      
+    } catch (error) {
+      console.log('【下拉刷新】刷新流程出现异常:', error);
+      
+      // 重置所有状态
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+      setIsRefreshing(false);
+      isLockingFirstVisibleMediaId.current = false;
+      isRefreshingRef.current = false;
+      
+      // 执行回弹动画
+      performSnapbackAnimation();
+      
+      // 失败后延迟解锁
+      setTimeout(() => {
+        console.log('【下拉刷新】失败后冷却期结束，解除刷新锁定');
+        setIsRefreshLocked(false);
+        setCanTriggerRefresh(true);
+        setShowRefreshHeader(false);
+      }, 2000);
+    }
+  }, [isRefreshing, loadingMore, isRefreshLocked, canTriggerRefresh, canRefresh, performSnapbackAnimation, refreshHeaderHeight, pullDownAnim]);
+
+  // 更新handleRefresh引用
+  useEffect(() => {
+    handleRefreshRef.current = handleRefresh;
+    console.log('【播放列表】更新handleRefreshRef引用');
+  }, [handleRefresh]);
+  
   // 优化renderItem，使用memo包装防止不必要的重渲染
   const renderItem = useCallback(({ item, index }: { item: PlayItem; index: number }) => {
     return <PlayListItem item={item} currentMediaId={currentMediaId || ''} />;
@@ -927,308 +1365,60 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     playList?.length
   ]);
 
-  // 定义所有回调函数
-  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const currentY = event.nativeEvent.contentOffset.y;
-    
-    // 减少不必要的状态更新和操作，只在需要时更新
-    const shouldUpdateScrollState = Math.abs(currentY - lastScrollY.current) > 5;
-    
-    // 仅在有显著变化时才标记为已经滚动
-    if (shouldUpdateScrollState && !userHasScrolled.current) {
-      userHasScrolled.current = true;
-    }
-    
-    // 滚动时自动设置滚动状态，减少状态更新次数
-    if (!isScrolling && shouldUpdateScrollState) {
-      setIsScrolling(true);
-      
-      // 清除之前的定时器
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current);
-      }
-      
-      // 设置新的定时器
-      scrollTimeoutRef.current = setTimeout(() => {
-        setIsScrolling(false);
-        scrollTimeoutRef.current = null;
-        
-        // 滚动停止在顶部时才处理刷新
-        if (currentY <= 0 && canRefresh && !isRefreshing && !loadingMore && canTriggerRefresh) {
-          setIsRefreshing(true);
-          setCanTriggerRefresh(false);
-          if (handleRefreshRef.current) {
-            handleRefreshRef.current();
-          }
-        }
-      }, 200); // 增加延迟时间，减少频繁调用
-    } else if (isScrolling && scrollTimeoutRef.current) {
-      // 清除之前的定时器
-      clearTimeout(scrollTimeoutRef.current);
-      
-      // 设置新的定时器
-      scrollTimeoutRef.current = setTimeout(() => {
-        setIsScrolling(false);
-        scrollTimeoutRef.current = null;
-        
-        // 滚动停止在顶部时才处理刷新
-        if (currentY <= 0 && canRefresh && !isRefreshing && !loadingMore && canTriggerRefresh) {
-          setIsRefreshing(true);
-          setCanTriggerRefresh(false);
-          if (handleRefreshRef.current) {
-            handleRefreshRef.current();
-          }
-        }
-      }, 200);
-    }
-    
-    // 计算滚动方向
-    const isScrollingDown = currentY > lastScrollY.current;
-    const scrollDelta = currentY - lastScrollY.current;
-    
-    // 更新最后一次滚动位置
-    lastScrollY.current = currentY;
-    
-    // 检测是否在顶部并且正在向下拉动
-    if (currentY <= 2) { // 放宽顶部检测条件（安卓上可能不会精确到0）
-      // 计算下拉距离 - 针对安卓进行优化
-      if (scrollDelta < 0) {
-        // 安卓下增加下拉敏感度
-        pullMoveY.current = Math.min(50, pullMoveY.current - scrollDelta * 1.5); 
-      } else {
-        pullMoveY.current = Math.max(0, pullMoveY.current - scrollDelta);
-      }
-      
-      // 只有在初始渲染完成后且有显著变化时才处理下拉刷新
-      if (didInitialRender.current && shouldUpdateScrollState) {
-        // 如果下拉距离超过阈值，显示刷新头部
-        if ((pullMoveY.current > 8 || (currentY === 0 && canRefresh)) && !showRefreshHeader && !isRefreshing && !loadingMore) {
-          setShowRefreshHeader(true);
-        }
-        
-        // 如果正在下拉且达到触发条件，则触发刷新
-        const triggerThreshold = 15;
-        
-        // 只有当下拉距离超过阈值时才触发刷新，并确保只触发一次
-        if (pullMoveY.current > triggerThreshold && !isRefreshing && !loadingMore && canTriggerRefresh) {
-          setIsRefreshing(true);
-          setCanTriggerRefresh(false); // 刷新后暂时禁止再次触发
-          if (handleRefreshRef.current) {
-            handleRefreshRef.current();
-          }
-        }
-      }
-    } else if (currentY > 10 && showRefreshHeader && !isRefreshing) {
-      // 已经离开顶部，重置下拉状态
-      setShowRefreshHeader(false);
-      pullMoveY.current = 0;
-    }
-    
-    // 检测是否滚动到底部，触发上拉加载
-    if (!loadingMore && isScrollingDown) {
-      const contentHeight = event.nativeEvent.contentSize.height;
-      const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
-      const scrollOffset = currentY;
-      
-      // 计算触发位置：当内容底部与可视区域底部的距离小于屏幕高度的20%时触发
-      const distanceFromBottom = contentHeight - scrollOffset - scrollViewHeight;
-      const triggerThreshold = scrollViewHeight * 0.2;
-      
-      // 当滚动到接近底部，且正在向下滚动时触发加载更多
-      if (distanceFromBottom < triggerThreshold) {
-        if (handleLoadMoreRef.current) {
-          handleLoadMoreRef.current();
-        }
-      }
-    }
-  }, [
-    // 减少依赖项，只包含真正会影响函数行为的状态
-    isScrolling, 
-    canRefresh, 
-    isRefreshing, 
-    loadingMore, 
-    canTriggerRefresh, 
-    showRefreshHeader
-  ]);
+  // 渲染底部加载更多指示器
+  const renderFooter = useCallback((): ReactElement => {
+    const shouldShowLoading = loadingMore && !canRefresh;
+    console.log('【上拉加载】Footer渲染状态:', {
+      isLastItemVisible,
+      loadingMore,
+      canRefresh,
+      shouldShowLoading
+    });
 
-  const handleLoadMore = useCallback(async () => {
-    if (loadingMoreRef.current) {
-      console.log('【上拉加载】正在加载中，忽略重复请求');
-      return;
+    if (!shouldShowLoading) {
+      const isNearEnd = playList && playList.length > 10;
+      // 没有加载时显示可点击的"加载更多"按钮
+      if (isNearEnd && isLastItemVisible) {
+        return (
+          <TouchableOpacity 
+            style={[styles.loadingFooter, { 
+              height: xmCarUIShortSpace(60), 
+              paddingVertical: xmCarUIShortSpace(8),
+              backgroundColor: 'transparent'
+            }]}
+            activeOpacity={0.6}
+            disabled={loadingMore}
+            onPress={() => {
+              if (!loadingMore) {
+                console.log('【上拉加载】点击加载更多按钮');
+                if (handleLoadMoreRef.current) {
+                  handleLoadMoreRef.current();
+                }
+              }
+            }}
+          >
+            <Text style={[styles.loadingText, { 
+              fontSize: xmCarUIShortFont(14), 
+              marginLeft: xmCarUIShortSpace(8), 
+              color: theme.textColor 
+            }]}>
+              点击加载更多
+            </Text>
+          </TouchableOpacity>
+        );
+      }
+      return <View />; // 返回空View而不是null
     }
-    
-    console.log('【上拉加载】开始获取下一页');
-    try {
-      console.log('【上拉加载】设置loadingMore为true');
-      loadingMoreRef.current = true;
-      setLoadingMore(true);
-      
-      // 锁定第一个可见项，防止加载过程中更新
-      isLockingFirstVisibleMediaId.current = true;
-      
-      // 记录当前第一个可见项
-      if (firstVisibleMediaIdRef.current && playList) {
-        const firstVisibleItem = playList.find(item => item.mediaId === firstVisibleMediaIdRef.current);
-        console.log('【上拉加载】记录当前第一个可见项:', {
-          mediaId: firstVisibleMediaIdRef.current,
-          item: firstVisibleItem,
-          loadingMore: true
-        });
-        
-        // 标记需要定位到第一个可见项
-        shouldLocateToFirstVisibleItem.current = true;
-      }
-      
-      // 调用加载API
-      await NativeModules.RNAudioPlayer.refreshList(true);
-      
-      // 数据返回后立即重置状态
-      console.log('【上拉加载】数据已返回，重置加载状态');
-      loadingMoreRef.current = false;
-      setLoadingMore(false);
-      // 解锁第一个可见项
-      isLockingFirstVisibleMediaId.current = false;
-      
-      // 清除可能已设置的超时定时器
-      if (loadingTimeoutRef.current) {
-        clearTimeout(loadingTimeoutRef.current);
-        loadingTimeoutRef.current = null;
-      }
-      
-      // 如果当前播放项是最后一个，强制设置为可见
-      if (playList && currentMediaId) {
-        const currentTrackId = getTrackId(currentMediaId);
-        const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
-        if (currentIndex === playList.length - 1) {
-          console.log('【上拉加载】当前播放项是最后一个，强制设置为可见');
-          setIsCurrentItemVisible(true);
-        }
-      }
-      
-      // 仍然设置一个安全超时，以防数据返回但UI没有更新
-      loadingTimeoutRef.current = setTimeout(() => {
-        console.log('【上拉加载】安全超时触发，确保加载状态已重置');
-        if (loadingMoreRef.current) {
-          loadingMoreRef.current = false;
-          setLoadingMore(false);
-          isLockingFirstVisibleMediaId.current = false;
-        }
-        loadingTimeoutRef.current = null;
-      }, LOADING_TIMEOUT);
-      
-    } catch (error) {
-      console.log('【上拉加载】获取数据失败，设置loadingMore为false:', error);
-      loadingMoreRef.current = false;
-      setLoadingMore(false);
-      // 解锁第一个可见项
-      isLockingFirstVisibleMediaId.current = false;
-      // 重置标记
-      shouldLocateToFirstVisibleItem.current = false;
-    }
-  }, [playList, currentMediaId]);
-  
-  const handleRefresh = useCallback(async () => {
-    // 添加判断，避免重复触发刷新
-    if (loadingMore || isRefreshing) {
-      console.log('【下拉刷新】已经在刷新中，忽略重复请求');
-      return;
-    }
-    
-    console.log('【下拉刷新】开始获取上一页');
-    try {
-      console.log('【下拉刷新】设置loadingMore和isRefreshing为true');
-      loadingMoreRef.current = true;
-      setLoadingMore(true);
-      setIsRefreshing(true); // 确保isRefreshing状态正确设置
-      setShowRefreshHeader(true); // 确保header显示
-      setCanRefresh(true);
-      // 立即禁用再次触发
-      setCanTriggerRefresh(false);
-      
-      // 标记已经刷新过一次
-      hasRefreshedOnce.current = true;
-      
-      // 锁定第一个可见项，防止刷新过程中更新
-      isLockingFirstVisibleMediaId.current = true;
-      
-      // 记录当前第一个可见项
-      if (firstVisibleMediaIdRef.current && playList) {
-        const firstVisibleItem = playList.find(item => item.mediaId === firstVisibleMediaIdRef.current);
-        console.log('【下拉刷新】记录当前第一个可见项:', {
-          mediaId: firstVisibleMediaIdRef.current,
-          item: firstVisibleItem,
-          loadingMore: true
-        });
-        
-        // 标记需要定位到第一个可见项
-        shouldLocateToFirstVisibleItem.current = true;
-      }
-      
-      // 调用刷新接口
-      console.log('【下拉刷新】直接调用NativeModules.RNAudioPlayer.refreshList(false)');
-      await NativeModules.RNAudioPlayer.refreshList(false);
-      console.log('【下拉刷新】NativeModules.RNAudioPlayer.refreshList调用成功');
-      
-      // 数据返回后立即重置状态
-      console.log('【下拉刷新】数据已返回，重置刷新状态');
-      loadingMoreRef.current = false;
-      setLoadingMore(false);
-      setIsRefreshing(false);
-      setShowRefreshHeader(false);
-      isLockingFirstVisibleMediaId.current = false;
-      
-      // 清除可能已设置的超时定时器
-      if (loadingTimeoutRef.current) {
-        clearTimeout(loadingTimeoutRef.current);
-        loadingTimeoutRef.current = null;
-      }
-      
-      // 刷新完成后，允许再次触发刷新
-      console.log('【下拉刷新】刷新完成，允许再次触发刷新');
-      setCanTriggerRefresh(true);
-      
-      // 安卓平台更新canRefresh状态
-      if (Platform.OS === 'android') {
-        setCanRefresh(true);
-      }
-      
-      // 仍然设置一个安全超时，以防数据返回但UI没有更新
-      loadingTimeoutRef.current = setTimeout(() => {
-        console.log('【下拉刷新】安全超时触发，确保刷新状态已重置');
-        if (loadingMoreRef.current || isRefreshing) {
-          loadingMoreRef.current = false;
-          setLoadingMore(false);
-          setIsRefreshing(false);
-          setShowRefreshHeader(false);
-          isLockingFirstVisibleMediaId.current = false;
-        }
-        loadingTimeoutRef.current = null;
-        
-        // 确保刷新后可以再次触发
-        setCanTriggerRefresh(true);
-        if (Platform.OS === 'android') {
-          setCanRefresh(true);
-        }
-      }, LOADING_TIMEOUT);
-      
-    } catch (error) {
-      console.log('【下拉刷新】获取数据失败，设置loadingMore为false:', error);
-      loadingMoreRef.current = false;
-      setLoadingMore(false);
-      setIsRefreshing(false);
-      setShowRefreshHeader(false);
-      isLockingFirstVisibleMediaId.current = false;
-      
-      // 刷新失败后，也允许再次触发刷新
-      console.log('【下拉刷新】刷新失败，允许再次触发刷新');
-      setCanTriggerRefresh(true);
-      
-      // 安卓平台更新canRefresh状态
-      if (Platform.OS === 'android') {
-        setCanRefresh(true);
-      }
-    }
-  }, [loadingMore, isRefreshing, playList]);
+
+    return (
+      <View style={[styles.loadingFooter, { height: xmCarUIShortSpace(60), paddingVertical: xmCarUIShortSpace(8) }]}>
+        <ActivityIndicator size="small" color={theme.textColor} />
+        <Text style={[styles.loadingText, { fontSize: xmCarUIShortFont(14), marginLeft: xmCarUIShortSpace(8), color: theme.textColor }]}>
+          正在加载下一页...
+        </Text>
+      </View>
+    );
+  }, [loadingMore, canRefresh, isLastItemVisible, playList, theme.textColor, handleLoadMoreRef]);
 
   // 更新所有函数引用
   useEffect(() => {
@@ -1257,31 +1447,55 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
 
   // 渲染完整的播放列表
   return (
-    <View style={[styles.container, { backgroundColor: 'transparent' }]}>
+    <View 
+      style={[styles.container, { backgroundColor: 'transparent' }]}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
       <View style={styles.listContainer}>
-        {/* 自定义下拉刷新指示器 */}
-        <PullToRefresh
-          isRefreshing={isRefreshing}
-          showRefreshHeader={showRefreshHeader}
-          headerComponent={
-            <View
-              style={styles.refreshHeader}
-            >
-              <Text style={styles.refreshIcon}>
-                ↻
-              </Text>
-              <Text style={styles.refreshText}>
-                {isRefreshing ? '刷新中...' : '下拉刷新'}
-              </Text>
-              {isRefreshing && (
-                <ActivityIndicator 
-                  size="small" 
-                  color={theme.textColor} 
-                  style={{ marginLeft: 8 }} 
-                />
-              )}
-            </View>
-          }
+        {/* 自定义刷新指示器 */}
+        <Animated.View 
+          style={[
+            styles.refreshHeader, 
+            { 
+              transform: [{ translateY: pullDownAnim }],
+              opacity: showRefreshHeader ? 1 : 0,
+              height: refreshHeaderHeight,
+              position: 'absolute',
+              top: -refreshHeaderHeight,
+              left: 0,
+              right: 0,
+              zIndex: 10,
+              justifyContent: 'center',
+              alignItems: 'center',
+              flexDirection: 'row',
+              backgroundColor: 'transparent' as any
+            }
+          ]}
+          pointerEvents="none"
+        >
+          <Text style={[styles.refreshIcon, { color: theme.textColor }]}>
+            {isRefreshing ? '↻' : '↓'}
+          </Text>
+          <Text style={[styles.refreshText, { color: theme.textColor }]}>
+            {isRefreshing ? '正在刷新...' : '下拉刷新'}
+          </Text>
+          {isRefreshing && (
+            <ActivityIndicator 
+              size="small" 
+              color={theme.textColor} 
+              style={{ marginLeft: 8 }} 
+            />
+          )}
+        </Animated.View>
+        
+        {/* 替换PullToRefresh组件为Animated.View */}
+        <Animated.View
+          style={{
+            flex: 1,
+            transform: [{ translateY: pullDownAnim }]
+          }}
         >
           {/* BigList组件 */}
           <BigList<PlayItem>
@@ -1295,14 +1509,13 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
             bounces={true}
             alwaysBounceVertical={true}
             onScroll={handleScroll}
-            scrollEventThrottle={50} // 增大节流时间，减少滚动事件处理频率
+            scrollEventThrottle={16} // 降低节流时间，提高滚动事件处理频率
             footerHeight={loadingMore && !canRefresh ? xmCarUIShortSpace(60) : 0}
             renderFooter={renderFooter}
             headerHeight={0}
             renderHeader={() => <View />}
             onEndReached={handleLoadMore}
             onEndReachedThreshold={0.2}
-            contentContainerStyle={showRefreshHeader ? styles.contentContainer : undefined}
             onLayout={() => {
               console.log('【强制定位】BigList布局完成');
               setIsListReady(true);
@@ -1331,7 +1544,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
               }
             }}
           />
-        </PullToRefresh>
+        </Animated.View>
         
         {/* 内置定位按钮 */}
         {!isCurrentItemVisible && (
@@ -1339,6 +1552,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
             <TouchableOpacity
               style={styles.locateButton}
               onPress={() => forceScrollToCurrentItem()}
+              activeOpacity={1}
             >
               <IconFont 
                 iconName={IconMap.aim}
