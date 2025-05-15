@@ -119,7 +119,7 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
                 source={require('../../../assets/animations/listening.json')}
                 autoPlay
                 loop
-                style={styles.icon}
+                style={[isShow ? styles.iconTwo : styles.icon]}
                 resizeMode="contain"
               />
             </View>
@@ -134,7 +134,7 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
                 source={require('../../../assets/animations/default.json')} // 指向你的 JSON 文件
                 autoPlay
                 loop
-                style={styles.icon}
+                style={[isShow ? styles.iconTwo : styles.icon]}
                 resizeMode="contain"
               />
 
@@ -149,7 +149,7 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
               source={require('../../../assets/animations/thinking.json')}
               autoPlay
               loop
-              style={styles.icon}
+              style={[isShow ? styles.iconTwo : styles.icon]}
               resizeMode="contain"
             />
             <View style={styles.textContainer}>
@@ -166,7 +166,7 @@ const ChatComponent: React.FC<ChatComponentProps> = (props) => {
               source={require('../../../assets/animations/default.json')}
               autoPlay
               loop
-              style={styles.icon}
+              style={[isShow ? styles.iconTwo : styles.icon]}
               resizeMode="contain"
             />
 
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     zIndex: 1
   },
   text: {
-    fontSize: xmCarUIFont(36),
+    fontSize: xmCarUIFont(34),
     fontWeight: '500',
   },
 

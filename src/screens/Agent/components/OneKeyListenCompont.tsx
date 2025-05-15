@@ -72,7 +72,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
   // 渲染Track项
   const renderItem = useCallback(({ item, index }: { item: Item; index: number }) => (
     <TouchableOpacity
-      style={styles.itemContainer}
+      style={[styles.itemContainer]}
       activeOpacity={1}
       onPress={handleItemPress(item, index)}
     >
@@ -103,9 +103,9 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
       <View style={styles.infoBox}>
         <Text style={[styles.title, { color: theme.listColor }]} numberOfLines={1}>{item.title}</Text>
         <View style={styles.metaRow}>
-          <Text style={styles.albumText} numberOfLines={1}>专辑：{item.albumTitle}</Text>
-          <Text style={styles.timeRow} numberOfLines={1}>
-            <Text style={styles.clockIcon}>⏱</Text> {item.duration}
+          <Text style={[styles.albumText, { color: theme.regularTextColor }]} numberOfLines={1}>专辑：{item.albumTitle}</Text>
+          <Text style={[styles.timeRow, { color: theme.regularTextColor }]} numberOfLines={1}>
+            <Text style={[styles.clockIcon, { color: theme.regularTextColor }]}>⏱</Text> {item.duration}
           </Text>
         </View>
       </View>
@@ -170,9 +170,9 @@ const styles = StyleSheet.create({
     height: xmCarUIFix(160), // 固定高度以匹配getItemLayout
   },
   indexBox: {
-    width: xmCarUIFix(56),
+    width: xmCarUIFix(48),
     alignItems: 'center',
-    marginRight: xmCarUIHSpace(18),
+    marginRight: xmCarUIHSpace(24),
   },
   indexText: {
     fontSize: xmCarUIShortFont(32),
@@ -182,17 +182,17 @@ const styles = StyleSheet.create({
     color: '#464652',
   },
   coverWrapper: {
-    width: xmCarUIPic(120),
-    height: xmCarUIPic(120),
-    marginRight: xmCarUIHSpace(28),
+    width: xmCarUIPic(126),
+    height: xmCarUIPic(126),
+    marginRight: xmCarUIHSpace(24),
     position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
   },
   cover: {
-    width: xmCarUIPic(120),
-    height: xmCarUIPic(120),
-    borderRadius: xmCarUIFix(12),
+    width: xmCarUIPic(126),
+    height: xmCarUIPic(126),
+    borderRadius: xmCarUIFix(6),
     backgroundColor: '#EEE',
   },
   vipCorner: {
@@ -221,15 +221,15 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   playCircle: {
-    width: xmCarUIIcon(36),
-    height: xmCarUIIcon(36),
-    borderRadius: xmCarUIFix(18),
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    width: xmCarUIIcon(40),
+    height: xmCarUIIcon(40),
+    borderRadius: xmCarUIFix(20),
+    backgroundColor: 'rgba(255,255,255,0.85)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   playIcon: {
-    color: '#fff',
+    color: '#131313',
     fontSize: xmCarUIIcon(20),
     fontWeight: 'bold',
     marginLeft: xmCarUIHSpace(2),
@@ -242,8 +242,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: xmCarUIShortFont(26),
-    marginBottom: xmCarUIVSpace(12),
-    maxWidth: xmCarUIFix(400),
+    marginBottom: xmCarUIVSpace(8),
+    // maxWidth: xmCarUIFix(400),
   },
   metaRow: {
     flexDirection: 'row',
@@ -251,37 +251,31 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   albumText: {
-    fontSize: xmCarUIFont(20),
-    color: '#888',
+    width: xmCarUIFix(210),
+    fontSize: xmCarUIFont(24),
     marginRight: xmCarUIHSpace(32),
     maxWidth: xmCarUIFix(260),
   },
   timeRow: {
-    fontSize: xmCarUIFont(20),
-    color: '#B0B0B0',
+    fontSize: xmCarUIFont(24),
     flexDirection: 'row',
     alignItems: 'center',
   },
   clockIcon: {
-    fontSize: xmCarUIIcon(20),
-    color: '#B0B0B0',
-    marginRight: xmCarUIHSpace(6),
+    fontSize: xmCarUIIcon(24),
+    marginRight: xmCarUIHSpace(8),
   },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
     width: '100%',
     position: 'absolute',
-    bottom: xmCarUIVSpace(10),
+    bottom: xmCarUIVSpace(1),
     paddingVertical: xmCarUIFix(40),
   },
   actionBtn: {
     borderRadius: 12,
-    shadowColor: '#3146AC',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.18,
-    shadowRadius: 20,
-    elevation: 5, // Android阴影
+    elevation: 3,
     paddingVertical: xmCarUIVSpace(16),
     paddingHorizontal: xmCarUIVSpace(32),
     marginRight: xmCarUIVSpace(32),
@@ -289,7 +283,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   actionText: {
-    fontSize: xmCarUIFont(18),
+    fontSize: xmCarUIFont(22),
     fontWeight: '600',
     textAlign: 'center'
   },

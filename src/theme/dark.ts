@@ -29,7 +29,7 @@ const dark: ThemeStyle = {
   vip_renew_btn_bg_color_3_middle: '#DBE7FA',
   vip_renew_btn_bg_color_3_end: '#CBDEFA',
   scene_listen_item_bg_color: '#FFFFFF',
-  
+
   // 搜索组件特定颜色
   search_header_text_color: '#FFFFFF',
   search_bar_bg_color: '#282828',
@@ -83,7 +83,9 @@ const dark: ThemeStyle = {
   aichannel_player_channel_list_text_color: "#FFFFFF",
   //agent弹窗相关
   agent_dialog_bg_color: '#282828',
-  agent_dialog_btn_color:'#66666b',
+  agent_dialog_btn_color: '#66666b',
+  agent_dialog_card_bg_color: '#373738',
+  agent_dialog_superscript_bg_color: '#1b1b1b',
 }
 
 export default dark

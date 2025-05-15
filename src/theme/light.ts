@@ -83,8 +83,9 @@ const light: ThemeStyle = {
   aichannel_player_channel_list_text_color: "#2C2C3C",
   //agent弹窗相关
   agent_dialog_bg_color: '#FFFFFF',
-  agent_dialog_btn_color:'#FFFFFF'
-  
+  agent_dialog_btn_color:'#FFFFFF',
+  agent_dialog_card_bg_color:'#000',
+  agent_dialog_superscript_bg_color:'#f7f9fc',
 }
 
 export default light

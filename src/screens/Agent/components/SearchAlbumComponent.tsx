@@ -1,7 +1,9 @@
 import React, { useContext } from 'react';
 import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, NativeModules } from 'react-native';
-import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
+import { xmCarUIEle, xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
+import { FastImage, BetterImage } from '@xmly/rn-components'
+import icon_cover_light from "../../../appImages/icon_cover_light";
 export interface Item {
   itemType: string;
   id: string;
@@ -31,28 +33,24 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
   const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
   const NUM_COLUMNS = 4;
-  const CARD_GAP = 30;
+  const CARD_GAP = 50;
   const CONTAINER_PADDING = 20;
   const CARD_SIZE = 208; // 固定卡片宽度
-  const SEQ_OVERFLOW = 22;
+  const SEQ_OVERFLOW = 24;
 
-  const MAX_ROWS = 2;//两行
   const ROW_GAP = 60; // 行间距
-
-  // 计算最大高度（两排的总高度 + 间距 + 内边距）
-  const MAX_HEIGHT = (CARD_SIZE * MAX_ROWS) + (ROW_GAP * (MAX_ROWS - 1)) + (CONTAINER_PADDING * 2);
 
   // 计算实际每个卡片占用的总宽度（包括序号溢出空间）
   const CARD_TOTAL_WIDTH = CARD_SIZE + SEQ_OVERFLOW;
   // 根据卡片实际占用宽度计算弹窗宽度
   const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)) + (CONTAINER_PADDING * 2);
-  const POPUP_HEIGHT = Math.round(windowHeight * 0.60);
+  const POPUP_HEIGHT = Math.round(windowHeight * 0.60 + 180);
 
   // 专辑卡片点击逻辑
   const handleAlbumPress = (item: Item, index: number) => {
     // TODO: 在这里实现点击后的业务逻辑，如播放、弹窗、埋点等
     console.log('点击专辑:', item, 'index:', index);
-    NativeModules.RNAudioPlayer.playWithAlbum(item.id,'agent').then((res: any) => {
+    NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
       console.log('playWithAlbum success', res)
     }).catch((err: any) => {
       console.log('playWithAlbum error', err)
@@ -68,28 +66,40 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
         onPress={() => handleAlbumPress(item, index)}
         style={[
           styles.albumCardWrapper,
-          { width: CARD_TOTAL_WIDTH },
-          !isLastInRow && { marginRight: CARD_GAP }
+          { width: xmCarUIFix(CARD_TOTAL_WIDTH) },
+          !isLastInRow && { marginRight: CARD_GAP },
+          { marginBottom: ROW_GAP }
         ]}
       >
-        <View style={[styles.albumCard, { width: CARD_SIZE }]}>
-          <View style={[styles.coverWrapper, { width: CARD_SIZE, height: CARD_SIZE }]}>
+        <View style={[styles.albumCard, { width: xmCarUIFix(CARD_SIZE + 24) }]}>
+          <View style={[styles.coverWrapper, { width: xmCarUIFix(CARD_SIZE), height: xmCarUIFix(CARD_SIZE) }]}>
+            <FastImage
+              style={[
+                styles.coverMask,
+                {
+                  tintColor: theme.cover_mask_color,
+                  width: xmCarUIEle(42)
+                }
+              ]}
+              resizeMode='cover'
+              source={icon_cover_light}
+            />
             <Image source={{ uri: item.cover }} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
             </View>
-            <View style={[styles.albumIndex,{ backgroundColor: theme.agent_dialog_bg_color },{borderColor:theme.agent_dialog_bg_color}]}><Text style={[styles.indexText,{ color: theme.listColor }]}>{index + 1}</Text></View>
+            <View style={[styles.albumIndex, { backgroundColor: theme.agent_dialog_superscript_bg_color }, { borderColor: theme.agent_dialog_bg_color }]}><Text style={[styles.indexText, { color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
-          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE },{ color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
+          <Text style={[styles.albumTitle, { maxWidth: xmCarUIFix(CARD_SIZE) }, { color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
       </TouchableOpacity>
     );
   };
 
   return (
-    <View style={[styles.container, { width: POPUP_WIDTH, height: POPUP_HEIGHT }]}>
-      <View style={{ height: MAX_HEIGHT, overflow: 'hidden' }}>
+    <View style={[styles.container, { width: xmCarUIFix(POPUP_WIDTH), height: xmCarUIFix(POPUP_HEIGHT) }]}>
+      <View style={{ paddingBottom: xmCarUIHSpace(160) }}>
         <FlatList
           data={items}
           renderItem={renderAlbum}
@@ -101,7 +111,6 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
             styles.albumList,
             { paddingVertical: CONTAINER_PADDING } // 添加垂直内边距
           ]}
-          style={{ height: MAX_HEIGHT }} // 设置固定高度
         />
       </View>
       {/* 底部操作按钮 */}
@@ -110,11 +119,11 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
           {actions.map((btn, idx) => (
             <TouchableOpacity
               key={btn.label + idx}
-              style={[styles.actionBtn,{ backgroundColor: theme.agent_dialog_btn_color }]}
+              style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
               activeOpacity={0.7}
               onPress={btn.onPress}
             >
-              <Text style={[styles.actionText,{ color: theme.listColor }]}>{btn.label}</Text>
+              <Text style={[styles.actionText, { color: theme.listColor }]}>{btn.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -127,12 +136,12 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: xmCarUIFix(12),
     paddingTop: xmCarUIHSpace(20),
-    alignSelf: 'center',  
+    alignSelf: 'center',
     backgroundColor: 'transparent',
   },
   albumList: {
-    marginBottom: xmCarUIVSpace(16),
-    paddingTop: xmCarUIVSpace(22),
+    // marginBottom: xmCarUIVSpace(16),
+    // paddingTop: xmCarUIVSpace(22),
   },
   row: {
     flexDirection: 'row',
@@ -147,7 +156,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   coverWrapper: {
-    borderRadius: xmCarUIFix(18),
+    borderRadius: xmCarUIFix(12),
     backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
@@ -181,8 +190,8 @@ const styles = StyleSheet.create({
   },
   playBtn: {
     position: 'absolute',
-    left: xmCarUIHSpace(10),
-    bottom: xmCarUIVSpace(10),
+    left: xmCarUIHSpace(24),
+    bottom: xmCarUIVSpace(24),
     backgroundColor: 'rgba(255,255,255,0.85)',
     borderRadius: xmCarUIFix(20),
     width: xmCarUIFix(40),
@@ -192,7 +201,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   playIcon: {
-    color: '#888',
+    color: '#131313',
     fontSize: xmCarUIIcon(22),
     fontWeight: 'bold',
     marginLeft: xmCarUIHSpace(2),
@@ -207,7 +216,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 3,
-     borderWidth: xmCarUIFix(1),
+    borderWidth: xmCarUIFix(2),
   },
   indexText: {
     fontSize: xmCarUIShortFont(30),
@@ -220,13 +229,14 @@ const styles = StyleSheet.create({
   albumTitle: {
     fontSize: xmCarUIShortFont(24),
     fontWeight: '600',
-    marginBottom: xmCarUIVSpace(8),
+    // marginBottom: xmCarUIVSpace(60),
   },
   actionsRow: {
     flexDirection: 'row',
-    justifyContent: 'flex-start',
-    // position: 'absolute',
-    // bottom: xmCarUIVSpace(100),
+    // justifyContent: 'flex-start',
+    position: 'absolute',
+    bottom: xmCarUIVSpace(1),
+    paddingVertical: xmCarUIFix(40),
   },
   actionBtn: {
     borderRadius: 12,
@@ -234,17 +244,23 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.18,
     shadowRadius: 20,
-    elevation: 5, // Android阴影
+    elevation: 4, // Android阴影
     paddingVertical: xmCarUIVSpace(16),
-    paddingHorizontal:xmCarUIVSpace(32),
-    marginRight:xmCarUIVSpace(32),
+    paddingHorizontal: xmCarUIVSpace(32),
+    marginRight: xmCarUIVSpace(32),
     justifyContent: 'center',
     alignItems: 'center',
   },
   actionText: {
-    fontSize: xmCarUIFont(28),
-    fontWeight: '600',
+    fontSize: xmCarUIFont(22),
+    fontWeight: '500',
     textAlign: 'center'
+  },
+  coverMask: {
+    position: 'absolute',
+    zIndex: 1,
+    height: '100%',
+    right:xmCarUIVSpace(-26),
   }
 });
 
