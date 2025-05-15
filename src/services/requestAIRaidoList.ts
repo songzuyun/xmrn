@@ -10,7 +10,7 @@ import { NativeModules } from 'react-native'
 const requestAIRaidoList = (
   type: string,
   page_no: number = 1,
-  page_size: number = 10,
+  page_size: number = 20,
   top_radio_id?: number
 ) => {
   let url = `/customized/api/v2/ai-radios/page-by-type?type=${type}&page_no=${page_no}&page_size=${page_size}`

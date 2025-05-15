@@ -14,6 +14,7 @@ import { RootNavigationProps } from '../../routes/type';
 import useRNImage from '../../hooks/useRNImage';
 import { ThemeContext } from '../../context/themeContext';
 import AgentDialogManager from '../Agent/AgentDialogManager';
+import { FlashList } from '@shopify/flash-list';
 
 interface AIChannelListDetailPageProps {
   route: {
@@ -86,6 +87,10 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     handleLoadMore(type)
   };
 
+  if (myList === null) {
+    return null;
+  }
+
   return (
     <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
       <View style={styles.header}>
@@ -99,7 +104,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
           </Touch>
         )}
       </View>
-      <FlatList
+      <FlashList
         key={itemCount}
         data={type === 'subscribe' ? myList : recommendList}
         renderItem={renderItem}
