@@ -1,10 +1,11 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View, Image} from 'react-native';
 import {xmCarUIEle} from '../../utils/bigScreen';
 import {AlbumT} from "../../types/tabContent";
 import CoverImage from "./CoverImage";
 import icon_play from '../../appImages/icon_play'
 import GlobalText from "../GlobalText";
+import {ThemeContext} from "../../context/themeContext";
 
 interface RankItemProps {
     rank: number;
@@ -17,22 +18,26 @@ const RankItem: React.FC<RankItemProps> = ({
                                                album,
                                                onPress
                                            }) => {
+    const theme = useContext(ThemeContext)
+
     return (
         <TouchableOpacity
             activeOpacity={0.7}
             style={styles.container}
             onPress={onPress}>
-            <Text style={styles.rankNumber}>{rank}</Text>
+            <Text style={[styles.rankNumber, {color: theme.rank_index_head_color}]}>{rank}</Text>
             <View style={styles.cover}>
                 <CoverImage cover={album.cover.large?.url ?? album.cover.middle?.url}
                             tags={album.subscript_configs}/>
             </View>
             <View style={styles.contentContainer}>
                 <View style={styles.textContainer}>
-                    <Text style={styles.title} numberOfLines={2}>{album.title}</Text>
+                    <Text style={[styles.title, {color: theme.album_title_color}]}
+                          numberOfLines={2}>{album.title}</Text>
                     <View style={styles.playInfoContainer}>
-                        <Image source={icon_play} style={styles.playIcon}/>
-                        <GlobalText style={styles.playCount}>{formatPlayCount(album.play_count)}</GlobalText>
+                        <Image source={icon_play} style={[styles.playIcon, {tintColor: theme.album_subtitle_color}]}/>
+                        <GlobalText
+                            style={[styles.playCount, {color: theme.album_subtitle_color}]}>{formatPlayCount(album.play_count)}</GlobalText>
                     </View>
                 </View>
             </View>
@@ -60,7 +65,6 @@ const styles = StyleSheet.create({
         width: xmCarUIEle(26),
         fontSize: xmCarUIEle(38),
         fontWeight: 'bold',
-        color: '#FF4444',
     },
     cover: {
         marginStart: xmCarUIEle(16),
@@ -76,12 +80,10 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: xmCarUIEle(28),
-        color: '#333333',
         marginBottom: xmCarUIEle(8),
     },
     playCount: {
         fontSize: xmCarUIEle(24),
-        color: '#999999',
     },
     playInfoContainer: {
         flexDirection: 'row',
@@ -91,7 +93,6 @@ const styles = StyleSheet.create({
         width: xmCarUIEle(24),
         height: xmCarUIEle(24),
         marginRight: xmCarUIEle(8),
-        tintColor: '#999999',
     },
 });
 

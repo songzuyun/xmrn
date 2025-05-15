@@ -57,6 +57,8 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
 
   async fetchMyChannels(force = true, page_no = 1) {
 
+    set({ myFetchStatus: FetchStatus.loading });
+
     NativeModules.Log.d("aichannel_list", 'fetchMyChannels 获取我的电台列表');
 
     const currentState = get();
@@ -71,10 +73,11 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
 
     if (!force) {
       NativeModules.Log.d("aichannel_list", 'fetchMyChannels 返回缓存数据:' + JSON.stringify(currentState.myList));
+      set({ myFetchStatus: FetchStatus.finished });
       return currentState.myList;
     }
 
-    set({ myFetchStatus: FetchStatus.loading });
+    
     try {
       NativeModules.Log.d("aichannel_list", '请求网络数据');
       const response = await requestAIRaidoList('subscribe', page_no);
@@ -116,6 +119,8 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
 
   async fetchRecommendChannels(force = true, page_no = 1) {
 
+    set({ recommendFetchStatus: FetchStatus.loading });
+
     const currentState = get();
 
     if (page_no > currentState.recommendListPageNo) {
@@ -127,10 +132,10 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
     }
 
     if (!force) {
+      set({ recommendFetchStatus: FetchStatus.finished });
       return currentState.recommendList;
     }
 
-    set({ recommendFetchStatus: FetchStatus.loading });
     try {
       const response = await requestAIRaidoList('official', page_no);
       const res: AIChannelResponse = JSON.parse(response);

@@ -48,6 +48,8 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
   const themeImages = useRNImage()
   const playStatus = useContext(PlayStatusContext)
 
+  console.log("aichannel_banner1111", "banner 发生重绘")
+
   const channelData = useMemo((): AIChannelItem[] => {
     NativeModules.Log.d("airadio_player", "getChannelData");
     if (type === 'subscribe') {

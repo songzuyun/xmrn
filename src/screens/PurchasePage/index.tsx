@@ -3,22 +3,15 @@ import {
   View,
   StyleSheet,
   Image,
-  Text,
   SafeAreaView,
-  TouchableOpacity,
-  ScrollView,
-  Animated,
-  Dimensions, ActivityIndicator
+  ActivityIndicator
 } from 'react-native'
 import {
   xmCarUIEle,
   xmCarUIFont,
-  xmCarUIHSpace,
   xmCarUIVSpace,
 } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
-import GlobalText from '../../components/GlobalText'
-import no_subscribe from '../../appImages/no_subscribe'
 import CommonView from "../../components/CommonView"
 import { requestMyPurchaseList } from "../../services/requestPurchaseList"
 import { SubscribeInfo } from "../../types/SubscribeInfo"
@@ -193,7 +186,7 @@ const PurchasePage = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, {backgroundColor: theme.select_tab_bg_color}]}>
       <Header title={title} />
       {renderSubscribeContent()}
     </SafeAreaView>
@@ -223,7 +216,6 @@ const styles = StyleSheet.create({
     marginVertical: xmCarUIVSpace(40),
   },
   tabsWrapper: {
-    backgroundColor: '#EBEBEB',
     height: xmCarUIEle(90),
     alignSelf: 'flex-start',
     justifyContent: 'center',

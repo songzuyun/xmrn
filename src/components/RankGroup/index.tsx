@@ -1,4 +1,4 @@
-import React from 'react'
+import React, {useContext} from 'react'
 import {NativeModules, StyleSheet, Text, View} from 'react-native'
 import {xmCarUIEle} from '../../utils/bigScreen'
 import RankItem from '../RankItem'
@@ -7,6 +7,7 @@ import {AlbumT} from "../../types/tabContent";
 import ModuleHeader from "./ModuleHeader";
 import {useNavigation} from "@react-navigation/native";
 import {RootNavigationProps} from "../../routes/type";
+import {ThemeContext} from "../../context/themeContext";
 
 interface RankGroupProps {
     rankItemInfo: RankItemInfo
@@ -14,6 +15,7 @@ interface RankGroupProps {
 
 const RankGroup: React.FC<RankGroupProps> = ({rankItemInfo}) => {
     const navigation = useNavigation<RootNavigationProps>()
+    const theme = useContext(ThemeContext)
 
     const handleJumpRankList=(album: AlbumT) => {
         navigation.navigate('AlbumDetailPage', {
@@ -30,7 +32,7 @@ const RankGroup: React.FC<RankGroupProps> = ({rankItemInfo}) => {
     }
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, {backgroundColor: theme.rank_group_bg_color}]}>
             <View style={styles.itemsContainer}>
                 <ModuleHeader label={rankItemInfo?.name} onPress={handleJumpRankGroup}/>
                 {rankItemInfo?.album_list.slice(0, 3).map((item, index) => (
@@ -49,11 +51,10 @@ const RankGroup: React.FC<RankGroupProps> = ({rankItemInfo}) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        borderRadius: xmCarUIEle(6)
     },
     itemsContainer: {
         padding: xmCarUIEle(32),
-        backgroundColor: '#FFFFFF',
-        borderRadius: xmCarUIEle(16)
     }
 })
 

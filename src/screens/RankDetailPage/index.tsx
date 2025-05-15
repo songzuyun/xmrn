@@ -87,7 +87,7 @@ const RankDetailPage = () => {
 
     function renderSceneContent() {
         return (
-            <View style={styles.content}>
+            <View style={[styles.content]}>
                 <FlashList
                     data={rankDetailList}
                     renderItem={renderAlbumItems}
@@ -106,7 +106,7 @@ const RankDetailPage = () => {
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
             <Header title={title || '榜单详情'}/>
             {renderSceneContent()}
         </SafeAreaView>

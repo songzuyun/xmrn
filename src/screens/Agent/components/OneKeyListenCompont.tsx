@@ -83,7 +83,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
       {/* 封面+角标+播放按钮 */}
       <View style={styles.coverWrapper}>
         <Image
-          source={require('../../../images/img_album.png')}
+          source={{ uri: item.cover }}
           style={styles.cover}
           resizeMode="cover"
           fadeDuration={0} // 禁用图片淡入效果

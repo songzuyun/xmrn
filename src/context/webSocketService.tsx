@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
-import { DeviceEventEmitter, NativeModules } from 'react-native';
+import { DeviceEventEmitter, NativeEventEmitter, NativeModules } from 'react-native';
 import useAIChannel, { AIChannelItem } from '../models/AIChannel';
 import { createSceneEvent, createEventContext, createPlayEvent } from '../utils/AgentUtil';
 import { ImageDirective, PlayUrlDirective, WrittenAnswerDirective } from '../types/directive';
@@ -103,6 +103,8 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
   const [isConnected, setIsConnected] = useState(false);
   let isConnectedStatic = false;
 
+  console.log("aichannel_banner1111", "webSocketProviderContent 发生重绘")
+
   /**
    * Updates the AI channel status with the provided status
    * @param status - The new status to set for the AI channel
@@ -193,6 +195,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
     let context = createEventContext();
     let playEvent = createPlayEvent(getPlayInfoDialogId, getPlayInfoMessageId, id, radioId, episodeId);
     let contextPlayEvent = JSON.stringify({ event: playEvent, context });
+    NativeModules.Log.d("airadio_create", "sendAgentScentEvent: " + contextPlayEvent)
     NativeModules.Agent.sendTextMessage(contextPlayEvent)
   }
 
@@ -249,6 +252,18 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
   }, []);
 
   useEffect(() => {
+
+    const eventEmitter = new NativeEventEmitter(NativeModules.RNAudioPlayer);
+    const loadAIRadioPartSubscription = eventEmitter.addListener(
+      'onPlayLoadAIRadioPart',
+      (event: { ai_radio_id: string; ai_episode_id: string, ai_part_id: string }) => {
+        NativeModules.Log.d("airadio_create", "onPlayLoadAIRadioPart: " + event.ai_radio_id + ", " + event.ai_episode_id + ", " + event.ai_part_id)
+        if (event.ai_radio_id != null && event.ai_episode_id != null && event.ai_part_id != null) {
+          getPlayInfo(event.ai_radio_id, event.ai_episode_id, event.ai_part_id)
+        }
+      }
+    );
+
     const connectStateListener = DeviceEventEmitter.addListener(
       WEBSOCKET_STATE.CONNECT_STATE,
       (result: boolean) => {
@@ -322,6 +337,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                       writtenAnswerDirective.payload.id,
                       writtenAnswerDirective.payload.text,
                       null,
+                      null,
                       null
                     )
                     promise2.then((res: any) => {
@@ -368,24 +384,24 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                   }
               }
 
-              if (directive.name == "PlayUrl") {
-                  const playUrlDirective = directive as PlayUrlDirective;
-                  // 处理 PlayUrl 指令
-                  const promise3 = NativeModules.RNAudioPlayer.setAiRadioPartTrack(
-                    answerRadioID,
-                    answerEpisodeID,
-                    playUrlDirective.payload.id,
-                    playUrlDirective.payload.track_id.toString()
-                  )
-                  console.log("airadio_create_playurl sdk 塞入playurl" + answerRadioID + ", " + answerEpisodeID + ", " + playUrlDirective.payload.track_id + ", " + playUrlDirective.payload.id)
-                  promise3.then((res: any) => {
-                    console.log("airadio_create_playurl sdk 塞入playurl 成功: " + res)
-                  }).catch((err: any) => {
-                    console.log("airadio_create_playurl sdk 塞入playurl 失败: " + err)
-                  })
+              // if (directive.name == "PlayUrl") {
+              //     const playUrlDirective = directive as PlayUrlDirective;
+              //     // 处理 PlayUrl 指令
+              //     const promise3 = NativeModules.RNAudioPlayer.setAiRadioPartTrack(
+              //       answerRadioID,
+              //       answerEpisodeID,
+              //       playUrlDirective.payload.id,
+              //       playUrlDirective.payload.track_id.toString()
+              //     )
+              //     console.log("airadio_create_playurl sdk 塞入playurl" + answerRadioID + ", " + answerEpisodeID + ", " + playUrlDirective.payload.track_id + ", " + playUrlDirective.payload.id)
+              //     promise3.then((res: any) => {
+              //       console.log("airadio_create_playurl sdk 塞入playurl 成功: " + res)
+              //     }).catch((err: any) => {
+              //       console.log("airadio_create_playurl sdk 塞入playurl 失败: " + err)
+              //     })
 
                   
-              }
+              // }
 
              
               if (aiChannelState == FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE 
@@ -421,6 +437,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
     );
 
     return () => {
+      loadAIRadioPartSubscription.remove();
       connectStateListener.remove();
       connectErrorListener.remove();
       textMessageListener.remove();
@@ -476,6 +493,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
             part.part_id + "",
             part.title + "",
             part.play_url + "",
+            part.text + "",
             part.track_id + "",
           );
 

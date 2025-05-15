@@ -88,4 +88,16 @@ export interface ThemeStyle {
   //agent弹窗相关
   agent_dialog_bg_color: string,
   agent_dialog_btn_color:string
+
+  select_tab_bg_color: string
+  select_tab_btn_color: string
+  select_tab_active_btn_color: string
+  select_tab_title_color: string
+  select_tab_active_title_color: string
+  album_title_color: string
+  album_subtitle_color: string
+  album_info_color: string
+  rank_group_bg_color: string
+  rank_index_head_color: string
+  rank_index_tail_color: string
 }

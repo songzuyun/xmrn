@@ -71,7 +71,9 @@ const AIChannelListPage: React.FC = () => {
     myList, 
     recommendList,
     myFetchStatus,
-    recommendFetchStatus 
+    recommendFetchStatus ,
+    myListPageNo,
+    recommendListPageNo
   } = useAIChannel();
 
   const handleCloseModal = useCallback(() => {
@@ -133,6 +135,12 @@ const AIChannelListPage: React.FC = () => {
   // 如果宽度未计算完成，不渲染组件
   if (itemWidth <= 0) {
     return null;
+  }
+
+  if (myFetchStatus === FetchStatus.loading || recommendFetchStatus === FetchStatus.loading) {
+    if (myListPageNo === 1 && recommendListPageNo === 1) {
+        return null;
+    }
   }
 
   const handleJumpList = (type: 'subscribe' | 'official') => {
