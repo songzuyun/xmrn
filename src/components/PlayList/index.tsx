@@ -1135,24 +1135,19 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   // 修改回弹动画函数，让刷新完成后立即回弹
   const performSnapbackAnimation = useCallback(() => {
     console.log('【触摸事件】执行回弹动画');
-        // 延迟1秒后执行回弹动画
-      setTimeout(() => {
-        // 回弹动画
-        Animated.spring(pullDownAnim, {
-          toValue: 0,
-          speed: 14,
-          bounciness: 4,
-          useNativeDriver: true
-        }).start(() => {
-          if (!isRefreshing) {
-            setShowRefreshHeader(false);
-          }
-        });
-      }, 1000);
+    // 立即执行回弹动画，不再延迟
+    // 回弹动画
+    Animated.spring(pullDownAnim, {
+      toValue: 0,
+      speed: 14,
+      bounciness: 4,
+      useNativeDriver: true
+    }).start(() => {
+      // 动画开始时就隐藏刷新头部文字，不等到动画结束
+      setShowRefreshHeader(false);
+    });
     
-    // 立即执行回弹动画
-
-  }, [isRefreshing, pullDownAnim]);
+  }, [pullDownAnim]);
 
   // 修改handleRefresh函数，确保在刷新完成后正确回弹
   const handleRefresh = useCallback(async () => {
@@ -1229,20 +1224,6 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
         setCanTriggerRefresh(true);
         setShowRefreshHeader(false);
       }, 2000);
-      
-      // 刷新列表，确保数据更新
-      console.log('【下拉刷新】延迟500ms后二次刷新列表数据');
-      setTimeout(() => {
-        try {
-          // 尝试请求更新列表
-          console.log('【下拉刷新】执行二次刷新');
-          NativeModules.RNAudioPlayer.refreshList(false).catch((error: any) => {
-            console.log('【下拉刷新】二次刷新列表失败:', error);
-          });
-        } catch (error) {
-          console.log('【下拉刷新】二次刷新列表失败:', error);
-        }
-      }, 500);
       
     } catch (error) {
       console.log('【下拉刷新】刷新流程出现异常:', error);
