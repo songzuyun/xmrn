@@ -87,6 +87,8 @@ const dark: ThemeStyle = {
   agent_dialog_btn_color: '#66666b',
   agent_dialog_superscript_bg_color: '#1B1B1B',
   agent_dialog_card_bg_color: '#373738',
+  agent_dialog_recommendText_bg_color: '#131313',
+
   select_tab_bg_color: '#1B1B1B',
   select_tab_btn_color: '#1B1B1B',
   select_tab_active_btn_color: '#282828',
