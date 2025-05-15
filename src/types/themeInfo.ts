@@ -102,5 +102,7 @@ export interface ThemeStyle {
   rank_group_bg_color: string
   rank_index_head_color: string
   rank_index_tail_color: string
+  album_detail_header_bg_color: string
+  album_detail_content_bg_color: string
   agent_dialog_recommendText_bg_color:string
 }

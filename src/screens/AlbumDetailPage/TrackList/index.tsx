@@ -121,16 +121,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: xmCarUIEle(32),
         paddingVertical: xmCarUIEle(16),
     },
-    title: {
-        flex: 1,
-        fontSize: xmCarUIEle(28),
-        color: '#333333',
-    },
-    duration: {
-        fontSize: xmCarUIEle(24),
-        color: '#999999',
-        marginLeft: xmCarUIEle(16),
-    },
     footer: {
         flexDirection: 'row',
         justifyContent: 'center',
