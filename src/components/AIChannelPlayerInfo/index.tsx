@@ -8,6 +8,7 @@ import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService'
 import ChannelListDialogManager from '../../screens/Dialog/AIChannelPartListDialog/ChannelListDialogManager';
 import useRNImage from '../../hooks/useRNImage';
 import DocLyricPlayer from '../DocLyricPlayer';
+import LottieView from 'lottie-react-native';
 
 interface AIChannelPlayerInfoProps {
   isLandscape: boolean;
@@ -21,7 +22,12 @@ const AIChannelStateManager: React.FC<{ children: React.ReactNode }> = memo(({ c
     console.log('airadio_create', "AIChannelPlayerInfo 是否正在加载中。。。: " + aiChannelInfoStatus);
     return (
       <View style={styles.loadingContainer}>
-        <GlobalText style={styles.loadingText}>加载中...</GlobalText>
+        <LottieView
+          source={require('../../assets/animations/aichannel_partlist.json')}
+          autoPlay
+          loop
+          resizeMode="contain"
+        />
       </View>
     );
   }
@@ -113,7 +119,7 @@ const styles = StyleSheet.create({
   },
   playControlsContainer: {
     height: xmCarUIShortSpace(96),
-    marginBottom: xmCarUIShortSpace(200),
+    marginBottom: xmCarUIShortSpace(80),
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -123,13 +129,14 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     marginLeft: xmCarUIEle(120),
+    zIndex: 10,
   },
   playControlsWrapper: {
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'absolute',
     flexDirection: 'row',
-    marginTop: xmCarUIEle(180),
   },
   docFullscreenLyricsContainer: {
     flex: 1,

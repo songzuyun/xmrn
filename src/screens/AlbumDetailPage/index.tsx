@@ -3,7 +3,6 @@ import {
     View,
     Text,
     StyleSheet,
-    ScrollView,
     TouchableOpacity,
     Image,
     useWindowDimensions,
@@ -29,6 +28,7 @@ import {TrackItem} from '../../context/AlbumListContext';
 import TrackListContext from '../../context/AlbumListContext';
 import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
+import GlobalText from "../../components/GlobalText";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -157,6 +157,11 @@ const AlbumDetailPage: React.FC = () => {
             // 先乐观更新UI状态
             const newSubscribedState = !isSubscribed;
             setIsSubscribed(newSubscribedState);
+            if (newSubscribedState) {
+                NativeModules.XMToast.showToast("订阅成功")
+            } else {
+                NativeModules.XMToast.showToast("取消订阅成功")
+            }
 
             // 调用原生方法
             const subscribePromise = newSubscribedState
@@ -249,6 +254,65 @@ const AlbumDetailPage: React.FC = () => {
         );
     };
 
+    const getCommentTag = () => {
+        if (!albumDetail) return null;
+
+        if (isDarkMode) {
+            const imageUrl = albumDetail.extra_info.comment_tag?.dark_background_image;
+            return imageUrl ? (
+                <Image
+                    source={{uri: imageUrl}}
+                    style={styles.commentTagImage}
+                />
+            ) : null;
+        } else {
+            const imageUrl = albumDetail.extra_info.comment_tag?.light_background_image;
+            return imageUrl ? (
+                <Image
+                    source={{uri: imageUrl}}
+                    style={styles.commentTagImage}
+                />
+            ) : null;
+        }
+    }
+
+    const StatItem = ({label, value, extra}: { label: string; value: string | number; extra?: string }) => {
+        return (
+            <View style={styles.statItem}>
+                <Text style={[styles.statsText, {marginBottom: 0}]}>{label}</Text>
+                <Text style={[styles.statsNumber, {marginBottom: 0}]}>{value}{extra}</Text>
+            </View>
+        );
+    };
+
+    const renderLandscapeStatsInfo = () => {
+        if (!albumDetail) return null;
+
+        return (
+            <View
+                style={[styles.statsLandscapeView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
+                {getCommentTag()}
+                <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)}/>
+                <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)}/>
+                <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'}/>
+            </View>
+        );
+    }
+
+    const renderPortraitStatsInfo = () => {
+        if (!albumDetail) return null;
+
+        return (
+            <View
+                style={[styles.statsPortraitView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
+                {getCommentTag()}
+                <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)}/>
+                <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)}/>
+                <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'}/>
+            </View>
+        );
+    }
+
     const handleAnthologyClick = () => {
         console.log('点击了选集按钮:')
         NativeModules.RNAlbumDetail.loadPage()
@@ -313,8 +377,8 @@ const AlbumDetailPage: React.FC = () => {
                         />
                     </View>
                     <View style={styles.rightContent}>
-                        <Text style={[styles.albumTitle, {color: theme.titleColor}]}
-                              numberOfLines={1}>{albumDetail.title}</Text>
+                        <Text style={[styles.albumTitleLandscape, {color: theme.titleColor}]}
+                              numberOfLines={1} ellipsizeMode={"tail"}>{albumDetail.title}</Text>
                         <TouchableOpacity
                             activeOpacity={1}
                             style={styles.authorContainerLandscape}
@@ -326,12 +390,7 @@ const AlbumDetailPage: React.FC = () => {
                             <Text
                                 style={[styles.authorName, {color: theme.textColor}]}>{albumDetail.announcer?.nickname}</Text>
                         </TouchableOpacity>
-                        <Text
-                            style={[styles.statsText, styles.statsTextLandscape, {color: theme.regularTextColor}]}>播放量{' '}
-                            <Text style={styles.statsNumber}>{formatPlayCount(albumDetail.play_count)}</Text>
-                            {'  '}连载集数{' '}
-                            <Text style={styles.statsNumber}>{albumDetail.include_track_count}集</Text>
-                        </Text>
+                        {renderLandscapeStatsInfo()}
                         <View style={styles.actionButtonsLandscape}>
                             <TouchableOpacity
                                 activeOpacity={1}
@@ -368,8 +427,11 @@ const AlbumDetailPage: React.FC = () => {
                         />
                     </View>
                     <View style={styles.infoContentPortrait}>
-                        <Text style={[styles.albumTitle, {color: theme.titleColor}]}
-                              numberOfLines={1}>{albumDetail.title}</Text>
+                        <Text style={[styles.albumTitlePortrait, {color: theme.titleColor}]}
+                              numberOfLines={1}
+                              ellipsizeMode={"tail"}>
+                            {albumDetail.title}
+                        </Text>
                         <TouchableOpacity
                             activeOpacity={1}
                             style={styles.authorContainerPortrait}
@@ -381,12 +443,7 @@ const AlbumDetailPage: React.FC = () => {
                             <Text
                                 style={[styles.authorName, {color: theme.textColor}]}>{albumDetail.announcer?.nickname}</Text>
                         </TouchableOpacity>
-                        <Text
-                            style={[styles.statsText, styles.statsTextPortrait, {color: theme.regularTextColor}]}>播放量{' '}
-                            <Text style={styles.statsNumber}>{formatPlayCount(albumDetail.play_count)}</Text>
-                            {' · '}连载集数{' '}
-                            <Text style={styles.statsNumber}>{albumDetail.include_track_count}</Text>
-                        </Text>
+                        {renderPortraitStatsInfo()}
                         <View style={styles.actionButtonsPortrait}>
                             <TouchableOpacity
                                 activeOpacity={1}
@@ -402,7 +459,7 @@ const AlbumDetailPage: React.FC = () => {
                             </TouchableOpacity>
                             <TouchableOpacity
                                 activeOpacity={1}
-                                style={[styles.subscribeButton]}
+                                style={[styles.similarButton]}
                                 onPress={handleFindSimilar}>
                                 {getSimilarButtonContent()}
                             </TouchableOpacity>
@@ -438,7 +495,6 @@ const AlbumDetailPage: React.FC = () => {
             </View>
             <View style={styles.playListContainer}>
                 <TrackList
-                    backgroundColor={theme.bg_color}
                     data={trackList}
                     isCurrentPlaying={isCurrentAlbum}
                     playingTrackId={playStatus.mediaInfo?.track_id}
@@ -481,6 +537,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         marginTop: xmCarUIEle(16),
+        paddingHorizontal: xmCarUIEle(32),
     },
     leftContent: {
         marginRight: xmCarUIEle(56),
@@ -490,21 +547,26 @@ const styles = StyleSheet.create({
         flexDirection: 'column',
         justifyContent: 'space-between',
     },
-    albumTitle: {
+    albumTitleLandscape: {
         fontSize: xmCarUIEle(40),
-        fontWeight: 'bold',
-        flex: 1,
         textAlignVertical: 'center',
+        paddingRight: xmCarUIEle(10),
+    },
+    albumTitlePortrait: {
+        fontSize: xmCarUIEle(40),
+        textAlignVertical: 'center',
+        width: '100%',
+        textAlign: 'center',
     },
     authorName: {
         fontSize: xmCarUIEle(24),
         textAlignVertical: 'center',
     },
     statsText: {
-        fontSize: xmCarUIEle(20),
+        fontSize: xmCarUIEle(24),
         textAlignVertical: 'center',
         textAlign: 'center',
-        marginBottom: xmCarUIEle(8),
+        marginEnd: xmCarUIEle(4),
     },
     playButton: {
         height: xmCarUIEle(64),
@@ -538,15 +600,12 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-start',
-        marginTop: xmCarUIEle(8),
-        marginBottom: xmCarUIEle(8),
     },
     authorContainerPortrait: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        marginTop: xmCarUIEle(8),
-        marginBottom: xmCarUIEle(8),
+        marginTop: xmCarUIEle(16),
         width: '100%',
     },
     avatar: {
@@ -555,8 +614,20 @@ const styles = StyleSheet.create({
         borderRadius: xmCarUIEle(40),
         marginRight: xmCarUIEle(8),
     },
+    statsLandscapeView: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    statsPortraitView: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: xmCarUIEle(16),
+    },
     statsNumber: {
         color: '#131313',
+        fontSize: xmCarUIEle(24),
+        textAlignVertical: 'center',
+        textAlign: 'center',
     },
     playButtonContent: {
         flexDirection: 'row',
@@ -576,10 +647,14 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: xmCarUIEle(8),
     },
+    statItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginEnd: xmCarUIEle(32),
+    },
     actionButtonsLandscape: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: xmCarUIEle(16),
     },
     actionButtonsPortrait: {
         flexDirection: 'row',
@@ -595,8 +670,6 @@ const styles = StyleSheet.create({
     },
     landscapeContainer: {
         flexDirection: 'row',
-        alignItems: 'flex-end',
-        width: '100%',
         paddingHorizontal: xmCarUIEle(88),
         paddingTop: xmCarUIEle(20),
         paddingBottom: xmCarUIEle(56),
@@ -650,7 +723,7 @@ const styles = StyleSheet.create({
     },
     sortButtonsContainer: {
         flexDirection: 'row',
-        paddingStart: xmCarUIEle(45),
+        paddingStart: xmCarUIEle(88),
         paddingVertical: xmCarUIEle(16),
         backgroundColor: 'white',
     },
@@ -680,6 +753,12 @@ const styles = StyleSheet.create({
         height: xmCarUIEle(24),
         backgroundColor: '#EAEDF0',
         marginHorizontal: xmCarUIEle(16),
+        alignSelf: 'center',
+    },
+    commentTagImage: {
+        width: xmCarUIEle(146),
+        height: xmCarUIEle(24),
+        marginRight: xmCarUIEle(32),
         alignSelf: 'center',
     },
 });

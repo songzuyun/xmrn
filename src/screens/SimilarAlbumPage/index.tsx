@@ -91,7 +91,7 @@ const SimilarAlbumPage = () => {
 
     const renderSceneContent = () => {
         return (
-            <ScrollAnalyticWapper viewStyle={{flex: 1}}>
+            <ScrollAnalyticWapper viewStyle={{flex: 1}} showsVerticalScrollIndicator={false}>
                 {fetchStatus === FetchStatus.loading && (
                     <View style={styles.loadWrapper}>
                         <Text style={[styles.loadMore, {color: theme.album_page_sub_title_color}]}>
@@ -100,7 +100,7 @@ const SimilarAlbumPage = () => {
                     </View>
                 )}
                 {fetchStatus === FetchStatus.error && (
-                    <View style={styles.content}>
+                    <View style={styles.errorStatus}>
                         <CommonView
                             label='噢，你的网络出国旅游了'
                             renderImage={() => (
@@ -117,7 +117,7 @@ const SimilarAlbumPage = () => {
                     </View>
                 )}
                 {fetchStatus === FetchStatus.finished && (contentList?.length === 0) && (
-                    <View style={styles.content}>
+                    <View style={styles.errorStatus}>
                         <CommonView
                             label='这里什么都没有，要不咱们看看别的'
                             renderImage={() => (
@@ -150,6 +150,7 @@ const SimilarAlbumPage = () => {
                 onEndReached={onEndReached}
                 onEndReachedThreshold={0.1}
                 ListFooterComponent={renderListFooter}
+                showsVerticalScrollIndicator={false}
             />
         </View>
     }
@@ -182,7 +183,7 @@ const SimilarAlbumPage = () => {
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
             <Header title={title || '相似专辑'}/>
             {renderSceneContent()}
         </SafeAreaView>
@@ -192,11 +193,15 @@ const SimilarAlbumPage = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff'
     },
     content: {
         flex: 1,
         paddingHorizontal: xmCarUIEle(56),
+    },
+    errorStatus: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     loadMore: {
         color: 'rgba(255, 255, 255, 0.6)',

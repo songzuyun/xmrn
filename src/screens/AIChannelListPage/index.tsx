@@ -13,8 +13,6 @@ import Header from '../../components/Header';
 import icon_header_arrow from '../../appImages/icon_header_arrow';
 import GlobalText from '../../components/GlobalText';
 import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel';
-import AIChannelCreateGlobalModal from '../../components/AIChannelCreateGlobalModal';
-import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
 import AgentDialogManager from '../Agent/AgentDialogManager';
 import useRNImage from '../../hooks/useRNImage';
 
@@ -73,7 +71,9 @@ const AIChannelListPage: React.FC = () => {
     myList, 
     recommendList,
     myFetchStatus,
-    recommendFetchStatus 
+    recommendFetchStatus ,
+    myListPageNo,
+    recommendListPageNo
   } = useAIChannel();
 
   const handleCloseModal = useCallback(() => {
@@ -81,10 +81,10 @@ const AIChannelListPage: React.FC = () => {
   }, []);
 
   const handleJumpCreate = useCallback((): void => {
-    NativeModules.Log.d("aichannel_list", "handleJumpCreate 被调用几次。。。。。");
-    setIsCreateModalVisible(true);
+    NativeModules.Log.d("aichannel_list", "调用创建AI电台 Agent。。。。。");
+    // setIsCreateModalVisible(true);
     // 这里调用Agent进行创建AI电台
-    // AgentDialogManager.show({ scene: '1' })
+    AgentDialogManager.show({ scene: '1', navigation: navigation })
   }, []);
 
   useEffect(() => {
@@ -137,6 +137,12 @@ const AIChannelListPage: React.FC = () => {
     return null;
   }
 
+  if (myFetchStatus === FetchStatus.loading || recommendFetchStatus === FetchStatus.loading) {
+    if (myListPageNo === 1 && recommendListPageNo === 1) {
+        return null;
+    }
+  }
+
   const handleJumpList = (type: 'subscribe' | 'official') => {
     navigation.navigate('AIChannelListDetailPage', { type });
   };
@@ -150,7 +156,9 @@ const AIChannelListPage: React.FC = () => {
               <GlobalText style={[styles.label, { color: theme.module_title_color }]}> 
                 {item.title}
               </GlobalText>
-              <Image style={styles.arrowIcon} source={icon_header_arrow} />
+              {item.data.length > 0 && (
+                <Image style={styles.arrowIcon} source={icon_header_arrow} />
+              )}
             </View>
             {item.titletype === 1 && item.data.length > 0 && (
               <Touch onPress={handleJumpCreate}>
@@ -221,10 +229,10 @@ const AIChannelListPage: React.FC = () => {
           contentContainerStyle={styles.listContent}
         />
       )}
-      <AIChannelCreateGlobalModal 
+      {/* <AIChannelCreateGlobalModal 
         visible={isCreateModalVisible}
         onClose={handleCloseModal}
-      />
+      /> */}
     </View>
   );
 };

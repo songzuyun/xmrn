@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     },
     contentContainer: {
         flex: 1,
-        marginLeft: xmCarUIHSpace(12),
+        marginLeft: xmCarUIHSpace(24),
         justifyContent: 'space-between',
     },
     title: {

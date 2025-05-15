@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { createContext, useContext, useState, ReactNode, useMemo } from 'react'
 
 /**
  * 播放状态枚举
@@ -73,6 +73,7 @@ export interface PlayStatusMediaInfo {
   play_source: string
   track_id: string
   card_id: string | null
+  radio_id: string | null
 }
 
 export interface PlayStatusContextType {
@@ -82,11 +83,49 @@ export interface PlayStatusContextType {
   mediaInfo: PlayStatusMediaInfo | null
 }
 
-const PlayStatusContext = React.createContext<PlayStatusContextType>({
+interface PlayStatusContextValue {
+  playStatus: PlayStatusContextType
+  setPlayStatus: React.Dispatch<React.SetStateAction<PlayStatusContextType>>
+}
+
+// 内部Context，用于Provider组件内部传递数据
+const PlayStatusInternalContext = createContext<PlayStatusContextValue | undefined>(undefined)
+
+// 导出的默认Context仍然是简单的播放状态对象Context，保持向后兼容
+const PlayStatusContext = createContext<PlayStatusContextType>({
   isPlaying: false,
   state: PlaybackState.STATE_NONE,
   mediaId: '',
   mediaInfo: null,
 })
+
+// Provider组件
+export const PlayStatusProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [playStatus, setPlayStatus] = useState<PlayStatusContextType>({
+    isPlaying: false,
+    state: PlaybackState.STATE_NONE,
+    mediaId: '',
+    mediaInfo: null,
+  })
+
+  const value = useMemo(() => ({ playStatus, setPlayStatus }), [playStatus])
+
+  return (
+    <PlayStatusInternalContext.Provider value={value}>
+      <PlayStatusContext.Provider value={playStatus}>
+        {children}
+      </PlayStatusContext.Provider>
+    </PlayStatusInternalContext.Provider>
+  )
+}
+
+// Hook，用于访问和更新播放状态
+export const usePlayStatusUpdate = (): [PlayStatusContextType, React.Dispatch<React.SetStateAction<PlayStatusContextType>>] => {
+  const context = useContext(PlayStatusInternalContext)
+  if (!context) {
+    throw new Error('usePlayStatusUpdate must be used within a PlayStatusProvider')
+  }
+  return [context.playStatus, context.setPlayStatus]
+}
 
 export default PlayStatusContext 

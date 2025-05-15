@@ -1,5 +1,5 @@
 import React, { useContext, useMemo, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, NativeModules } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Image, NativeModules, ToastAndroid } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
 import useRNImage from '../../hooks/useRNImage';
@@ -18,7 +18,10 @@ const PlayControls: React.FC = () => {
 
   const handlePrevPress = () => {
     console.log("PlayControls", "点击了 上一曲，hasnext:" + hasPrevious)
-    if (!hasPrevious) return;
+    if (!hasPrevious) {
+      ToastAndroid.show('没有上一曲', ToastAndroid.SHORT)
+      return
+    }
     NativeModules.RNAudioPlayer.playPre();
   };
 
@@ -29,7 +32,10 @@ const PlayControls: React.FC = () => {
 
   const handleNextPress = () => {
     console.log("PlayControls", "点击了 下一曲，hasnext:" + hasNext)
-    if (!hasNext) return;
+    if (!hasNext) {
+      ToastAndroid.show('没有下一曲', ToastAndroid.SHORT)
+      return
+    }
     NativeModules.RNAudioPlayer.playNext();
   };
 

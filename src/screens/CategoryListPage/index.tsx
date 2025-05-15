@@ -28,6 +28,7 @@ import AlbumItem from "./AlbumItem";
 import ListFooter from "./ListFooter";
 import {getItemsPerRow, ListType} from "../../utils/layoutUtils";
 import {ThemeContext} from "../../context/themeContext";
+import {safetyToString} from "@xmly/rn-utils";
 
 interface RouteParams {
     categoryId: number
@@ -118,7 +119,7 @@ const CategoryListPage = () => {
 
     const fetchCategories = async () => {
         try {
-            const response = await requestCategory(categoryId)
+            const response = await requestCategory(safetyToString(categoryId))
             const categoryDetail: categoryDetails = JSON.parse(response)
 
             const newSortOptions = categoryDetail.sort_list
@@ -146,7 +147,7 @@ const CategoryListPage = () => {
             return null
         }
         return (
-            <View style={styles.tabsWrapper}>
+            <View style={[styles.tabsWrapper, {backgroundColor: theme.select_tab_bg_color}]}>
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -157,12 +158,16 @@ const CategoryListPage = () => {
                             key={index}
                             style={[
                                 styles.tab,
-                                activeSortOption === index && styles.activeTab
+                                {backgroundColor: theme.select_tab_btn_color},
+                                activeSortOption === index && styles.activeTab,
+                                activeSortOption === index && {backgroundColor: theme.select_tab_active_btn_color}
                             ]}
                             onPress={() => handleSortSelect(index)}>
                             <Text style={[
                                 styles.tabText,
-                                activeSortOption === index && styles.activeTabText
+                                {color: theme.select_tab_title_color},
+                                activeSortOption === index && styles.activeTabText,
+                                activeSortOption === index && {color: theme.select_tab_active_title_color}
                             ]}>
                                 {option}
                             </Text>
@@ -178,7 +183,7 @@ const CategoryListPage = () => {
             return null
         }
         return (
-            <View style={styles.tabsWrapper}>
+            <View style={[styles.tabsWrapper, {backgroundColor: theme.select_tab_bg_color}]}>
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -190,12 +195,16 @@ const CategoryListPage = () => {
                             key={index}
                             style={[
                                 styles.tab,
-                                activeTab === index && styles.activeTab
+                                {backgroundColor: theme.select_tab_btn_color},
+                                activeTab === index && styles.activeTab,
+                                activeTab === index && {backgroundColor: theme.select_tab_active_btn_color}
                             ]}
                             onPress={() => handleTabSelect(index)}>
                             <Text style={[
                                 styles.tabText,
-                                activeTab === index && styles.activeTabText
+                                {color: theme.select_tab_title_color},
+                                activeTab === index && styles.activeTabText,
+                                activeTab === index && {color: theme.select_tab_active_title_color}
                             ]}>
                                 {tab}
                             </Text>
@@ -257,22 +266,15 @@ const CategoryListPage = () => {
                 {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
                     <View style={styles.content}>
                         <FlashList
+                            showsVerticalScrollIndicator={false}
                             data={contentList}
                             numColumns={itemsPerRow}
-                            horizontal={false}
-                            bounces={false}
                             keyExtractor={(_, index) => `${index}_${_.id}`}
                             renderItem={renderItem}
-                            estimatedItemSize={xmCarUIEle(240)}
-                            getItemType={(_) => 'Album'}
                             onScroll={handleScroll}
                             onEndReached={onEndReached}
                             onEndReachedThreshold={0.5}
                             ListFooterComponent={renderListFooter}
-                            estimatedListSize={{
-                                width: containerWidth || 300,
-                                height: Math.max(100, (containerHeight - TAB_HEADER_MARGIN_BOTTOM) || 500),
-                            }}
                         />
                     </View>
                 )}
@@ -299,7 +301,7 @@ const CategoryListPage = () => {
         try {
             const currentPageNo = pageNo.current
             const res = await requestCategoryAlbum(
-                categoryId,
+                safetyToString(categoryId),
                 currentSelection.sort?.value || '',
                 currentSelection.tab?.id_str || '',
                 currentPageNo
@@ -350,7 +352,7 @@ const CategoryListPage = () => {
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
             <Header title={categoryName}/>
             {renderSortOptions()}
             {renderTabs()}
@@ -362,10 +364,8 @@ const CategoryListPage = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F8F8F8',
     },
     tabsWrapper: {
-        backgroundColor: '#EBEBEB',
         height: xmCarUIEle(90),
         alignSelf: 'flex-start',
         justifyContent: 'center',
@@ -391,20 +391,16 @@ const styles = StyleSheet.create({
         borderRadius: xmCarUIEle(4),
     },
     activeTab: {
-        backgroundColor: '#fff',
     },
     tabText: {
         fontSize: xmCarUIEle(28),
         fontWeight: 'normal',
-        color: '#666666',
     },
     activeTabText: {
-        color: '#333333',
         fontWeight: 'bold',
     },
     content: {
         flex: 1,
-        backgroundColor: '#F8F8F8',
         paddingHorizontal: xmCarUIEle(56),
     },
     loadMore: {

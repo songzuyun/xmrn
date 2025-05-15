@@ -130,6 +130,7 @@ const getTitleByType = (type: string, item: UnifiedSearchItem): String => {
         case 'track':
         case 'live':
         case 'categoryAlbum':
+        case 'serialAlbum':
             return item.title;
         case 'user':
             let data = item as AlbumAnchorModuleItem
@@ -176,7 +177,7 @@ const getImageUrlByType = (item: SearchTypeItem, lastItem: UnifiedSearchItem): S
 
 interface SearchPageProps {
     showTwoColumns?: boolean;  // 是否显示两列
-    defaultKeyword?: string;   // 默认搜索文本
+    defaultKeyword?: string;   // 默认搜索文
 }
 
 // 搜索页面组件
@@ -792,6 +793,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                             onFocus={() => setIsInputFocused(true)}
                             onBlur={() => setIsInputFocused(false)}
                             onChangeText={handleSearchChange}
+                            onSubmitEditing={() => handleSuggestItemClick(searchText)}
                         />
                         <TouchableOpacity
                             onPress={() => {
@@ -953,7 +955,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                 style={styles.emptyImage}
             />
             <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
-                这里什么都没有，要不咱们看看别的'
+                这里什么都没有，要不咱们看看别的
             </Text>
         </View>
     );

@@ -13,7 +13,6 @@ import {TrackItem} from '../../../context/AlbumListContext'
 import TrackListItem from "../TrackListItem";
 
 interface TrackListProps {
-    backgroundColor: string
     data: TrackItem[] | null
     isCurrentPlaying: boolean
     playingTrackId: string | undefined
@@ -23,7 +22,6 @@ interface TrackListProps {
 }
 
 const TrackList: React.FC<TrackListProps> = ({
-    backgroundColor,
     data,
                                                  isCurrentPlaying,
                                                  playingTrackId,
@@ -91,7 +89,7 @@ const TrackList: React.FC<TrackListProps> = ({
     }
 
     return (
-        <View style={[styles.container, {backgroundColor}]}>
+        <View style={[styles.container]}>
             <FlatList
                 data={data}
                 renderItem={renderItem}

@@ -38,6 +38,10 @@ const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item, currentMed
   });
 
   const handlePress = () => {
+    // 如果点击的是当前正在播放的项，则不处理
+    if (isCurrentPlaying) {
+      return;
+    }
     NativeModules.RNAudioPlayer.playWithMediaId(item.mediaId);
   };
   

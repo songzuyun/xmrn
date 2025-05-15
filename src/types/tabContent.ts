@@ -533,4 +533,12 @@ export interface ExtraInfo {
     activity_free: string | null
     car_vip_free_listen: string | null
     car_vip_free_listen_expire_time: string | null
+    subscribe_count: number
+    comment_tag: CommentTag
+}
+
+export interface CommentTag {
+    tag: string | null
+    dark_background_image: string | null
+    light_background_image: string | null
 }

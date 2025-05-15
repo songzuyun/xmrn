@@ -15,6 +15,7 @@ import PlayStatusContext from '../../context/playStatusContext';
 import { usePlayProgress } from '../../context/playProgressContext';
 import GlobalText from '../GlobalText';
 import { xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
+import { useNavigation } from '@react-navigation/native';
 
 // 歌词片段接口，与现有LyricPlayerAdvanced保持一致
 interface WordPiece {
@@ -110,6 +111,8 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   // 添加动画相关的状态
   const progressAnimRef = useRef<Animated.Value>(new Animated.Value(0));
   const [currentAnimatedLine, setCurrentAnimatedLine] = useState(-1);
+  const navigation = useNavigation();
+  const isMountedRef = useRef<boolean>(true);
   
   // 行位置信息
   const linePositionsRef = useRef<{[key: string]: number}>({});
@@ -118,6 +121,32 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   useEffect(() => {
     setParsedLyrics(parseLyricsData(lyricsData));
   }, [lyricsData]);
+  
+  // 监听页面失去焦点事件，清除所有定时器
+  useEffect(() => {
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      // 清除所有定时器
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      
+      // 停止任何正在进行的动画
+      if (progressAnimRef.current) {
+        progressAnimRef.current.stopAnimation();
+      }
+    });
+    
+    return () => {
+      isMountedRef.current = false;
+      unsubscribeBlur();
+      // 确保在组件卸载时也清除所有定时器
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+  }, [navigation]);
   
   // 查找当前应该高亮的行
   useEffect(() => {
@@ -245,43 +274,55 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   
   // 滚动到当前行
   const scrollToLine = (index: number) => {
-    if (scrollViewRef.current && index >= 0 && index < parsedLyrics.length) {
-      // 找到当前行的ID
-      const lineId = index.toString();
-      const yPosition = linePositionsRef.current[lineId] || 0;
+    if (!isMountedRef.current || !scrollViewRef.current || index < 0 || index >= parsedLyrics.length) return;
+    
+    // 找到当前行的ID
+    const lineId = index.toString();
+    const yPosition = linePositionsRef.current[lineId] || 0;
+    
+    // 防止频繁滚动
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    
+    timeoutRef.current = setTimeout(() => {
+      if (!isMountedRef.current) return; // 确保组件仍然挂载
       
-      // 防止频繁滚动
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      
-      timeoutRef.current = setTimeout(() => {
-        scrollViewRef.current?.scrollTo({
+      if (scrollViewRef.current) {
+        scrollViewRef.current.scrollTo({
           y: Math.max(0, yPosition - 100), // 向上偏移100单位，让当前行在视图中间
           animated: true
         });
-      }, 100);
-    }
+      }
+    }, 100);
   };
   
   // 当歌词数据或全屏状态变化时，确保当前行可见
   useEffect(() => {
-    if (currentLineIndex >= 0 && parsedLyrics.length > 0) {
-      // 添加延迟确保布局完成后滚动
-      setTimeout(() => {
+    if (!isMountedRef.current || currentLineIndex < 0 || parsedLyrics.length <= 0) return;
+    
+    // 添加延迟确保布局完成后滚动
+    const timer = setTimeout(() => {
+      if (isMountedRef.current) { // 检查组件是否已卸载
         scrollToLine(currentLineIndex);
-      }, 300);
-    }
+      }
+    }, 300);
+    
+    return () => clearTimeout(timer);
   }, [parsedLyrics.length, isFullScreen, currentLineIndex]);
   
   // 当歌词数据、全屏状态或播放状态变化时，确保当前行可见
   useEffect(() => {
-    if (currentLineIndex >= 0 && parsedLyrics.length > 0) {
-      // 添加延迟确保布局完成后滚动
-      setTimeout(() => {
+    if (!isMountedRef.current || currentLineIndex < 0 || parsedLyrics.length <= 0) return;
+    
+    // 添加延迟确保布局完成后滚动
+    const timer = setTimeout(() => {
+      if (isMountedRef.current) { // 检查组件是否已卸载
         scrollToLine(currentLineIndex);
-      }, 300);
-    }
+      }
+    }, 300);
+    
+    return () => clearTimeout(timer);
   }, [parsedLyrics.length, isFullScreen, currentLineIndex, isPlaying]);
   
   // 记录行位置
@@ -365,8 +406,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
                         style={[
                           styles.ktvTextBase,
                           {
-                            // color: "#FFFFFF",
-                            color: '#000000',
+                            color: "#FFFFFF",
                             fontSize: textStyle.fontSize
                           }
                         ]}
@@ -383,34 +423,28 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
       }
       
       // 普通文本行
-      /* 
-      // 处理\n换行符的逻辑，后续可能会用到
+      // 处理包含\n换行符的文本
       if (line.text.includes('\n')) {
-        // 处理包含换行符的文本，拆分成多个GlobalText
-        return line.text.split('\n').map((textPart, partIndex) => (
-          <GlobalText
-            key={`${line.id}-${partIndex}`}
-            style={[styles.paragraphText, textStyle]}
-            onLayout={partIndex === 0 ? (event) => handleLineLayout(line.id, event) : undefined}
-          >
-            {textPart}
-          </GlobalText>
-        ));
-      } else {
-        // 无换行符的文本，保持原样
+        // 将包含换行符的文本拆分成多个GlobalText
+        const textParts = line.text.split('\n');
         return (
-          <GlobalText
+          <View 
             key={line.id}
-            style={[styles.paragraphText, textStyle]}
             onLayout={(event) => handleLineLayout(line.id, event)}
           >
-            {line.text}
-          </GlobalText>
+            {textParts.map((textPart, partIndex) => (
+              <GlobalText
+                key={`${line.id}-${partIndex}`}
+                style={[styles.paragraphText, textStyle]}
+              >
+                {textPart}
+              </GlobalText>
+            ))}
+          </View>
         );
       }
-      */
       
-      // 原来的逻辑
+      // 无换行符的文本，保持原样
       return (
         <GlobalText
           key={line.id}
@@ -479,40 +513,84 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   const [isUserScrolling, setIsUserScrolling] = useState(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isPortrait = height > width;
+  const navigation = useNavigation();
+  const isMountedRef = useRef<boolean>(true);
   
   // 根据当前屏幕方向获取动态样式
   const dynamicStyles = getDynamicStyles(isPortrait);
 
-  // 切换全屏/半屏模式
-  
+  // 监听页面失去焦点事件，清除所有定时器
+  useEffect(() => {
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      // 清除所有定时器
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+        scrollTimeoutRef.current = null;
+      }
+      
+      // 停止任何正在进行的动画
+      scaleAnim.stopAnimation();
+      opacityAnim.stopAnimation();
+    });
+    
+    return () => {
+      isMountedRef.current = false;
+      unsubscribeBlur();
+      // 确保在组件卸载时也清除所有定时器
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+        scrollTimeoutRef.current = null;
+      }
+    };
+  }, [navigation, scaleAnim, opacityAnim]);
 
   // 当播放状态改变时，可能需要更新歌词位置
   useEffect(() => {
+    if (!isMountedRef.current) return;
+    
     if (isPlaying && lyricRef.current) {
-      lyricRef.current.scrollToCurrentLine();
+      try {
+        lyricRef.current.scrollToCurrentLine();
+      } catch (error) {
+        console.error('播放状态改变滚动失败:', error);
+      }
     }
   }, [isPlaying]);
 
   // 当播放状态改变或播放进度更新时，确保歌词滚动到当前行
   useEffect(() => {
-    if (lyricRef.current && !isUserScrolling) {
-      // 正在播放且用户不在滚动时自动滚动到当前行
+    if (!isMountedRef.current || !lyricRef.current || isUserScrolling) return;
+    
+    // 正在播放且用户不在滚动时自动滚动到当前行
     if (isPlaying) {
+      try {
         lyricRef.current.scrollToCurrentLine();
+      } catch (error) {
+        console.error('播放进度更新滚动失败:', error);
       }
-      // 当全屏状态变化时也需要重新滚动到当前行
-      else if (currentLyricIndex >= 0) {
-        setTimeout(() => {
-          if (!isUserScrolling) {
+    }
+    // 当全屏状态变化时也需要重新滚动到当前行
+    else if (currentLyricIndex >= 0) {
+      const timer = setTimeout(() => {
+        if (!isMountedRef.current || isUserScrolling) return;
+        
+        try {
+          if (lyricRef.current) {
             lyricRef.current.scrollToCurrentLine();
           }
-        }, 300);
-      }
+        } catch (error) {
+          console.error('播放状态变化滚动失败:', error);
+        }
+      }, 300);
+      
+      return () => clearTimeout(timer);
     }
   }, [isPlaying, isFullScreen, currentTime, currentLyricIndex, isUserScrolling]);
 
   // 滚动时记录偏移量
   const handleScroll = useCallback((event: { nativeEvent: { contentOffset: { y: number } } }) => {
+    if (!isMountedRef.current) return;
+    
     const offsetY = event.nativeEvent.contentOffset.y;
     docOffsetRef.current = Math.abs(offsetY);
 
@@ -526,6 +604,8 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
       
       // 设置新的超时，滚动结束后记录方向和发送事件
       scrollTimeoutRef.current = setTimeout(() => {
+        if (!isMountedRef.current) return;
+        
         const direction = lastDocOffsetRef.current < docOffsetRef.current ? "上" : "下";
         traceDocScroll(direction);
         lastDocOffsetRef.current = docOffsetRef.current;
@@ -533,9 +613,19 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
         
         // 用户停止滚动后，恢复自动滚动到当前歌词行
         if (isPlaying && lyricRef.current && currentLyricIndex >= 0) {
-          setTimeout(() => {
-            lyricRef.current.scrollToCurrentLine();
+          const timer = setTimeout(() => {
+            if (!isMountedRef.current) return;
+            
+            try {
+              if (lyricRef.current) {
+                lyricRef.current.scrollToCurrentLine();
+              }
+            } catch (error) {
+              console.error('停止滚动后恢复滚动失败:', error);
+            }
           }, 1000); // 等待1秒后恢复自动滚动
+          
+          // 这里不需要清除定时器，因为它是一次性的
         }
       }, 200);
     }

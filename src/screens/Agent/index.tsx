@@ -23,6 +23,8 @@ import { ItemActionButton } from './components/OneKeyListenCompont';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIVSpace } from '../../utils/bigScreen';
 import { ThemeContext } from '../../context/themeContext';
 import CreateRadioComponent from './components/CreateRadioComponent';
+import { RootNavigationProps } from '../../routes/type';
+import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
 
 export interface Item {
   itemType: string;
@@ -55,6 +57,7 @@ export const AI_AGENT_EVENTS = {
 // 参数接口定义
 export interface AgentParams {
   scene?: string;          // 场景 1 = 创建AI电台, 2 = 主页搜索进入
+  navigation?: RootNavigationProps; // 支持通过 params 传递 navigation
 }
 
 const dialogId = Date.now().toString()
@@ -75,10 +78,11 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const stateRef = useRef(state);
   const [isSuggestionsFetched, setIsSuggestionsFetched] = useState(false);
-  const [isConnected, setIsConnected] = useState(false);
+  // const [isConnected, setIsConnected] = useState(false);
   const [showChatComponent, setShowChatComponent] = useState<boolean>(true);
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
   const [showCreateRadioComponent, setShowCreateRadioComponent] = useState<boolean>(false);
+  const { createAiChannel, isConnected, connect, aiChannelInfoStatus, updateAIChannelStatus, createRadioID} = useWebSocket()
 
   useEffect(() => {
     stateRef.current = state;
@@ -149,38 +153,62 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     return () => { isMounted = false; };
   }, []);
 
+  useEffect(() => {
+    if (aiChannelInfoStatus === AI_CHANNEL_STATUS.LOADED && visible) {
+      console.log('airadio_create', "关闭创建电台弹窗。。。")
+      AgentDialogManager.hide()
+      params?.navigation?.navigate('AIChannelPlayerPage', {"type": 'subscribe', "source": "create_radio", "radioId": createRadioID});
+      // setAIChannelInfoStatus(AI_CHANNEL_STATUS.IDLE)
+    }
+  }, [aiChannelInfoStatus])
+
   // 初始化连接层SDK，监听连接状态
   useEffect(() => {
+
+    if (params?.scene === '1') {
+      updateAIChannelStatus(AI_CHANNEL_STATUS.LOADING)
+      console.log('airadio_create', "进入创建电台。。。。。")
+      createAiChannel();
+      NativeModules.Agent.startInteractive();
+    } else if (params?.scene === '2') {
+      connect();
+    }
+
+    // connect();
+
     const connectStateListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_STATE, (result: boolean) => {
       if (result) {
         console.log('dialogParams.scene ==>', params?.scene)
-        if (params?.scene === '1') {
-          sendCreateRadioScentEvent();
-        } else if (params?.scene === '2') {
+        // if (params?.scene === '1') {
+        //   createAiChannel();
+        // } else 
+        if (params?.scene === '2') {
           sendSearchScentEvent();
+          NativeModules.Agent.startInteractive();
         }
-        setIsConnected(true);
-        NativeModules.Agent.startInteractive();
+        // setIsConnected(true);
+        // NativeModules.Agent.startInteractive();
       }
     });
+
     const connectErrorListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_ERROR, (errCode: number) => {
       console.log('rn receive connect error', errCode);
     });
 
-    NativeModules.Agent.initConnectionSDK().then((res: any) => {
-      console.log('initConnectionSDK success', res);
-      // 连接WebSocket
-      if (NativeModules.Agent && typeof NativeModules.Agent.connect === 'function') {
-        NativeModules.Agent.connect();
-      } else {
-        console.error('Agent native module is not available');
-      }
-    }).catch((err: any) => {
-      console.log('initConnectionSDK error', err);
-    });
+    // NativeModules.Agent.initConnectionSDK().then((res: any) => {
+    //   console.log('initConnectionSDK success', res);
+    //   // 连接WebSocket
+    //   if (NativeModules.Agent && typeof NativeModules.Agent.connect === 'function') {
+    //     NativeModules.Agent.connect();
+    //   } else {
+    //     console.error('Agent native module is not available');
+    //   }
+    // }).catch((err: any) => {
+    //   console.log('initConnectionSDK error', err);
+    // });
 
     return () => {
-      connectStateListener.remove();
+      // connectStateListener.remove();
       connectErrorListener.remove();
       if (timerRef.current) {
         clearTimeout(timerRef.current);
@@ -191,6 +219,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   // 只有两者都完成时才开始录音
   useEffect(() => {
     if (isSuggestionsFetched && isConnected) {
+      console.log('agent_create', "开始录音")
       startRecord([]);
     }
   }, [isSuggestionsFetched, isConnected]);
@@ -198,7 +227,8 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   // 监听文本消息
   useEffect(() => {
     const messageListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.TEXT_MESSAGE, (message: string) => {
-      console.log('rn receive text message', message);
+      // console.log('rn receive text message', message);
+      console.log('agent_create', "收到message1111: " + message)
       parseMessage(message)
     });
     return () => {

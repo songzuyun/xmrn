@@ -13,6 +13,8 @@ import { ThemeContext } from '../../../context/themeContext';
 import DocLyricPlayer from '../../DocLyricPlayer';
 import requestAIDoc from '../../../services/requestAIDoc';
 import CryptoJS from 'crypto-js';
+import { useAISubtitle } from '../../../context/AISubtitleContext';
+import { useNavigation } from '@react-navigation/native';
 
 // AI文档返回结果接口
 interface AIDocResult {
@@ -119,7 +121,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   const isMounted = useRef(true);
   // 添加一个key状态，用于强制重新渲染
   const [renderKey, setRenderKey] = useState(0);
-
+  // 使用AI字幕上下文
+  const { isEnabled: isAISubtitleEnabled } = useAISubtitle();
+  // 使用一个状态来保存解析后的文档数据
+  const [docData, setDocData] = useState<{
+    trackId: string | null; 
+    hasDocument: boolean;
+    lyricsData: LyricsData;
+  }>({ trackId: null, hasDocument: false, lyricsData: [] });
+  const navigation = useNavigation()
   const isLandscape = useMemo(() => width > height, [width, height]);
   console.log('isLandscape', isLandscape)
   console.log('width', width)
@@ -137,11 +147,103 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     return albumTitle || '';
   }, [albumTitle]);
   
+  // 添加专辑点击事件处理函数
+  const handleAlbumTitlePress = useCallback(() => {
+    // if (aid && displayAlbumTitle) {
+    //   NativeModules.Page.start(`tingcar://open?msg_type=album&album_id=${aid}&title=${encodeURIComponent(displayAlbumTitle)}`);
+    // }
+    navigation.navigate('AlbumDetailPage', {
+      title: displayAlbumTitle,
+      albumId: aid,
+  })
+  }, [aid, displayAlbumTitle]);
+  
+  // 监听trackId变化，重置docData
+  useEffect(() => {
+    const currentTrackId = playStatus.mediaInfo?.track_id;
+    if (currentTrackId && currentTrackId !== docData.trackId) {
+      // 重置文档数据
+      setDocData({ trackId: null, hasDocument: false, lyricsData: [] });
+    }
+  }, [playStatus.mediaInfo?.track_id]);
+
+  // 获取歌词内容
+  useEffect(() => {
+    isMounted.current = true;
+    
+    // 如果不使用AI文稿功能，直接退出
+    if (!isAISubtitleEnabled) {
+      console.log('AI文稿功能已关闭，跳过请求');
+      return;
+    }
+    
+    const trackId = playStatus.mediaInfo?.track_id;
+    
+    if (trackId) {
+      // 如果已经有这个trackId的数据，直接使用
+      if (docData.trackId === trackId) {
+        console.log('使用已缓存的文档数据，trackId:', trackId);
+        return;
+      }
+      
+      requestAIDoc({
+        track_id: Number(trackId)
+      }).then((result: any) => {  
+        if (!isMounted.current) return;
+        
+        console.log('AI文档返回结果:', result);
+        
+        let docResult: AIDocResult | null = null;
+        
+        if (typeof result === 'string') {
+          try {
+            docResult = JSON.parse(result) as AIDocResult;
+          } catch (e) {
+            console.log('结果不是JSON格式:', e);
+          }
+        } else if (result) {
+          docResult = result as AIDocResult;
+        }
+        
+        if (docResult) {
+          console.log('AI文档解析结果:', {
+            track_id: docResult.track_id,
+            has_document: docResult.has_document,
+            has_caption: docResult.has_caption,
+            key: docResult.key
+          });
+          
+          handleAIDoc(docResult);
+        }
+      }).catch((error: Error) => {
+        if (isMounted.current) {
+          console.error('获取AI文档失败:', error);
+        }
+      });
+    }
+    
+    return () => {
+      isMounted.current = false;
+    };
+  }, [playStatus.mediaInfo?.track_id, isAISubtitleEnabled, docData.trackId]);
+  
   // 处理AI文档内容
   const handleAIDoc = async (docResult: AIDocResult) => {
     if (!isMounted.current) return;
     
-    if (!docResult.has_document) {
+    const trackId = playStatus.mediaInfo?.track_id;
+    if (!trackId) return;
+    
+    // 更新是否有文档的状态
+    const hasDocument = docResult.has_document;
+    
+    // 如果没有文档，直接更新状态并返回
+    if (!hasDocument) {
+      setDocData({ 
+        trackId, 
+        hasDocument: false, 
+        lyricsData: [] 
+      });
       return;
     }
     
@@ -171,7 +273,12 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 console.log('成功解析歌词数据，长度:', parsedData.length);
                 
                 if (isMounted.current) {
-                  setLyricsData(parsedData);
+                  // 更新文档数据状态
+                  setDocData({
+                    trackId,
+                    hasDocument: true,
+                    lyricsData: parsedData
+                  });
                 }
               } catch (parseError) {
                 console.error('JSON解析失败:', parseError);
@@ -186,56 +293,6 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       console.error('处理AI文档失败:', error);
     }
   };
-  
-  // 获取歌词内容
-  useEffect(() => {
-    isMounted.current = true;
-    
-    if (title) {
-      const trackId = playStatus.mediaInfo?.track_id;
-      
-      if (trackId) {
-        requestAIDoc({
-          track_id: Number(trackId)
-        }).then((result: any) => {  
-          if (!isMounted.current) return;
-          
-          console.log('AI文档返回结果:', result);
-          
-          let docResult: AIDocResult | null = null;
-          
-          if (typeof result === 'string') {
-            try {
-              docResult = JSON.parse(result) as AIDocResult;
-            } catch (e) {
-              console.log('结果不是JSON格式:', e);
-            }
-          } else if (result) {
-            docResult = result as AIDocResult;
-          }
-          
-          if (docResult) {
-            console.log('AI文档解析结果:', {
-              track_id: docResult.track_id,
-              has_document: docResult.has_document,
-              has_caption: docResult.has_caption,
-              key: docResult.key
-            });
-            
-            handleAIDoc(docResult);
-          }
-        }).catch((error: Error) => {
-          if (isMounted.current) {
-            console.error('获取AI文档失败:', error);
-          }
-        });
-      }
-    }
-    
-    return () => {
-      isMounted.current = false;
-    };
-  }, [title, playStatus.mediaInfo?.track_id]);
 
   // Check if user is logged in using detailInfo.isLogin
   const isLoggedIn = useMemo(() => !!userInfo.detailInfo?.isLogin, [userInfo.detailInfo?.isLogin]);
@@ -390,6 +447,12 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     }
   }, [isLandscape, docfullscreen, dynamicStyles]);
 
+  // 替换原有的lyricsData和hasDocument使用
+  const { hasDocument, lyricsData: currentLyricsData } = useMemo(() => ({
+    hasDocument: docData.hasDocument,
+    lyricsData: docData.lyricsData
+  }), [docData]);
+
   return (
     <View 
       key={renderKey}
@@ -441,13 +504,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </GlobalText>
                 <View style={[styles.albumRow, dynamicStyles.albumRow]}>
                   {displayAlbumTitle ? (
-                    <GlobalText
-                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      {displayAlbumTitle}
-                    </GlobalText>
+                    <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                      <GlobalText
+                        style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                      >
+                        {displayAlbumTitle}
+                      </GlobalText>
+                    </Touch>
                   ) : null}
                   <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                     <View style={styles.subscribeButtonInner}>
@@ -460,12 +525,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </View>
               </View>
             </View>
-            <DocLyricPlayer 
-              style={dynamicStyles.docFullscreenLyricsContainer} 
-              lyricsData={lyricsData}
-              docfullscreen={docfullscreen}
-              onDocFullscreenToggle={onDocFullscreenToggle}
-            />
+            {isAISubtitleEnabled && hasDocument && (
+              <DocLyricPlayer 
+                style={dynamicStyles.docFullscreenLyricsContainer} 
+                lyricsData={currentLyricsData}
+                docfullscreen={docfullscreen}
+                onDocFullscreenToggle={onDocFullscreenToggle}
+              />
+            )}
           </>
         ) : (
           // 横屏 + 普通模式
@@ -509,13 +576,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </GlobalText>
                 <View style={[styles.albumRow, dynamicStyles.albumRow]}>
                   {displayAlbumTitle ? (
-                    <GlobalText
-                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      {displayAlbumTitle}
-                    </GlobalText>
+                    <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                      <GlobalText
+                        style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                      >
+                        {displayAlbumTitle}
+                      </GlobalText>
+                    </Touch>
                   ) : null}
                   <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                     <View style={styles.subscribeButtonInner}>
@@ -526,12 +595,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     </View>
                   </Touch>
                 </View>
-                <DocLyricPlayer 
-                  style={dynamicStyles.lyricsContainer} 
-                  lyricsData={lyricsData}
-                  docfullscreen={docfullscreen}
-                  onDocFullscreenToggle={onDocFullscreenToggle}
-                />
+                {isAISubtitleEnabled && hasDocument && (
+                  <DocLyricPlayer 
+                    style={dynamicStyles.lyricsContainer} 
+                    lyricsData={currentLyricsData}
+                    docfullscreen={docfullscreen}
+                    onDocFullscreenToggle={onDocFullscreenToggle}
+                  />
+                )}
               </View>
             </View>
           </>
@@ -574,13 +645,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               </GlobalText>
               <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
                 {displayAlbumTitle ? (
-                  <GlobalText
-                    style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                  >
-                    {displayAlbumTitle}
-                  </GlobalText>
+                  <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                    <GlobalText
+                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {displayAlbumTitle}
+                    </GlobalText>
+                  </Touch>
                 ) : null}
                 <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                   <View style={styles.subscribeButtonInner}>
@@ -592,12 +665,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </Touch>
               </View>
             </View>
-            <DocLyricPlayer 
-              style={dynamicStyles.docFullscreenLyricsContainer} 
-              lyricsData={lyricsData}
-              docfullscreen={docfullscreen}
-              onDocFullscreenToggle={onDocFullscreenToggle}
-            />
+            {isAISubtitleEnabled && hasDocument && (
+              <DocLyricPlayer 
+                style={dynamicStyles.docFullscreenLyricsContainer} 
+                lyricsData={currentLyricsData}
+                docfullscreen={docfullscreen}
+                onDocFullscreenToggle={onDocFullscreenToggle}
+              />
+            )}
           </>
         ) : (
           // 竖屏 + 普通模式
@@ -629,13 +704,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               </GlobalText>
               <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
                 {displayAlbumTitle ? (
-                  <GlobalText
-                    style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                  >
-                    {displayAlbumTitle}
-                  </GlobalText>
+                  <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                    <GlobalText
+                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {displayAlbumTitle}
+                    </GlobalText>
+                  </Touch>
                 ) : null}
                 <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                   <View style={styles.subscribeButtonInner}>
@@ -654,15 +731,17 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               width: '100%', 
               marginTop: xmCarUIEle(48)
             }}>
-              <DocLyricPlayer 
-                style={{ 
-                  height: '100%', 
-                  width: '100%'
-                }}
-                lyricsData={lyricsData}
-                docfullscreen={docfullscreen}
-                onDocFullscreenToggle={onDocFullscreenToggle}
-              />
+              {isAISubtitleEnabled && hasDocument && (
+                <DocLyricPlayer 
+                  style={{ 
+                    height: '100%', 
+                    width: '100%'
+                  }}
+                  lyricsData={currentLyricsData}
+                  docfullscreen={docfullscreen}
+                  onDocFullscreenToggle={onDocFullscreenToggle}
+                />
+              )}
             </View>
           </View>
         )

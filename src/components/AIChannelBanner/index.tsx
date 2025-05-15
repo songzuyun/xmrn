@@ -18,6 +18,7 @@ import requestAIChannelSubscribe from '../../services/requestAIChannelSubscribe'
 import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService';
 import useRNImage from '../../hooks/useRNImage';
 import { ThemeContext } from '../../context/themeContext';
+import PlayStatusContext from '../../context/playStatusContext';
 
 interface BannerProps {
   screenWidth: number;
@@ -42,9 +43,12 @@ const areArraysEqual = (prevData: any[], nextData: any[]): boolean => {
 const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
-  const { handleLoadMore, createRadioID, loadEpisodeListInfo, setAIChannelInfoStatus } = useWebSocket();
+  const { handleLoadMore, createRadioID, loadEpisodeListInfo } = useWebSocket();
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
+  const playStatus = useContext(PlayStatusContext)
+
+  console.log("aichannel_banner1111", "banner 发生重绘")
 
   const channelData = useMemo((): AIChannelItem[] => {
     NativeModules.Log.d("airadio_player", "getChannelData");
@@ -74,13 +78,17 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
   }, [type, myList, recommendList]);
 
   useEffect(() => {
-    NativeModules.Log.d('airadio_create', "currentRadioId:" + radioId + " createRadioID:" + createRadioID + " pageSource:" + source)
+    NativeModules.Log.d('airadio_create', "currentRadioId:" + radioId + " createRadioID:" + createRadioID + " madioinfo.raidioid:" + playStatus.mediaInfo?.radio_id)
     if (radioId) {
-        if (radioId === createRadioID && source == "create_radio") {
-        NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
-      } else {
-        NativeModules.Log.d('airadio_create', "设置isloading 为 true");
-        handleLoadEpisodeListInfo(radioId);
+        if (playStatus.mediaInfo?.radio_id == radioId) {
+          NativeModules.Log.d("airadio_create", "当前播放的radio 播放页不做处理" )
+          return
+        } else if (radioId === createRadioID && source == "create_radio") {
+          NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
+          return
+        } else {
+          NativeModules.Log.d('airadio_create', "设置isloading 为 true");
+          handleLoadEpisodeListInfo(radioId);
       }
     }
   }, [type, source, radioId]);
@@ -110,7 +118,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
   }, [radioId, ITEM_WIDTH, ITEM_SPACING]);
 
   const handleLoadEpisodeListInfo = (radioId: string) => {
-    setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING);
+    // setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING);
     NativeModules.Log.d("airadio_create", "播放页正在处理的 radio_id:" + radioId)
     loadEpisodeListInfo(radioId);
   }

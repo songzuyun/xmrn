@@ -1,5 +1,5 @@
-import React, {useContext} from 'react'
-import {View, StyleSheet, TouchableOpacity, Image} from 'react-native'
+import React, {useContext, useEffect, useState} from 'react'
+import {View, StyleSheet, TouchableOpacity, Image, Text} from 'react-native'
 import GlobalText from '../../../components/GlobalText'
 import {
     xmCarUIEle, xmCarUIFont,
@@ -21,6 +21,30 @@ interface TrackListItemProps {
 
 const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlaying, onPress}) => {
     const theme = useContext(ThemeContext)
+
+    const TagImage: React.FC<{tagUrl: string, index: number}> = ({tagUrl, index}) => {
+        const [aspectRatio, setAspectRatio] = useState(1);
+
+        useEffect(() => {
+            Image.getSize(
+                tagUrl,
+                (width, height) => setAspectRatio(width / height),
+                (error) => console.error('Failed to get image size:', error)
+            );
+        }, [tagUrl]);
+
+        if (!tagUrl) return null;
+
+        return (
+            <Image
+                key={index}
+                source={{uri: tagUrl}}
+                style={[styles.tagImage, {aspectRatio}]}
+                resizeMode='contain'
+            />
+        );
+    };
+
     return (
         <TouchableOpacity
             activeOpacity={1}
@@ -36,8 +60,19 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
             </View>
             <View style={styles.content}>
                 <GlobalText style={[styles.title, {color: theme.titleColor}]}
-                            numberOfLines={2}>{item.title}</GlobalText>
+                            numberOfLines={1}>{item.title}</GlobalText>
                 <View style={styles.infoRow}>
+                    {item.tagUrlList && item.tagUrlList.length > 0 && (
+                        <View style={styles.tagList}>
+                            {item.tagUrlList.map((tagUrl, index) => (
+                                <Image
+                                    key={index}
+                                    source={{uri: tagUrl}}
+                                    style={styles.tagImage}
+                                />
+                            ))}
+                        </View>
+                    )}
                     <View style={styles.durationInfo}>
                         <View style={styles.iconWrapper}>
                             <Image
@@ -78,8 +113,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         paddingVertical: xmCarUIVSpace(22),
-        paddingHorizontal: xmCarUIHSpace(24),
-        backgroundColor: 'white',
+        paddingStart: xmCarUIHSpace(65),
+        paddingEnd: xmCarUIHSpace(24),
     },
     leftIcon: {
         alignItems: 'center',
@@ -98,8 +133,7 @@ const styles = StyleSheet.create({
     },
     indexText: {
         fontSize: xmCarUIEle(32),
-        fontWeight: 'bold',
-        width: xmCarUIEle(64),
+        width: xmCarUIEle(70),
         height: xmCarUIEle(64),
         textAlign: 'center',
         textAlignVertical: 'center',
@@ -115,13 +149,13 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: xmCarUIEle(28),
-        fontWeight: 'bold',
         lineHeight: xmCarUIEle(32),
     },
     infoRow: {
         marginTop: xmCarUIEle(11),
         flexDirection: 'row',
         alignItems: 'center',
+        height: xmCarUIEle(32),
     },
     durationInfo: {
         flexDirection: 'row',
@@ -163,6 +197,18 @@ const styles = StyleSheet.create({
     infoText: {
         fontSize: xmCarUIEle(24),
         marginStart: xmCarUIEle(48),
+    },
+    tagList: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        height: '100%',
+        marginRight: xmCarUIHSpace(24),
+    },
+    tagImage: {
+        height: '100%',
+        marginRight: xmCarUIHSpace(24),
+        aspectRatio: 2.25,
+        resizeMode: 'contain',
     },
 })
 

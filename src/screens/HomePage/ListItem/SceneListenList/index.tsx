@@ -6,6 +6,7 @@ import React, {
   useState,
   useCallback,
   useRef,
+  useMemo,
 } from 'react'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import { Touch, FastImage } from '@xmly/rn-components'
@@ -212,6 +213,9 @@ const ListenItem = memo(
 const SceneListenList = ({ data }: Props) => {
   const [itemsPerRow, setItemsPerRow] = useState(3) // 默认每行3个
   const [itemWidth, setItemWidth] = useState(0) // 计算得到的项目宽度
+  const [currentAlbumCover, setCurrentAlbumCover] = useState<string | null>(null) // 添加状态变量存储当前专辑封面
+  const [forceUpdate, setForceUpdate] = useState(0) // 添加强制刷新状态
+  const [albumCovers, setAlbumCovers] = useState<{[key: string]: string}>({}) // 保存专辑ID和封面的映射
   const { isDarkMode } = useApp()
   const { default_album_cover: defaultSource } = useRNImage()
   const defaultBgColor = isDarkMode
@@ -220,6 +224,43 @@ const SceneListenList = ({ data }: Props) => {
   const playStatus = useContext(PlayStatusContext)
   const { containerWidth, isLoading } = useContainerSize()
   const navigation = useNavigation()
+  
+  // 新增useEffect，监听album_id变化并获取封面
+  useEffect( () => {
+    const albumId = playStatus.mediaInfo?.album_id
+    if (!albumId) {
+      return
+    }
+    console.log('获取专辑封面，album_id =', albumId)
+    console.log('专辑title = ', playStatus.mediaInfo?.title)
+    console.log('专辑kind = ', playStatus.mediaId)
+    const getCurrentAlbumCover = async () => {
+      try {
+        const initialStatus = await NativeModules.RNAudioPlayer.getCurrentAlbumCover()
+        console.log('initialStatus = ', initialStatus)
+        
+        // 判断initialStatus是否存在，以及是否包含cover属性
+        if (initialStatus && typeof initialStatus === 'object' && initialStatus.cover) {
+          console.log('获取专辑封面成功:', initialStatus.cover)
+          // 确保album_id没有变化再更新封面
+          if (playStatus.mediaInfo?.album_id === albumId) {
+            // 同时更新两个状态
+            setCurrentAlbumCover(initialStatus.cover)
+            setAlbumCovers(prev => ({
+              ...prev,
+              [albumId]: initialStatus.cover
+            }))
+            // 获取到新封面后，强制更新组件
+            setForceUpdate(prev => prev + 1)
+          }
+        }
+      } catch (error) {
+        console.log('获取专辑封面失败:', error)
+      }
+    }
+    getCurrentAlbumCover()
+  }, [playStatus.mediaInfo?.album_id])
+  
   useEffect(() => {
     if (!isLoading && containerWidth) {
       // 直接使用containerWidth计算布局
@@ -266,18 +307,26 @@ const SceneListenList = ({ data }: Props) => {
     handleAlbumClickEventReport(itemData.album_id)
   }, [])
   
-  // 渲染常听列表
-  const renderListenList = () => {
-    // 添加防御性检查，确保 data.module_data.items 存在
+  // 渲染常听列表的函数
+  const renderListenList = useCallback(() => {
+    // 基本防御检查，注意items使用时必须已定义
+    if (!data?.module_data?.items || itemWidth === 0) {
+      return null
+    }
+
+    const items = data.module_data.items || []
+    if (items.length === 0) {
+      return null
+    }
+    
     // 只显示一行，数量由 itemsPerRow 决定
     let displayItems = items.slice(0, itemsPerRow)
     const newDisplayItems = [...displayItems]
+    
     if (playStatus.mediaInfo && playStatus.mediaInfo.kind !== MediaTypes.TYPE_CARD && displayItems.length > 0) {
-      // 创建一个新的数组，避免直接修改原始数据
-     
-      
       // 获取当前播放的专辑ID
       const currentPlayingAlbumId = parseInt(playStatus.mediaInfo.album_id ?? "0")
+      const albumIdStr = currentPlayingAlbumId.toString()
       
       if (currentPlayingAlbumId > 0) {
         // 查找当前播放的专辑是否在列表中
@@ -288,7 +337,8 @@ const SceneListenList = ({ data }: Props) => {
           const foundItem = newDisplayItems.splice(foundIndex, 1)[0]
           // 更新为最新的播放信息
           foundItem.title = playStatus.mediaInfo.title || foundItem.title
-          foundItem.cover = playStatus.mediaInfo.cover || foundItem.cover
+          // 优先使用专辑ID对应的封面
+          foundItem.cover = albumCovers[albumIdStr] || currentAlbumCover || playStatus.mediaInfo.cover || foundItem.cover
           foundItem.tag = '正在收听'
           foundItem.play_source = playStatus.mediaInfo.play_source || foundItem.play_source
           foundItem.track_id = parseInt(playStatus.mediaInfo.track_id) || foundItem.track_id
@@ -297,10 +347,23 @@ const SceneListenList = ({ data }: Props) => {
           newDisplayItems.unshift(foundItem)
         } else {
           // 如果未找到，使用当前播放信息创建新项并放在首位
+          console.log('currentAlbumCover = ', currentAlbumCover)
+          console.log('albumCovers = ', JSON.stringify(albumCovers))
+          
+          // 先在日志中输出两个封面，看是否一致
+          if (currentAlbumCover && playStatus.mediaInfo.cover) {
+            console.log('对比封面：')
+            console.log('currentAlbumCover = ', currentAlbumCover)
+            console.log('playStatus.mediaInfo.cover = ', playStatus.mediaInfo.cover)
+            console.log('albumCovers中的封面 = ', albumCovers[albumIdStr])
+          }
+          
+          // 创建新项
           const newItem: MyRecentListenItemData = {
             album_id: currentPlayingAlbumId,
             title: playStatus.mediaInfo.title || '',
-            cover: playStatus.mediaInfo.cover || '',
+            // 使用专辑ID对应的封面
+            cover: albumCovers[albumIdStr] || currentAlbumCover || '',
             tag: '正在收听',
             play_source: playStatus.mediaInfo.play_source || '',
             track_id: parseInt(playStatus.mediaInfo.track_id) || 0,
@@ -335,7 +398,7 @@ const SceneListenList = ({ data }: Props) => {
       <View style={styles.listenList}>
         {newDisplayItems.map((item, index) => (
           <ListenItem
-            key={`listen-${item.album_id || index}-${item.tag}`}
+            key={`listen-${item.album_id || index}-${item.tag}-${forceUpdate}-${item.cover}`}
             item={item}
             index={index}
             total={newDisplayItems.length}
@@ -346,20 +409,18 @@ const SceneListenList = ({ data }: Props) => {
         ))}
       </View>
     )
-  }
+  }, [data, itemWidth, itemsPerRow, currentAlbumCover, albumCovers, playStatus.mediaInfo, handleJumpAlbumPage, defaultBgColor, forceUpdate])
 
+  // 基础检查 - 若不满足基本条件则直接返回null
   if (!data || !data.module_data || !data.module_data.items || itemWidth === 0) {
     return null
   }
   
-  const items = data.module_data.items || []
-  // console.log('renderListenList items = ', JSON.stringify(items))
-  
-  if (items.length === 0) {
+  if (data.module_data.items.length === 0) {
     return null
   }
   
-  // 先获取列表内容
+  // 获取列表内容 - 这里不再使用useMemo，因为renderListenList已经使用useCallback缓存
   const listenListContent = renderListenList()
   
   // 如果列表内容为空，整个组件不渲染

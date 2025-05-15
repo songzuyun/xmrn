@@ -114,7 +114,7 @@ const SceneListPage = () => {
                     </View>
                 )}
                 {fetchStatus === FetchStatus.error && (
-                    <View style={styles.content}>
+                    <View style={styles.errorStatus}>
                         <CommonView
                             label='噢，你的网络出国旅游了'
                             renderImage={() => (
@@ -131,7 +131,7 @@ const SceneListPage = () => {
                     </View>
                 )}
                 {fetchStatus === FetchStatus.finished && (!contentList?.scene?.data || contentList.scene.data.body.length === 0) && (
-                    <View style={styles.content}>
+                    <View style={styles.errorStatus}>
                         <CommonView
                             label='这里什么都没有，要不咱们看看别的'
                             renderImage={() => (
@@ -157,6 +157,7 @@ const SceneListPage = () => {
         const items = contentList?.scene?.data?.body || [];
         return <View style={styles.content}>
             <FlashList
+                showsVerticalScrollIndicator={false}
                 data={items}
                 renderItem={isAlbumItems ? renderAlbumItems : renderTrackItems}
                 estimatedItemSize={200}
@@ -200,7 +201,7 @@ const SceneListPage = () => {
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
             <Header title={sceneName || '场景列表'}/>
             {renderSceneContent()}
         </SafeAreaView>
@@ -210,11 +211,15 @@ const SceneListPage = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff'
     },
     content: {
         flex: 1,
         paddingHorizontal: xmCarUIEle(56),
+    },
+    errorStatus: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     loadMore: {
         color: 'rgba(255, 255, 255, 0.6)',

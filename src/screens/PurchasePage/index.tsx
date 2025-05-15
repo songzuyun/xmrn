@@ -3,22 +3,15 @@ import {
   View,
   StyleSheet,
   Image,
-  Text,
   SafeAreaView,
-  TouchableOpacity,
-  ScrollView,
-  Animated,
-  Dimensions, ActivityIndicator
+  ActivityIndicator
 } from 'react-native'
 import {
   xmCarUIEle,
   xmCarUIFont,
-  xmCarUIHSpace,
   xmCarUIVSpace,
 } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
-import GlobalText from '../../components/GlobalText'
-import no_subscribe from '../../appImages/no_subscribe'
 import CommonView from "../../components/CommonView"
 import { requestMyPurchaseList } from "../../services/requestPurchaseList"
 import { SubscribeInfo } from "../../types/SubscribeInfo"
@@ -132,7 +125,7 @@ const PurchasePage = () => {
           </View>
         )}
         {fetchStatus === FetchStatus.error && (
-          <View style={styles.content}>
+          <View style={styles.errorStatus}>
             <CommonView
               label='噢，你的网络出国旅游了'
               renderImage={() => (
@@ -149,7 +142,7 @@ const PurchasePage = () => {
           </View>
         )}
         {fetchStatus === FetchStatus.finished && purchaseList.length === 0 && (
-          <View style={styles.content}>
+          <View style={styles.errorStatus}>
             <CommonView
               label='这里什么都没有，要不咱们看看别的'
               renderImage={() => (
@@ -193,7 +186,7 @@ const PurchasePage = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, {backgroundColor: theme.select_tab_bg_color}]}>
       <Header title={title} />
       {renderSubscribeContent()}
     </SafeAreaView>
@@ -208,6 +201,11 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: xmCarUIEle(56),
   },
+  errorStatus: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   loadMore: {
     color: 'rgba(255, 255, 255, 0.6)',
     fontSize: xmCarUIFont(26),
@@ -218,7 +216,6 @@ const styles = StyleSheet.create({
     marginVertical: xmCarUIVSpace(40),
   },
   tabsWrapper: {
-    backgroundColor: '#EBEBEB',
     height: xmCarUIEle(90),
     alignSelf: 'flex-start',
     justifyContent: 'center',

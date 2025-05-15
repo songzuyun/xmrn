@@ -83,9 +83,19 @@ const light: ThemeStyle = {
   aichannel_player_channel_list_text_color: "#2C2C3C",
   //agent弹窗相关
   agent_dialog_bg_color: '#FFFFFF',
-  agent_dialog_btn_color:'#FFFFFF',
-  agent_dialog_card_bg_color:'#000',
-  agent_dialog_superscript_bg_color:'#f7f9fc',
+  agent_dialog_btn_color: '#FFFFFF',
+
+  select_tab_bg_color: '#EBEBEB',
+  select_tab_btn_color: '#EBEBEB',
+  select_tab_active_btn_color: '#FFFFFF',
+  select_tab_title_color: '#262626',
+  select_tab_active_title_color: '#262626',
+  album_title_color: '#131313',
+  album_subtitle_color: '#ACACAF',
+  album_info_color: '#ACACAF',
+  rank_group_bg_color: '#FFFFFF',
+  rank_index_head_color: '#FF4444',
+  rank_index_tail_color: '#BBBBBB',
 }
 
 export default light

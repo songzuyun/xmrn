@@ -8,6 +8,7 @@ import GlobalText from '../../components/GlobalText';
 import AIChannelPlayerInfo from '../../components/AIChannelPlayerInfo';
 import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
+import { PageType } from '../../types/pageType';
 
 interface AIChannelPlayerPageProps {
   route: {
@@ -40,10 +41,10 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   useEffect(() => {
     NativeModules.RNAudioPlayer.isEntryPlayer(true);
-    NativeModules.Page.fullScreen(true);
+    NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
     return () => {
       NativeModules.RNAudioPlayer.isEntryPlayer(false);
-      NativeModules.Page.fullScreen(false);
+      NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
     };
   }, []);
   

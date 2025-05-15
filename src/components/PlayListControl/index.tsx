@@ -44,9 +44,9 @@ const PlayListControl = () => {
   const orderInfo = useMemo(() => {
     let isNewToOld = false;
     if (isAsc) {
-      isNewToOld = !recordDesc;
-    } else {
       isNewToOld = recordDesc;
+    } else {
+      isNewToOld = !recordDesc;
     }
 
     return {

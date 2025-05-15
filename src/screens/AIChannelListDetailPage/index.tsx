@@ -13,6 +13,8 @@ import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { RootNavigationProps } from '../../routes/type';
 import useRNImage from '../../hooks/useRNImage';
 import { ThemeContext } from '../../context/themeContext';
+import AgentDialogManager from '../Agent/AgentDialogManager';
+import { FlashList } from '@shopify/flash-list';
 
 interface AIChannelListDetailPageProps {
   route: {
@@ -54,7 +56,8 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   }, [containerWidth, BANNERSPACE]);
 
   const handleJumpCreate = (): void => {
-    
+    NativeModules.Log.d("aiChannel_list_detail", "调用创建AI电台 Agent。。。。。");
+    AgentDialogManager.show({ scene: '1', navigation: navigation })
   };
 
   const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
@@ -84,20 +87,24 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     handleLoadMore(type)
   };
 
+  if (myList === null) {
+    return null;
+  }
+
   return (
     <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
       <View style={styles.header}>
         <Header title={type === 'subscribe' ? '我的' : '推荐'} />
         {type === 'subscribe' && (
           <Touch
-            style={{ justifyContent: 'center', alignItems: 'center', alignSelf: 'center', height: xmCarUIEle(56) }}
+            style={styles.createIconTouch}
             onPress={handleJumpCreate}
           >
             <Image style={styles.createIcon} source={themeImages.ic_aichannel_create} />
           </Touch>
         )}
       </View>
-      <FlatList
+      <FlashList
         key={itemCount}
         data={type === 'subscribe' ? myList : recommendList}
         renderItem={renderItem}
@@ -121,7 +128,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: xmCarUIHSpace(SIDE_PADDING),
+    marginLeft: xmCarUIHSpace(SIDE_PADDING),
+    marginRight: xmCarUIHSpace(SIDE_PADDING),
     marginTop: xmCarUIHSpace(40),
   },
   createIconTouch: {
@@ -131,17 +139,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     right: 0,
-    bottom: 0,
   },
   createIcon: {
     width: xmCarUIEle(242),
     height: xmCarUIEle(56),
-    position: 'absolute',
+    position: 'relative',
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
     right: 0,
-    bottom: 0,
   },
   title: {
     fontSize: xmCarUIHSpace(32),
