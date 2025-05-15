@@ -98,6 +98,8 @@ const light: ThemeStyle = {
   rank_group_bg_color: '#FFFFFF',
   rank_index_head_color: '#FF4444',
   rank_index_tail_color: '#BBBBBB',
+  album_detail_header_bg_color: '#F6F7F8',
+  album_detail_content_bg_color: '#FFFFFF'
 }
 
 export default light

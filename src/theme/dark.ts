@@ -98,6 +98,8 @@ const dark: ThemeStyle = {
   rank_group_bg_color: '#1B1B1B',
   rank_index_head_color: '#FF4444',
   rank_index_tail_color: '#ACACAF',
+  album_detail_header_bg_color: '#080808',
+  album_detail_content_bg_color:'#131313'
 }
 
 export default dark
