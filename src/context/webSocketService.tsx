@@ -251,11 +251,15 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   }, []);
 
+  let loadAIRadioPartSubscription: any = null
+
   useEffect(() => {
 
     console.log("airadio_create", "多次注册监听。。。。。。 发生重绘")
 
-    const loadAIRadioPartSubscription = DeviceEventEmitter.addListener('onPlayLoadAIRadioPart', (event: { ai_radio_id: string; ai_episode_id: string, ai_part_id: string }) => {
+    DeviceEventEmitter.removeAllListeners('onPlayLoadAIRadioPart')
+
+    loadAIRadioPartSubscription = DeviceEventEmitter.addListener('onPlayLoadAIRadioPart', (event: { ai_radio_id: string; ai_episode_id: string, ai_part_id: string }) => {
       NativeModules.Log.d("airadio_create", "onPlayLoadAIRadioPart: " + event.ai_radio_id + ", " + event.ai_episode_id + ", " + event.ai_part_id)
 
       getPlayInfo(event.ai_part_id, event.ai_radio_id, event.ai_episode_id)
@@ -308,10 +312,9 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                 if (!isSendPaly && writtenAnswerDirective.payload.radioId != null && writtenAnswerDirective.payload.episodeId != null) {
                   isSendPaly = true
                   console.log("airadio_create", "发送给 sdk , radioid: " + writtenAnswerDirective.payload.radioId + ", episodeid: " + writtenAnswerDirective.payload.episodeId)
-                  const promise = NativeModules.RNAudioPlayer.playWithAiRadio(
+                  const promise = NativeModules.Agent.enqueuePlayAiRadio(
                     writtenAnswerDirective.payload.radioId, 
-                    writtenAnswerDirective.payload.episodeId, 
-                    null
+                    writtenAnswerDirective.payload.episodeId
                   )
                   answerRadioID = writtenAnswerDirective.payload.radioId
                   answerEpisodeID = writtenAnswerDirective.payload.episodeId
