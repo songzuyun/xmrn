@@ -17,11 +17,8 @@ import {
     xmCarUIVSpace,
 } from '../../utils/bigScreen'
 import {ThemeContext} from '../../context/themeContext'
-import GlobalText from '../../components/GlobalText'
-import no_subscribe from '../../appImages/no_subscribe'
 import CommonView from "../../components/CommonView"
 import {requestMySubscribeList} from "../../services/requestSubscribeList"
-import {SubscribeInfo} from "../../types/SubscribeInfo"
 import AlbumItem from "./AlbumItem"
 import ListFooter from "../CategoryListPage/ListFooter"
 import {FetchStatus} from "../../types/fetchStatus"
@@ -138,7 +135,7 @@ const SubscribePage = () => {
 
     const renderFilterTabs = () => {
         return (
-            <View style={styles.tabsWrapper}>
+            <View style={[styles.tabsWrapper, {backgroundColor: theme.select_tab_bg_color}]}>
                 <ScrollView
                     horizontal
                     contentContainerStyle={styles.tabsContainer}
@@ -149,14 +146,18 @@ const SubscribePage = () => {
                             key={tab.type}
                             style={[
                                 styles.tab,
-                                activeFilter === tab.type && styles.activeTab
+                                {backgroundColor: theme.select_tab_btn_color},
+                                activeFilter === tab.type && styles.activeTab,
+                                activeFilter === tab.type && {backgroundColor: theme.select_tab_active_btn_color}
                             ]}
                             onPress={() => handleFilterChange(tab.type as FilterType)}
                         >
                             <Text
                                 style={[
                                     styles.tabText,
-                                    activeFilter === tab.type && styles.activeTabText
+                                    {color: theme.select_tab_title_color},
+                                    activeFilter === tab.type && styles.activeTabText,
+                                    activeFilter === tab.type && {color: theme.select_tab_active_title_color}
                                 ]}
                             >
                                 {tab.label}
@@ -248,7 +249,7 @@ const SubscribePage = () => {
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
             <Header title={title}/>
             {renderFilterTabs()}
             {renderSubscribeContent()}

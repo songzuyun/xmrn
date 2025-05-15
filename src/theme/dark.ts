@@ -29,7 +29,7 @@ const dark: ThemeStyle = {
   vip_renew_btn_bg_color_3_middle: '#DBE7FA',
   vip_renew_btn_bg_color_3_end: '#CBDEFA',
   scene_listen_item_bg_color: '#FFFFFF',
-  
+
   // 搜索组件特定颜色
   search_header_text_color: '#FFFFFF',
   search_bar_bg_color: '#282828',
@@ -84,6 +84,18 @@ const dark: ThemeStyle = {
   //agent弹窗相关
   agent_dialog_bg_color: '#282828',
   agent_dialog_btn_color:'#66666b',
+
+  select_tab_bg_color: '#1B1B1B',
+  select_tab_btn_color: '#1B1B1B',
+  select_tab_active_btn_color: '#282828',
+  select_tab_title_color: '#8D8D91',
+  select_tab_active_title_color: '#FFFFFF',
+  album_title_color: '#DCDCDC',
+  album_subtitle_color: '#66666B',
+  album_info_color: '#ACACAF',
+  rank_group_bg_color: '#1B1B1B',
+  rank_index_head_color: '#FF4444',
+  rank_index_tail_color: '#ACACAF',
 }
 
 export default dark

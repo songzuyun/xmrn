@@ -99,7 +99,7 @@ const AnnouncerAlbumPage = () => {
                     </View>
                 )}
                 {fetchStatus === FetchStatus.error && (
-                    <View style={styles.content}>
+                    <View style={styles.errorStatus}>
                         <CommonView
                             label='噢，你的网络出国旅游了'
                             renderImage={() => (
@@ -116,7 +116,7 @@ const AnnouncerAlbumPage = () => {
                     </View>
                 )}
                 {fetchStatus === FetchStatus.finished && (contentList?.length === 0) && (
-                    <View style={styles.content}>
+                    <View style={styles.errorStatus}>
                         <CommonView
                             label='这里什么都没有，要不咱们看看别的'
                             renderImage={() => (
@@ -142,6 +142,7 @@ const AnnouncerAlbumPage = () => {
         const items = contentList || [];
         return <View style={styles.content}>
             <FlashList
+                showsVerticalScrollIndicator={false}
                 data={items}
                 renderItem={renderAlbumItems}
                 estimatedItemSize={200}
@@ -181,7 +182,7 @@ const AnnouncerAlbumPage = () => {
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
             <Header title={title + "的专辑" || '主播专辑'}/>
             {renderSceneContent()}
         </SafeAreaView>
@@ -196,6 +197,11 @@ const styles = StyleSheet.create({
     content: {
         flex: 1,
         paddingHorizontal: xmCarUIEle(56),
+    },
+    errorStatus: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     loadMore: {
         color: 'rgba(255, 255, 255, 0.6)',

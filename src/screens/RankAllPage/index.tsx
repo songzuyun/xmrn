@@ -86,24 +86,28 @@ const RankAllPage = () => {
         if (rankGroup.length === 0) {
             return null
         }
-        return <View style={styles.tabsWrapper}>
+        return <View style={[styles.tabsWrapper, {backgroundColor: theme.select_tab_bg_color}]}>
             <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.tabsContainer}
-                style={styles.scrollView}>
+                contentContainerStyle={[styles.tabsContainer]}
+                style={[styles.scrollView]}>
                 {rankGroup.map(item => item.group_name).map((tab, index) => (
                     <TouchableOpacity
                         activeOpacity={1}
                         key={index}
                         style={[
                             styles.tab,
-                            activeTab === index && styles.activeTab
+                            {backgroundColor: theme.select_tab_btn_color},
+                            activeTab === index && styles.activeTab,
+                            activeTab === index && {backgroundColor: theme.select_tab_active_btn_color}
                         ]}
                         onPress={() => handleRankSelect(index)}>
                         <Text style={[
                             styles.tabText,
-                            activeTab === index && styles.activeTabText
+                            {color: theme.select_tab_title_color},
+                            activeTab === index && styles.activeTabText,
+                            activeTab === index && {color: theme.select_tab_active_title_color}
                         ]}>
                             {tab}
                         </Text>
@@ -143,7 +147,7 @@ const RankAllPage = () => {
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
             <Header title={title}/>
             {renderRankTab()}
             {renderRankGroups()}
@@ -183,15 +187,12 @@ const styles = StyleSheet.create({
         borderRadius: xmCarUIEle(4),
     },
     activeTab: {
-        backgroundColor: '#fff',
     },
     tabText: {
         fontSize: xmCarUIEle(28),
         fontWeight: 'normal',
-        color: '#666666',
     },
     activeTabText: {
-        color: '#333333',
         fontWeight: 'bold',
     },
     groupsContainer: {

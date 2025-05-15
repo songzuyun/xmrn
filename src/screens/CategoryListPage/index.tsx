@@ -147,7 +147,7 @@ const CategoryListPage = () => {
             return null
         }
         return (
-            <View style={styles.tabsWrapper}>
+            <View style={[styles.tabsWrapper, {backgroundColor: theme.select_tab_bg_color}]}>
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -158,12 +158,16 @@ const CategoryListPage = () => {
                             key={index}
                             style={[
                                 styles.tab,
-                                activeSortOption === index && styles.activeTab
+                                {backgroundColor: theme.select_tab_btn_color},
+                                activeSortOption === index && styles.activeTab,
+                                activeSortOption === index && {backgroundColor: theme.select_tab_active_btn_color}
                             ]}
                             onPress={() => handleSortSelect(index)}>
                             <Text style={[
                                 styles.tabText,
-                                activeSortOption === index && styles.activeTabText
+                                {color: theme.select_tab_title_color},
+                                activeSortOption === index && styles.activeTabText,
+                                activeSortOption === index && {color: theme.select_tab_active_title_color}
                             ]}>
                                 {option}
                             </Text>
@@ -179,7 +183,7 @@ const CategoryListPage = () => {
             return null
         }
         return (
-            <View style={styles.tabsWrapper}>
+            <View style={[styles.tabsWrapper, {backgroundColor: theme.select_tab_bg_color}]}>
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -191,12 +195,16 @@ const CategoryListPage = () => {
                             key={index}
                             style={[
                                 styles.tab,
-                                activeTab === index && styles.activeTab
+                                {backgroundColor: theme.select_tab_btn_color},
+                                activeTab === index && styles.activeTab,
+                                activeTab === index && {backgroundColor: theme.select_tab_active_btn_color}
                             ]}
                             onPress={() => handleTabSelect(index)}>
                             <Text style={[
                                 styles.tabText,
-                                activeTab === index && styles.activeTabText
+                                {color: theme.select_tab_title_color},
+                                activeTab === index && styles.activeTabText,
+                                activeTab === index && {color: theme.select_tab_active_title_color}
                             ]}>
                                 {tab}
                             </Text>
@@ -344,7 +352,7 @@ const CategoryListPage = () => {
     }
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
             <Header title={categoryName}/>
             {renderSortOptions()}
             {renderTabs()}
@@ -356,10 +364,8 @@ const CategoryListPage = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F8F8F8',
     },
     tabsWrapper: {
-        backgroundColor: '#EBEBEB',
         height: xmCarUIEle(90),
         alignSelf: 'flex-start',
         justifyContent: 'center',
@@ -385,20 +391,16 @@ const styles = StyleSheet.create({
         borderRadius: xmCarUIEle(4),
     },
     activeTab: {
-        backgroundColor: '#fff',
     },
     tabText: {
         fontSize: xmCarUIEle(28),
         fontWeight: 'normal',
-        color: '#666666',
     },
     activeTabText: {
-        color: '#333333',
         fontWeight: 'bold',
     },
     content: {
         flex: 1,
-        backgroundColor: '#F8F8F8',
         paddingHorizontal: xmCarUIEle(56),
     },
     loadMore: {
