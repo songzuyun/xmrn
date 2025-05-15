@@ -2,10 +2,6 @@ import React, { useContext } from 'react';
 import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, ImageSourcePropType, NativeModules } from 'react-native';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
-// 添加图片资源声明
-const IMAGES = {
-  albumCover: require('../../../images/img_album.png') as ImageSourcePropType,
-} as const;
 
 export interface Item {
   itemType: string;
@@ -78,7 +74,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
       >
         <View style={[styles.albumCard, { width: CARD_SIZE }]}>
           <View style={[{ width: CARD_SIZE, height: CARD_SIZE }]}>
-            <Image source={IMAGES.albumCover} style={styles.cover} resizeMode="cover" />
+            <Image source={{ uri: item.cover }} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
