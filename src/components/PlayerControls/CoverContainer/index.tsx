@@ -14,6 +14,7 @@ import DocLyricPlayer from '../../DocLyricPlayer';
 import requestAIDoc from '../../../services/requestAIDoc';
 import CryptoJS from 'crypto-js';
 import { useAISubtitle } from '../../../context/AISubtitleContext';
+import { useNavigation } from '@react-navigation/native';
 
 // AI文档返回结果接口
 interface AIDocResult {
@@ -128,7 +129,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     hasDocument: boolean;
     lyricsData: LyricsData;
   }>({ trackId: null, hasDocument: false, lyricsData: [] });
-
+  const navigation = useNavigation()
   const isLandscape = useMemo(() => width > height, [width, height]);
   console.log('isLandscape', isLandscape)
   console.log('width', width)
@@ -145,6 +146,17 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   const displayAlbumTitle = useMemo(() => {
     return albumTitle || '';
   }, [albumTitle]);
+  
+  // 添加专辑点击事件处理函数
+  const handleAlbumTitlePress = useCallback(() => {
+    // if (aid && displayAlbumTitle) {
+    //   NativeModules.Page.start(`tingcar://open?msg_type=album&album_id=${aid}&title=${encodeURIComponent(displayAlbumTitle)}`);
+    // }
+    navigation.navigate('AlbumDetailPage', {
+      title: displayAlbumTitle,
+      albumId: aid,
+  })
+  }, [aid, displayAlbumTitle]);
   
   // 监听trackId变化，重置docData
   useEffect(() => {
@@ -492,13 +504,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </GlobalText>
                 <View style={[styles.albumRow, dynamicStyles.albumRow]}>
                   {displayAlbumTitle ? (
-                    <GlobalText
-                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      {displayAlbumTitle}
-                    </GlobalText>
+                    <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                      <GlobalText
+                        style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                      >
+                        {displayAlbumTitle}
+                      </GlobalText>
+                    </Touch>
                   ) : null}
                   <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                     <View style={styles.subscribeButtonInner}>
@@ -562,13 +576,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </GlobalText>
                 <View style={[styles.albumRow, dynamicStyles.albumRow]}>
                   {displayAlbumTitle ? (
-                    <GlobalText
-                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      {displayAlbumTitle}
-                    </GlobalText>
+                    <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                      <GlobalText
+                        style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                      >
+                        {displayAlbumTitle}
+                      </GlobalText>
+                    </Touch>
                   ) : null}
                   <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                     <View style={styles.subscribeButtonInner}>
@@ -629,13 +645,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               </GlobalText>
               <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
                 {displayAlbumTitle ? (
-                  <GlobalText
-                    style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                  >
-                    {displayAlbumTitle}
-                  </GlobalText>
+                  <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                    <GlobalText
+                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {displayAlbumTitle}
+                    </GlobalText>
+                  </Touch>
                 ) : null}
                 <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                   <View style={styles.subscribeButtonInner}>
@@ -686,13 +704,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               </GlobalText>
               <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
                 {displayAlbumTitle ? (
-                  <GlobalText
-                    style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                  >
-                    {displayAlbumTitle}
-                  </GlobalText>
+                  <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                    <GlobalText
+                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {displayAlbumTitle}
+                    </GlobalText>
+                  </Touch>
                 ) : null}
                 <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                   <View style={styles.subscribeButtonInner}>
