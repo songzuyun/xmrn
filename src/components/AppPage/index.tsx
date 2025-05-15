@@ -21,8 +21,8 @@ import rnEnv from '../../utils/rnEnv'
 import { xmCarUIEle } from '../../utils/bigScreen'
 import { UserInfoContext } from '../../context/userInfoContext'
 import { PlayBarHeightContext } from '../../context/playBarHeightContext'
-import PlayStatusContext, { PlaybackState, PlayStatusContextType } from '../../context/playStatusContext'
-import PlayListContext, { PlayListContextType } from '../../context/PlayListContext'
+import PlayStatusContext, { PlayStatusProvider, usePlayStatusUpdate, PlaybackState, PlayStatusContextType } from '../../context/playStatusContext'
+import PlayListContext, { PlayListProvider, usePlayListUpdate, PlayListContextType } from '../../context/PlayListContext'
 import UserLoginStatus from '../../types/userLoginStatus'
 import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
@@ -63,6 +63,65 @@ const isAndroid = Platform.OS === 'android'
 
 const statusBarStyleConfig: StatusBarStyle[] = ['light-content', 'dark-content']
 
+// 播放状态管理组件
+const PlayStatusManager: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [playStatus, setPlayStatus] = usePlayStatusUpdate();
+
+  useEffect(() => {
+    const initPlayStatus = async () => {
+      try {
+        const initialStatus = await NativeModules.RNAudioPlayer.getPlayStatus();
+        console.log('initialStatus', initialStatus)
+        setPlayStatus({
+          isPlaying: initialStatus.isPlaying,
+          state: initialStatus.state,
+          mediaId: initialStatus.mediaId,
+          mediaInfo: initialStatus.mediaInfo,
+        });
+      } catch (error) {
+        console.log('初始化播放状态模块失败', error);
+      }
+    };
+
+    initPlayStatus();
+
+    const playStatusChangeListener = GlobalEventEmitter.addListener(
+      'onPlayStatusChanged',
+      (status: PlayStatusContextType) => {
+        console.log('🎵🎵🎵 播放状态更新', status)
+        setPlayStatus(status)
+      }
+    )
+
+    return () => {
+      playStatusChangeListener.remove()
+    }
+  }, [setPlayStatus]);
+
+  return <>{children}</>;
+};
+
+// 播放列表管理组件
+const PlayListManager: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [, setPlayList] = usePlayListUpdate();
+
+  useEffect(() => {
+    const playListChangeListener = GlobalEventEmitter.addListener(
+      'onPlayListChanged',
+      (list: PlayListContextType) => {
+        console.log('🎵🎵🎵 播放列表更新', list)
+        setPlayList(list)
+      }
+    )
+
+    return () => {
+      playListChangeListener.remove()
+    }
+  }, [setPlayList]);
+
+  return <>{children}</>;
+};
+
 const AppPage: React.FC<PropsWithChildren<Props>> = ({
   onSetSafeAreaContainerStyle,
   statusBarStyleReverse,
@@ -84,16 +143,6 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       ? UserLoginStatus.login
       : UserLoginStatus.notLogin,
   )
-  const [playStatus, setPlayStatus] = useState<PlayStatusContextType>({
-    isPlaying: false,
-    state: PlaybackState.STATE_NONE,
-    mediaId: '',
-    mediaInfo: null,
-  })
-
-  const [playList, setPlayList] = useState<PlayListContextType>({
-    playList: null,
-  })
 
   const { updateUserTabDetail } = useTabs()
   const getUserLoginStatus = async () => {
@@ -142,16 +191,6 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     } catch (err) { }
   }
 
-  const handlePlayStatusChange = (status: PlayStatusContextType): void => {
-    console.log('🎵🎵🎵 播放状态更新', status)
-    setPlayStatus(status)
-  }
-
-  const handlePlayListChange = (list: PlayListContextType): void => {
-    console.log('🎵🎵🎵 播放列表更新', list)
-    setPlayList(list)
-  }
-
   const [showAgent, setShowAgent] = useState<{ visible: boolean; params?: AgentParams }>({ visible: false });
   const { checkPermission, requestPermission } = useAudioPermission();
   const [showPermissionDialog, setShowPermissionDialog] = useState(false);
@@ -178,33 +217,9 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   }, [])
 
   useEffect(() => {
-    const playStatusChangeListener = GlobalEventEmitter.addListener(
-      'onPlayStatusChanged',
-      handlePlayStatusChange,
-    )
-
-    return () => {
-      playStatusChangeListener.remove()
-    }
-  }, [])
-
-  useEffect(() => {
-    const playListChangeListener = GlobalEventEmitter.addListener(
-      'onPlayListChanged',
-      handlePlayListChange,
-    )
-
-    return () => {
-      playListChangeListener.remove()
-    }
-  }, [])
-
-  useEffect(() => {
-
     GlobalEventEmitter.addListener('CONFIG_UI_MODE_CHANGED', (isDarkMode: boolean) => {
       setIsDarkMode(isDarkMode)
     })
-
 
     const handleThemeChange = async () => {
       let isDarkModeFromNative = Appearance.getColorScheme() === 'dark'
@@ -230,38 +245,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       GlobalEventEmitter.removeListener('CONFIG_UI_MODE_CHANGED')
     }
   }, [])
-  useEffect(() => {
-    // 初始化播放状态模块
-    const initPlayStatus = async () => {
-      try {
-        // 调用 Native 模块的初始化方法（如果有）
-        // 获取初始播放状态
-        const initialStatus = await NativeModules.RNAudioPlayer.getPlayStatus();
-        console.log('initialStatus', initialStatus)
-        setPlayStatus({
-          isPlaying: initialStatus.isPlaying,
-          state: initialStatus.state,
-          mediaId: initialStatus.mediaId,
-          mediaInfo: initialStatus.mediaInfo,
-        });
-      } catch (error) {
-        console.log('初始化播放状态模块失败', error);
-      }
-    };
 
-    initPlayStatus();
-
-    // 事件监听已经在你的代码中设置了：
-    // const playStatusChangeListener = GlobalEventEmitter.addListener(
-    //   'onPlayStatusChange',
-    //   handlePlayStatusChange,
-    // );
-
-    // 返回清理函数
-    return () => {
-
-    };
-  }, []);
   useEffect(() => {
     // 监听显示事件
     const showListener = DeviceEventEmitter.addListener('showAgentDialog', handleShowAgent);
@@ -294,51 +278,55 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
               : undefined
           ]}>
           <PlayBarHeightContext.Provider value={playBarHeight}>
-            <PlayStatusContext.Provider value={playStatus}>
-              <PlayListContext.Provider value={playList}>
-                <TrackListProvider>
-                  <PlayProgressProvider>
-                    <PlayerPageInfoProvider>
-                      <UserInfoContext.Provider value={userInfoContextValue}>
-                        <DarkModeContext.Provider value={isDarkMode}>
-                          <ThemeContext.Provider
-                            value={isDarkMode ? themes.dark : themes.light}>
-                            {isIOS && !withoutStatusBarSetting ? (
-                              <StatusBar
-                                barStyle={
-                                  statusBarStyleReverse
-                                    ? isDarkMode
-                                      ? statusBarStyleForLight
-                                      : statusBarStyleForDark
-                                    : isDarkMode
-                                      ? statusBarStyleForDark
-                                      : statusBarStyleForLight
-                                }
-                              />
-                            ) : null}
-                            <AlbumLayoutProvider>
-                              <WebSocketProvider>
-                                <AISubtitleProvider>
-                                  {children}
-                                  {showAgent.visible && <Agent params={showAgent.params} />}
-                                  <Dialog />
-                                  {showPermissionDialog && (
-                                    <AudioRecordPermissionDialog
-                                      visible={showPermissionDialog}
-                                      onClose={() => setShowPermissionDialog(false)}
-                                    />
-                                  )}
-                                </AISubtitleProvider>
-                              </WebSocketProvider>
-                            </AlbumLayoutProvider>
-                          </ThemeContext.Provider>
-                        </DarkModeContext.Provider>
-                      </UserInfoContext.Provider>
-                    </PlayerPageInfoProvider>
-                  </PlayProgressProvider>
-                </TrackListProvider>
-              </PlayListContext.Provider>
-            </PlayStatusContext.Provider>
+            <PlayStatusProvider>
+              <PlayListProvider>
+                <PlayStatusManager>
+                  <PlayListManager>
+                    <TrackListProvider>
+                      <PlayProgressProvider>
+                        <PlayerPageInfoProvider>
+                          <UserInfoContext.Provider value={userInfoContextValue}>
+                            <DarkModeContext.Provider value={isDarkMode}>
+                              <ThemeContext.Provider
+                                value={isDarkMode ? themes.dark : themes.light}>
+                                {isIOS && !withoutStatusBarSetting ? (
+                                  <StatusBar
+                                    barStyle={
+                                      statusBarStyleReverse
+                                        ? isDarkMode
+                                          ? statusBarStyleForLight
+                                          : statusBarStyleForDark
+                                        : isDarkMode
+                                          ? statusBarStyleForDark
+                                          : statusBarStyleForLight
+                                    }
+                                  />
+                                ) : null}
+                                <AlbumLayoutProvider>
+                                  <WebSocketProvider>
+                                    <AISubtitleProvider>
+                                      {children}
+                                      {showAgent.visible && <Agent params={showAgent.params} />}
+                                      <Dialog />
+                                      {showPermissionDialog && (
+                                        <AudioRecordPermissionDialog
+                                          visible={showPermissionDialog}
+                                          onClose={() => setShowPermissionDialog(false)}
+                                        />
+                                      )}
+                                    </AISubtitleProvider>
+                                  </WebSocketProvider>
+                                </AlbumLayoutProvider>
+                              </ThemeContext.Provider>
+                            </DarkModeContext.Provider>
+                          </UserInfoContext.Provider>
+                        </PlayerPageInfoProvider>
+                      </PlayProgressProvider>
+                    </TrackListProvider>
+                  </PlayListManager>
+                </PlayStatusManager>
+              </PlayListProvider>
+            </PlayStatusProvider>
           </PlayBarHeightContext.Provider>
         </SafeAreaProvider>
       </NativeInfoContext.Provider>
