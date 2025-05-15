@@ -85,7 +85,8 @@ const dark: ThemeStyle = {
   //agent弹窗相关
   agent_dialog_bg_color: '#282828',
   agent_dialog_btn_color: '#66666b',
-
+  agent_dialog_superscript_bg_color: '#1B1B1B',
+  agent_dialog_card_bg_color: '#373738',
   select_tab_bg_color: '#1B1B1B',
   select_tab_btn_color: '#1B1B1B',
   select_tab_active_btn_color: '#282828',
@@ -97,8 +98,6 @@ const dark: ThemeStyle = {
   rank_group_bg_color: '#1B1B1B',
   rank_index_head_color: '#FF4444',
   rank_index_tail_color: '#ACACAF',
-  agent_dialog_card_bg_color: '#373738',
-  agent_dialog_superscript_bg_color: '#1b1b1b',
 }
 
 export default dark

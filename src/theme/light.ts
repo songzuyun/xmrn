@@ -84,6 +84,8 @@ const light: ThemeStyle = {
   //agent弹窗相关
   agent_dialog_bg_color: '#FFFFFF',
   agent_dialog_btn_color: '#FFFFFF',
+  agent_dialog_superscript_bg_color: '#f7f9fc',
+  agent_dialog_card_bg_color: '#000',
 
   select_tab_bg_color: '#EBEBEB',
   select_tab_btn_color: '#EBEBEB',
