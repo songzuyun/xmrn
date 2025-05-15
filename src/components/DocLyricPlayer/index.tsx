@@ -297,20 +297,6 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
     }, 100);
   };
   
-  // 当歌词数据或全屏状态变化时，确保当前行可见
-  useEffect(() => {
-    if (!isMountedRef.current || currentLineIndex < 0 || parsedLyrics.length <= 0) return;
-    
-    // 添加延迟确保布局完成后滚动
-    const timer = setTimeout(() => {
-      if (isMountedRef.current) { // 检查组件是否已卸载
-        scrollToLine(currentLineIndex);
-      }
-    }, 300);
-    
-    return () => clearTimeout(timer);
-  }, [parsedLyrics.length, isFullScreen, currentLineIndex]);
-  
   // 当歌词数据、全屏状态或播放状态变化时，确保当前行可见
   useEffect(() => {
     if (!isMountedRef.current || currentLineIndex < 0 || parsedLyrics.length <= 0) return;

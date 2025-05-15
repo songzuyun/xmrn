@@ -10,6 +10,7 @@ import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import PlayListItem from '../PlayListItem';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
 import { IconMap } from '../../constants/iconMap';
+import PlayListRefreshContext from '../../context/playListRefreshContext';
 
 // 扩展ViewToken类型，添加percentVisible属性
 interface ExtendedViewToken extends RNViewToken {
@@ -85,7 +86,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   const [isRefreshLocked, setIsRefreshLocked] = useState(false);
   
   const initialLayoutCompleted = useRef(false);
-  
+  const playListRefreshContext = useContext(PlayListRefreshContext);
   // 所有的ref定义
   const listRef = useRef<any>(null);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -321,6 +322,17 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     }
   }, [isListReady, playList, currentMediaId, forceScrollToCurrentItem]);
   
+  useEffect(() => {
+    if (playListRefreshContext?.hasPre === false) {
+      NativeModules.XMToast.showToast("已经是第一页了")
+    }
+  },[playListRefreshContext?.hasPre])
+
+  useEffect(() => {
+    if (playListRefreshContext?.hasNext === false) {
+      NativeModules.XMToast.showToast("已经是最后一页了")
+    }
+  },[playListRefreshContext?.hasNext])
   // 在组件挂载时强制执行一次定位
   useEffect(() => {
     // 组件挂载后，延迟执行强制定位
@@ -974,6 +986,13 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       return;
     }
     
+    // 判断是否已经是最后一页
+    if (playListRefreshContext?.hasNext === false) {
+      console.log('【上拉加载】已经是最后一页，退出');
+      NativeModules.XMToast.showToast("已经是最后一页了");
+      return;
+    }
+    
     console.log('【上拉加载】开始获取下一页');
     try {
       console.log('【上拉加载】设置loadingMore为true');
@@ -1165,6 +1184,14 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     if (loadingMore || isRefreshingRef.current || isRefreshLocked) {
       console.log('【下拉刷新】已经在刷新中或处于锁定状态，忽略重复请求');
       // 即使忽略刷新请求，也应该执行回弹动画
+      performSnapbackAnimation();
+      return;
+    }
+    console.log('【下拉刷新】playListRefreshContext', playListRefreshContext);
+    // 判断是否已经是第一页
+    if (playListRefreshContext?.hasPre === false) {
+      console.log('【下拉刷新】已经是第一页，退出');
+      NativeModules.XMToast.showToast("已经是第一页了");
       performSnapbackAnimation();
       return;
     }

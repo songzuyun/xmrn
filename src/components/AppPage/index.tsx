@@ -36,6 +36,7 @@ import Dialog from '../Dialog'
 import { PlayProgressProvider } from '../../context/playProgressContext'
 import { PlayerPageInfoProvider } from '../../context/playerPageInfoContext'
 import { OnJumpToPageChangedProvider } from '../../context/onJumpToPageChangedContext'
+import { PlayListRefreshProvider } from '../../context/playListRefreshContext'
 
 import Agent, { AgentParams } from '../../screens/Agent'
 import { WebSocketProvider } from '../../context/webSocketService'
@@ -285,6 +286,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                     <TrackListProvider>
                       <PlayProgressProvider>
                         <PlayerPageInfoProvider>
+                          <PlayListRefreshProvider>
                           <UserInfoContext.Provider value={userInfoContextValue}>
                             <DarkModeContext.Provider value={isDarkMode}>
                               <ThemeContext.Provider
@@ -320,6 +322,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                               </ThemeContext.Provider>
                             </DarkModeContext.Provider>
                           </UserInfoContext.Provider>
+                          </PlayListRefreshProvider>
                         </PlayerPageInfoProvider>
                       </PlayProgressProvider>
                     </TrackListProvider>
