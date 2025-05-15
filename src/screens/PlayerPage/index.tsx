@@ -14,7 +14,7 @@ import PlayListContainer from '../../components/PlayListContainer';
 import SyncInfoBar from '../../components/PlayerControls/SyncInfoBar';
 import { getParamsFromMediaId } from '../../utils';
 import GlobalText from '../../components/GlobalText';
-import { LayoutMode } from '../../types/layoutMode';
+import { PageType } from '../../types/layoutMode';
 
 
 interface AlbumInfo {
@@ -81,22 +81,21 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   console.log('PlayerPage playStatus', playStatus);
   useEffect(() => {
     NativeModules.RNAudioPlayer.isEntryPlayer(true);
-    NativeModules.Page.setLayoutMode(LayoutMode.PAGE_TYPE_PLAYER);
+    NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
     const unsubscribeFocus = navigation.addListener('focus', () => {
       // 页面获得焦点时重新设置全屏
-      NativeModules.Page.setLayoutMode(LayoutMode.PAGE_TYPE_PLAYER);
+      NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
 
-      NativeModules.Page.setLayoutMode
       NativeModules.RNAudioPlayer.isEntryPlayer(true);
     });
     
     const unsubscribeBlur = navigation.addListener('blur', () => {
       // 页面失去焦点时退出全屏
-      NativeModules.Page.setLayoutMode(LayoutMode.PAGE_TYPE_HOME);
+      NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
       NativeModules.RNAudioPlayer.isEntryPlayer(false);
     });
     return () => {
-      NativeModules.Page.setLayoutMode(LayoutMode.PAGE_TYPE_HOME);
+      NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
       NativeModules.RNAudioPlayer.isEntryPlayer(false);
       unsubscribeFocus()
       unsubscribeBlur()

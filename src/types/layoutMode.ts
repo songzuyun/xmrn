@@ -1,4 +1,4 @@
-export enum LayoutMode {
+export enum PageType {
     //首页
     PAGE_TYPE_HOME = 1,
 
