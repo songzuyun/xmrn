@@ -14,7 +14,7 @@ import PlayListContainer from '../../components/PlayListContainer';
 import SyncInfoBar from '../../components/PlayerControls/SyncInfoBar';
 import { getParamsFromMediaId } from '../../utils';
 import GlobalText from '../../components/GlobalText';
-import { PageType } from '../../types/layoutMode';
+import { PageType } from '../../types/pageType';
 
 
 interface AlbumInfo {

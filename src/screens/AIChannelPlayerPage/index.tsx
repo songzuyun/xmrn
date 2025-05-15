@@ -8,7 +8,7 @@ import GlobalText from '../../components/GlobalText';
 import AIChannelPlayerInfo from '../../components/AIChannelPlayerInfo';
 import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
-import { PageType } from '../../types/layoutMode';
+import { PageType } from '../../types/pageType';
 
 interface AIChannelPlayerPageProps {
   route: {
