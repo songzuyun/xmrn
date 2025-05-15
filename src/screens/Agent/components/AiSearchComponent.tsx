@@ -107,7 +107,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, maxHeight: POPUP_HEIGHT }]}>
       {/* 推荐文本 */}
-      <View style={[styles.infoBox, { backgroundColor: theme.dialog_content_bg_color }]}>
+      <View style={[styles.infoBox, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]}>
         <Text style={styles.infoText} numberOfLines={5} >{reply}</Text>
       </View>
         {/* 专辑网格 */}
