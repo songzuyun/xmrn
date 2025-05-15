@@ -97,10 +97,6 @@ const HomePage = () => {
     eventReport.searchEntryClick()
   }
 
-  const handleTestButtonPress = () => {
-    navigation.navigate('AIChannelListPage')
-  }
-
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
@@ -109,16 +105,6 @@ const HomePage = () => {
             currentPage={currentPage}
             onTabBarItemPress={handleTabItemPress}
           />
-          <Touch
-            activeOpacity={1}
-            hitSlop={hitSlop(5)}
-            onPress={handleTestButtonPress}>
-            <View style={styles.testButton}>
-              <Text style={[styles.testButtonText, { color: theme.tab_icon_color }]}>
-                AI电台
-              </Text>
-            </View>
-          </Touch>
 
           {/* 搜索按钮暂时注释掉
           <Touch
@@ -174,15 +160,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: xmCarUIVSpace(45),
     marginBottom: xmCarUIVSpace(30),
-  },
-  testButton: {
-    padding: xmCarUIEle(8),
-    marginRight: xmCarUIHSpace(16),
-    backgroundColor: 'yellow',
-  },
-  testButtonText: {
-    fontSize: xmCarUIEle(24),
-    fontWeight: '500',
   },
   // searchWrapper: {
   //   width: xmUIEle(SearchEntryWidth),
