@@ -45,11 +45,7 @@ const AIChannelPlayerInfoContent: React.FC<AIChannelPlayerInfoProps> = memo(({ i
   return (
     <View style={styles.playerInfoContainer}>
       <View style={styles.aiPartTitleHeader}>
-        <AiPartTitleHeader
-          image={{ uri: 'https://imagev2.xmcdn.com/storages/d51e-audiofreehighqps/F3/CA/GMCoOSAJlkd4AAHdiAKlEQDe.png' }}
-          title="我是很长的声音标题声音标题"
-          subtitle="来自专辑：天真不天真"
-        />
+        <AiPartTitleHeader/>
       </View>
       <DocLyricPlayer 
               style={styles.docFullscreenLyricsContainer}
