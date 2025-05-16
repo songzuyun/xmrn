@@ -15,7 +15,7 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
 
   
 
-  if (playStatus.mediaInfo?.title == null || playStatus.mediaInfo?.cover == null || pageInfo.pageInfo.albumTitle == null) {
+  if (playStatus.mediaInfo?.ai_title == null || playStatus.mediaInfo?.cover == null || pageInfo.pageInfo.albumTitle == null) {
       return null
   }
   
@@ -31,7 +31,7 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
           style={[styles.title, {color: theme.aichannel_player_banner_title_color}]}
           numberOfLines={1}
           ellipsizeMode="tail"
-        >{playStatus.mediaInfo?.title}</GlobalText>
+        >{playStatus.mediaInfo?.ai_title}</GlobalText>
         <GlobalText style={[styles.subtitle, {color: theme.aichannel_player_banner_subtitle_color}]}>{pageInfo.pageInfo.albumTitle}</GlobalText>
       </View>
     </View>
