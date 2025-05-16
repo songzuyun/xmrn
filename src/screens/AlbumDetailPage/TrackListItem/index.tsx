@@ -88,7 +88,7 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
                             style={[styles.durationContent, {color: theme.regularTextColor}]}>{item.duration}</GlobalText>
                     </View>
                     <GlobalText
-                        style={[styles.infoText, {color: theme.regularTextColor}]}>{item.updateTime}</GlobalText>
+                        style={[styles.infoText, {color: theme.regularTextColor}]}>{item.createTime}</GlobalText>
                     <View style={styles.playInfoContainer}>
                         <Image source={icon_play} style={[styles.playIcon, {tintColor: theme.regularTextColor}]}/>
                         <GlobalText

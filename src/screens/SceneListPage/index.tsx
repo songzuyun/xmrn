@@ -44,6 +44,7 @@ const SceneListPage = () => {
     const [hasMore, setHasMore] = useState(true)
     const {containerWidth} = useContainerSize()
     const [isLoadingMore, setIsLoadingMore] = useState(false)
+    const isFetchingRef = useRef(false)
 
     useEffect(() => {
         if (containerWidth) {
@@ -57,15 +58,25 @@ const SceneListPage = () => {
         setContentList(null)
         setHasMore(true)
         setFetchStatus(FetchStatus.loading)
-        fetchSceneList()
+        initLoadPages()
     }, [])
 
+    const initLoadPages = async () => {
+        let loadCount = 0
+        let localHasMore = true
+        while (loadCount < 4 && localHasMore) {
+            localHasMore = await fetchSceneList()
+            loadCount++
+        }
+    }
+
     const fetchSceneList = async () => {
+        if (isFetchingRef.current) return false // 防止并发
+        isFetchingRef.current = true
         try {
             const currentPageNo = pageNo.current
             const response = await requestSceneList(sceneId, sceneNamespace, currentPageNo)
             const resParsed: SceneCardList = JSON.parse(response)
-
             if (resParsed.scene?.data) {
                 if (currentPageNo === 1) {
                     setContentList(resParsed)
@@ -95,11 +106,15 @@ const SceneListPage = () => {
                     setHasMore(false)
                 }
                 setFetchStatus(FetchStatus.finished)
+                return hasMoreData
             }
+            return false
         } catch (error) {
             console.error('获取场景列表失败:', error)
             setFetchStatus(FetchStatus.error)
-            throw error
+            return false
+        } finally {
+            isFetchingRef.current = false
         }
     }
 
@@ -178,7 +193,7 @@ const SceneListPage = () => {
     }
 
     const onEndReached = async () => {
-        if (!hasMore || isLoadingMore) return
+        if (!hasMore || isLoadingMore || isFetchingRef.current) return
         setIsLoadingMore(true)
         try {
             await fetchSceneList()
