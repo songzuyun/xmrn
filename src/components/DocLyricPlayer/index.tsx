@@ -113,6 +113,12 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   const [currentAnimatedLine, setCurrentAnimatedLine] = useState(-1);
   const navigation = useNavigation();
   const isMountedRef = useRef<boolean>(true);
+  const { width, height } = useWindowDimensions();
+  const isPortrait = height > width;
+  
+  // 获取当前字体大小和行高
+  const fontSize = isPortrait ? xmCarUIFont(40) : xmCarUIShortFont(40);
+  const lineHeight = isPortrait ? xmCarUIFont(80) : xmCarUIShortFont(80);
   
   // 行位置信息
   const linePositionsRef = useRef<{[key: string]: number}>({});
@@ -290,7 +296,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
       
       if (scrollViewRef.current) {
         scrollViewRef.current.scrollTo({
-          y: Math.max(0, yPosition - 100), // 向上偏移100单位，让当前行在视图中间
+          y: Math.max(0, yPosition), // 向上偏移100单位，让当前行在视图中间
           animated: true
         });
       }
@@ -321,7 +327,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   const renderContent = () => {
     if (!parsedLyrics.length) {
       return (
-        <GlobalText style={[styles.emptyText, { color: theme.regularTextColor }]}>
+        <GlobalText style={[styles.emptyText, { color: theme.regularTextColor, fontSize }]}>
           暂无歌词
         </GlobalText>
       );
@@ -336,7 +342,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
       const textStyle = {
         color: isCurrentLine || isPlayedLine ? "#FFFFFF" : "#FFFFFF99",
         opacity: 1,
-        fontSize: xmCarUIFont(40),
+        fontSize,
         fontWeight: 'normal' as const,
       };
       
@@ -367,7 +373,8 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
                         {
                           color: "#FFFFFF99",
                           opacity: 0.7,
-                          fontSize: textStyle.fontSize
+                          fontSize,
+                          lineHeight
                         }
                       ]}
                     >
@@ -393,7 +400,8 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
                           styles.ktvTextBase,
                           {
                             color: "#FFFFFF",
-                            fontSize: textStyle.fontSize
+                            fontSize,
+                            lineHeight
                           }
                         ]}
                       >
@@ -421,7 +429,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
             {textParts.map((textPart, partIndex) => (
               <GlobalText
                 key={`${line.id}-${partIndex}`}
-                style={[styles.paragraphText, textStyle]}
+                style={[styles.paragraphText, textStyle, { lineHeight }]}
               >
                 {textPart}
               </GlobalText>
@@ -434,7 +442,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
       return (
         <GlobalText
           key={line.id}
-          style={[styles.paragraphText, textStyle]}
+          style={[styles.paragraphText, textStyle, { lineHeight }]}
           onLayout={(event) => handleLineLayout(line.id, event)}
         >
           {line.text}
@@ -732,14 +740,11 @@ const styles = StyleSheet.create({
   },
   paragraphText: {
     textAlign: 'left', // 文本左对齐
-    lineHeight: xmCarUIFont(80), // 设置较小的行高使文本紧凑但可读
-    fontSize: xmCarUIFont(40),
     textAlignVertical: 'center', // 确保文本垂直居中
     includeFontPadding: false, // 移除字体内边距，使垂直对齐更精确
   },
   emptyText: {
     textAlign: 'center',
-    fontSize: xmCarUIFont(40),
   },
   ktvContainer: {
     flexDirection: 'row',
@@ -767,7 +772,6 @@ const styles = StyleSheet.create({
   },
   ktvTextBase: {
     textAlign: 'left', // 左对齐与普通文本保持一致
-    lineHeight: xmCarUIFont(80), // 添加与paragraphText相同的行高
     textAlignVertical: 'center', // 确保文本垂直居中
     includeFontPadding: false, // 移除字体内边距，使垂直对齐更精确
   }
