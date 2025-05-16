@@ -89,7 +89,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
 
   return (
     <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
-      <View style={styles.header}>
+      <View style={[styles.header, {marginLeft: xmCarUIHSpace(0)}]}>
         <Header title={type === 'subscribe' ? '我的' : '推荐'} />
         {type === 'subscribe' && (
           <Touch
@@ -126,7 +126,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginLeft: xmCarUIHSpace(SIDE_PADDING),
     marginRight: xmCarUIHSpace(SIDE_PADDING),
-    marginTop: xmCarUIHSpace(40),
   },
   createIconTouch: {
     width: xmCarUIEle(242),
