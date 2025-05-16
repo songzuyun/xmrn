@@ -221,7 +221,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
     let contextUpdateEvent = JSON.stringify({ event: updateEvent, context });
     NativeModules.Agent.startInteractive()
     NativeModules.Agent.sendTextMessage(contextUpdateEvent)
-    NativeModules.Log.d("airadio_create", "websocket event 已发送： updateAIChannelDialogId = " + updateAIChannelDialogId + ", updateAIChannelMessageId = " + updateAIChannelMessageId)
+    NativeModules.Log.d("airadio_create", "websocket event 已发送： " + contextUpdateEvent)
   }
 
   const sendTypeEvent = useCallback(() => {

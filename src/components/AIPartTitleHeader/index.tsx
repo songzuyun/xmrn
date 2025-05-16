@@ -27,7 +27,11 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
         resizeMode="cover"
       />
       <View style={styles.textContainer}>
-        <GlobalText style={[styles.title, {color: theme.aichannel_player_banner_title_color}]}>{playStatus.mediaInfo?.title}</GlobalText>
+        <GlobalText 
+          style={[styles.title, {color: theme.aichannel_player_banner_title_color}]}
+          numberOfLines={1}
+          ellipsizeMode="tail"
+        >{playStatus.mediaInfo?.title}</GlobalText>
         <GlobalText style={[styles.subtitle, {color: theme.aichannel_player_banner_subtitle_color}]}>{pageInfo.pageInfo.albumTitle}</GlobalText>
       </View>
     </View>
