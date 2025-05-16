@@ -103,6 +103,8 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
         resList = res.items ?? null;
       }
 
+      NativeModules.Log.d("aichannel_list", 'fetchMyChannels 线上数据:' + JSON.stringify(resList));
+
       set((state) => ({
         myListPageNo: res.page_no,
         myList: resList,
@@ -164,6 +166,8 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
         recommendList: resList,
         recommendFetchStatus: FetchStatus.finished
       }));
+
+      NativeModules.Log.d("aichannel_list", 'fetchRecommendChannels 线上数据:' + JSON.stringify(resList));
 
       return res.items ?? null;
     } catch (e) {
