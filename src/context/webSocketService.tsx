@@ -256,11 +256,13 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
   useEffect(() => {
 
     console.log("airadio_create", "多次注册监听。。。。。。 发生重绘")
+    NativeModules.LoadTime.trace("airadio_create 多次注册监听。。。。。。 发生重绘")
 
     DeviceEventEmitter.removeAllListeners('onPlayLoadAIRadioPart')
 
     loadAIRadioPartSubscription = DeviceEventEmitter.addListener('onPlayLoadAIRadioPart', (event: { ai_radio_id: string; ai_episode_id: string, ai_part_id: string }) => {
-      NativeModules.Log.d("airadio_create", "onPlayLoadAIRadioPart: " + event.ai_radio_id + ", " + event.ai_episode_id + ", " + event.ai_part_id)
+      NativeModules.LoadTime.trace("airadio_create onPlayLoadAIRadioPart: " + event.ai_radio_id + ", " + event.ai_episode_id + ", " + event.ai_part_id)
+      // NativeModules.Log.d("airadio_create", "onPlayLoadAIRadioPart: " + event.ai_radio_id + ", " + event.ai_episode_id + ", " + event.ai_part_id)
 
       getPlayInfo(event.ai_part_id, event.ai_radio_id, event.ai_episode_id)
 
