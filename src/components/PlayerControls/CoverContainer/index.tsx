@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useCallback, useState, useEffect, useRef } from 'react';
+import React, { useContext, useMemo, useCallback, useState, useEffect, useRef, createContext } from 'react';
 import { StyleSheet, View, Image, NativeModules, useWindowDimensions, ViewStyle, ImageStyle, TextStyle } from 'react-native';
 import { xmCarUIEle, xmCarUIShortFont, xmCarUIShortSpace } from '../../../utils/bigScreen';
 import { FastImage, BetterImage, Touch } from '@xmly/rn-components';
@@ -106,6 +106,52 @@ interface CoverContainerProps {
   onDocFullscreenToggle?: () => void;
 }
 
+// 创建一个图片Context，避免重渲染时传递新的props
+const CoverContext = createContext<{
+  coverUri?: string;
+  defaultSource: any;
+}>({ defaultSource: null });
+
+// 记忆化的图片组件，使用Context而不是props
+const MemoCoverImage = React.memo(({ 
+  style, 
+  maskImage, 
+  maskStyle 
+}: { 
+  style: any, 
+  maskImage?: any,
+  maskStyle?: any
+}) => {
+  // 使用Context获取coverUri和defaultSource
+  const { coverUri, defaultSource } = useContext(CoverContext);
+  
+  console.log('MemoCoverImage渲染，只在Context值变化时才会执行', coverUri?.substring(0, 20));
+  
+  return (
+    <View style={{ position: 'relative' }}>
+      <FastImage
+        style={style}
+        source={defaultSource}
+        resizeMode="cover"
+      />
+      {coverUri && (
+        <FastImage
+          style={[style, { position: 'absolute', top: 0, left: 0 }]}
+          source={{ uri: coverUri }}
+          resizeMode="cover"
+        />
+      )}
+      {maskImage && (
+        <Image
+          source={maskImage}
+          style={maskStyle}
+          resizeMode="stretch"
+        />
+      )}
+    </View>
+  );
+});
+
 const CoverContainer: React.FC<CoverContainerProps> = ({ 
   docfullscreen = false, 
   onDocFullscreenToggle 
@@ -119,7 +165,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   // 添加歌词数据状态
   const [lyricsData, setLyricsData] = useState<LyricsData>([]);
   const isMounted = useRef(true);
-  // 添加一个key状态，用于强制重新渲染
+  // 恢复renderKey状态，用于强制重新渲染
   const [renderKey, setRenderKey] = useState(0);
   // 使用AI字幕上下文
   const { isEnabled: isAISubtitleEnabled } = useAISubtitle();
@@ -293,7 +339,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       console.error('处理AI文档失败:', error);
     }
   };
-
+  console.log("title == ", title)
   // Check if user is logged in using detailInfo.isLogin
   const isLoggedIn = useMemo(() => !!userInfo.detailInfo?.isLogin, [userInfo.detailInfo?.isLogin]);
 
@@ -307,9 +353,10 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     }
   }, [isLoggedIn]);
 
+  // 添加回imgLoaded状态
   const [imgLoaded, setImgLoaded] = useState(false);
 
-  // cover变化时重置imgLoaded
+  // 添加回cover变化时重置imgLoaded的effect
   useEffect(() => {
     setImgLoaded(false);
     const timer = setTimeout(() => {
@@ -317,13 +364,24 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     }, 200);
     return () => clearTimeout(timer);
   }, [cover]);
-
-  // 监听docfullscreen变化，强制更新样式
+  
+  // 恢复强制重渲染逻辑，但只影响父容器布局
   useEffect(() => {
     console.log('docfullscreen changed:', docfullscreen);
-    // 强制组件重新渲染，确保cover尺寸更新
+    // 强制组件重新渲染，确保布局正确更新
     setRenderKey(prev => prev + 1);
   }, [docfullscreen]);
+   
+  // 监听renderKey变化，控制台打印渲染
+  useEffect(() => {
+    console.log('CoverContainer re-render, renderKey=', renderKey);
+  }, [renderKey]);
+
+  // 替换原有的lyricsData和hasDocument使用
+  const { hasDocument, lyricsData: currentLyricsData } = useMemo(() => ({
+    hasDocument: docData.hasDocument,
+    lyricsData: docData.lyricsData
+  }), [docData]);
 
   const dynamicStyles = useMemo(() => {
     console.log('重新计算样式，docfullscreen:', docfullscreen);
@@ -447,126 +505,138 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     }
   }, [isLandscape, docfullscreen, dynamicStyles]);
 
-  // 替换原有的lyricsData和hasDocument使用
-  const { hasDocument, lyricsData: currentLyricsData } = useMemo(() => ({
-    hasDocument: docData.hasDocument,
-    lyricsData: docData.lyricsData
-  }), [docData]);
+  // 创建Context Provider值
+  const coverContextValue = useMemo(() => ({
+    coverUri: cover,
+    defaultSource
+  }), [cover, defaultSource]);
 
   return (
-    <View 
-      key={renderKey}
-      style={[
-        styles.coverContainer,
-        dynamicStyles.coverContainer,
-        docfullscreen ? { flexDirection: 'column', flex: 1 } : {}
-      ]}
-    >
-      {isLandscape ? (
-        docfullscreen ? (
-          // 横屏 + 全屏文档模式
-          <>
-            <View style={dynamicStyles.docFullscreenCoverRow}>
-              <View style={styles.coverColumn}>
-                <FastImage
-                  style={[styles.cover, dynamicStyles.cover]}
-                  source={defaultSource}
-                  resizeMode="cover"
-                />
-                {cover && (
-                  <FastImage
-                    key={cover}
-                    style={[
-                      styles.cover,
-                      dynamicStyles.cover,
-                      styles.coverOverlay,
-                    ]}
-                    source={{ uri: cover }}
-                    resizeMode="cover"
-                    onLoadStart={() => { setImgLoaded(false); console.log('图片开始加载: ', cover); }}
-                    onLoadEnd={() => { setImgLoaded(true); console.log('图片加载结束: ', cover); }}
-                    onError={() => { setImgLoaded(false); console.log('图片加载失败: ', cover); }}
+    <CoverContext.Provider value={coverContextValue}>
+      <View 
+        key={renderKey}
+        style={[
+          styles.coverContainer,
+          dynamicStyles.coverContainer,
+          docfullscreen ? { flexDirection: 'column', flex: 1 } : {}
+        ]}
+      >
+        {isLandscape ? (
+          docfullscreen ? (
+            // 横屏 + 全屏文档模式
+            <>
+              <View style={dynamicStyles.docFullscreenCoverRow}>
+                <View style={styles.coverColumn}>
+                  {/* 使用记忆化的CoverImage组件，不再传递coverUri，通过Context获取 */}
+                  <MemoCoverImage
+                    style={[styles.cover, dynamicStyles.cover]}
+                    maskImage={player_cover_mask}
+                    maskStyle={[styles.maskImage, dynamicStyles.maskImage]}
                   />
-                )}
-                <Image
-                  source={player_cover_mask}
-                  style={[styles.maskImage, dynamicStyles.maskImage]}
-                  resizeMode="stretch"
-                />
-              </View>
-              <View style={[styles.titleContainer, dynamicStyles.titleContainer]}>
-                <GlobalText
-                  style={[styles.title, dynamicStyles.title]}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {title}
-                </GlobalText>
-                <View style={[styles.albumRow, dynamicStyles.albumRow]}>
-                  {displayAlbumTitle ? (
-                    <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
-                      <GlobalText
-                        style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                      >
-                        {displayAlbumTitle}
-                      </GlobalText>
+                </View>
+                <View style={[styles.titleContainer, dynamicStyles.titleContainer]}>
+                  <GlobalText
+                    style={[styles.title, dynamicStyles.title]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {title}
+                  </GlobalText>
+                  <View style={[styles.albumRow, dynamicStyles.albumRow]}>
+                    {displayAlbumTitle ? (
+                      <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                        <GlobalText
+                          style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                        >
+                          {displayAlbumTitle}
+                        </GlobalText>
+                      </Touch>
+                    ) : null}
+                    <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                      <View style={styles.subscribeButtonInner}>
+                        {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
+                        <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
+                          {isSubscribe ? '已订阅' : '免费订阅'}
+                        </GlobalText>
+                      </View>
                     </Touch>
-                  ) : null}
-                  <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
-                    <View style={styles.subscribeButtonInner}>
-                      {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
-                      <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
-                        {isSubscribe ? '已订阅' : '免费订阅'}
-                      </GlobalText>
-                    </View>
-                  </Touch>
+                  </View>
                 </View>
               </View>
-            </View>
-            {isAISubtitleEnabled && hasDocument && (
-              <DocLyricPlayer 
-                style={dynamicStyles.docFullscreenLyricsContainer} 
-                lyricsData={currentLyricsData}
-                docfullscreen={docfullscreen}
-                onDocFullscreenToggle={onDocFullscreenToggle}
-              />
-            )}
-          </>
+              {isAISubtitleEnabled && hasDocument && (
+                <DocLyricPlayer 
+                  style={dynamicStyles.docFullscreenLyricsContainer} 
+                  lyricsData={currentLyricsData}
+                  docfullscreen={docfullscreen}
+                  onDocFullscreenToggle={onDocFullscreenToggle}
+                />
+              )}
+            </>
+          ) : (
+            // 横屏 + 普通模式
+            <>
+              <View style={{flexDirection: 'row'}}>
+                <View style={styles.coverColumn}>
+                  <MemoCoverImage
+                    style={[styles.cover, dynamicStyles.cover]}
+                    maskImage={player_cover_mask}
+                    maskStyle={[styles.maskImage, dynamicStyles.maskImage]}
+                  />
+                </View>
+                <View style={[styles.titleContainer, dynamicStyles.titleContainer]}>
+                  <GlobalText
+                    style={[styles.title, dynamicStyles.title]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {title}
+                  </GlobalText>
+                  <View style={[styles.albumRow, dynamicStyles.albumRow]}>
+                    {displayAlbumTitle ? (
+                      <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                        <GlobalText
+                          style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                        >
+                          {displayAlbumTitle}
+                        </GlobalText>
+                      </Touch>
+                    ) : null}
+                    <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                      <View style={styles.subscribeButtonInner}>
+                        {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
+                        <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
+                          {isSubscribe ? '已订阅' : '免费订阅'}
+                        </GlobalText>
+                      </View>
+                    </Touch>
+                  </View>
+                  {isAISubtitleEnabled && hasDocument && (
+                    <DocLyricPlayer 
+                      style={dynamicStyles.lyricsContainer} 
+                      lyricsData={currentLyricsData}
+                      docfullscreen={docfullscreen}
+                      onDocFullscreenToggle={onDocFullscreenToggle}
+                    />
+                  )}
+                </View>
+              </View>
+            </>
+          )
         ) : (
-          // 横屏 + 普通模式
-          <>
-            <View style={{flexDirection: 'row'}}>
-              <View style={styles.coverColumn}>
-                <FastImage
+          // 竖屏模式
+          docfullscreen ? (
+            // 竖屏 + 全屏文档模式
+            <>
+              <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
+                 <MemoCoverImage
                   style={[styles.cover, dynamicStyles.cover]}
-                  source={defaultSource}
-                  resizeMode="cover"
-                />
-                {cover && (
-                  <FastImage
-                    key={cover}
-                    style={[
-                      styles.cover,
-                      dynamicStyles.cover,
-                      styles.coverOverlay,
-                      // { opacity: imgLoaded ? 1 : 0 }
-                    ]}
-                    source={{ uri: cover }}
-                    resizeMode="cover"
-                    onLoadStart={() => { setImgLoaded(false); console.log('图片开始加载: ', cover); }}
-                    onLoadEnd={() => { setImgLoaded(true); console.log('图片加载结束: ', cover); }}
-                    onError={() => { setImgLoaded(false); console.log('图片加载失败: ', cover); }}
-                  />
-                )}
-                <Image
-                  source={player_cover_mask}
-                  style={[styles.maskImage, dynamicStyles.maskImage]}
-                  resizeMode="stretch"
                 />
               </View>
-              <View style={[styles.titleContainer, dynamicStyles.titleContainer]}>
+              <View style={styles.titleContainerPortrait}>
                 <GlobalText
                   style={[styles.title, dynamicStyles.title]}
                   numberOfLines={1}
@@ -574,7 +644,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 >
                   {title}
                 </GlobalText>
-                <View style={[styles.albumRow, dynamicStyles.albumRow]}>
+                <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
                   {displayAlbumTitle ? (
                     <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
                       <GlobalText
@@ -588,16 +658,74 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   ) : null}
                   <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                     <View style={styles.subscribeButtonInner}>
-                      {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
+                      <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
                       <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                         {isSubscribe ? '已订阅' : '免费订阅'}
                       </GlobalText>
                     </View>
                   </Touch>
                 </View>
+              </View>
+              {isAISubtitleEnabled && hasDocument && (
+                <DocLyricPlayer 
+                  style={dynamicStyles.docFullscreenLyricsContainer} 
+                  lyricsData={currentLyricsData}
+                  docfullscreen={docfullscreen}
+                  onDocFullscreenToggle={onDocFullscreenToggle}
+                />
+              )}
+            </>
+          ) : (
+            // 竖屏 + 普通模式
+            <View style={{ width: '100%', flexDirection: 'column' }}>
+              <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
+                <MemoCoverImage
+                  style={[styles.cover, dynamicStyles.cover]}
+                />
+              </View>
+              <View style={styles.titleContainerPortrait}>
+                <GlobalText
+                  style={[styles.title, dynamicStyles.title]}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {title}
+                </GlobalText>
+                <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
+                  {displayAlbumTitle ? (
+                    <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                      <GlobalText
+                        style={[styles.albumTitle, dynamicStyles.albumTitle]}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                      >
+                        {displayAlbumTitle}
+                      </GlobalText>
+                    </Touch>
+                  ) : null}
+                  <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                    <View style={styles.subscribeButtonInner}>
+                      <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
+                      <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
+                        {isSubscribe ? '已订阅' : '免费订阅'}
+                      </GlobalText>
+                    </View>
+                  </Touch>
+                </View>
+              </View>
+              
+              {/* 添加额外的包装容器并确保可见性 */}
+              <View style={{ 
+                height: xmCarUIEle(288), 
+                width: '100%', 
+                marginTop: xmCarUIEle(48)
+              }}>
                 {isAISubtitleEnabled && hasDocument && (
                   <DocLyricPlayer 
-                    style={dynamicStyles.lyricsContainer} 
+                    style={{ 
+                      height: '100%', 
+                      width: '100%'
+                    }}
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
                     onDocFullscreenToggle={onDocFullscreenToggle}
@@ -605,148 +733,10 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 )}
               </View>
             </View>
-          </>
-        )
-      ) : (
-        // 竖屏模式
-        docfullscreen ? (
-          // 竖屏 + 全屏文档模式
-          <>
-            <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
-               <FastImage
-                style={[styles.cover, dynamicStyles.cover]}
-                source={defaultSource}
-                resizeMode="cover"
-              />
-              {cover && (
-                <FastImage
-                  key={cover}
-                  style={[
-                    styles.cover,
-                    dynamicStyles.cover,
-                    styles.coverOverlay,
-                    // { opacity: imgLoaded ? 1 : 0 }
-                  ]}
-                  source={{ uri: cover }}
-                  resizeMode="cover"
-                  onLoadStart={() => { setImgLoaded(false); console.log('图片开始加载: ', cover); }}
-                  onLoadEnd={() => { setImgLoaded(true); console.log('图片加载结束: ', cover); }}
-                  onError={() => { setImgLoaded(false); console.log('图片加载失败: ', cover); }}
-                />
-              )}
-            </View>
-            <View style={styles.titleContainerPortrait}>
-              <GlobalText
-                style={[styles.title, dynamicStyles.title]}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {title}
-              </GlobalText>
-              <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
-                {displayAlbumTitle ? (
-                  <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
-                    <GlobalText
-                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      {displayAlbumTitle}
-                    </GlobalText>
-                  </Touch>
-                ) : null}
-                <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
-                  <View style={styles.subscribeButtonInner}>
-                    <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
-                    <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
-                      {isSubscribe ? '已订阅' : '免费订阅'}
-                    </GlobalText>
-                  </View>
-                </Touch>
-              </View>
-            </View>
-            {isAISubtitleEnabled && hasDocument && (
-              <DocLyricPlayer 
-                style={dynamicStyles.docFullscreenLyricsContainer} 
-                lyricsData={currentLyricsData}
-                docfullscreen={docfullscreen}
-                onDocFullscreenToggle={onDocFullscreenToggle}
-              />
-            )}
-          </>
-        ) : (
-          // 竖屏 + 普通模式
-          <View style={{ width: '100%', flexDirection: 'column' }}>
-            <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
-              {cover? <FastImage
-                  key={cover}
-                  style={[
-                    styles.cover,
-                    dynamicStyles.cover,
-                    // { opacity: imgLoaded ? 1 : 0 }
-                  ]}
-                  source={{ uri: cover }}
-                  resizeMode="cover"
-                />:<FastImage
-                style={[styles.cover, dynamicStyles.cover]}
-                source={defaultSource}
-                resizeMode="cover"
-              />}
-            
-            </View>
-            <View style={styles.titleContainerPortrait}>
-              <GlobalText
-                style={[styles.title, dynamicStyles.title]}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                {title}
-              </GlobalText>
-              <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
-                {displayAlbumTitle ? (
-                  <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
-                    <GlobalText
-                      style={[styles.albumTitle, dynamicStyles.albumTitle]}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
-                      {displayAlbumTitle}
-                    </GlobalText>
-                  </Touch>
-                ) : null}
-                <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
-                  <View style={styles.subscribeButtonInner}>
-                    <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
-                    <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
-                      {isSubscribe ? '已订阅' : '免费订阅'}
-                    </GlobalText>
-                  </View>
-                </Touch>
-              </View>
-            </View>
-            
-            {/* 添加额外的包装容器并确保可见性 */}
-            <View style={{ 
-              height: xmCarUIEle(288), 
-              width: '100%', 
-              marginTop: xmCarUIEle(48)
-            }}>
-              {isAISubtitleEnabled && hasDocument && (
-                <DocLyricPlayer 
-                  style={{ 
-                    height: '100%', 
-                    width: '100%'
-                  }}
-                  lyricsData={currentLyricsData}
-                  docfullscreen={docfullscreen}
-                  onDocFullscreenToggle={onDocFullscreenToggle}
-                />
-              )}
-            </View>
-          </View>
-        )
-      )}
-    </View>
+          )
+        )}
+      </View>
+    </CoverContext.Provider>
   );
 };
 
