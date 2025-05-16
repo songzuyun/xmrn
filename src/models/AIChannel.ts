@@ -43,6 +43,7 @@ interface AIChannelState {
   recommendFetchStatus: FetchStatus
   fetchMyChannels: (force?: boolean, page_no?: number) => Promise<AIChannelItem[] | null>
   fetchRecommendChannels: (force?: boolean, page_no?: number) => Promise<AIChannelItem[] | null>
+  clearMyList: () => void
 }
 
 const useAIChannel = create<AIChannelState>((set, get) => ({
@@ -54,6 +55,10 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
   recommendListNoMore: false,
   myFetchStatus: FetchStatus.idle,
   recommendFetchStatus: FetchStatus.idle,
+
+  clearMyList: () => {
+    set({ myList: null, myListPageNo: 1, myListNoMore: false, myFetchStatus: FetchStatus.idle });
+  },
 
   async fetchMyChannels(force = true, page_no = 1) {
 
