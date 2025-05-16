@@ -534,7 +534,12 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     maskStyle={[styles.maskImage, dynamicStyles.maskImage]}
                   />
                 </View>
-                <View style={[styles.titleContainer, dynamicStyles.titleContainer]}>
+                <View style={[
+                  styles.titleContainer, 
+                  dynamicStyles.titleContainer,
+                  // 如果没有文稿显示，让标题垂直居中
+                  !(isAISubtitleEnabled && hasDocument) ? { justifyContent: 'center' } : null
+                ]}>
                   <GlobalText
                     style={[styles.title, dynamicStyles.title]}
                     numberOfLines={1}
@@ -585,7 +590,12 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     maskStyle={[styles.maskImage, dynamicStyles.maskImage]}
                   />
                 </View>
-                <View style={[styles.titleContainer, dynamicStyles.titleContainer]}>
+                <View style={[
+                  styles.titleContainer, 
+                  dynamicStyles.titleContainer,
+                  // 如果没有文稿显示，让标题垂直居中
+                  !(isAISubtitleEnabled && hasDocument) ? { justifyContent: 'center' } : null
+                ]}>
                   <GlobalText
                     style={[styles.title, dynamicStyles.title]}
                     numberOfLines={1}
