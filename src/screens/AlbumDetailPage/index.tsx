@@ -53,7 +53,7 @@ const AlbumDetailPage: React.FC = () => {
 
     useEffect(() => {
         fetchAlbumDetail();
-    }, []);
+    }, [albumId]);
 
     useEffect(() => {
         console.log('🎵🎵🎵 注册事件监听器');
@@ -77,7 +77,7 @@ const AlbumDetailPage: React.FC = () => {
             trackListOrderChangedListener.remove();
             NativeModules.RNAlbumDetail.release();
         };
-    }, []);
+    }, [albumId]);
 
     useEffect(() => {
         const currentAlbum = playStatus.mediaInfo?.album_id === albumId.toString();
