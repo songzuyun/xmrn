@@ -157,7 +157,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     if (aiChannelInfoStatus === AI_CHANNEL_STATUS.LOADED && visible) {
       console.log('airadio_create', "关闭创建电台弹窗。。。")
       AgentDialogManager.hide()
-      params?.navigation?.navigate('AIChannelPlayerPage', {"type": 'subscribe', "source": "create_radio", "radioId": createRadioID});
+      params?.navigation?.navigate('AIChannelPlayerPage', {"source": "create_radio", "sourceRadioId": createRadioID});
       // setAIChannelInfoStatus(AI_CHANNEL_STATUS.IDLE)
     }
   }, [aiChannelInfoStatus])

@@ -61,7 +61,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   };
 
   const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
-      navigation.navigate('AIChannelPlayerPage', {"type": item.type as 'subscribe' | 'official', "source": "list", "radioId": item.radio_id});
+      navigation.navigate('AIChannelPlayerPage', {"source": "list", "sourceRadioId": item.radio_id});
   };
 
   const renderItem = ({ item, index }: { item: AIChannelItem; index: number }) => {

@@ -20,6 +20,12 @@ export const GET_AICHANNEL_PAGE_SOURCE = {
   WEBSOCKET_CONNECT: 'websocket_connect',
 } as const;
 
+export const PLAYER_SOURCE = {
+  CREATE_RADIO: 'create_radio',
+  AI_CHANNEL_LIST: 'ai_channel_list',
+  PLAYING: 'playing',
+} as const;
+
 export const RADIO_TYPE = {
   SUBSCRIBE: 'subscribe',
   OFFICIAL: 'official',

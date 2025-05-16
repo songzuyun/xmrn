@@ -15,7 +15,7 @@ interface AIChannelPlayerPageProps {
     params: {
       type: 'subscribe' | 'official';
       source: string;
-      radioId: string;
+      sourceRadioId: string;
     };
   };
 }
@@ -26,7 +26,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation();
-  const { type, source, radioId } = route.params;
+  const { source, sourceRadioId } = route.params;
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
 
@@ -95,9 +95,8 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
           <View style={styles.bannerContainer}>
             <Banner 
               screenWidth={screenWidth}
-              type={type}
               source={source}
-              radioId={radioId}
+              sourceRadioId={sourceRadioId}
             />
           </View>
           <AIChannelPlayerInfo isLandscape={isLandscape} />
