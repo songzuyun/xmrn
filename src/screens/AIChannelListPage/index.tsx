@@ -164,7 +164,7 @@ const AIChannelListPage: React.FC = () => {
     <View style={styles.sectionContainer}>
       <View>
         <Touch activeOpacity={1} onPress={() => handleJumpList(item.titletype === 1 ? 'subscribe' : 'official')}>
-          <View style={styles.sectionTitleContainer}>
+          <View style={[styles.sectionTitleContainer]}>
             <View style={styles.titleWrapper}>
               <GlobalText style={[styles.label, { color: theme.module_title_color }]}> 
                 {item.title}
@@ -259,7 +259,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     justifyContent: 'flex-end',
     marginLeft: xmCarUIHSpace(52),
-    marginTop: xmCarUIHSpace(25),
   },
   listContent: {
   },
