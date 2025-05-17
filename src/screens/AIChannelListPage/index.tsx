@@ -157,7 +157,18 @@ const AIChannelListPage: React.FC = () => {
   }
 
   const handleJumpList = (type: 'subscribe' | 'official') => {
+
+      NativeModules.Log.d("aichannel_list", "handleJumpList: " + myList?.length + ", " + recommendList?.length)
+
+      if (type === 'subscribe' && (myList == undefined || myList.length < 7)) {
+          return;
+      }
+      if (type === 'official' && (recommendList == undefined || recommendList.length < 7)) {
+          return;
+      }
+
       navigation.navigate('AIChannelListDetailPage', { type });
+
   };
 
   const renderSection = ({ item }: { item: ChannelSection }) => (
@@ -169,7 +180,8 @@ const AIChannelListPage: React.FC = () => {
               <GlobalText style={[styles.label, { color: theme.module_title_color }]}> 
                 {item.title}
               </GlobalText>
-              {item.data.length > 0 && (
+              {((item.titletype === 1 && myList?.length && myList.length > 6) || 
+                (item.titletype === 2 && recommendList?.length && recommendList.length > 6)) && (
                 <Image style={styles.arrowIcon} source={icon_header_arrow} />
               )}
             </View>
