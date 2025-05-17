@@ -513,7 +513,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   );
 });
 
-// 随机歌词生成工具函数
+// AI 电台模拟生成随机歌词生成工具函数
 const generateRandomLyric = (startTime: number): LyricSegment => {
   // 随机生成2-5个词
   const wordCount = Math.floor(Math.random() * 4) + 2;

@@ -1,10 +1,11 @@
 ---
 description: 
 globs: 
-alwaysApply: false
+alwaysApply: true
 ---
 ## Dialog使用规范
-1. components/Dialog 下增加新的dialog 即可
+1.新创建的Dialog放在src/screens/Dialog/子目录下
+2.同时将新生成Dialog添加到components/Dialog/index.tsx 的标签下
 2. 示例代码：
 ```
  import SkipSettingsDialog from '../../screens/Dialog/SkipSetting'

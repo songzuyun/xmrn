@@ -54,7 +54,8 @@ const AIChannelPlayerInfoContent: React.FC<AIChannelPlayerInfoProps> = memo(({ i
           subtitle="来自专辑：天真不天真"
         />
       </View>
-      <DocLyricPlayer 
+      {/* 时间原因，需求暂时开发不了 */}
+      {/* <DocLyricPlayer 
               style={styles.docFullscreenLyricsContainer}
               textColors={{
                 active: '#00AAFF',      // 红色作为当前行颜色
@@ -67,7 +68,7 @@ const AIChannelPlayerInfoContent: React.FC<AIChannelPlayerInfoProps> = memo(({ i
               lyricsData={[]}
               docfullscreen={false}
               onDocFullscreenToggle={() => {}}
-            />
+            /> */}
 
       <View style={styles.playControlsContainer}>
         <TouchableOpacity 

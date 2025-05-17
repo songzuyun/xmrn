@@ -44,6 +44,7 @@ export const OnJumpToPageChangedProvider: React.FC<OnJumpToPageChangedProviderPr
           0: 'HomePage',
           1: 'PlayPage',
           2: 'SearchPage',
+          3: 'AIChannelPlayerPage',
           // 如有更多页面，继续补充
         };
         const routeName = pageIndexToRoute[event.page];
