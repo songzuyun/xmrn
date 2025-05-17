@@ -7,6 +7,7 @@ export interface TrackItem {
     orderNum: string
     duration: string
     updateTime: string
+    createTime: string
     playCount: string
     tagUrlList: string[]
 }

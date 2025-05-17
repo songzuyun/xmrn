@@ -5,48 +5,36 @@ import {
   StyleSheet,
   NativeSyntheticEvent,
   NativeScrollEvent,
-  Animated,
-  Platform,
   NativeModules,
-  Dimensions,
 } from 'react-native';
 import { xmCarUIHSpace } from '../../utils/bigScreen';
 import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
 import ChannelItem from '../AIChannelBannerItem';
 import requestAIChannelUnsubscribe from '../../services/requestAIChannelUnsubscribe';
 import requestAIChannelSubscribe from '../../services/requestAIChannelSubscribe';
-import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService';
+import { PLAYER_SOURCE, useWebSocket } from '../../context/webSocketService';
 import useRNImage from '../../hooks/useRNImage';
 import { ThemeContext } from '../../context/themeContext';
 import PlayStatusContext from '../../context/playStatusContext';
 
 interface BannerProps {
   screenWidth: number;
-  type: 'subscribe' | 'official';
   source: string;
-  radioId: string;
+  sourceRadioId?: string;
 }
 
 const ITEM_SPACING = xmCarUIHSpace(32);
 const ITEM_COUNT = 3;
 
-// Add deep comparison function
-const areArraysEqual = (prevData: any[], nextData: any[]): boolean => {
-  if (prevData.length !== nextData.length) return false;
-  
-  return prevData.every((item, index) => {
-    const nextItem = nextData[index];
-    return item.id == nextItem.id;
-  });
-};
-
-const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) => {
+const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
   const { handleLoadMore, createRadioID, loadEpisodeListInfo } = useWebSocket();
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
   const playStatus = useContext(PlayStatusContext)
+  const [type, setType] = useState("")
+  const [radioId, setRadioId] = useState("")
 
   console.log("aichannel_banner1111", "banner 发生重绘")
 
@@ -67,31 +55,60 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
     return { ITEM_WIDTH, HALF_ITEM_WIDTH, PARTIAL_ITEM_WIDTH };
   }, [screenWidth]);
 
+  // useEffect(() => {
+  //   console.log('AIChannelPlayerPage type:', type);
+  //   if (type === 'subscribe' && myList == null) {
+  //     fetchMyChannels(false);
+  //   }
+  //   if (type === 'official' && recommendList == null) {
+  //     fetchRecommendChannels(false);
+  //   }
+  // }, [type, myList, recommendList]);
+
   useEffect(() => {
-    console.log('AIChannelPlayerPage type:', type);
-    if (type === 'subscribe' && myList == null) {
-      fetchMyChannels(false);
-    }
-    if (type === 'official' && recommendList == null) {
-      fetchRecommendChannels(false);
-    }
-  }, [type, myList, recommendList]);
+    if (radioId) {
+      const fetchData = async () => {
+        await Promise.all([
+          fetchMyChannels(false),
+          fetchRecommendChannels(false)
+        ]).then(() => {
+            NativeModules.Log.d("airadio_create", "recommendList: " + recommendList + ", radioId:" + radioId + ", playStatus.mediaInfo?.radio_id:" + playStatus.mediaInfo?.radio_id)
+            const findItem = recommendList?.find(item => item.radio_id == radioId)
+            NativeModules.Log.d("airadio_create", "findItem: " + findItem?.type)
+            if (findItem) {
+              NativeModules.Log.d("airadio_create", "当前类型为： official" )
+              setType("official")
+            } else {
+                NativeModules.Log.d("airadio_create", "当前类型为： subscribe" )
+                setType("subscribe")
+            }
+        });
+      };
+      
+      fetchData();
+  }
+  }, [radioId]);
 
   useEffect(() => {
     NativeModules.Log.d('airadio_create', "currentRadioId:" + radioId + " createRadioID:" + createRadioID + " madioinfo.raidioid:" + playStatus.mediaInfo?.radio_id)
-    if (radioId) {
-        if (playStatus.mediaInfo?.radio_id == radioId) {
-          NativeModules.Log.d("airadio_create", "当前播放的radio 播放页不做处理" )
-          return
-        } else if (radioId === createRadioID && source == "create_radio") {
-          NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
-          return
-        } else {
-          NativeModules.Log.d('airadio_create', "设置isloading 为 true");
-          handleLoadEpisodeListInfo(radioId);
+    if (source == PLAYER_SOURCE.PLAYING) {
+        setRadioId(playStatus.mediaInfo?.radio_id ?? '')
+    }else {
+        setRadioId(sourceRadioId ?? '')
+      if (radioId) {
+          if (playStatus.mediaInfo?.radio_id == radioId) {
+            NativeModules.Log.d("airadio_create", "当前播放的radio 播放页不做处理" )
+            return
+          } else if (radioId === createRadioID && source == PLAYER_SOURCE.CREATE_RADIO) {
+            NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
+            return
+          } else {
+            NativeModules.Log.d('airadio_create', "设置isloading 为 true");
+            handleLoadEpisodeListInfo(radioId);
+        }
       }
     }
-  }, [type, source, radioId]);
+  }, [type, source]);
 
   useEffect(() => {
     NativeModules.Log.d("aichannel_banner", "useEffect 一直在被执行，currentRadioId = " + radioId + ", data.length = " + channelData.length)
@@ -115,7 +132,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
         setCurrentIndex(targetIndex);
       }
     }
-  }, [radioId, ITEM_WIDTH, ITEM_SPACING]);
+  }, [type, radioId, ITEM_WIDTH, ITEM_SPACING]);
 
   const handleLoadEpisodeListInfo = (radioId: string) => {
     // setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING);
@@ -257,7 +274,5 @@ const styles = StyleSheet.create({
 export default memo(Banner, (prevProps, nextProps) => {
   // Only re-render if data actually changes
   return prevProps.screenWidth == nextProps.screenWidth &&
-         prevProps.type == nextProps.type &&
-         prevProps.source == nextProps.source &&
-         prevProps.radioId == nextProps.radioId;
+         prevProps.source == nextProps.source
 }); 

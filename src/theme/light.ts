@@ -84,6 +84,10 @@ const light: ThemeStyle = {
   //agent弹窗相关
   agent_dialog_bg_color: '#FFFFFF',
   agent_dialog_btn_color: '#FFFFFF',
+  agent_dialog_superscript_bg_color: '#f7f9fc',
+  agent_dialog_card_bg_color: '#000',
+  agent_dialog_recommendText_bg_color: '#f7f9fc',
+
 
   select_tab_bg_color: '#EBEBEB',
   select_tab_btn_color: '#EBEBEB',
@@ -96,6 +100,8 @@ const light: ThemeStyle = {
   rank_group_bg_color: '#FFFFFF',
   rank_index_head_color: '#FF4444',
   rank_index_tail_color: '#BBBBBB',
+  album_detail_header_bg_color: '#F6F7F8',
+  album_detail_content_bg_color: '#FFFFFF'
 }
 
 export default light

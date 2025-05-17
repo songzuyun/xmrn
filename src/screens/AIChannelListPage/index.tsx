@@ -15,6 +15,7 @@ import GlobalText from '../../components/GlobalText';
 import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel';
 import AgentDialogManager from '../Agent/AgentDialogManager';
 import useRNImage from '../../hooks/useRNImage';
+import useApp from '../../hooks/useApp';
 
 /**
  * Represents a section in the channel list
@@ -54,6 +55,7 @@ function chunkArray<T>(arr: readonly T[], size: number): T[][] {
  * Displays a list of AI channels in a grid layout
  */
 const AIChannelListPage: React.FC = () => {
+  const { userInfo } = useApp()
   const navigation = useNavigation<RootNavigationProps>();
   const isFocused = useIsFocused();
   const theme = useContext(ThemeContext);
@@ -73,7 +75,8 @@ const AIChannelListPage: React.FC = () => {
     myFetchStatus,
     recommendFetchStatus ,
     myListPageNo,
-    recommendListPageNo
+    recommendListPageNo,
+    clearMyList
   } = useAIChannel();
 
   const handleCloseModal = useCallback(() => {
@@ -84,17 +87,27 @@ const AIChannelListPage: React.FC = () => {
     NativeModules.Log.d("aichannel_list", "调用创建AI电台 Agent。。。。。");
     // setIsCreateModalVisible(true);
     // 这里调用Agent进行创建AI电台
-    AgentDialogManager.show({ scene: '1', navigation: navigation })
-  }, []);
+    if (!userInfo.detailInfo?.isLogin) {
+      const link = 'tingcar://open?msg_type=login'
+      NativeModules.Page.start(link)
+    } else {
+      AgentDialogManager.show({ scene: '1', navigation: navigation })
+    }
+  }, [userInfo.detailInfo?.isLogin]);
 
   useEffect(() => {
-    console.log('radio_list_page fetchRecommendChannels');
-    NativeModules.Log.d("aichannel_list", 'useEffect 一直被调用');
-    Promise.all([
-      fetchMyChannels(false),
+    if (userInfo.detailInfo?.isLogin) {
+      console.log('radio_list_page fetchRecommendChannels');
+      NativeModules.Log.d("aichannel_list", 'useEffect 一直被调用');
+      Promise.all([
+        fetchMyChannels(false),
+        fetchRecommendChannels(false)
+      ]);
+    }else {
       fetchRecommendChannels(false)
-    ]);
-  }, []);
+      clearMyList()
+    }
+  }, [userInfo]);
 
   // Process channel data into rows
   const myRows: Array<Array<AIChannelItem>> = React.useMemo(() => {
@@ -144,14 +157,14 @@ const AIChannelListPage: React.FC = () => {
   }
 
   const handleJumpList = (type: 'subscribe' | 'official') => {
-    navigation.navigate('AIChannelListDetailPage', { type });
+      navigation.navigate('AIChannelListDetailPage', { type });
   };
 
   const renderSection = ({ item }: { item: ChannelSection }) => (
     <View style={styles.sectionContainer}>
       <View>
         <Touch activeOpacity={1} onPress={() => handleJumpList(item.titletype === 1 ? 'subscribe' : 'official')}>
-          <View style={styles.sectionTitleContainer}>
+          <View style={[styles.sectionTitleContainer]}>
             <View style={styles.titleWrapper}>
               <GlobalText style={[styles.label, { color: theme.module_title_color }]}> 
                 {item.title}
@@ -246,7 +259,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     justifyContent: 'flex-end',
     marginLeft: xmCarUIHSpace(52),
-    marginTop: xmCarUIHSpace(25),
   },
   listContent: {
   },

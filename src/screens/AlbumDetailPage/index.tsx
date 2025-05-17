@@ -53,7 +53,7 @@ const AlbumDetailPage: React.FC = () => {
 
     useEffect(() => {
         fetchAlbumDetail();
-    }, []);
+    }, [albumId]);
 
     useEffect(() => {
         console.log('🎵🎵🎵 注册事件监听器');
@@ -77,7 +77,7 @@ const AlbumDetailPage: React.FC = () => {
             trackListOrderChangedListener.remove();
             NativeModules.RNAlbumDetail.release();
         };
-    }, []);
+    }, [albumId]);
 
     useEffect(() => {
         const currentAlbum = playStatus.mediaInfo?.album_id === albumId.toString();
@@ -238,8 +238,9 @@ const AlbumDetailPage: React.FC = () => {
     const getSubscribeButtonContent = () => {
         return (
             <View style={styles.subscribeButtonContent}>
-                {!isSubscribed && <IconFont iconName={IconMap.icon_playbar_subscribe} style={styles.subscribeIcon}/>}
-                <Text style={[styles.subscribeButtonText, {color: theme.textColor}]}>
+                {!isSubscribed && <IconFont iconName={IconMap.icon_playbar_subscribe}
+                                            style={[styles.subscribeIcon, {color: theme.titleColor}]}/>}
+                <Text style={[styles.subscribeButtonText, {color: theme.titleColor}]}>
                     {isSubscribed ? '已订阅' : '免费订阅'}
                 </Text>
             </View>
@@ -249,7 +250,7 @@ const AlbumDetailPage: React.FC = () => {
     const getSimilarButtonContent = () => {
         return (
             <View style={styles.similarButtonContent}>
-                <IconFont iconName={IconMap.icon_file_search} style={styles.similarIcon}/>
+                <IconFont iconName={IconMap.icon_file_search} style={[styles.similarIcon, {color: theme.titleColor}]}/>
             </View>
         );
     };
@@ -279,8 +280,8 @@ const AlbumDetailPage: React.FC = () => {
     const StatItem = ({label, value, extra}: { label: string; value: string | number; extra?: string }) => {
         return (
             <View style={styles.statItem}>
-                <Text style={[styles.statsText, {marginBottom: 0}]}>{label}</Text>
-                <Text style={[styles.statsNumber, {marginBottom: 0}]}>{value}{extra}</Text>
+                <Text style={[styles.statsText, {color: theme.textColor}, {marginBottom: 0}]}>{label}</Text>
+                <Text style={[styles.statsNumber, {color: theme.listColor}, {marginBottom: 0}]}>{value}{extra}</Text>
             </View>
         );
     };
@@ -369,7 +370,7 @@ const AlbumDetailPage: React.FC = () => {
     const LandscapeHeader = (
         <>
             <View style={styles.headerLandscape}><Header/></View>
-                <View style={styles.landscapeContainer}>
+            <View style={[styles.landscapeContainer, {backgroundColor: theme.album_detail_header_bg_color}]}>
                     <View style={styles.leftContent}>
                         <CoverImage
                             cover={albumDetail.cover?.middle?.url}
@@ -400,13 +401,13 @@ const AlbumDetailPage: React.FC = () => {
                             </TouchableOpacity>
                             <TouchableOpacity
                                 activeOpacity={1}
-                                style={[styles.subscribeButton, isSubscribed && styles.subscribedButton]}
+                                style={[styles.subscribeButton, {backgroundColor: theme.select_tab_btn_color}]}
                                 onPress={handleSubscribe}>
                                 {getSubscribeButtonContent()}
                             </TouchableOpacity>
                             <TouchableOpacity
                                 activeOpacity={1}
-                                style={[styles.similarButton]}
+                                style={[styles.similarButton, {backgroundColor: theme.select_tab_btn_color}]}
                                 onPress={handleFindSimilar}>
                                 {getSimilarButtonContent()}
                             </TouchableOpacity>
@@ -419,7 +420,7 @@ const AlbumDetailPage: React.FC = () => {
     const PortraitHeader = (
         <>
             <View style={styles.headerPortrait}><Header/></View>
-                <View style={styles.portraitContainer}>
+            <View style={[styles.portraitContainer, {backgroundColor: theme.album_detail_header_bg_color}]}>
                     <View style={styles.centerContent}>
                         <CoverImage
                             cover={albumDetail.cover?.middle?.url}
@@ -453,13 +454,13 @@ const AlbumDetailPage: React.FC = () => {
                             </TouchableOpacity>
                             <TouchableOpacity
                                 activeOpacity={1}
-                                style={[styles.subscribeButton, isSubscribed && styles.subscribedButton]}
+                                style={[styles.subscribeButton, {backgroundColor: theme.select_tab_btn_color}]}
                                 onPress={handleSubscribe}>
                                 {getSubscribeButtonContent()}
                             </TouchableOpacity>
                             <TouchableOpacity
                                 activeOpacity={1}
-                                style={[styles.similarButton]}
+                                style={[styles.similarButton, {backgroundColor: theme.select_tab_btn_color}]}
                                 onPress={handleFindSimilar}>
                                 {getSimilarButtonContent()}
                             </TouchableOpacity>
@@ -469,15 +470,16 @@ const AlbumDetailPage: React.FC = () => {
         </>)
 
     return (
-        <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+        <View style={[styles.container, {backgroundColor: theme.album_detail_header_bg_color}]}>
             {isLandscape ? LandscapeHeader: PortraitHeader}
-            <View style={styles.sortButtonsContainer}>
+            <View style={[styles.sortButtonsContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
                 <TouchableOpacity
                     activeOpacity={1}
                     style={[styles.sortButton]}
                     onPress={() => handleAnthologyClick()}>
-                    <IconFont iconName={IconMap.icon_selections} style={styles.sortButtonIcon}/>
-                    <Text style={styles.sortButtonText}>选集</Text>
+                    <IconFont iconName={IconMap.icon_selections}
+                              style={[styles.sortButtonIcon, {color: theme.textColor}]}/>
+                    <Text style={[styles.sortButtonText, {color: theme.textColor}]}>选集</Text>
                 </TouchableOpacity>
                 <View style={styles.divider} />
                 <TouchableOpacity
@@ -486,14 +488,14 @@ const AlbumDetailPage: React.FC = () => {
                     onPress={() => handleOrderClick()}>
                     <IconFont
                         iconName={isInOrder ? IconMap.new_to_old : IconMap.old_to_new}
-                        style={styles.sortButtonIcon}
+                        style={[styles.sortButtonIcon, {color: theme.textColor}]}
                     />
-                    <Text style={styles.sortButtonText}>
+                    <Text style={[styles.sortButtonText, {color: theme.textColor}]}>
                         {isInOrder ? '从新到旧' : '从旧到新'}
                     </Text>
                 </TouchableOpacity>
             </View>
-            <View style={styles.playListContainer}>
+            <View style={[styles.playListContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
                 <TrackList
                     data={trackList}
                     isCurrentPlaying={isCurrentAlbum}
@@ -589,12 +591,10 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: xmCarUIEle(32),
-        backgroundColor: '#EAEDF0',
     },
     subscribeButtonText: {
         fontSize: xmCarUIEle(24),
         fontWeight: '500',
-        color:'#131313'
     },
     authorContainerLandscape: {
         flexDirection: 'row',

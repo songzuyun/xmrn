@@ -87,7 +87,9 @@ export interface ThemeStyle {
   aichannel_player_channel_list_text_color: string
   //agent弹窗相关
   agent_dialog_bg_color: string,
-  agent_dialog_btn_color:string
+  agent_dialog_btn_color:string,
+  agent_dialog_card_bg_color:string,
+  agent_dialog_superscript_bg_color:string
 
   select_tab_bg_color: string
   select_tab_btn_color: string
@@ -100,4 +102,7 @@ export interface ThemeStyle {
   rank_group_bg_color: string
   rank_index_head_color: string
   rank_index_tail_color: string
+  album_detail_header_bg_color: string
+  album_detail_content_bg_color: string
+  agent_dialog_recommendText_bg_color:string
 }

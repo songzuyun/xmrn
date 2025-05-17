@@ -19,6 +19,7 @@ const AIChannelPartItem: React.FC<AIChannelPartItemProps> = memo(({ item, index 
   const themeImages = useRNImage();
 
   const handlePartPress = useCallback(() => {
+    console.log("airadio_create", "单条开始点播: " + item.mediaId)
     NativeModules.RNAudioPlayer.playWithMediaId(item.mediaId);
   }, [item.mediaId]);
 

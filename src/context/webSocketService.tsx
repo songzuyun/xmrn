@@ -20,6 +20,12 @@ export const GET_AICHANNEL_PAGE_SOURCE = {
   WEBSOCKET_CONNECT: 'websocket_connect',
 } as const;
 
+export const PLAYER_SOURCE = {
+  CREATE_RADIO: 'create_radio',
+  AI_CHANNEL_LIST: 'ai_channel_list',
+  PLAYING: 'playing',
+} as const;
+
 export const RADIO_TYPE = {
   SUBSCRIBE: 'subscribe',
   OFFICIAL: 'official',
@@ -221,7 +227,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
     let contextUpdateEvent = JSON.stringify({ event: updateEvent, context });
     NativeModules.Agent.startInteractive()
     NativeModules.Agent.sendTextMessage(contextUpdateEvent)
-    NativeModules.Log.d("airadio_create", "websocket event 已发送： updateAIChannelDialogId = " + updateAIChannelDialogId + ", updateAIChannelMessageId = " + updateAIChannelMessageId)
+    NativeModules.Log.d("airadio_create", "websocket event 已发送： " + contextUpdateEvent)
   }
 
   const sendTypeEvent = useCallback(() => {
@@ -251,18 +257,22 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   }, []);
 
+  let loadAIRadioPartSubscription: any = null
+
   useEffect(() => {
 
-    const eventEmitter = new NativeEventEmitter(NativeModules.RNAudioPlayer);
-    const loadAIRadioPartSubscription = eventEmitter.addListener(
-      'onPlayLoadAIRadioPart',
-      (event: { ai_radio_id: string; ai_episode_id: string, ai_part_id: string }) => {
-        NativeModules.Log.d("airadio_create", "onPlayLoadAIRadioPart: " + event.ai_radio_id + ", " + event.ai_episode_id + ", " + event.ai_part_id)
-        if (event.ai_radio_id != null && event.ai_episode_id != null && event.ai_part_id != null) {
-          getPlayInfo(event.ai_radio_id, event.ai_episode_id, event.ai_part_id)
-        }
-      }
-    );
+    console.log("airadio_create", "多次注册监听。。。。。。 发生重绘")
+    NativeModules.LoadTime.trace("airadio_create 多次注册监听。。。。。。 发生重绘")
+
+    DeviceEventEmitter.removeAllListeners('onPlayLoadAIRadioPart')
+
+    loadAIRadioPartSubscription = DeviceEventEmitter.addListener('onPlayLoadAIRadioPart', (event: { ai_radio_id: string; ai_episode_id: string, ai_part_id: string }) => {
+      NativeModules.LoadTime.trace("airadio_create onPlayLoadAIRadioPart: " + event.ai_radio_id + ", " + event.ai_episode_id + ", " + event.ai_part_id)
+      // NativeModules.Log.d("airadio_create", "onPlayLoadAIRadioPart: " + event.ai_radio_id + ", " + event.ai_episode_id + ", " + event.ai_part_id)
+
+      getPlayInfo(event.ai_part_id, event.ai_radio_id, event.ai_episode_id)
+
+    })
 
     const connectStateListener = DeviceEventEmitter.addListener(
       WEBSOCKET_STATE.CONNECT_STATE,
@@ -310,10 +320,9 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                 if (!isSendPaly && writtenAnswerDirective.payload.radioId != null && writtenAnswerDirective.payload.episodeId != null) {
                   isSendPaly = true
                   console.log("airadio_create", "发送给 sdk , radioid: " + writtenAnswerDirective.payload.radioId + ", episodeid: " + writtenAnswerDirective.payload.episodeId)
-                  const promise = NativeModules.RNAudioPlayer.playWithAiRadio(
+                  const promise = NativeModules.Agent.enqueuePlayAiRadio(
                     writtenAnswerDirective.payload.radioId, 
-                    writtenAnswerDirective.payload.episodeId, 
-                    null
+                    writtenAnswerDirective.payload.episodeId
                   )
                   answerRadioID = writtenAnswerDirective.payload.radioId
                   answerEpisodeID = writtenAnswerDirective.payload.episodeId
@@ -330,7 +339,7 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                   NativeModules.Log.d("airadio_create", "获取当前radio_id ： " + writtenAnswerDirective.payload.radioId) 
 
                   if (writtenAnswerDirective.payload.business == "part") {
-                    console.log("airadio_create sdk 添加part: " + writtenAnswerDirective.payload.radioId + ", " + writtenAnswerDirective.payload.episodeId + ", " + writtenAnswerDirective.payload.id + ", " + writtenAnswerDirective.payload.text)
+                    console.log("airadio_create", "sdk 添加part: " + writtenAnswerDirective.payload.radioId + ", " + writtenAnswerDirective.payload.episodeId + ", " + writtenAnswerDirective.payload.id + ", " + writtenAnswerDirective.payload.text)
                     const promise2 = NativeModules.RNAudioPlayer.addAiRadioPart(
                       writtenAnswerDirective.payload.radioId,
                       writtenAnswerDirective.payload.episodeId,
@@ -404,23 +413,23 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
               // }
 
              
-              if (aiChannelState == FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE 
-                || aiChannelState == FRAMEWORK_STATUS.AICHANNEL_CREATE_COMPLETE 
-                || aiChannelState == FRAMEWORK_STATUS.AICHANNEL_GET_PLAY_INFOING) {
+              // if (aiChannelState == FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE 
+              //   || aiChannelState == FRAMEWORK_STATUS.AICHANNEL_CREATE_COMPLETE 
+              //   || aiChannelState == FRAMEWORK_STATUS.AICHANNEL_GET_PLAY_INFOING) {
 
-                  if (directive.name == 'Noop') {
-                      aiChannelWorking = false
-                      createAIChannelDialogId = null;
-                      createAIChannelMessageId = null;
-                      getPlayInfoDialogId = null;
-                      getPlayInfoMessageId = null;
-                      updateAIChannelDialogId = null;
-                      updateAIChannelMessageId = null;
-                      aiChannelState = FRAMEWORK_STATUS.AICHANNEL_IDEL
-                      NativeModules.Log.d("airadio_create", "设置状态为 AICHANNEL_IDEL")
-                  }
+              //     if (directive.name == 'Noop') {
+              //         aiChannelWorking = false
+              //         createAIChannelDialogId = null;
+              //         createAIChannelMessageId = null;
+              //         getPlayInfoDialogId = null;
+              //         getPlayInfoMessageId = null;
+              //         updateAIChannelDialogId = null;
+              //         updateAIChannelMessageId = null;
+              //         aiChannelState = FRAMEWORK_STATUS.AICHANNEL_IDEL
+              //         NativeModules.Log.d("airadio_create", "设置状态为 AICHANNEL_IDEL")
+              //     }
 
-                }
+              //   }
           // }
         } catch (error) {
           NativeModules.Log.d("airadio_create", "解析消息失败: " + error);

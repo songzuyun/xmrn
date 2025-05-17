@@ -74,6 +74,7 @@ export interface PlayStatusMediaInfo {
   track_id: string
   card_id: string | null
   radio_id: string | null
+  ai_title: string | null
 }
 
 export interface PlayStatusContextType {

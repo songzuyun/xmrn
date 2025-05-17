@@ -61,7 +61,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   };
 
   const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
-      navigation.navigate('AIChannelPlayerPage', {"type": item.type as 'subscribe' | 'official', "source": "list", "radioId": item.radio_id});
+      navigation.navigate('AIChannelPlayerPage', {"source": "list", "sourceRadioId": item.radio_id});
   };
 
   const renderItem = ({ item, index }: { item: AIChannelItem; index: number }) => {
@@ -87,13 +87,9 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     handleLoadMore(type)
   };
 
-  if (myList === null) {
-    return null;
-  }
-
   return (
     <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
-      <View style={styles.header}>
+      <View style={[styles.header, {marginLeft: xmCarUIHSpace(0)}]}>
         <Header title={type === 'subscribe' ? '我的' : '推荐'} />
         {type === 'subscribe' && (
           <Touch
@@ -130,7 +126,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginLeft: xmCarUIHSpace(SIDE_PADDING),
     marginRight: xmCarUIHSpace(SIDE_PADDING),
-    marginTop: xmCarUIHSpace(40),
   },
   createIconTouch: {
     width: xmCarUIEle(242),

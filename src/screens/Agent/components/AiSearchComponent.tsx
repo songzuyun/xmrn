@@ -1,7 +1,13 @@
 import React, { useContext } from 'react';
 import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, ImageSourcePropType, NativeModules } from 'react-native';
-import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
+import { xmCarUIEle, xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
+import { FastImage } from '@xmly/rn-components';
+import icon_cover_light from '../../../appImages/icon_cover_light';
+// 添加图片资源声明
+const IMAGES = {
+  albumCover: require('../../../images/img_album.png') as ImageSourcePropType,
+} as const;
 
 export interface Item {
   itemType: string;
@@ -74,12 +80,23 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
       >
         <View style={[styles.albumCard, { width: CARD_SIZE }]}>
           <View style={[{ width: CARD_SIZE, height: CARD_SIZE }]}>
-            <Image source={{ uri: item.cover }} style={styles.cover} resizeMode="cover" />
+             <FastImage
+              style={[
+                styles.coverMask,
+                {
+                  tintColor: theme.cover_mask_color,
+                  width: xmCarUIEle(42)
+                }
+              ]}
+              resizeMode='cover'
+              source={icon_cover_light}
+            />
+            <Image source={IMAGES.albumCover} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
             </View>
-            <View style={[styles.albumIndex, { backgroundColor: theme.dialog_content_bg_color }, { borderColor: theme.dialog_content_bg_color }]}><Text style={[styles.indexText, { color: theme.listColor }]}>{index + 1}</Text></View>
+            <View style={[styles.albumIndex, { backgroundColor: theme.dialog_content_bg_color }, { borderColor: theme.agent_dialog_superscript_bg_color }]}><Text style={[styles.indexText, { color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
           <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE }, { color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
@@ -90,7 +107,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   return (
     <View style={[styles.container, { width: POPUP_WIDTH, maxHeight: POPUP_HEIGHT }]}>
       {/* 推荐文本 */}
-      <View style={[styles.infoBox, { backgroundColor: theme.dialog_content_bg_color }]}>
+      <View style={[styles.infoBox, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]}>
         <Text style={styles.infoText} numberOfLines={5} >{reply}</Text>
       </View>
         {/* 专辑网格 */}
@@ -128,7 +145,7 @@ const styles = StyleSheet.create({
     paddingBottom:150
   },
   albumList: {
-    paddingTop: xmCarUIVSpace(30),
+    paddingVertical: xmCarUIVSpace(30),
   },
 
   albumCardWrapper: {
@@ -136,12 +153,12 @@ const styles = StyleSheet.create({
   },
   albumCard: {
     alignItems: 'center',
-    borderRadius: xmCarUIFix(18),
+    borderRadius: xmCarUIFix(12),
   },
   cover: {
     width: '100%',
     height: '100%',
-    borderRadius: xmCarUIFix(18),
+    borderRadius: xmCarUIFix(12),
     resizeMode: 'cover',
   },
   vipBadge: {
@@ -149,7 +166,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     backgroundColor: '#FF8C4B',
-    borderTopLeftRadius: xmCarUIFix(18),
+    borderTopLeftRadius: xmCarUIFix(12),
     borderBottomRightRadius: xmCarUIFix(12),
     paddingHorizontal: xmCarUIFix(12),
     paddingVertical: xmCarUIFix(6),
@@ -181,7 +198,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: xmCarUIFix(1) },
   },
   playIcon: {
-    color: '#888',
+    color: '#131313',
     fontSize: xmCarUIIcon(22),
     fontWeight: 'bold',
     marginLeft: xmCarUIFix(2),
@@ -200,7 +217,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.04,
     shadowRadius: xmCarUIFix(4),
     shadowOffset: { width: 0, height: xmCarUIFix(1) },
-    borderWidth: xmCarUIFix(1),
+    borderWidth: xmCarUIFix(2),
   },
   indexText: {
     color: '#222',
@@ -208,17 +225,15 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   albumTitle: {
-    fontSize: xmCarUIShortFont(17),
-    fontWeight: '600',
-    marginTop: xmCarUIVSpace(8),
-    marginBottom: xmCarUIVSpace(8),
+    fontSize: xmCarUIShortFont(24),
+    marginTop: xmCarUIVSpace(16),
   },
   actionsRow: {
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'flex-start',
     position: 'absolute',
-    bottom: xmCarUIVSpace(10),
+    bottom: xmCarUIVSpace(1),
     paddingVertical: xmCarUIFix(40),
   },
   actionBtn: {
@@ -227,7 +242,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.18,
     shadowRadius: 20,
-    elevation: 5, // Android阴影
+    elevation:3, // Android阴影
     paddingVertical: xmCarUIVSpace(16),
     paddingHorizontal: xmCarUIVSpace(32),
     marginRight: xmCarUIVSpace(32),
@@ -235,7 +250,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   actionText: {
-    fontSize: xmCarUIFont(17),
+    fontSize: xmCarUIFont(22),
     fontWeight: '600',
   },
   infoBox: {
@@ -251,6 +266,12 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(24),
     lineHeight: xmCarUIFont(34),
   },
+    coverMask: {
+    position: 'absolute',
+    zIndex: 1,
+    height: '100%',
+    right:xmCarUIVSpace(-26),
+  }
 });
 
 // “ai问答”意图的反馈结果列表组件

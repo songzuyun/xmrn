@@ -43,6 +43,7 @@ interface AIChannelState {
   recommendFetchStatus: FetchStatus
   fetchMyChannels: (force?: boolean, page_no?: number) => Promise<AIChannelItem[] | null>
   fetchRecommendChannels: (force?: boolean, page_no?: number) => Promise<AIChannelItem[] | null>
+  clearMyList: () => void
 }
 
 const useAIChannel = create<AIChannelState>((set, get) => ({
@@ -54,6 +55,10 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
   recommendListNoMore: false,
   myFetchStatus: FetchStatus.idle,
   recommendFetchStatus: FetchStatus.idle,
+
+  clearMyList: () => {
+    set({ myList: null, myListPageNo: 1, myListNoMore: false, myFetchStatus: FetchStatus.idle });
+  },
 
   async fetchMyChannels(force = true, page_no = 1) {
 
@@ -102,6 +107,8 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
       } else {
         resList = res.items ?? null;
       }
+
+      NativeModules.Log.d("aichannel_list", 'fetchMyChannels 线上数据:' + JSON.stringify(resList));
 
       set((state) => ({
         myListPageNo: res.page_no,
@@ -164,6 +171,8 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
         recommendList: resList,
         recommendFetchStatus: FetchStatus.finished
       }));
+
+      NativeModules.Log.d("aichannel_list", 'fetchRecommendChannels 线上数据:' + JSON.stringify(resList));
 
       return res.items ?? null;
     } catch (e) {

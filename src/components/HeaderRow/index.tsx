@@ -166,10 +166,17 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
 
   const handleBuyPress = () => {
     // TODO: 处理购买按钮点击
+    console.log('handleBuyPress 参数打印:', {
+      buyTipsResult,
+      timestamp: new Date().getTime()
+    });
     if (buyTipsResult?.jump_pay_h5_params) {
       NativeModules.Page.start(`tingcar://open?msg_type=purchase_dialog&extra=${buyTipsResult?.jump_pay_h5_params}`)
     } else {
-      NativeModules.Page.start(`tingcar://open?msg_type=purchase_dialog&extra=${''}`)
+      const params = new URLSearchParams({
+        'album_id': albumId || ''
+      }).toString();
+      NativeModules.Page.start(`tingcar://open?msg_type=purchase_dialog&extra=${params}`)
     }
   };
   const tipsImageWidth = getTipsImageWidth(buyTipsResult);

@@ -11,7 +11,7 @@ import UnsubscribeConfirmManager from '../../screens/Dialog/AIChannelUnsubscribe
 import banner_cover_mask from '../../appImages/banner_cover_mask';
 import { useNavigation } from '@react-navigation/native';
 import { RootNavigationProps } from '../../routes/type';
-import { useWebSocket } from '../../context/webSocketService';
+import { PLAYER_SOURCE, useWebSocket } from '../../context/webSocketService';
 import useRNImage from '../../hooks/useRNImage';
 import { PlaybackState } from '../../context/playStatusContext';
 import PlayStatusContext from '../../context/playStatusContext';
@@ -107,9 +107,8 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
 
   const handleCardPress = () => {
     navigation.navigate('AIChannelPlayerPage', {
-      type: type as 'subscribe' | 'official',
-      source: "list",
-      radioId: radioId
+      source: PLAYER_SOURCE.AI_CHANNEL_LIST,
+      sourceRadioId: radioId
     });
   };
 

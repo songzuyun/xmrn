@@ -56,10 +56,10 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
                     <View style={styles.playingIconContainer}>
                         <Image source={player_list_current_icon} style={styles.playingIcon}/>
                     </View>
-                ) : <GlobalText style={[styles.indexText, {color: theme.titleColor}]}>{item.playIndex}</GlobalText>}
+                ) : <GlobalText style={[styles.indexText, {color: theme.textColor}]}>{item.playIndex}</GlobalText>}
             </View>
             <View style={styles.content}>
-                <GlobalText style={[styles.title, {color: theme.titleColor}]}
+                <GlobalText style={[styles.title, {color: theme.textColor}]}
                             numberOfLines={1}>{item.title}</GlobalText>
                 <View style={styles.infoRow}>
                     {item.tagUrlList && item.tagUrlList.length > 0 && (
@@ -88,7 +88,7 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
                             style={[styles.durationContent, {color: theme.regularTextColor}]}>{item.duration}</GlobalText>
                     </View>
                     <GlobalText
-                        style={[styles.infoText, {color: theme.regularTextColor}]}>{item.updateTime}</GlobalText>
+                        style={[styles.infoText, {color: theme.regularTextColor}]}>{item.createTime}</GlobalText>
                     <View style={styles.playInfoContainer}>
                         <Image source={icon_play} style={[styles.playIcon, {tintColor: theme.regularTextColor}]}/>
                         <GlobalText
