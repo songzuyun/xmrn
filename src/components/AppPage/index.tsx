@@ -289,43 +289,43 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                         <PlayProgressProvider>
                           <PlayerPageInfoProvider>
                             <PlayListRefreshProvider>
-                          <UserInfoContext.Provider value={userInfoContextValue}>
-                              <DarkModeContext.Provider value={isDarkMode}>
-                                <ThemeContext.Provider
-                                  value={isDarkMode ? themes.dark : themes.light}>
-                                  {isIOS && !withoutStatusBarSetting ? (
-                                    <StatusBar
-                                      barStyle={
-                                        statusBarStyleReverse
-                                          ? isDarkMode
-                                            ? statusBarStyleForLight
-                                            : statusBarStyleForDark
-                                          : isDarkMode
-                                            ? statusBarStyleForDark
-                                            : statusBarStyleForLight
-                                      }
-                                    />
-                                  ) : null}
-                                  <AlbumLayoutProvider>
-                                    <WebSocketProvider>
-                                      <AISubtitleProvider>
-                                        {children}
-                                        {showAgent.visible && <Agent params={showAgent.params} />}
-                                        <Dialog />
-                                        {showPermissionDialog && (
-                                          <AudioRecordPermissionDialog
-                                            visible={showPermissionDialog}
-                                            onClose={() => setShowPermissionDialog(false)}
-                                          />
-                                        )}
-                                      </AISubtitleProvider>
-                                    </WebSocketProvider>
-                                  </AlbumLayoutProvider>
-                                </ThemeContext.Provider>
-                              </DarkModeContext.Provider>
-                            </UserInfoContext.Provider>
+                              <UserInfoContext.Provider value={userInfoContextValue}>
+                                <DarkModeContext.Provider value={isDarkMode}>
+                                  <ThemeContext.Provider
+                                    value={isDarkMode ? themes.dark : themes.light}>
+                                    {isIOS && !withoutStatusBarSetting ? (
+                                      <StatusBar
+                                        barStyle={
+                                          statusBarStyleReverse
+                                            ? isDarkMode
+                                              ? statusBarStyleForLight
+                                              : statusBarStyleForDark
+                                            : isDarkMode
+                                              ? statusBarStyleForDark
+                                              : statusBarStyleForLight
+                                        }
+                                      />
+                                    ) : null}
+                                    <AlbumLayoutProvider>
+                                      <WebSocketProvider>
+                                        <AISubtitleProvider>
+                                          {children}
+                                          {showAgent.visible && <Agent params={showAgent.params} />}
+                                          <Dialog />
+                                          {showPermissionDialog && (
+                                            <AudioRecordPermissionDialog
+                                              visible={showPermissionDialog}
+                                              onClose={() => setShowPermissionDialog(false)}
+                                            />
+                                          )}
+                                        </AISubtitleProvider>
+                                      </WebSocketProvider>
+                                    </AlbumLayoutProvider>
+                                  </ThemeContext.Provider>
+                                </DarkModeContext.Provider>
+                              </UserInfoContext.Provider>
                             </PlayListRefreshProvider>
-                        </PlayerPageInfoProvider>
+                          </PlayerPageInfoProvider>
                         </PlayProgressProvider>
                       </TrackListProvider>
                     </PlayListManager>

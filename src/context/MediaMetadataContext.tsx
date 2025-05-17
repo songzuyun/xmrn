@@ -25,7 +25,6 @@ interface MediaMetadata {
 // 定义上下文接口
 interface MediaMetadataContextType {
     metadata: MediaMetadata;
-    is_loading: boolean;
     error: string | null;
 }
 
@@ -42,7 +41,6 @@ const default_metadata: MediaMetadata = {
 // 创建上下文
 const MediaMetadataContext = createContext<MediaMetadataContextType>({
     metadata: default_metadata,
-    is_loading: false,
     error: null
 });
 
@@ -50,40 +48,60 @@ const MediaMetadataContext = createContext<MediaMetadataContextType>({
 export const MediaMetadataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     // 状态管理
     const [metadata, set_metadata] = useState<MediaMetadata>(default_metadata);
-    const [is_loading, set_loading] = useState<boolean>(false);
     const [error, set_error] = useState<string | null>(null);
 
     useEffect(() => {
+        let metadata_subscription: any = null;
 
-        NativeModules.MediaCallback.initModule();
+        try {
+            // 初始化Native事件监听
+            const event_emitter = new NativeEventEmitter(NativeModules.MediaCallback);
+        
+            if (event_emitter) {
+                NativeModules.MediaCallback.initModule();
+                // 订阅元数据更新事件
+                metadata_subscription = event_emitter.addListener(
+                    'onMediaInfoChanged',
+                    (new_metadata: MediaMetadata) => {
+                        try {
+                            if (!new_metadata) {
+                                console.warn('Received null metadata');
+                                return;
+                            }
 
-        // 初始化Native事件监听
-        const event_emitter = new NativeEventEmitter(NativeModules.MediaMetadataModule);
-
-        // 订阅元数据更新事件
-        const metadata_subscription = event_emitter.addListener(
-            'onMediaInfoChanged',
-            (new_metadata: MediaMetadata) => {
-                console.log('new_metadata', new_metadata);
-                try {
-                    set_metadata(prev_metadata => ({
-                        ...prev_metadata,
-                        ...new_metadata,
-                        // 确保bundle字段的合并
-                        album_bundle: {
-                            ...prev_metadata.album_bundle,
-                            ...(new_metadata.album_bundle || {})
+                            set_metadata(prev_metadata => ({
+                                ...prev_metadata,
+                                ...new_metadata,
+                                // 确保bundle字段的合并
+                                album_bundle: {
+                                    ...prev_metadata.album_bundle,
+                                    ...(new_metadata.album_bundle || {})
+                                }
+                            }));
+                        } catch (err) {
+                            console.error('Error updating metadata:', err);
+                            set_error('Failed to update metadata: ' + err);
                         }
-                    }));
-                } catch (err) {
-                    set_error('Failed to update metadata: ' + err);
-                }
+                    }
+                );
+            } else {
+                console.warn('MediaCallback is not available');
             }
-        );
+
+        } catch (err) {
+            console.error('Error in useEffect:', err);
+            set_error('Failed to initialize: ' + err);
+        }
 
         // 清理订阅
         return () => {
-            metadata_subscription.remove();
+            if (metadata_subscription) {
+                try {
+                    metadata_subscription.remove();
+                } catch (err) {
+                    console.error('Error removing subscription:', err);
+                }
+            }
         };
     }, []);
 
@@ -91,7 +109,6 @@ export const MediaMetadataProvider: React.FC<{ children: React.ReactNode }> = ({
         <MediaMetadataContext.Provider
             value={{
                 metadata,
-                is_loading,
                 error
             }}>
             {children}
