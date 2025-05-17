@@ -13,7 +13,7 @@ import { useContainerSize } from '../../context/ContainerSizeContext';
 import ai_icon from '../../appImages/ai_icon';
 import ChatComponent from './components/ChatComponent';
 import AgentDialogManager from './AgentDialogManager';
-import { createSceneEvent } from '../../utils/AgentUtil';
+import { createSceneEvent, createSpeechTextQueryEvent } from '../../utils/AgentUtil';
 import { createSpeechRecognizeEvent, createSpeechRecognizeEndedEvent } from '../../utils/AgentUtil';
 import { createEventContext } from '../../utils/AgentUtil';
 import { requestAgentSug } from '../../services/requestAgentSug';
@@ -51,7 +51,6 @@ export const AI_AGENT_EVENTS = {
   CONNECT_STATE: 'receiveConnectState',
   CONNECT_ERROR: 'receiveConnectError',
   TEXT_MESSAGE: 'receiveTextMessage',
-  BINARY_MESSAGE: 'receiveBinaryMessage',
 } as const;
 
 // 参数接口定义
@@ -72,7 +71,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const [items, setItems] = useState<Item[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [sugTitles, setSugTitles] = useState<string[]>([]);
-  const [contentType, setContentType] = useState<string>('album');
+  const [contentType, setContentType] = useState<string>('');
 
   const { containerWidth } = useContainerSize();
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -82,7 +81,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const [showChatComponent, setShowChatComponent] = useState<boolean>(true);
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
   const [showCreateRadioComponent, setShowCreateRadioComponent] = useState<boolean>(false);
-  const { createAiChannel, isConnected, connect, aiChannelInfoStatus, updateAIChannelStatus, createRadioID} = useWebSocket()
+  const { createAiChannel, isConnected, connect, aiChannelInfoStatus, updateAIChannelStatus, createRadioID } = useWebSocket()
 
   useEffect(() => {
     stateRef.current = state;
@@ -92,6 +91,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const handleTrackActionPress = useCallback((label: string) => {
     // 处理点击逻辑
     console.log(`点击了: ${label}`);
+    sendSpeechTextQueryEvent(label)
   }, []);
 
   const trackActions: ItemActionButton[] = useMemo(
@@ -107,6 +107,8 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const handleAlbumActionPress = useCallback((label: string) => {
     // 处理点击逻辑
     console.log(`点击了: ${label}`);
+    sendSpeechTextQueryEvent(label)
+
   }, []);
 
   const albumActions: ActionButton[] = useMemo(
@@ -122,6 +124,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const handleAiSearchActionPress = useCallback((label: string) => {
     // 处理点击逻辑
     console.log(`点击了: ${label}`);
+    sendSpeechTextQueryEvent(label)
   }, []);
 
   const aiSearchActions: ItemActionButton[] = useMemo(
@@ -133,7 +136,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     [suggestions, handleAiSearchActionPress]
   );
 
-  // 获取s列表
+  // 获取sug列表
   useEffect(() => {
     let isMounted = true;
     const fetchSuggestions = async () => {
@@ -157,14 +160,12 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     if (aiChannelInfoStatus === AI_CHANNEL_STATUS.LOADED && visible) {
       console.log('airadio_create', "关闭创建电台弹窗。。。")
       AgentDialogManager.hide()
-      params?.navigation?.navigate('AIChannelPlayerPage', {"source": "create_radio", "sourceRadioId": createRadioID});
-      // setAIChannelInfoStatus(AI_CHANNEL_STATUS.IDLE)
+      params?.navigation?.navigate('AIChannelPlayerPage', { "type": 'subscribe', "source": "create_radio", "radioId": createRadioID });
     }
   }, [aiChannelInfoStatus])
 
   // 初始化连接层SDK，监听连接状态
   useEffect(() => {
-
     if (params?.scene === '1') {
       updateAIChannelStatus(AI_CHANNEL_STATUS.LOADING)
       console.log('airadio_create', "进入创建电台。。。。。")
@@ -173,8 +174,6 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     } else if (params?.scene === '2') {
       connect();
     }
-
-    // connect();
 
     const connectStateListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.CONNECT_STATE, (result: boolean) => {
       if (result) {
@@ -195,20 +194,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       console.log('rn receive connect error', errCode);
     });
 
-    // NativeModules.Agent.initConnectionSDK().then((res: any) => {
-    //   console.log('initConnectionSDK success', res);
-    //   // 连接WebSocket
-    //   if (NativeModules.Agent && typeof NativeModules.Agent.connect === 'function') {
-    //     NativeModules.Agent.connect();
-    //   } else {
-    //     console.error('Agent native module is not available');
-    //   }
-    // }).catch((err: any) => {
-    //   console.log('initConnectionSDK error', err);
-    // });
-
     return () => {
-      // connectStateListener.remove();
       connectErrorListener.remove();
       if (timerRef.current) {
         clearTimeout(timerRef.current);
@@ -216,13 +202,14 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     };
   }, []);
 
-  // 只有两者都完成时才开始录音
+
   useEffect(() => {
-    if (isSuggestionsFetched && isConnected) {
+    if (isConnected) {
       console.log('agent_create', "开始录音")
+      NativeModules.Agent.startInteractive();
       startRecord([]);
     }
-  }, [isSuggestionsFetched, isConnected]);
+  }, [isConnected]);
 
   // 监听文本消息
   useEffect(() => {
@@ -279,19 +266,20 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     console.log('sendSpeechRecognizeEndedEvent', speechRecognizeEndedEvent);
   }
 
+  // 上传文本查询
+  const sendSpeechTextQueryEvent = (text: string) => {
+    let event = createSpeechTextQueryEvent(dialogId, Date.now().toString(), text);
+    let context = createEventContext();
+    let speechTextQueryEvent = JSON.stringify({ event, context });
+    console.log('sendSpeechTextQueryEvent', speechTextQueryEvent);
+    NativeModules.Agent.sendTextMessage(speechTextQueryEvent)
+  }
   // 开始录音
   const startRecord = (items: Item[]) => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-    // 先设定5s之后开始进入录音
-    timerRef.current = setTimeout(() => {
-      console.log('开始录音');
-      sendSpeechRecognizeEvent(items)
-      NativeModules.Agent.startRecord();
-      setRecognizeResult('')
-      setState('listening')
-    }, 5000);
+    console.log('1->开始录音');
+    sendSpeechRecognizeEvent(items)
+    NativeModules.Agent.startRecord();
+    setRecognizeResult('')
   };
 
   const handleCloseDialog = () => {
@@ -306,61 +294,49 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     NativeModules.Agent.stopRecord();
   };
 
+
+  // 处理播放逻辑
+  const handlePlay = (item: Item) => {
+    if (item.itemType === 'album') {
+      NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+        console.log('playWithAlbum success', res)
+      })
+    } else if (item.itemType === 'track' || item.itemType === 'fragment') {
+      NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+        console.log('playWithTrack success', res)
+      })
+    } else {
+      console.log('itemType is not album or track', item)
+    }
+    handleCloseDialog()
+  }
+
   // 解析Directive消息
   const parseMessage = (message: string) => {
     try {
       const { directive } = JSON.parse(message);
       switch (directive.name) {
-        case 'ttsStart':
-          console.log('ttsStart')
-          break
-        case 'ttsEnd':
-          console.log('ttsEnd')
-          break
-        case 'ttsFinish':
-          console.log('ttsFinish')
-          break
         case 'PlayList':
-          console.log('PlayList ===>')
-          //setState('replying')
-          //setShowContentComponent(true)
-          //setIsShow(true)
-          let contentType = directive.payload.contentType
-          if (contentType === 'searchAlbum') {
-            setContentType('album')
-            setItems(directive.payload.items)
-          } else if (contentType === 'oneKeyListen') {
-            setContentType('track')
-            setItems(directive.payload.items)
-          } else if (contentType === 'aiSearch') {
-            setContentType('aiSearch')
+          // 1.解析contentType
+          setContentType(directive.payload.contentType)
+          // 2.解析items
+          if (directive.payload.items && directive.payload.items.length > 0) {
             setItems(directive.payload.items)
           }
-
-          if (timerRef.current) {
-            clearTimeout(timerRef.current);
+          // 3.解析command
+          if (directive.payload.command.includes('play') && directive.payload.items && directive.payload.items.length > 0) {
+            handlePlay(directive.payload.items[0])
           }
-          timerRef.current = setTimeout(() => {
-            setSugTitles(['播放第1个', '播放第2个'])
-            setState('suggestion');
-            startRecord(directive.payload.items);
-          }, 3000);
           break
         case 'WrittenAnswer':
-          console.log('WrittenAnswer ===>', directive.payload.text)
-      setState('replying')
-         // setShowContentComponent(true)
+          setState('replying')
           setIsShow(true)
-
           if (params?.scene === '2') {
             // AI搜索场景
-           setReply(directive.payload.text)
-            //if (items && items.length > 0) {
-              setShowContentComponent(true)
-              setShowChatComponent(true)
-              setShowCreateRadioComponent(false)
-            //}
-           
+            setReply(directive.payload.text)
+            setShowContentComponent(true)
+            setShowChatComponent(true)
+            setShowCreateRadioComponent(false)
           } else if (params?.scene === '1') {
             // 创建电台场景
             setShowChatComponent(false)
@@ -369,10 +345,10 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           }
           break
         case 'Suggestions':
-          console.log('suggestions ==>', directive.payload.suggestions)
           setSuggestions(directive.payload.suggestions)
           break
         case 'RecognizeResult':
+          setState('listening')
           setRecognizeResult(directive.payload.text);
           break;
         case 'StartCapture':
@@ -385,25 +361,6 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           break
         case 'Select':
           console.log('Select')
-          let seq = directive.payload.seq
-          console.log('seq ==>', seq)
-          let item = items[seq]
-          if (item.itemType === 'album') {
-            NativeModules.RNAudioPlayer.playWithAlbum(item.id).then((res: any) => {
-              console.log('playWithAlbum success', res)
-            }).catch((err: any) => {
-              console.log('playWithAlbum error', err)
-            })
-          } else if (item.itemType === 'track') {
-            NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId).then((res: any) => {
-              console.log('playWithTrack success', res)
-            }).catch((err: any) => {
-              console.log('playWithTrack error', err)
-            })
-          } else if (item.itemType === 'aiSearch') {
-            //
-          }
-          console.log('item ==>', item)
           break
         case 'Error':
           console.log('Error')
@@ -429,7 +386,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       statusBarTranslucent
       onRequestClose={() => handleCloseDialog()}
     >
-      <View style={[styles.backdrop,  {justifyContent: isShow ? 'center':'flex-start'}]}>
+      <View style={[styles.backdrop, { justifyContent: isShow ? 'center' : 'flex-start' }]}>
         {/* 遮罩层，点击关闭 */}
         <TouchableWithoutFeedback onPress={() => handleCloseDialog()}>
           <View style={[styles.overlay]} />
@@ -468,6 +425,8 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
             />
           </View>)}
 
+          {/* 分割线 */}
+          <View style={[styles.divider, { backgroundColor: theme.dialog_content_bg_color }]} />
           {/* 下半部分：内容反馈组件，根据state动态切换 */}
           {showContentComponent && (<View style={styles.contentSection}>
             <ContentComponent
@@ -481,6 +440,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
               albumActions={albumActions}
               trackActions={trackActions}
               aiSearchActions={aiSearchActions}
+              onItemPress={handlePlay}
             />
           </View>)}
           {/* 创建电台组件 */}
@@ -498,7 +458,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    paddingTop:xmCarUIVSpace(60)
+    paddingTop: xmCarUIVSpace(60)
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
@@ -527,14 +487,14 @@ const styles = StyleSheet.create({
     maxWidth: xmCarUIFix(800)
   },
   contentSection: {
-    // maxHeight:xmCarUIFix(656),
+    maxHeight: xmCarUIFix(656),
     paddingLeft: xmCarUIVSpace(70),
     paddingRight: xmCarUIVSpace(70),
   },
   createRadioSection: {
     width: '100%',
-    padding:xmCarUIVSpace(16),
-    height:xmCarUIFix(300),
+    padding: xmCarUIVSpace(16),
+    height: xmCarUIFix(300),
   },
 });
 

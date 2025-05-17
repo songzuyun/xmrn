@@ -6,7 +6,7 @@ import AiSearchComponent from './AiSearchComponent';
 import type { Item } from '../index';
 
 interface ContentComponentProps {
-  contentType: 'album' | 'track' | 'aiSearch' | string;
+  contentType: 'searchAlbum' | 'oneKeyListen' | 'aiSearch' | string;
   icon: any;
   title: string;
   albumItems: Item[];
@@ -16,6 +16,7 @@ interface ContentComponentProps {
   trackActions: ItemActionButton[];
   aiSearchActions: ItemActionButton[];
   reply: string;
+  onItemPress?: (item: Item) => void;
   onCancel?: () => void;
 }
 
@@ -24,25 +25,28 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
   albumItems, trackItems, aiSearchItems,
   albumActions, trackActions, aiSearchActions,
   reply = '',
-  onCancel
+  onCancel,
+  onItemPress
 }) => {
-  if (contentType === 'album') {
+  if (contentType === 'searchAlbum') {
     return (
       <SearchAlbumComponent
         icon={icon}
         title={title}
         items={albumItems}
         actions={albumActions}
+        onItemPress={onItemPress}
       />
     );
   }
-  if (contentType === 'track') {
+  if (contentType === 'oneKeyListen') {
     return (
       <OneKeyListenComponent
         icon={icon}
         title={title}
         items={trackItems}
         actions={trackActions}
+        onItemPress={onItemPress}
       />
     );
   }
@@ -54,11 +58,12 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
         reply={reply || ''}
         items={aiSearchItems}
         actions={aiSearchActions}
+        onItemPress={onItemPress}
       />
     );
   }
   // 其它情况
-  return <View style={{ flex: 1 }} />;
+  return null;
 };
 
 export default ContentComponent; 
