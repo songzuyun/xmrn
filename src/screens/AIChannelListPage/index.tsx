@@ -93,7 +93,7 @@ const AIChannelListPage: React.FC = () => {
     } else {
       AgentDialogManager.show({ scene: '1', navigation: navigation })
     }
-  }, []);
+  }, [userInfo.detailInfo?.isLogin]);
 
   useEffect(() => {
     if (userInfo.detailInfo?.isLogin) {
