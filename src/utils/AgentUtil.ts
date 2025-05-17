@@ -4,7 +4,9 @@ import {
     SpeechRecognizeEvent,
     SpeechRecognizePayload,
     SpeechRecognizeEndedEvent,
-    PlayEvent
+    PlayEvent,
+    SpeechTextQueryEvent,
+    SpeechTextQueryPayload
 } from '../types/event';
 import { Context, OutputMode, PlayCommandType } from '../types/context';
 import { Item } from '../screens/Agent';
@@ -67,6 +69,22 @@ export function createSpeechRecognizeEndedEvent(
         timestamp: Date.now().toString(),
         payload: {}
     };
+}
+
+// 创建文本查询事件的工具函数
+export function createSpeechTextQueryEvent(
+    dialogId: string,
+    messageId: string,
+    content: string
+): SpeechTextQueryEvent {
+    return {
+        namespace: 'Speech',
+        name: 'TextQuery',
+        dialogId: dialogId,
+        messageId: messageId,
+        timestamp: Date.now().toString(),
+        payload: { content: content }
+    }
 }
 
 export function createPlayEvent(

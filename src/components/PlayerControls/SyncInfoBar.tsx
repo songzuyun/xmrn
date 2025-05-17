@@ -1,10 +1,16 @@
-import React from 'react';
-import { View, Image } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Image, DeviceEventEmitter, NativeModules } from 'react-native';
 import GlobalText from '../GlobalText';
 import play_loop from '../../appImages/play_loop';
 import useApp from '../../hooks/useApp';
 import { useWindowDimensions } from 'react-native';
 import { xmCarUIEle, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
+import icon_transfer from '../../appImages/icon_transfer';
+
+interface AudioTransferVisibilityParams {
+  isVisibile: boolean;
+  displayMessage: string;
+}
 
 const SyncInfoBar: React.FC = () => {
   const { isDarkMode } = useApp();
@@ -39,11 +45,51 @@ const SyncInfoBar: React.FC = () => {
     textAlign: 'center' as const,
   };
 
+  const [showTransfer, setShowTransfer] = useState<boolean>(false);
+  const [displayMessage, setDisplayMessage] = useState<string>('');
+
+ useEffect(() => {
+   const showListener = DeviceEventEmitter.addListener(
+     'audioTransferComponentVisibility',
+     (params: AudioTransferVisibilityParams) => {
+       // 事件回调，控制可见性
+       console.log('audioTransferComponentVisibility event:', params.isVisibile);
+       setShowTransfer(params.isVisibile);
+       setDisplayMessage(params.displayMessage);
+     }
+   );
+   // 清理监听器，防止内存泄漏
+   return () => {
+     showListener.remove();
+   };
+ }, []);
+
+
+  useEffect(() => {
+    // 获取初始可见性
+    console.log('NativeModules.AudioTransfer.checkTransferComponentVisibility()');
+    NativeModules.AudioTransfer.checkTransferComponentVisibility().then((result: { isVisible: boolean; displayMessage: string }) => {
+      console.log('checkTransferComponentVisibility result:', result);
+      console.log('checkTransferComponentVisibility result.isVisibile:', result.isVisible);
+      setShowTransfer(result.isVisible);
+      setDisplayMessage(result.displayMessage);
+    }).catch(() => {
+      console.log('checkTransferComponentVisibility error');
+      setShowTransfer(false);
+      setDisplayMessage('');
+    });
+  }, []);
+
+
+
+  console.log('showTransfer', showTransfer);
+   if (!showTransfer) return null;
+
   return (
     <View style={containerStyle}>
-      <Image source={play_loop} style={iconStyle} />
-      <GlobalText style={textStyle}>音频同步自 · iPhone</GlobalText>
-    </View>
+        <Image source={icon_transfer} style={iconStyle} />
+        <GlobalText style={textStyle}>{displayMessage}</GlobalText>
+      </View>
   );
 };
 

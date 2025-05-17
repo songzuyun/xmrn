@@ -37,9 +37,10 @@ export interface OneKeyListenCompontProps {
   title: string;
   items: Item[];
   actions?: ItemActionButton[];
+  onItemPress?: (item: Item) => void;
 }
 
-const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, items, actions }) => {
+const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, items, actions, onItemPress }) => {
   const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
   const POPUP_WIDTH = 900;
@@ -48,13 +49,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
   // 播放逻辑：点击 item 时触发
   const handleItemPress = useCallback(
     (item: Item, index: number) => () => {
-      // TODO: 在这里实现播放逻辑
-      console.log('播放音频:', item, '索引:', index);
-      NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
-        console.log('playWithTrack success', res)
-      }).catch((err: any) => {
-        console.log('playWithTrack error', err)
-      })
+      onItemPress && onItemPress(item);
     },
     []
   );
