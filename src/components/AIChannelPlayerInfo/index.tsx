@@ -9,9 +9,6 @@ import ChannelListDialogManager from '../../screens/Dialog/AIChannelPartListDial
 import useRNImage from '../../hooks/useRNImage';
 import DocLyricPlayer from '../DocLyricPlayer';
 import LottieView from 'lottie-react-native';
-import { PlayerStatus } from '../../types/context';
-import { PlaybackState } from '../../context/playStatusContext';
-import { isPlaying } from 'react-native-track-player';
 
 interface AIChannelPlayerInfoProps {
   isLandscape: boolean;

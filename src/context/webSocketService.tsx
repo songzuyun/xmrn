@@ -334,10 +334,6 @@ const WebSocketProviderContent: React.FC<{ children: React.ReactNode }> = ({ chi
                   
                 }
 
-                  
-
-                  NativeModules.Log.d("airadio_create", "获取当前radio_id ： " + writtenAnswerDirective.payload.radioId) 
-
                   if (writtenAnswerDirective.payload.business == "part") {
                     console.log("airadio_create", "sdk 添加part: " + writtenAnswerDirective.payload.radioId + ", " + writtenAnswerDirective.payload.episodeId + ", " + writtenAnswerDirective.payload.id + ", " + writtenAnswerDirective.payload.text)
                     const promise2 = NativeModules.RNAudioPlayer.addAiRadioPart(

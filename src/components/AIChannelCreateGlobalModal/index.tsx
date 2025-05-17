@@ -24,7 +24,7 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
   // const { createAiChannelEvent, getPlayInfoEvent } = useWebSocket();
   // createAiChannelEvent("创建AI电台");
   const navigation = useNavigation();
-  const { loadAIChannelFrameWorkInfo, loadEpisodeListInfo, aiChannelInfoStatus, setAIChannelInfoStatus, createRadioID } = useWebSocket();
+  const { loadAIChannelFrameWorkInfo, loadEpisodeListInfo, aiChannelInfoStatus, createRadioID } = useWebSocket();
 
   useEffect(() => {
     if (visible) {
@@ -53,7 +53,6 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
     if (visible) {
       const fetchData = async () => {
         try {
-          setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING)
           NativeModules.Log.d("airadio_create", "Modal: 开始创建AI电台")
           const response = await aiRadioCreate('我想听旅游相关资讯')
           const data: AIRadioResponse = JSON.parse(response)

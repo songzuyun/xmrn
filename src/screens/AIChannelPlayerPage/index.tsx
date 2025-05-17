@@ -13,7 +13,6 @@ import { PageType } from '../../types/pageType';
 interface AIChannelPlayerPageProps {
   route: {
     params: {
-      type: 'subscribe' | 'official';
       source: string;
       sourceRadioId: string;
     };

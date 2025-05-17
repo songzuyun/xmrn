@@ -225,12 +225,12 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     } else if (item.type === BannerCardType.AI_RADIO) {
       // 定位到该tab下
       if (item.ai_radio_info) {
-        console.log('item.ai_radio_info = ', item.ai_radio_info)
+        console.log('item.ai_radio_info = ', item.ai_radio_info?.radio_id)
         navigation.navigate('AIChannelPlayerPage', {
-          type: item.ai_radio_info?.type,
           source: "ai_channel_list",
-          radioId: item.ai_radio_info?.radio_id
+          sourceRadioId: item.ai_radio_info?.radio_id
         })
+        NativeModules.Log.d("airadio_create", "'item.ai_radio_info: " +item.ai_radio_info.radio_id)
       } else {
         console.log('item.ai_radio_info = ', item.ai_radio_info)
       }
