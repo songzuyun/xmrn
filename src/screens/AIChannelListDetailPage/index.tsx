@@ -147,6 +147,7 @@ const styles = StyleSheet.create({
   createIcon: {
     width: xmCarUIEle(242),
     height: xmCarUIEle(56),
+    marginTop: xmCarUIHSpace(30),
     position: 'relative',
     alignSelf: 'center',
     justifyContent: 'center',
