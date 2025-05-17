@@ -1,5 +1,5 @@
 import React, { useContext, useMemo, useCallback, useState, useEffect, useRef, createContext } from 'react';
-import { StyleSheet, View, Image, NativeModules, useWindowDimensions, ViewStyle, ImageStyle, TextStyle } from 'react-native';
+import { StyleSheet, View, Image, NativeModules, useWindowDimensions, ViewStyle, ImageStyle, TextStyle, LayoutChangeEvent } from 'react-native';
 import { xmCarUIEle, xmCarUIShortFont, xmCarUIShortSpace } from '../../../utils/bigScreen';
 import { FastImage, BetterImage, Touch } from '@xmly/rn-components';
 import PlayStatusContext from '../../../context/playStatusContext';
@@ -15,6 +15,7 @@ import requestAIDoc from '../../../services/requestAIDoc';
 import CryptoJS from 'crypto-js';
 import { useAISubtitle } from '../../../context/AISubtitleContext';
 import { useNavigation } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
 
 // AI文档返回结果接口
 interface AIDocResult {
@@ -112,35 +113,183 @@ const CoverContext = createContext<{
   defaultSource: any;
 }>({ defaultSource: null });
 
-// 记忆化的图片组件，使用Context而不是props
+// 修改MemoCoverImage组件的接口
 const MemoCoverImage = React.memo(({ 
   style, 
   maskImage, 
-  maskStyle 
+  maskStyle,
+  width,
+  height,
+  isFullscreen,
+  isLandscapeMode
 }: { 
   style: any, 
   maskImage?: any,
-  maskStyle?: any
+  maskStyle?: any,
+  width?: number,
+  height?: number,
+  isFullscreen: boolean,
+  isLandscapeMode: boolean
 }) => {
   // 使用Context获取coverUri和defaultSource
   const { coverUri, defaultSource } = useContext(CoverContext);
   
-  console.log('MemoCoverImage渲染，只在Context值变化时才会执行', coverUri?.substring(0, 20));
+  // 在组件内部声明一个useEffect，专门跟踪style变化
+  useEffect(() => {
+    console.log('MemoCoverImage接收到新style:', {
+      styleWidth: style?.width,
+      styleHeight: style?.height,
+      propWidth: width,
+      propHeight: height,
+      isFullscreen,
+      isLandscapeMode,
+      timestamp: new Date().getTime()
+    });
+  }, [style?.width, style?.height, width, height, isFullscreen, isLandscapeMode]);
   
+  // 生成缓存key，用于区分不同尺寸的图片
+  const getCacheKey = useCallback((uri: string, isFullscreen: boolean, isLandscape: boolean) => {
+    if (!uri) return '';
+    // 示例: https://example.com/image.jpg?size=landscape_fullscreen
+    const sizeSuffix = isLandscape 
+      ? (isFullscreen ? 'landscape_small' : 'landscape_large')
+      : (isFullscreen ? 'portrait_small' : 'portrait_large');
+    
+    // 如果URI已经包含查询参数，添加&size=，否则添加?size=
+    const separator = uri.includes('?') ? '&' : '?';
+    return `${uri}${separator}size=${sizeSuffix}`;
+  }, []);
+  
+  // 为四种不同状态创建图片URI
+  const imageUris = useMemo(() => {
+    if (!coverUri) return null;
+    
+    return {
+      // 横屏全屏
+      landscapeFullscreen: { 
+        uri: getCacheKey(coverUri, true, true),
+        cache: 'immutable' as const
+      },
+      // 横屏非全屏
+      landscapeNormal: { 
+        uri: getCacheKey(coverUri, false, true),
+        cache: 'immutable' as const
+      },
+      // 竖屏全屏
+      portraitFullscreen: { 
+        uri: getCacheKey(coverUri, true, false),
+        cache: 'immutable' as const
+      },
+      // 竖屏非全屏
+      portraitNormal: { 
+        uri: getCacheKey(coverUri, false, false),
+        cache: 'immutable' as const
+      }
+    };
+  }, [coverUri, getCacheKey]);
+  
+  // 当前应该显示的图片源
+  const currentImageSource = useMemo(() => {
+    if (!imageUris) return defaultSource;
+    
+    if (isLandscapeMode) {
+      return isFullscreen ? imageUris.landscapeFullscreen : imageUris.landscapeNormal;
+    } else {
+      return isFullscreen ? imageUris.portraitFullscreen : imageUris.portraitNormal;
+    }
+  }, [imageUris, isFullscreen, isLandscapeMode, defaultSource]);
+  
+  // 预加载其他尺寸图片
+  useEffect(() => {
+    if (!imageUris) return;
+    
+    // 预加载当前不显示的其他三种尺寸
+    const preloadImages = () => {
+      const allSources = [
+        imageUris.landscapeFullscreen,
+        imageUris.landscapeNormal,
+        imageUris.portraitFullscreen,
+        imageUris.portraitNormal
+      ];
+      
+      // 过滤掉当前显示的图片
+      const otherSources = allSources.filter(source => 
+        source.uri !== currentImageSource.uri
+      );
+      
+      // 预加载其他尺寸
+      otherSources.forEach(source => {
+        FastImage.preload([source]);
+      });
+    };
+    
+    preloadImages();
+  }, [imageUris, currentImageSource]);
+  
+  // 合并style和直接传入的宽高
+  const imageStyle = useMemo(() => {
+    return [
+      style,
+      width !== undefined && height !== undefined ? { width, height } : null
+    ];
+  }, [style, width, height]);
+  
+  // 创建合适尺寸的默认封面容器样式
+  const defaultImageContainerStyle = useMemo(() => {
+    return {
+      position: 'relative' as const,
+      width: width,
+      height: height,
+      backgroundColor: '#333', // 默认灰色背景
+      borderRadius: style?.borderRadius || 6,
+      overflow: 'hidden' as const,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const
+    };
+  }, [width, height, style?.borderRadius]);
+  
+  // 根据尺寸调整默认封面大小
+  const defaultImageStyle = useMemo(() => {
+    // 如果是全屏模式，显示较小的默认封面
+    const scale = isFullscreen ? 0.5 : 1;
+    return {
+      width: width ? width * scale : undefined,
+      height: height ? height * scale : undefined,
+      opacity: 0.8
+    };
+  }, [width, height, isFullscreen]);
+  
+  // 如果没有封面URI，显示调整过大小的默认封面
+  if (!coverUri) {
+    return (
+      <View style={defaultImageContainerStyle}>
+        <FastImage
+          style={defaultImageStyle}
+          source={defaultSource}
+          resizeMode="contain"
+        />
+      </View>
+    );
+  }
+  
+  // 有封面URI时的渲染
   return (
     <View style={{ position: 'relative' }}>
-      <FastImage
-        style={style}
+      {/* 先渲染默认封面作为背景 - 暂时注释掉以提高性能 */}
+      {/* <FastImage
+        style={imageStyle}
         source={defaultSource}
         resizeMode="cover"
+      /> */}
+      {/* 只渲染实际封面 */}
+      <FastImage
+        style={imageStyle}
+        source={currentImageSource}
+        resizeMode="cover"
+        onLoadStart={() => console.log('开始加载封面:', coverUri?.substring(0, 20))}
+        onLoad={() => console.log('封面加载完成:', coverUri?.substring(0, 20))}
+        onError={() => console.log('封面加载失败:', coverUri?.substring(0, 20))}
       />
-      {coverUri && (
-        <FastImage
-          style={[style, { position: 'absolute', top: 0, left: 0 }]}
-          source={{ uri: coverUri }}
-          resizeMode="cover"
-        />
-      )}
       {maskImage && (
         <Image
           source={maskImage}
@@ -374,8 +523,19 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
    
   // 监听renderKey变化，控制台打印渲染
   useEffect(() => {
-    console.log('CoverContainer re-render, renderKey=', renderKey);
+    console.log('CoverContainer re-render, renderKey=', renderKey, {
+      docFullscreen: docfullscreen,
+      timestamp: new Date().getTime()
+    });
   }, [renderKey]);
+
+  // 添加监控文字重绘
+  useEffect(() => {
+    console.log('标题字体大小应该变化，监听到docfullscreen变化:', {
+      docFullscreen: docfullscreen,
+      timestamp: new Date().getTime()
+    });
+  }, [docfullscreen]);
 
   // 替换原有的lyricsData和hasDocument使用
   const { hasDocument, lyricsData: currentLyricsData } = useMemo(() => ({
@@ -383,8 +543,41 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     lyricsData: docData.lyricsData
   }), [docData]);
 
+  // 计算封面尺寸，移到组件级别
+  const getCoverSize = useCallback((isFullscreen: boolean) => {
+    return isLandscape 
+      ? (isFullscreen ? xmCarUIShortSpace(180) : xmCarUIShortSpace(360)) 
+      : (isFullscreen ? xmCarUIEle(180) : xmCarUIEle(360));
+  }, [isLandscape]);
+  
+  // 计算当前尺寸
+  const coverSize = useMemo(() => getCoverSize(docfullscreen), [getCoverSize, docfullscreen]);
+  
+  // 记录尺寸变化
+  useEffect(() => {
+    console.log('封面尺寸计算结果:', {
+      coverSize,
+      docfullscreen,
+      isLandscape,
+      timestamp: new Date().getTime()
+    });
+  }, [coverSize, docfullscreen, isLandscape]);
+
   const dynamicStyles = useMemo(() => {
-    console.log('重新计算样式，docfullscreen:', docfullscreen);
+    console.log('开始重新计算样式，docfullscreen:', docfullscreen, {timestamp: new Date().getTime()});
+    
+    // 计算标题字体大小
+    const titleFontSize = isLandscape 
+      ? xmCarUIShortFont(docfullscreen ? 44 : 40) 
+      : xmCarUIEle(docfullscreen ? 44 : 40);
+    
+    console.log('标题字体大小计算完成:', {
+      docFullscreen: docfullscreen,
+      titleFontSize,
+      coverSize,
+      timestamp: new Date().getTime()
+    });
+    
     return {
     coverContainer: isLandscape ? {
       // flex: 1,
@@ -408,12 +601,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     // 在全屏文档模式下，封面尺寸缩小一半
     cover: {
         borderRadius: xmCarUIEle(6),
-        width: isLandscape 
-          ? (docfullscreen ? xmCarUIShortSpace(180) : xmCarUIShortSpace(360)) 
-          : (docfullscreen ? xmCarUIEle(180) : xmCarUIEle(360)),
-        height: isLandscape 
-          ? (docfullscreen ? xmCarUIShortSpace(180) : xmCarUIShortSpace(360)) 
-          : (docfullscreen ? xmCarUIEle(180) : xmCarUIEle(360)),
+        // 不再设置宽高，由组件参数直接控制
     } as ImageStyle,
     maskImage: {
       position: 'absolute',
@@ -430,8 +618,13 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       ...(docfullscreen && isLandscape ? { width: '100%' } : {}),
     } as ViewStyle,
     title: {
-      fontSize: isLandscape ? xmCarUIShortFont(40) : xmCarUIEle(40),
-      lineHeight: isLandscape ? xmCarUIShortFont(48) : xmCarUIEle(48),
+      // 全屏时字号为44，非全屏为40
+      fontSize: isLandscape 
+        ? xmCarUIShortFont(docfullscreen ? 44 : 40) 
+        : xmCarUIEle(docfullscreen ? 44 : 40),
+      lineHeight: isLandscape 
+        ? xmCarUIShortFont(docfullscreen ? 54 : 48) 
+        : xmCarUIEle(docfullscreen ? 54 : 48),
       textAlign: isLandscape ? 'left' : 'center',
     } as TextStyle,
     albumRow: {
@@ -494,9 +687,20 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     docFullscreenLyricsContainer: {
       flex: 1,
       width: '100%',
+      position: 'relative',
+    } as ViewStyle,
+    // 歌词底部渐变
+    lyricsGradient: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      height: '10%',
+      pointerEvents: 'none',
+      zIndex: 1,
     } as ViewStyle,
   };
-}, [isLandscape, docfullscreen]);
+}, [isLandscape, docfullscreen, coverSize]);
 
   // 添加日志来调试
   useEffect(() => {
@@ -505,11 +709,29 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     }
   }, [isLandscape, docfullscreen, dynamicStyles]);
 
+  // 添加useLayoutEffect监听docfullscreen变化
   // 创建Context Provider值
   const coverContextValue = useMemo(() => ({
     coverUri: cover,
     defaultSource
   }), [cover, defaultSource]);
+
+  // 使用一个变量来存储行高计算，避免属性重复
+  const lyricLineHeight = docfullscreen ? xmCarUIShortFont(96) : xmCarUIShortFont(80);
+
+  // 添加onLayout回调来监控元素布局
+  const handleGradientLayout = (event: LayoutChangeEvent) => {
+    const { x, y, width, height } = event.nativeEvent.layout;
+    console.log('LyricsGradient布局完成:', { x, y, width, height });
+  };
+
+  // 在CoverContainer组件中添加渐变颜色的记忆化计算
+  const gradientColors = useMemo(() => {
+    // 从transparent到pageInfo.spatialdominantColor的渐变
+    const dominantColor = pageInfo.spatialdominantColor || 'rgba(0, 0, 0, 0.5)';
+    console.log('计算渐变颜色，dominantColor:', dominantColor);
+    return ['transparent', dominantColor];
+  }, [pageInfo.spatialdominantColor]); // 只在dominantColor变化时重新计算
 
   return (
     <CoverContext.Provider value={coverContextValue}>
@@ -527,11 +749,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
             <>
               <View style={dynamicStyles.docFullscreenCoverRow}>
                 <View style={styles.coverColumn}>
-                  {/* 使用记忆化的CoverImage组件，不再传递coverUri，通过Context获取 */}
                   <MemoCoverImage
                     style={[styles.cover, dynamicStyles.cover]}
                     maskImage={player_cover_mask}
                     maskStyle={[styles.maskImage, dynamicStyles.maskImage]}
+                    width={coverSize}
+                    height={coverSize}
+                    isFullscreen={docfullscreen}
+                    isLandscapeMode={isLandscape}
                   />
                 </View>
                 <View style={[
@@ -571,12 +796,25 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </View>
               </View>
               {isAISubtitleEnabled && hasDocument && (
-                <DocLyricPlayer 
-                  style={dynamicStyles.docFullscreenLyricsContainer} 
-                  lyricsData={currentLyricsData}
-                  docfullscreen={docfullscreen}
-                  onDocFullscreenToggle={onDocFullscreenToggle}
-                />
+                <View style={dynamicStyles.docFullscreenLyricsContainer}>
+                  <DocLyricPlayer 
+                    style={{ flex: 1, width: '100%' }} 
+                    lyricsData={currentLyricsData}
+                    docfullscreen={docfullscreen}
+                    onDocFullscreenToggle={onDocFullscreenToggle}
+                    lineHeight={lyricLineHeight}
+                  />
+                  {docfullscreen && (
+                    <LinearGradient
+                      colors={gradientColors}
+                      style={dynamicStyles.lyricsGradient}
+                      onLayout={handleGradientLayout}
+                      testID="gradientView"
+                      start={{x: 0, y: 0}}
+                      end={{x: 0, y: 1}}
+                    />
+                  )}
+                </View>
               )}
             </>
           ) : (
@@ -588,6 +826,10 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     style={[styles.cover, dynamicStyles.cover]}
                     maskImage={player_cover_mask}
                     maskStyle={[styles.maskImage, dynamicStyles.maskImage]}
+                    width={coverSize}
+                    height={coverSize}
+                    isFullscreen={docfullscreen}
+                    isLandscapeMode={isLandscape}
                   />
                 </View>
                 <View style={[
@@ -625,12 +867,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     </Touch>
                   </View>
                   {isAISubtitleEnabled && hasDocument && (
-                    <DocLyricPlayer 
-                      style={dynamicStyles.lyricsContainer} 
-                      lyricsData={currentLyricsData}
-                      docfullscreen={docfullscreen}
-                      onDocFullscreenToggle={onDocFullscreenToggle}
-                    />
+                    <View style={dynamicStyles.lyricsContainer}>
+                      <DocLyricPlayer 
+                        style={{ width: '100%', height: '100%' }} 
+                        lyricsData={currentLyricsData}
+                        docfullscreen={docfullscreen}
+                        onDocFullscreenToggle={onDocFullscreenToggle}
+                        lineHeight={lyricLineHeight}
+                      />
+                    </View>
                   )}
                 </View>
               </View>
@@ -644,6 +889,10 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
                  <MemoCoverImage
                   style={[styles.cover, dynamicStyles.cover]}
+                  width={coverSize}
+                  height={coverSize}
+                  isFullscreen={docfullscreen}
+                  isLandscapeMode={isLandscape}
                 />
               </View>
               <View style={styles.titleContainerPortrait}>
@@ -677,12 +926,25 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </View>
               </View>
               {isAISubtitleEnabled && hasDocument && (
-                <DocLyricPlayer 
-                  style={dynamicStyles.docFullscreenLyricsContainer} 
-                  lyricsData={currentLyricsData}
-                  docfullscreen={docfullscreen}
-                  onDocFullscreenToggle={onDocFullscreenToggle}
-                />
+                <View style={dynamicStyles.docFullscreenLyricsContainer}>
+                  <DocLyricPlayer 
+                    style={{ flex: 1, width: '100%' }} 
+                    lyricsData={currentLyricsData}
+                    docfullscreen={docfullscreen}
+                    onDocFullscreenToggle={onDocFullscreenToggle}
+                    lineHeight={lyricLineHeight}
+                  />
+                  {docfullscreen && (
+                    <LinearGradient
+                      colors={gradientColors}
+                      style={dynamicStyles.lyricsGradient}
+                      onLayout={handleGradientLayout}
+                      testID="gradientView"
+                      start={{x: 0, y: 0}}
+                      end={{x: 0, y: 1}}
+                    />
+                  )}
+                </View>
               )}
             </>
           ) : (
@@ -691,6 +953,10 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
                 <MemoCoverImage
                   style={[styles.cover, dynamicStyles.cover]}
+                  width={coverSize}
+                  height={coverSize}
+                  isFullscreen={docfullscreen}
+                  isLandscapeMode={isLandscape}
                 />
               </View>
               <View style={styles.titleContainerPortrait}>
@@ -739,6 +1005,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
                     onDocFullscreenToggle={onDocFullscreenToggle}
+                    lineHeight={lyricLineHeight}
                   />
                 )}
               </View>

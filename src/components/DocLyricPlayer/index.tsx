@@ -42,6 +42,7 @@ interface DocLyricPlayerProps {
   trackId?: number;
   docfullscreen?: boolean;
   onDocFullscreenToggle?: () => void;
+  lineHeight?: number;
 }
 
 // DocLyricView组件的Props接口
@@ -56,6 +57,7 @@ interface DocLyricViewProps {
   isPlaying?: boolean;
   onScroll?: (event: any) => void;
   onPressView?: () => void;
+  customLineHeight?: number;
 }
 
 // 解析后的歌词项类型
@@ -98,7 +100,8 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
     isFullScreen,
     isPlaying,
     onScroll,
-    onPressView
+    onPressView,
+    customLineHeight
   } = props;
   
   const theme = useContext(ThemeContext);
@@ -116,9 +119,9 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   const { width, height } = useWindowDimensions();
   const isPortrait = height > width;
   
-  // 获取当前字体大小和行高
+  // 获取当前字体大小和行高，使用customLineHeight或默认值
   const fontSize = isPortrait ? xmCarUIFont(40) : xmCarUIShortFont(40);
-  const lineHeight = isPortrait ? xmCarUIFont(80) : xmCarUIShortFont(80);
+  const actualLineHeight = customLineHeight || (isPortrait ? xmCarUIFont(80) : xmCarUIShortFont(80));
   
   // 行位置信息
   const linePositionsRef = useRef<{[key: string]: number}>({});
@@ -374,7 +377,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
                           color: "#FFFFFF99",
                           opacity: 0.7,
                           fontSize,
-                          lineHeight
+                          lineHeight: actualLineHeight
                         }
                       ]}
                     >
@@ -401,7 +404,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
                           {
                             color: "#FFFFFF",
                             fontSize,
-                            lineHeight
+                            lineHeight: actualLineHeight
                           }
                         ]}
                       >
@@ -429,7 +432,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
             {textParts.map((textPart, partIndex) => (
               <GlobalText
                 key={`${line.id}-${partIndex}`}
-                style={[styles.paragraphText, textStyle, { lineHeight }]}
+                style={[styles.paragraphText, textStyle, { lineHeight: actualLineHeight }]}
               >
                 {textPart}
               </GlobalText>
@@ -442,7 +445,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
       return (
         <GlobalText
           key={line.id}
-          style={[styles.paragraphText, textStyle, { lineHeight }]}
+          style={[styles.paragraphText, textStyle, { lineHeight: actualLineHeight }]}
           onLayout={(event) => handleLineLayout(line.id, event)}
         >
           {line.text}
@@ -489,7 +492,8 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   albumId = 0,
   trackId = 0,
   docfullscreen = false,
-  onDocFullscreenToggle
+  onDocFullscreenToggle,
+  lineHeight
 }) => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
@@ -702,6 +706,7 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
         style={styles.lyricViewContainer}
         onScroll={handleScroll}
         onPressView={handlePressView}
+        customLineHeight={lineHeight}
       />
     </Animated.View>
   );
