@@ -228,7 +228,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         console.log('item.ai_radio_info = ', item.ai_radio_info)
         navigation.navigate('AIChannelPlayerPage', {
           type: item.ai_radio_info?.type,
-          source: "list",
+          source: "ai_channel_list",
           radioId: item.ai_radio_info?.radio_id
         })
       } else {
@@ -319,8 +319,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   // 渲染AI电台卡片
   const renderBannerAIRadioItem = () => {
     return (
-      // <Touch activeOpacity={1} onPress={handlePressCardJump}>
-      <Touch activeOpacity={1} >
+      <Touch activeOpacity={1} onPress={handlePressCardJump}>
         <View
           style={[
             styles.container,
