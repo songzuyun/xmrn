@@ -25,8 +25,8 @@ interface PlayListRefreshProviderProps {
 
 export const PlayListRefreshProvider: React.FC<PlayListRefreshProviderProps> = ({ children }) => {
   const [state, setState] = useState<{ hasPre: boolean; hasNext: boolean }>({
-    hasPre: false,
-    hasNext: false,
+    hasPre: true,
+    hasNext: true,
   });
   
   const updatePlayListState = (hasPre: boolean, hasNext: boolean) => {
