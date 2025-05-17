@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
-    right: 0,
+    right: xmCarUIHSpace(20),
   },
   title: {
     fontSize: xmCarUIHSpace(32),
