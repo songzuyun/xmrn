@@ -160,7 +160,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     if (aiChannelInfoStatus === AI_CHANNEL_STATUS.LOADED && visible) {
       console.log('airadio_create', "关闭创建电台弹窗。。。")
       AgentDialogManager.hide()
-      params?.navigation?.navigate('AIChannelPlayerPage', { "type": 'subscribe', "source": "create_radio", "radioId": createRadioID });
+      // params?.navigation?.navigate('AIChannelPlayerPage', { "type": 'subscribe', "source": "create_radio", "radioId": createRadioID });
     }
   }, [aiChannelInfoStatus])
 
@@ -425,8 +425,6 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
             />
           </View>)}
 
-          {/* 分割线 */}
-          <View style={[styles.divider, { backgroundColor: theme.dialog_content_bg_color }]} />
           {/* 下半部分：内容反馈组件，根据state动态切换 */}
           {showContentComponent && (<View style={styles.contentSection}>
             <ContentComponent

@@ -115,7 +115,6 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
             <TouchableOpacity
               key={btn.label + idx}
               style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
-              style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
               activeOpacity={0.7}
               onPress={btn.onPress}
             >
@@ -133,7 +132,6 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: xmCarUIFix(12),
     paddingTop: xmCarUIHSpace(20),
-    alignSelf: 'center',
     alignSelf: 'center',
     backgroundColor: 'transparent',
   },
@@ -244,8 +242,6 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 4, // Android阴影
     paddingVertical: xmCarUIVSpace(16),
-    paddingHorizontal: xmCarUIVSpace(32),
-    marginRight: xmCarUIVSpace(32),
     paddingHorizontal: xmCarUIVSpace(32),
     marginRight: xmCarUIVSpace(32),
     justifyContent: 'center',
