@@ -12,6 +12,7 @@ export interface PlayerPageInfo {
   isRandom: number;
   albumTitle: string;
   mediaId: string | undefined;
+  albumMediaId: string | undefined;
   spatialdominantColor: string | undefined
 }
 
@@ -31,6 +32,7 @@ const defaultPageInfo: PlayerPageInfo = {
   isRandom: 0,
   albumTitle: '',
   mediaId: undefined,
+  albumMediaId: undefined,
   spatialdominantColor: undefined
 };
 

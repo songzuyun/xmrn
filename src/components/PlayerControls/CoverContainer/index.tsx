@@ -329,14 +329,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   console.log('isLandscape', isLandscape)
   console.log('width', width)
   console.log('height', height)
-  const { title, cover, albumTitle, isSubscribe, aid, trackId } = useMemo(() => ({
+  const { title, cover, albumTitle, isSubscribe, aid, albumMediaId } = useMemo(() => ({
     title: playStatus.mediaInfo?.title || '',
     cover: playStatus.mediaInfo?.cover,
     albumTitle: pageInfo.albumTitle || '',
     isSubscribe: pageInfo.isSubscribe || false,
     aid: playStatus.mediaInfo?.album_id || '',
-    trackId: playStatus.mediaInfo?.track_id || ''
-  }), [playStatus.mediaInfo, pageInfo.albumTitle, pageInfo.isSubscribe]);
+    albumMediaId: pageInfo.albumMediaId || ''
+  }), [playStatus.mediaInfo, pageInfo.albumTitle, pageInfo.isSubscribe, pageInfo.albumMediaId]);
 
   const displayAlbumTitle = useMemo(() => {
     return albumTitle || '';
@@ -344,14 +344,24 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   
   // 添加专辑点击事件处理函数
   const handleAlbumTitlePress = useCallback(() => {
-    // if (aid && displayAlbumTitle) {
-    //   NativeModules.Page.start(`tingcar://open?msg_type=album&album_id=${aid}&title=${encodeURIComponent(displayAlbumTitle)}`);
-    // }
-    navigation.navigate('AlbumDetailPage', {
-      title: displayAlbumTitle,
-      albumId: aid,
-  })
-  }, [aid, displayAlbumTitle]);
+    // 获取pageInfo中的albumMediaId
+    console.log('albumMediaId', albumMediaId)
+    // 提取album_id参数
+    let albumId = '';
+    if (albumMediaId) {
+      const match = albumMediaId.match(/album_id=([^&]+)/);
+      if (match && match[1]) {
+        albumId = match[1];
+      }
+    }
+    
+    if (albumId && displayAlbumTitle) {
+      navigation.navigate('AlbumDetailPage', {
+        title: displayAlbumTitle,
+        albumId: albumId,
+      });
+    }
+  }, [pageInfo.albumMediaId, aid, displayAlbumTitle]);
   
   // 监听trackId变化，重置docData
   useEffect(() => {
@@ -774,7 +784,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   </GlobalText>
                   <View style={[styles.albumRow, dynamicStyles.albumRow]}>
                     {displayAlbumTitle ? (
-                      <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                      <Touch activeOpacity={1} onPress={handleAlbumTitlePress} style={{flexShrink: 1, overflow: 'hidden', maxWidth: '98%'}}>
                         <GlobalText
                           style={[styles.albumTitle, dynamicStyles.albumTitle]}
                           numberOfLines={1}
@@ -847,7 +857,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   </GlobalText>
                   <View style={[styles.albumRow, dynamicStyles.albumRow]}>
                     {displayAlbumTitle ? (
-                      <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                      <Touch activeOpacity={1} onPress={handleAlbumTitlePress} style={{flexShrink: 1, overflow: 'hidden', maxWidth: '98%'}}>
                         <GlobalText
                           style={[styles.albumTitle, dynamicStyles.albumTitle]}
                           numberOfLines={1}
@@ -905,7 +915,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </GlobalText>
                 <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
                   {displayAlbumTitle ? (
-                    <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                    <Touch activeOpacity={1} onPress={handleAlbumTitlePress} style={{flexShrink: 1, overflow: 'hidden', maxWidth: '98%'}}>
                       <GlobalText
                         style={[styles.albumTitle, dynamicStyles.albumTitle]}
                         numberOfLines={1}
@@ -969,7 +979,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 </GlobalText>
                 <View style={[styles.albumRowPortrait, dynamicStyles.albumRowPortrait]}>
                   {displayAlbumTitle ? (
-                    <Touch activeOpacity={1} onPress={handleAlbumTitlePress}>
+                    <Touch activeOpacity={1} onPress={handleAlbumTitlePress} style={{flexShrink: 1, overflow: 'hidden', maxWidth: '98%'}}>
                       <GlobalText
                         style={[styles.albumTitle, dynamicStyles.albumTitle]}
                         numberOfLines={1}
