@@ -9,6 +9,9 @@ import ChannelListDialogManager from '../../screens/Dialog/AIChannelPartListDial
 import useRNImage from '../../hooks/useRNImage';
 import DocLyricPlayer from '../DocLyricPlayer';
 import LottieView from 'lottie-react-native';
+import { PlayerStatus } from '../../types/context';
+import { PlaybackState } from '../../context/playStatusContext';
+import { isPlaying } from 'react-native-track-player';
 
 interface AIChannelPlayerInfoProps {
   isLandscape: boolean;
@@ -47,28 +50,21 @@ const AIChannelPlayerInfoContent: React.FC<AIChannelPlayerInfoProps> = memo(({ i
       <View style={styles.aiPartTitleHeader}>
         <AiPartTitleHeader/>
       </View>
-      <DocLyricPlayer 
+      {/* 时间原因，需求暂时开发不了 */}
+      {/* <DocLyricPlayer 
               style={styles.docFullscreenLyricsContainer}
-              lyricsData={[
-                { start: 0, end: 3000, text: '这是第一句歌词', wordPieces: [{word: '这是', start: 0, end: 1000}, {word: '第一句', start: 1000, end: 2000}, {word: '歌词', start: 2000, end: 3000}] },
-                { start: 3000, end: 6000, text: '这是第二句歌词', wordPieces: [{word: '这是', start: 0, end: 1000}, {word: '第二句', start: 1000, end: 2000}, {word: '歌词', start: 2000, end: 3000}] },
-                { start: 6000, end: 9000, text: '这是第三句歌词', wordPieces: [{word: '这是', start: 0, end: 1000}, {word: '第三句', start: 1000, end: 2000}, {word: '歌词', start: 2000, end: 3000}] },
-                { start: 9000, end: 12000, text: '这是第四句歌词', wordPieces: [{word: '这是', start: 0, end: 1000}, {word: '第四句', start: 1000, end: 2000}, {word: '歌词', start: 2000, end: 3000}] },
-                { start: 12000, end: 15000, text: '这是第五句歌词', wordPieces: [{word: '这是', start: 0, end: 1000}, {word: '第五句', start: 1000, end: 2000}, {word: '歌词', start: 2000, end: 3000}] },
-                { start: 15000, end: 18000, text: '这是第六句歌词', wordPieces: [{word: '这是', start: 0, end: 1000}, {word: '第六句', start: 1000, end: 2000}, {word: '歌词', start: 2000, end: 3000}] },
-                { start: 18000, end: 21000, text: '这是第七句歌词', wordPieces: [{word: '这是', start: 0, end: 1000}, {word: '第七句', start: 1000, end: 2000}, {word: '歌词', start: 2000, end: 3000}] },
-                { start: 21000, end: 24000, text: '这是第八句歌词', wordPieces: [{word: '这是', start: 0, end: 1000}, {word: '第八句', start: 1000, end: 2000}, {word: '歌词', start: 2000, end: 3000}] },
-                { start: 24000, end: 27000, text: '这是第九句歌词', wordPieces: [{word: '这是', start: 0, end: 1000}, {word: '第九句', start: 1000, end: 2000}, {word: '歌词', start: 2000, end: 3000}] },
-                { start: 27000, end: 30000, text: '这是第十句歌词', wordPieces: [{word: '这是', start: 0, end: 1000}, {word: '第十句', start: 1000, end: 2000}, {word: '歌词', start: 2000, end: 3000}] },
-                { start: 30000, end: 33000, text: '这是第十一句歌词', wordPieces: [] },
-                { start: 33000, end: 36000, text: '这是第十二句歌词', wordPieces: [] },
-                { start: 36000, end: 39000, text: '这是第十三句歌词', wordPieces: [] },
-                { start: 39000, end: 42000, text: '这是第十四句歌词', wordPieces: [] },
-                { start: 42000, end: 45000, text: '这是第十五句歌词', wordPieces: [] },
-              ]}
+              textColors={{
+                active: '#00AAFF',      // 红色作为当前行颜色
+                played: '#000000',      // 绿色作为已播放颜色
+                unplayed: '#00AAFF',  // 半透明蓝色作为未播放颜色
+                ktvActive: '#000000',   // 红色作为KTV激活颜色
+                ktvInactive: '#00AAFF' // 半透明黑色作为KTV未激活颜色
+              }}
+              isAppend={true}
+              lyricsData={[]}
               docfullscreen={false}
               onDocFullscreenToggle={() => {}}
-            />
+            /> */}
 
       <View style={styles.playControlsContainer}>
         <TouchableOpacity 

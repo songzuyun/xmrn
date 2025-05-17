@@ -33,9 +33,10 @@ interface AiSearchComponentProps {
   reply: string;
   items: Item[];
   actions?: ActionButton[];
+  onItemPress?: (item: Item) => void;
 }
 
-const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, actions }) => {
+const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, actions, onItemPress }) => {
   const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
   const NUM_COLUMNS = 4;
@@ -46,23 +47,12 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   // 计算实际每个卡片占用的总宽度（包括序号溢出空间）
   const CARD_TOTAL_WIDTH = CARD_SIZE + SEQ_OVERFLOW;
   // 根据卡片实际占用宽度计算弹窗宽度
-  const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)+ xmCarUIFix(20));
+  const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1) + xmCarUIFix(20));
   const POPUP_HEIGHT = Math.round(windowHeight * 0.60);
 
   const handleItemPress = (item: Item, index: number) => {
     // 这里处理点击后的业务逻辑
-    console.log('点击item:', item, 'index:', index);
-    if (item.itemType === 'album') {
-      NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
-        console.log('playWithAlbum success', res)
-      })
-    }else if (item.itemType === 'track' || item.itemType === 'fragment') {
-      NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
-        console.log('playWithTrack success', res)
-      })
-    } else {
-      console.log('itemType is not album or track', item)
-    }
+    onItemPress && onItemPress(item);
   };
 
   // 渲染专辑卡片
@@ -110,16 +100,16 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
       <View style={[styles.infoBox, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]}>
         <Text style={styles.infoText} numberOfLines={5} >{reply}</Text>
       </View>
-        {/* 专辑网格 */}
-        <FlatList
-          data={items}
-          renderItem={renderAlbum}
-          keyExtractor={item => String(item.id)}
-          horizontal={true}               // 开启横向滚动
-          scrollEnabled={true}
-          showsHorizontalScrollIndicator={false} // 隐藏横向滚动条
-          contentContainerStyle={[styles.albumList]}
-        />
+      {/* 专辑网格 */}
+      <FlatList
+        data={items}
+        renderItem={renderAlbum}
+        keyExtractor={item => String(item.id)}
+        horizontal={true}               // 开启横向滚动
+        scrollEnabled={true}
+        showsHorizontalScrollIndicator={false} // 隐藏横向滚动条
+        contentContainerStyle={[styles.albumList]}
+      />
       {/* 底部操作按钮 */}
       {actions && actions.length > 0 && (
         <View style={[styles.actionsRow, { backgroundColor: theme.agent_dialog_bg_color }]}>
@@ -142,7 +132,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: xmCarUIFix(12),
     alignSelf: 'center',
-    paddingBottom:150
+    paddingBottom: 150
   },
   albumList: {
     paddingVertical: xmCarUIVSpace(30),

@@ -44,6 +44,7 @@ import { AISubtitleProvider } from '../../context/AISubtitleContext'
 import { TrackListProvider } from '../../context/AlbumListContext'
 import AudioRecordPermissionDialog from '../AudioRecordPermissionDialog'
 import { useAudioPermission } from '../../hooks/useAudioPermission'
+import { MediaMetadataProvider } from '../../context/MediaMetadataContext'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -87,7 +88,7 @@ const PlayStatusManager: React.FC<{ children: React.ReactNode }> = ({ children }
     initPlayStatus();
 
     const playStatusChangeListener = GlobalEventEmitter.addListener(
-      'onPlayStatusChanged',
+      'onPlayStatusInfoChanged',
       (status: PlayStatusContextType) => {
         console.log('🎵🎵🎵 播放状态更新', status)
         setPlayStatus(status)
@@ -279,57 +280,59 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
               : undefined
           ]}>
           <PlayBarHeightContext.Provider value={playBarHeight}>
-            <PlayStatusProvider>
-              <PlayListProvider>
-                <PlayStatusManager>
-                  <PlayListManager>
-                    <TrackListProvider>
-                      <PlayProgressProvider>
-                        <PlayerPageInfoProvider>
-                          <PlayListRefreshProvider>
+            <MediaMetadataProvider>
+              <PlayStatusProvider>
+                <PlayListProvider>
+                  <PlayStatusManager>
+                    <PlayListManager>
+                      <TrackListProvider>
+                        <PlayProgressProvider>
+                          <PlayerPageInfoProvider>
+                            <PlayListRefreshProvider>
                           <UserInfoContext.Provider value={userInfoContextValue}>
-                            <DarkModeContext.Provider value={isDarkMode}>
-                              <ThemeContext.Provider
-                                value={isDarkMode ? themes.dark : themes.light}>
-                                {isIOS && !withoutStatusBarSetting ? (
-                                  <StatusBar
-                                    barStyle={
-                                      statusBarStyleReverse
-                                        ? isDarkMode
-                                          ? statusBarStyleForLight
-                                          : statusBarStyleForDark
-                                        : isDarkMode
-                                          ? statusBarStyleForDark
-                                          : statusBarStyleForLight
-                                    }
-                                  />
-                                ) : null}
-                                <AlbumLayoutProvider>
-                                  <WebSocketProvider>
-                                    <AISubtitleProvider>
-                                      {children}
-                                      {showAgent.visible && <Agent params={showAgent.params} />}
-                                      <Dialog />
-                                      {showPermissionDialog && (
-                                        <AudioRecordPermissionDialog
-                                          visible={showPermissionDialog}
-                                          onClose={() => setShowPermissionDialog(false)}
-                                        />
-                                      )}
-                                    </AISubtitleProvider>
-                                  </WebSocketProvider>
-                                </AlbumLayoutProvider>
-                              </ThemeContext.Provider>
-                            </DarkModeContext.Provider>
-                          </UserInfoContext.Provider>
-                          </PlayListRefreshProvider>
+                              <DarkModeContext.Provider value={isDarkMode}>
+                                <ThemeContext.Provider
+                                  value={isDarkMode ? themes.dark : themes.light}>
+                                  {isIOS && !withoutStatusBarSetting ? (
+                                    <StatusBar
+                                      barStyle={
+                                        statusBarStyleReverse
+                                          ? isDarkMode
+                                            ? statusBarStyleForLight
+                                            : statusBarStyleForDark
+                                          : isDarkMode
+                                            ? statusBarStyleForDark
+                                            : statusBarStyleForLight
+                                      }
+                                    />
+                                  ) : null}
+                                  <AlbumLayoutProvider>
+                                    <WebSocketProvider>
+                                      <AISubtitleProvider>
+                                        {children}
+                                        {showAgent.visible && <Agent params={showAgent.params} />}
+                                        <Dialog />
+                                        {showPermissionDialog && (
+                                          <AudioRecordPermissionDialog
+                                            visible={showPermissionDialog}
+                                            onClose={() => setShowPermissionDialog(false)}
+                                          />
+                                        )}
+                                      </AISubtitleProvider>
+                                    </WebSocketProvider>
+                                  </AlbumLayoutProvider>
+                                </ThemeContext.Provider>
+                              </DarkModeContext.Provider>
+                            </UserInfoContext.Provider>
+                            </PlayListRefreshProvider>
                         </PlayerPageInfoProvider>
-                      </PlayProgressProvider>
-                    </TrackListProvider>
-                  </PlayListManager>
-                </PlayStatusManager>
-              </PlayListProvider>
-            </PlayStatusProvider>
+                        </PlayProgressProvider>
+                      </TrackListProvider>
+                    </PlayListManager>
+                  </PlayStatusManager>
+                </PlayListProvider>
+              </PlayStatusProvider>
+            </MediaMetadataProvider>
           </PlayBarHeightContext.Provider>
         </SafeAreaProvider>
       </NativeInfoContext.Provider>

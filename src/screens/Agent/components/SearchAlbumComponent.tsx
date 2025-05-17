@@ -27,9 +27,10 @@ interface SearchAlbumComponentProps {
   title: string;
   items: Item[];
   actions?: ActionButton[];
+  onItemPress?: (item: Item) => void;
 }
 
-const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title, items, actions }) => {
+const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title, items, actions, onItemPress }) => {
   const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
   const NUM_COLUMNS = 4;
@@ -48,13 +49,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
 
   // 专辑卡片点击逻辑
   const handleAlbumPress = (item: Item, index: number) => {
-    // TODO: 在这里实现点击后的业务逻辑，如播放、弹窗、埋点等
-    console.log('点击专辑:', item, 'index:', index);
-    NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
-      console.log('playWithAlbum success', res)
-    }).catch((err: any) => {
-      console.log('playWithAlbum error', err)
-    })
+    onItemPress && onItemPress(item);
   };
 
   // 渲染专辑卡片
@@ -89,9 +84,9 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>
             </View>
-            <View style={[styles.albumIndex, { backgroundColor: theme.agent_dialog_superscript_bg_color }, { borderColor: theme.agent_dialog_bg_color }]}><Text style={[styles.indexText, { color: theme.listColor }]}>{index + 1}</Text></View>
+            <View style={[styles.albumIndex, { backgroundColor: theme.agent_dialog_bg_color }, { borderColor: theme.agent_dialog_bg_color }]}><Text style={[styles.indexText, { color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
-          <Text style={[styles.albumTitle, { maxWidth: xmCarUIFix(CARD_SIZE) }, { color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
+          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE }, { color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
         </View>
       </TouchableOpacity>
     );
@@ -123,6 +118,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
               activeOpacity={0.7}
               onPress={btn.onPress}
             >
+              <Text style={[styles.actionText, { color: theme.listColor }]}>{btn.label}</Text>
               <Text style={[styles.actionText, { color: theme.listColor }]}>{btn.label}</Text>
             </TouchableOpacity>
           ))}
@@ -216,7 +212,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 3,
-    borderWidth: xmCarUIFix(2),
+    borderWidth: xmCarUIFix(1),
   },
   indexText: {
     fontSize: xmCarUIShortFont(30),
