@@ -90,12 +90,10 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   const playListRefreshContext = useContext(PlayListRefreshContext);
   // 所有的ref定义
   const listRef = useRef<any>(null);
-  const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const refreshTimeoutRef = useRef<NodeJS.Timeout | null>(null); // 添加刷新专用的超时引用
   const lastRefreshTimeRef = useRef<number>(0); // 添加最后刷新时间引用
   const lastScrollY = useRef(0);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const visibilityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const positioningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const positioningResetTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const firstVisibleMediaIdRef = useRef<string | null>(null);
@@ -579,14 +577,8 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   useEffect(() => {
     return () => {
       // 清理所有timeouts
-      if (loadingTimeoutRef.current) {
-        clearTimeout(loadingTimeoutRef.current);
-      }
       if (scrollTimeoutRef.current) {
         clearTimeout(scrollTimeoutRef.current);
-      }
-      if (visibilityTimeoutRef.current) {
-        clearTimeout(visibilityTimeoutRef.current);
       }
       if (positioningTimeoutRef.current) {
         clearTimeout(positioningTimeoutRef.current);
@@ -1001,40 +993,40 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   // }, [isCurrentItemVisible]);
   
   // 在BigList渲染完成后触发初始定位
-  useEffect(() => {
-    if (playList && playList.length > 0 && currentMediaId && isViewRendered && !hasScrolledToCurrentItem.current) {
-      // 如果顺序变化已触发定位，则跳过初始化定位
-      if (hasExecutedOrderChangePositioning.current) {
-        console.log('【定位】初始化定位被跳过，因为顺序变化已触发定位');
-        return;
-      }
+  // useEffect(() => {
+  //   if (playList && playList.length > 0 && currentMediaId && isViewRendered && !hasScrolledToCurrentItem.current) {
+  //     // 如果顺序变化已触发定位，则跳过初始化定位
+  //     if (hasExecutedOrderChangePositioning.current) {
+  //       console.log('【定位】初始化定位被跳过，因为顺序变化已触发定位');
+  //       return;
+  //     }
       
-      console.log('【定位】初始化定位条件已满足，延迟执行定位');
+  //     console.log('【定位】初始化定位条件已满足，延迟执行定位');
       
-      // 设置一个标记，避免重复执行初始定位
-      const isInitialPositioning = !hasScrolledToCurrentItem.current && !isPositioning.current;
+  //     // 设置一个标记，避免重复执行初始定位
+  //     const isInitialPositioning = !hasScrolledToCurrentItem.current && !isPositioning.current;
       
-      // 强制重置定位状态，确保可以执行初始定位
-      isPositioning.current = false;
+  //     // 强制重置定位状态，确保可以执行初始定位
+  //     isPositioning.current = false;
       
-      const timeoutId = setTimeout(() => {
-        if (isInitialPositioning && !hasExecutedOrderChangePositioning.current) {
-          console.log('【定位】执行初始定位，强制设置isPositioning为false');
+  //     const timeoutId = setTimeout(() => {
+  //       if (isInitialPositioning && !hasExecutedOrderChangePositioning.current) {
+  //         console.log('【定位】执行初始定位，强制设置isPositioning为false');
           
-          // 确保可以执行定位
-          if (positioningResetTimeoutRef.current) {
-            clearTimeout(positioningResetTimeoutRef.current);
-          }
+  //         // 确保可以执行定位
+  //         if (positioningResetTimeoutRef.current) {
+  //           clearTimeout(positioningResetTimeoutRef.current);
+  //         }
           
-          if (scrollToCurrentItemRef && scrollToCurrentItemRef.current) {
-            scrollToCurrentItemRef.current();
-          }
-        }
-      }, 500);
+  //         if (scrollToCurrentItemRef && scrollToCurrentItemRef.current) {
+  //           scrollToCurrentItemRef.current();
+  //         }
+  //       }
+  //     }, 500);
       
-      return () => clearTimeout(timeoutId);
-    }
-  }, [playList, currentMediaId, isViewRendered]);
+  //     return () => clearTimeout(timeoutId);
+  //   }
+  // }, [playList, currentMediaId, isViewRendered]);
 
   // 处理组件渲染完成
   const handleComponentLayout = useCallback(() => {
@@ -1271,12 +1263,6 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       // 解锁第一个可见项
       isLockingFirstVisibleMediaId.current = false;
       
-      // 清除可能已设置的超时定时器
-      if (loadingTimeoutRef.current) {
-        clearTimeout(loadingTimeoutRef.current);
-        loadingTimeoutRef.current = null;
-      }
-      
       // 如果当前播放项是最后一个，强制设置为可见
       if (playList && currentMediaId) {
         const currentTrackId = getTrackId(currentMediaId);
@@ -1286,17 +1272,6 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
           hasScrolledToCurrentItem.current = true;
         }
       }
-      
-      // 仍然设置一个安全超时，以防数据返回但UI没有更新
-      loadingTimeoutRef.current = setTimeout(() => {
-        if (loadingMoreRef.current) {
-          loadingMoreRef.current = false;
-          setLoadingMore(false);
-          isLockingFirstVisibleMediaId.current = false;
-        }
-        loadingTimeoutRef.current = null;
-      }, LOADING_TIMEOUT);
-      
     } catch (error) {
       loadingMoreRef.current = false;
       setLoadingMore(false);
