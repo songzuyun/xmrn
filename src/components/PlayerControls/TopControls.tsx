@@ -21,7 +21,7 @@ const TopControls: React.FC = () => {
   }), [pageInfo.speed, pageInfo.hasSoundEffect]);
   
   const formatSpeed = (speed: number) => {
-    return Number.isInteger(speed) ? `${speed}.0x` : `${speed}x`;
+    return `${speed.toFixed(1)}x`;
   };
   
   const handleSpeedPress = () => {
