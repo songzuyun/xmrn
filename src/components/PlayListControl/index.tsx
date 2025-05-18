@@ -27,9 +27,9 @@ const PlayListControl = () => {
   }
 
   const { isAsc, recordDesc, isRandom } = useMemo(() => ({
-    isAsc: pageInfo.isAsc,
-    recordDesc: pageInfo.recordDesc,
-    isRandom: pageInfo.isRandom
+    isAsc: pageInfo.isAsc ?? true,
+    recordDesc: pageInfo.recordDesc ?? true,
+    isRandom: pageInfo.isRandom ?? 1
   }), [pageInfo.isAsc, pageInfo.recordDesc, pageInfo.isRandom]);
 
   const playModeInfo = useMemo(() => {
