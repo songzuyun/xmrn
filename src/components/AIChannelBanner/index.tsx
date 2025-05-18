@@ -7,7 +7,7 @@ import {
   NativeScrollEvent,
   NativeModules,
 } from 'react-native';
-import { xmCarUIHSpace } from '../../utils/bigScreen';
+import { xmCarUIHSpace, xmCarUIShortSpace } from '../../utils/bigScreen';
 import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
 import ChannelItem from '../AIChannelBannerItem';
 import requestAIChannelUnsubscribe from '../../services/requestAIChannelUnsubscribe';
@@ -237,6 +237,12 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId }) =
       </View>
     );
   }, [ITEM_WIDTH, ITEM_SPACING, currentIndex]);
+
+  if (!radioId || channelData.length == 0) {
+    return (
+      <View style={{ height: xmCarUIShortSpace(336) }} />
+    );
+  }
 
   return (
     <View style={styles.container}>
