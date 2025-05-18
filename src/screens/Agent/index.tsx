@@ -24,7 +24,7 @@ import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIVSpace
 import { ThemeContext } from '../../context/themeContext';
 import CreateRadioComponent from './components/CreateRadioComponent';
 import { RootNavigationProps } from '../../routes/type';
-import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
+import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket, useCurrentRadioID, useAiChannelInfoStatus, useIsConnected } from '../../context/webSocketService';
 
 export interface Item {
   itemType: string;
@@ -77,15 +77,27 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const stateRef = useRef(state);
   const [isSuggestionsFetched, setIsSuggestionsFetched] = useState(false);
-  // const [isConnected, setIsConnected] = useState(false);
   const [showChatComponent, setShowChatComponent] = useState<boolean>(true);
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
   const [showCreateRadioComponent, setShowCreateRadioComponent] = useState<boolean>(false);
-  const { createAiChannel, isConnected, connect, aiChannelInfoStatus, updateAIChannelStatus, createRadioID } = useWebSocket()
+  const { createAiChannel, connect, updateAIChannelStatus } = useWebSocket()
+  const createRadioID = useCurrentRadioID();
+  const aiChannelInfoStatus = useAiChannelInfoStatus();
+  const isConnected = useIsConnected();
 
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+
+  // Add logging for createRadioID changes
+  useEffect(() => {
+    console.log('airadio_create', "Agent component createRadioID changed:", createRadioID);
+  }, [createRadioID]);
+
+  // Add logging for aiChannelInfoStatus changes
+  useEffect(() => {
+    console.log('airadio_create', "Agent component aiChannelInfoStatus changed:", aiChannelInfoStatus);
+  }, [aiChannelInfoStatus]);
 
   // track
   const handleTrackActionPress = useCallback((label: string) => {
@@ -159,10 +171,18 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   useEffect(() => {
     if (aiChannelInfoStatus === AI_CHANNEL_STATUS.LOADED && visible) {
       console.log('airadio_create', "关闭创建电台弹窗。。。")
+      console.log('airadio_create', "createRadioID value:", createRadioID)
+      console.log('airadio_create', "aiChannelInfoStatus:", aiChannelInfoStatus)
+      console.log('airadio_create', "visible:", visible)
       AgentDialogManager.hide()
-      params?.navigation?.navigate('AIChannelPlayerPage', { "source": "create_radio", "sourceRadioId": createRadioID });
+      NativeModules.Log.d("airadio_create", "Agent弹窗关闭，跳转播放页 createRadioID: " + createRadioID)
+      if (createRadioID) {
+        params?.navigation?.navigate('AIChannelPlayerPage', { "source": "create_radio", "sourceRadioId": createRadioID });
+      } else {
+        console.log('airadio_create', "Warning: createRadioID is empty when trying to navigate");
+      }
     }
-  }, [aiChannelInfoStatus])
+  }, [aiChannelInfoStatus, createRadioID, visible])
 
   // 初始化连接层SDK，监听连接状态
   useEffect(() => {

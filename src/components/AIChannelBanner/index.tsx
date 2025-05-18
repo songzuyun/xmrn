@@ -12,7 +12,7 @@ import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
 import ChannelItem from '../AIChannelBannerItem';
 import requestAIChannelUnsubscribe from '../../services/requestAIChannelUnsubscribe';
 import requestAIChannelSubscribe from '../../services/requestAIChannelSubscribe';
-import { PLAYER_SOURCE, useWebSocket } from '../../context/webSocketService';
+import { PLAYER_SOURCE, useWebSocket, useCurrentRadioID } from '../../context/webSocketService';
 import useRNImage from '../../hooks/useRNImage';
 import { ThemeContext } from '../../context/themeContext';
 import PlayStatusContext from '../../context/playStatusContext';
@@ -29,7 +29,8 @@ const ITEM_COUNT = 3;
 const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
-  const { handleLoadMore, createRadioID, loadEpisodeListInfo } = useWebSocket();
+  const { handleLoadMore, loadEpisodeListInfo } = useWebSocket();
+  const createRadioID = useCurrentRadioID();
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
   const playStatus = useContext(PlayStatusContext)
@@ -104,7 +105,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId }) =
             return
           } else {
             NativeModules.Log.d('airadio_create', "设置isloading 为 true");
-            handleLoadEpisodeListInfo(radioId);
+            loadEpisodeListInfo(radioId);
         }
       }
     }
