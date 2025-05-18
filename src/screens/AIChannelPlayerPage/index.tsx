@@ -106,9 +106,10 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
         <View style={styles.partListContainer}>
           <View style={styles.listWrapper}>
             <AIChannelPartList />
-            <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} />
           </View>
         </View>
+        <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} />
+
       </View>
 
     </View>
@@ -205,10 +206,11 @@ const styles = StyleSheet.create({
   },
   fadeOverlay: {
     position: 'absolute',
+    width: '100%',
     bottom: 0,
     left: 0,
     right: 0,
-    height: xmCarUIShortSpace(120),
+    height: xmCarUIShortSpace(180),
     backgroundColor: 'rgba(255, 255, 255, 0.7)',
     alignItems: 'center',
   },
