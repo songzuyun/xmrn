@@ -39,7 +39,6 @@ import { playTrack, navigateToPlayPage } from '../../utils/player'
 import GlobalText from '../../components/GlobalText'
 import useRNImage from '../../hooks/useRNImage'
 import { PageType } from '../../types/pageType'
-import { debounce } from 'lodash'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -1204,6 +1203,9 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     alwaysBounceVertical={false}
                     bounces={false}
                     overScrollMode="never"
+                    scrollsToTop={false}
+                    automaticallyAdjustContentInsets={false}
+                    contentInsetAdjustmentBehavior="never"
                 />
             </View>
         );
@@ -1221,14 +1223,12 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                 : w - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
         console.log('屏幕宽度:', w, 'item宽度:', albumItemWidth, SCREEN_WIDTH > SCREEN_HEIGHT ? '横屏' : '竖屏');
 
-
-
         return (
             <TouchableOpacity
                 style={[
                     styles.searchItem,
                     {
-                        width: albumItemWidth,
+                        width: 500,
                     }
                 ]}
                 onPress={() => handleCommonSearchItemClick(item)}
