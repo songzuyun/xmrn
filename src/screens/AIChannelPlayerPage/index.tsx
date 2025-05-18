@@ -108,7 +108,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
             <AIChannelPartList />
           </View>
         </View>
-        <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} />
+        <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} pointerEvents="none" />
 
       </View>
 
