@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, FlatList, Dimensions, ActivityIndicator, ToastAndroid, NativeModules, SafeAreaView, StatusBar, Platform } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, FlatList, Dimensions, ActivityIndicator, ToastAndroid, NativeModules } from 'react-native'
 import { xmCarUIEle } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import { useContext } from 'react'
@@ -17,9 +17,7 @@ import {
 import BestMatchItem from './BestMatchItem'
 import {
     HotWordItem,
-    HotWordsResponse,
     SuggestWordItem,
-    SuggestWordsResponse,
     UnifiedSearchItem,
     UnifiedSearchResponse,
     SearchListResponse,
@@ -33,7 +31,6 @@ import {
     FlatListItem,
     SectionHeader,
     BestMatchItemType,
-    BaseSearchResult,
     SearchTab
 } from '../../types/searchTypes'
 import CoverImage from './CoverImage'
@@ -41,7 +38,7 @@ import { formatPlayCount } from '../../utils'
 import { playTrack, navigateToPlayPage } from '../../utils/player'
 import GlobalText from '../../components/GlobalText'
 import useRNImage from '../../hooks/useRNImage'
-import AllCategoryItem from '../../screens/HomePage/ListItem/AllCategoryList/AllCategoryItem'
+import { PageType } from '../../types/pageType'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -196,6 +193,55 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         default_none_wifi: wifiImage,
         icon_player: playerIcon
     } = useRNImage()
+
+    const [isLandscape, setIsLandscape] = useState(false);
+
+    useEffect(() => {
+        // 初始检查屏幕方向
+        const { width, height } = Dimensions.get('window');
+        const isLandscapeMode = width > height;
+        console.log('屏幕初始化状态:', {
+            width,
+            height,
+            isLandscape: isLandscapeMode,
+            orientation: isLandscapeMode ? '横屏' : '竖屏'
+        });
+        setIsLandscape(isLandscapeMode);
+
+        // 监听屏幕方向变化
+        const handleOrientationChange = ({ window }: { window: { width: number; height: number } }) => {
+            const newIsLandscape = window.width > window.height;
+            console.log('屏幕方向变化:', {
+                width: window.width,
+                height: window.height,
+                isLandscape: newIsLandscape,
+                orientation: newIsLandscape ? '横屏' : '竖屏'
+            });
+            setIsLandscape(newIsLandscape);
+        };
+
+        Dimensions.addEventListener('change', handleOrientationChange);
+
+        return () => {
+            Dimensions.removeEventListener('change', handleOrientationChange);
+        };
+    }, []);
+
+    useEffect(() => {
+        // 根据屏幕方向设置页面类型
+        if (isLandscape) {
+            NativeModules.RNAudioPlayer.isEntryPlayer(false);
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+        } else {
+            NativeModules.RNAudioPlayer.isEntryPlayer(true);
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
+        }
+        console.log('屏幕方向变化:', isLandscape);
+        return () => {
+            NativeModules.RNAudioPlayer.isEntryPlayer(false);
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
+          };
+    }, [isLandscape]);
 
     // 打印路由参数
     useEffect(() => {
@@ -757,6 +803,18 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         }
     }
 
+    // 渲染加载状态
+    const renderLoading = () => {
+        return (
+            <View style={styles.emptyContainer}>
+                <ActivityIndicator size="large" color={theme.search_suggestions_text_color} />
+                <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
+                    加载中...
+                </Text>
+            </View>
+        )
+    }
+
     // 清除历史搜索
     const handleClearHistory = async () => {
         const success = await HistorySearchManager.clearHistory();
@@ -934,18 +992,6 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
 
         return null;
     };
-
-    // 渲染加载状态
-    const renderLoading = () => {
-        return (
-            <View style={styles.emptyContainer}>
-                <ActivityIndicator size="large" color={theme.search_suggestions_text_color} />
-                <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
-                    加载中...
-                </Text>
-            </View>
-        )
-    }
 
     // 渲染空数据提示
     const renderEmptyComponent = () => (
@@ -1621,16 +1667,6 @@ const styles = StyleSheet.create({
         marginRight: 0,
         marginTop: xmCarUIEle(32),
     },
-    loadingMoreContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingVertical: xmCarUIEle(20),
-    },
-    loadingMoreText: {
-        fontSize: xmCarUIEle(24),
-        marginLeft: xmCarUIEle(10),
-    },
     playerIcon: {
         position: 'absolute',
         left: xmCarUIEle(0),
@@ -1702,6 +1738,16 @@ const styles = StyleSheet.create({
     itemSubtitle: {
         fontSize: xmCarUIEle(24),
         marginBottom: xmCarUIEle(8),
+    },
+    loadingMoreContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: xmCarUIEle(20),
+    },
+    loadingMoreText: {
+        fontSize: xmCarUIEle(24),
+        marginLeft: xmCarUIEle(10),
     },
 })
 
