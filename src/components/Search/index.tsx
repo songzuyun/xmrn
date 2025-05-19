@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, FlatList, Dimensions, ActivityIndicator, ToastAndroid, NativeModules, SafeAreaView, StatusBar, Platform } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, FlatList, Dimensions, ActivityIndicator, ToastAndroid, NativeModules } from 'react-native'
 import { xmCarUIEle } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import { useContext } from 'react'
@@ -17,9 +17,7 @@ import {
 import BestMatchItem from './BestMatchItem'
 import {
     HotWordItem,
-    HotWordsResponse,
     SuggestWordItem,
-    SuggestWordsResponse,
     UnifiedSearchItem,
     UnifiedSearchResponse,
     SearchListResponse,
@@ -33,7 +31,6 @@ import {
     FlatListItem,
     SectionHeader,
     BestMatchItemType,
-    BaseSearchResult,
     SearchTab
 } from '../../types/searchTypes'
 import CoverImage from './CoverImage'
@@ -41,7 +38,7 @@ import { formatPlayCount } from '../../utils'
 import { playTrack, navigateToPlayPage } from '../../utils/player'
 import GlobalText from '../../components/GlobalText'
 import useRNImage from '../../hooks/useRNImage'
-import AllCategoryItem from '../../screens/HomePage/ListItem/AllCategoryList/AllCategoryItem'
+import { PageType } from '../../types/pageType'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -196,6 +193,48 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         default_none_wifi: wifiImage,
         icon_player: playerIcon
     } = useRNImage()
+
+    const [isLandscape, setIsLandscape] = useState(false);
+
+    useEffect(() => {
+        let isMounted = true;
+        const { width, height } = Dimensions.get('window');
+        const isLandscapeMode = width > height;
+
+        if (isMounted) {
+            setIsLandscape(isLandscapeMode);
+        }
+
+        const handleOrientationChange = ({ window }: { window: { width: number; height: number } }) => {
+            if (isMounted) {
+                const newIsLandscape = window.width > window.height;
+                setIsLandscape(newIsLandscape);
+            }
+        };
+
+        Dimensions.addEventListener('change', handleOrientationChange);
+
+        return () => {
+            isMounted = false;
+            Dimensions.removeEventListener('change', handleOrientationChange);
+        };
+    }, []);
+
+    useEffect(() => {
+        // 根据屏幕方向设置页面类型
+        if (isLandscape) {
+            NativeModules.RNAudioPlayer.isEntryPlayer(false);
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+        } else {
+            NativeModules.RNAudioPlayer.isEntryPlayer(true);
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
+        }
+        console.log('屏幕方向变化:', isLandscape);
+        return () => {
+            NativeModules.RNAudioPlayer.isEntryPlayer(false);
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
+        };
+    }, [isLandscape]);
 
     // 打印路由参数
     useEffect(() => {
@@ -757,6 +796,18 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         }
     }
 
+    // 渲染加载状态
+    const renderLoading = () => {
+        return (
+            <View style={styles.emptyContainer}>
+                <ActivityIndicator size="large" color={theme.search_suggestions_text_color} />
+                <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
+                    加载中...
+                </Text>
+            </View>
+        )
+    }
+
     // 清除历史搜索
     const handleClearHistory = async () => {
         const success = await HistorySearchManager.clearHistory();
@@ -935,18 +986,6 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         return null;
     };
 
-    // 渲染加载状态
-    const renderLoading = () => {
-        return (
-            <View style={styles.emptyContainer}>
-                <ActivityIndicator size="large" color={theme.search_suggestions_text_color} />
-                <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
-                    加载中...
-                </Text>
-            </View>
-        )
-    }
-
     // 渲染空数据提示
     const renderEmptyComponent = () => (
         <View style={styles.emptyContainer}>
@@ -998,7 +1037,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     }
 
     // 获取列表项的key
-    const getItemKey = (item: FlatListItem | UnifiedSearchItem): string => {
+    const getItemKey = useCallback((item: FlatListItem | UnifiedSearchItem): string => {
         if ('type' in item) {
             if (item.type === 'header') {
                 return `header_${item.title}`;
@@ -1006,10 +1045,10 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             return `${item.type}_${item.id}`;
         }
         return `search_${selectedTab}_${(item as UnifiedSearchItem).id}`;
-    };
+    }, [selectedTab]);
 
     // 统一的渲染函数
-    const renderItem = ({ item }: { item: FlatListItem | UnifiedSearchItem }) => {
+    const renderItem = useCallback(({ item }: { item: FlatListItem | UnifiedSearchItem }) => {
         if ('type' in item) {
             switch (item.type) {
                 case 'header':
@@ -1024,7 +1063,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         } else {
             return renderCommonItem(item);
         }
-    };
+    }, [searchText, theme]);
 
     // 渲染分组标题（加粗）
     const renderSectionHeader = ({ item }: { item: SectionHeader }) => (
@@ -1123,12 +1162,13 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     data={processedData}
                     renderItem={renderGridItem}
                     numColumns={selectedTab === SearchTab.FEATURED ? 1 : (finalShowTwoColumns ? 2 : 1)}
-                    keyExtractor={item => getItemKey(item)}
+                    keyExtractor={getItemKey}
                     style={styles.searchResults}
                     contentContainerStyle={[
                         styles.searchResultsContent,
                         {
-                            paddingHorizontal: xmCarUIEle(56)
+                            paddingHorizontal: xmCarUIEle(56),
+                            paddingBottom: xmCarUIEle(20)
                         }
                     ]}
                     columnWrapperStyle={selectedTab === SearchTab.FEATURED ? undefined : (finalShowTwoColumns ? styles.gridColumnWrapper : undefined)}
@@ -1153,11 +1193,9 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     }}
                     scrollEventThrottle={16}
                     onScrollBeginDrag={() => {
-                        // 开始滚动时暂停图片加载
                         Image.prefetch = () => Promise.resolve(false);
                     }}
                     onScrollEndDrag={() => {
-                        // 结束滚动时恢复图片加载
                         Image.prefetch = require('react-native').Image.prefetch;
                     }}
                     scrollEnabled={true}
@@ -1165,6 +1203,9 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     alwaysBounceVertical={false}
                     bounces={false}
                     overScrollMode="never"
+                    scrollsToTop={false}
+                    automaticallyAdjustContentInsets={false}
+                    contentInsetAdjustmentBehavior="never"
                 />
             </View>
         );
@@ -1173,18 +1214,21 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     // 渲染通用的项（非精选tab下的专辑、声音、广播、主播等）
     const renderCommonItem = (item: UnifiedSearchItem) => {
         const imageSize = xmCarUIEle(120);
-        const commonItemWidth = selectedTab === SearchTab.FEATURED
-            ? SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2
+
+        const w = SCREEN_WIDTH > SCREEN_HEIGHT ? SCREEN_WIDTH : SCREEN_HEIGHT
+        const albumItemWidth = selectedTab === SearchTab.FEATURED
+            ? w - xmCarUIEle(520) - xmCarUIEle(56) * 2
             : finalShowTwoColumns
-                ? (SCREEN_WIDTH - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
-                : SCREEN_WIDTH - xmCarUIEle(56) * 2;
+                ? (w - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
+                : w - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
+        console.log('屏幕宽度:', w, 'item宽度:', albumItemWidth, SCREEN_WIDTH > SCREEN_HEIGHT ? '横屏' : '竖屏');
 
         return (
             <TouchableOpacity
                 style={[
                     styles.searchItem,
                     {
-                        width: commonItemWidth,
+                        width: 500,
                     }
                 ]}
                 onPress={() => handleCommonSearchItemClick(item)}
@@ -1463,6 +1507,7 @@ const styles = StyleSheet.create({
     },
     searchResultsContent: {
         flexGrow: 1,
+        paddingBottom: xmCarUIEle(20),
     },
     searchItem: {
         flexDirection: 'row',
@@ -1621,16 +1666,6 @@ const styles = StyleSheet.create({
         marginRight: 0,
         marginTop: xmCarUIEle(32),
     },
-    loadingMoreContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingVertical: xmCarUIEle(20),
-    },
-    loadingMoreText: {
-        fontSize: xmCarUIEle(24),
-        marginLeft: xmCarUIEle(10),
-    },
     playerIcon: {
         position: 'absolute',
         left: xmCarUIEle(0),
@@ -1702,6 +1737,16 @@ const styles = StyleSheet.create({
     itemSubtitle: {
         fontSize: xmCarUIEle(24),
         marginBottom: xmCarUIEle(8),
+    },
+    loadingMoreContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: xmCarUIEle(20),
+    },
+    loadingMoreText: {
+        fontSize: xmCarUIEle(24),
+        marginLeft: xmCarUIEle(10),
     },
 })
 

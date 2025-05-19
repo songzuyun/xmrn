@@ -4,14 +4,11 @@ import { xmCarUIShortSpace, xmCarUIEle } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import AiPartTitleHeader from '../AIPartTitleHeader';
 import PlayControls from '../AIChannelPlayControls';
-import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService';
+import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
 import ChannelListDialogManager from '../../screens/Dialog/AIChannelPartListDialog/ChannelListDialogManager';
 import useRNImage from '../../hooks/useRNImage';
 import DocLyricPlayer from '../DocLyricPlayer';
 import LottieView from 'lottie-react-native';
-import { PlayerStatus } from '../../types/context';
-import { PlaybackState } from '../../context/playStatusContext';
-import { isPlaying } from 'react-native-track-player';
 
 interface AIChannelPlayerInfoProps {
   isLandscape: boolean;
@@ -19,7 +16,7 @@ interface AIChannelPlayerInfoProps {
 
 // 抽离状态管理逻辑到单独的组件
 const AIChannelStateManager: React.FC<{ children: React.ReactNode }> = memo(({ children }) => {
-  const { aiChannelInfoStatus } = useWebSocket();
+  const aiChannelInfoStatus = useAiChannelInfoStatus();
 
   if (aiChannelInfoStatus == AI_CHANNEL_STATUS.LOADING) {
     console.log('airadio_create', "AIChannelPlayerInfo 是否正在加载中。。。: " + aiChannelInfoStatus);

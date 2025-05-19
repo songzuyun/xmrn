@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Image, NativeModules, ToastAndroid } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
@@ -10,6 +10,10 @@ const PlayControls: React.FC = () => {
   const playStatus = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
   const themeImages = useRNImage()
+
+  useEffect(() => {
+     NativeModules.Log.d("airadio_create", "playStatus: " + playStatus.state)
+  }, [playStatus.state]);
 
   const { hasPrevious, hasNext } = useMemo(() => ({
     hasPrevious: pageInfo.hasPrevious,

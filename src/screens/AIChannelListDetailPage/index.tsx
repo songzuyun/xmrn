@@ -5,7 +5,7 @@ import { NativeModules } from 'react-native';
 import AIChannelCard from '../../components/AIChannelCard';
 import { useContainerSize } from '../../context/ContainerSizeContext';
 import { getItemsPerRow, ListType } from '../../utils/layoutUtils';
-import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
+import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel';
 import Header from '../../components/Header';
 import { Touch } from '@xmly/rn-components';
 import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
@@ -33,7 +33,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   const { containerWidth } = useContainerSize();
   const [itemCount, setItemCount] = useState(3);
   const [itemWidth, setItemWidth] = useState(0);
-  const { myList, recommendList } = useAIChannel();
+  const { myList, recommendList, myFetchStatus, recommendFetchStatus, myListPageNo, recommendListPageNo } = useAIChannel();
   const { handleLoadMore } = useWebSocket();
   const themeImages = useRNImage()
   const theme = useContext(ThemeContext);
@@ -63,6 +63,15 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
       navigation.navigate('AIChannelPlayerPage', {"source": "list", "sourceRadioId": item.radio_id});
   };
+
+  if (type === 'subscribe' && myList?.length == null) {
+      return null;
+  }
+
+  if (type === 'official' && recommendList?.length == null) {
+      return null;
+  }
+
 
   const renderItem = ({ item, index }: { item: AIChannelItem; index: number }) => {
     const isLastInRow = (index + 1) % itemCount === 0;
@@ -138,11 +147,12 @@ const styles = StyleSheet.create({
   createIcon: {
     width: xmCarUIEle(242),
     height: xmCarUIEle(56),
+    marginTop: xmCarUIHSpace(30),
     position: 'relative',
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
-    right: 0,
+    right: xmCarUIHSpace(20),
   },
   title: {
     fontSize: xmCarUIHSpace(32),

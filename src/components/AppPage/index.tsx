@@ -22,7 +22,7 @@ import { xmCarUIEle } from '../../utils/bigScreen'
 import { UserInfoContext } from '../../context/userInfoContext'
 import { PlayBarHeightContext } from '../../context/playBarHeightContext'
 import PlayStatusContext, { PlayStatusProvider, usePlayStatusUpdate, PlaybackState, PlayStatusContextType } from '../../context/playStatusContext'
-import PlayListContext, { PlayListProvider, usePlayListUpdate, PlayListContextType } from '../../context/PlayListContext'
+import PlayListContext, { PlayListProvider, usePlayListUpdate, PlayListContextType, PlayListOperationType } from '../../context/PlayListContext'
 import UserLoginStatus from '../../types/userLoginStatus'
 import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
@@ -111,15 +111,47 @@ const PlayListManager: React.FC<{ children: React.ReactNode }> = ({ children }) 
     const playListChangeListener = GlobalEventEmitter.addListener(
       'onPlayListChanged',
       (list: PlayListContextType) => {
-        console.log('🎵🎵🎵 播放列表更新', list)
-        setPlayList(list)
+        const receiveTime = Date.now();
+        console.log('🎵🎵🎵 播放列表更新，接收时间：', receiveTime)
+        console.log('list.type =', list.type)
+        switch (list.type) {
+          case PlayListOperationType.PREPEND:
+            // 前置追加列表项
+            console.log('list.playList.count =', list.playList?.length)
+            setPlayList(prevList => {
+              console.log('currentPlayList in update =', prevList?.playList?.length)
+              return {
+                type: list.type,
+                playList: [
+                  ...(list.playList || []), 
+                  ...(prevList?.playList || [])
+                ]
+              }
+            })
+            break;
+          case PlayListOperationType.APPEND:
+            // 后置追加列表项
+            setPlayList(prevList => ({
+              type: list.type,
+              playList: [
+                ...(prevList?.playList || []), 
+                ...(list.playList || [])
+              ]
+            }))
+            break;
+          case PlayListOperationType.REPLACE:
+            setPlayList(list)
+            break;
+        }
+        const saveTime = Date.now();
+        console.log('🎵🎵🎵 播放列表保存完成，耗时：', saveTime - receiveTime, 'ms')
       }
     )
 
     return () => {
       playListChangeListener.remove()
     }
-  }, [setPlayList]);
+  }, []);
 
   return <>{children}</>;
 };
@@ -289,43 +321,43 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                         <PlayProgressProvider>
                           <PlayerPageInfoProvider>
                             <PlayListRefreshProvider>
-                          <UserInfoContext.Provider value={userInfoContextValue}>
-                              <DarkModeContext.Provider value={isDarkMode}>
-                                <ThemeContext.Provider
-                                  value={isDarkMode ? themes.dark : themes.light}>
-                                  {isIOS && !withoutStatusBarSetting ? (
-                                    <StatusBar
-                                      barStyle={
-                                        statusBarStyleReverse
-                                          ? isDarkMode
-                                            ? statusBarStyleForLight
-                                            : statusBarStyleForDark
-                                          : isDarkMode
-                                            ? statusBarStyleForDark
-                                            : statusBarStyleForLight
-                                      }
-                                    />
-                                  ) : null}
-                                  <AlbumLayoutProvider>
-                                    <WebSocketProvider>
-                                      <AISubtitleProvider>
-                                        {children}
-                                        {showAgent.visible && <Agent params={showAgent.params} />}
-                                        <Dialog />
-                                        {showPermissionDialog && (
-                                          <AudioRecordPermissionDialog
-                                            visible={showPermissionDialog}
-                                            onClose={() => setShowPermissionDialog(false)}
-                                          />
-                                        )}
-                                      </AISubtitleProvider>
-                                    </WebSocketProvider>
-                                  </AlbumLayoutProvider>
-                                </ThemeContext.Provider>
-                              </DarkModeContext.Provider>
-                            </UserInfoContext.Provider>
+                              <UserInfoContext.Provider value={userInfoContextValue}>
+                                <DarkModeContext.Provider value={isDarkMode}>
+                                  <ThemeContext.Provider
+                                    value={isDarkMode ? themes.dark : themes.light}>
+                                    {isIOS && !withoutStatusBarSetting ? (
+                                      <StatusBar
+                                        barStyle={
+                                          statusBarStyleReverse
+                                            ? isDarkMode
+                                              ? statusBarStyleForLight
+                                              : statusBarStyleForDark
+                                            : isDarkMode
+                                              ? statusBarStyleForDark
+                                              : statusBarStyleForLight
+                                        }
+                                      />
+                                    ) : null}
+                                    <AlbumLayoutProvider>
+                                      <WebSocketProvider>
+                                        <AISubtitleProvider>
+                                          {children}
+                                          {showAgent.visible && <Agent params={showAgent.params} />}
+                                          <Dialog />
+                                          {showPermissionDialog && (
+                                            <AudioRecordPermissionDialog
+                                              visible={showPermissionDialog}
+                                              onClose={() => setShowPermissionDialog(false)}
+                                            />
+                                          )}
+                                        </AISubtitleProvider>
+                                      </WebSocketProvider>
+                                    </AlbumLayoutProvider>
+                                  </ThemeContext.Provider>
+                                </DarkModeContext.Provider>
+                              </UserInfoContext.Provider>
                             </PlayListRefreshProvider>
-                        </PlayerPageInfoProvider>
+                          </PlayerPageInfoProvider>
                         </PlayProgressProvider>
                       </TrackListProvider>
                     </PlayListManager>

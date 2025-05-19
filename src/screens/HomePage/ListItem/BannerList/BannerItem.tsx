@@ -92,44 +92,59 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
   // 监听播放状态和媒体信息变化，更新isPlaying状态
   useEffect(() => {
-    if (playStatus.mediaInfo?.card_id !== playerId) {
-      // 当card_id不匹配时，设置为非播放状态
-      if (isPlaying) {
-        setIsPlaying(false)
+    if (item.type === BannerCardType.CARD) {
+      if (playStatus.mediaInfo?.card_id !== playerId) {
+        // 当card_id不匹配时，设置为非播放状态
+        if (isPlaying) {
+          setIsPlaying(false)
+        }
+      } else {
+        // 当card_id匹配时，根据播放状态设置isPlaying
+        if (playStatus.state === PlaybackState.STATE_PLAYING && !isPlaying) {
+          setIsPlaying(true)
+        } else if (playStatus.state === PlaybackState.STATE_PAUSED && isPlaying) {
+          setIsPlaying(false)
+        }
       }
-    } else {
-      // 当card_id匹配时，根据播放状态设置isPlaying
-      if (playStatus.state === PlaybackState.STATE_PLAYING && !isPlaying) {
-        setIsPlaying(true)
-      } else if (playStatus.state === PlaybackState.STATE_PAUSED && isPlaying) {
+    } else if (item.type === BannerCardType.AI_RADIO) {
+       if (playStatus.mediaInfo?.radio_id === item.ai_radio_info?.radio_id.toString()) {
+        setIsPlaying(playStatus.state === PlaybackState.STATE_PLAYING)
+      } else {
         setIsPlaying(false)
       }
     }
-  }, [playStatus.state, playStatus.mediaInfo?.card_id, playerId, isPlaying])
+  }, [playStatus.state, playStatus.mediaInfo, playerId, isPlaying])
 
   // 更新副标题
   useEffect(() => {
-    if (playStatus.mediaInfo?.title && playStatus.mediaInfo?.card_id === item.card?.id.toString()) {
-      // 检查track_id是否有变化
-      if (trackId !== playStatus.mediaInfo?.track_id) {
-        // 更新trackId
-        setTrackId(playStatus.mediaInfo?.track_id || '')
-        // 更新cardSubTitle为新的mediaInfo.title
-        setCardSubTitle(playStatus.mediaInfo.title)
-        setAlbumCover(playStatus.mediaInfo.cover)
-      } else if (cardSubTitle === '') {
-        // 如果cardSubTitle为空，则设置为当前播放的title
-        setCardSubTitle(playStatus.mediaInfo.title)
-        setAlbumCover(playStatus.mediaInfo.cover)
+    if (item.type === BannerCardType.CARD) {
+      if (playStatus.mediaInfo?.title && playStatus.mediaInfo?.card_id === item.card?.id.toString()) {
+        // 检查track_id是否有变化
+        if (trackId !== playStatus.mediaInfo?.track_id) {
+          // 更新trackId
+          setTrackId(playStatus.mediaInfo?.track_id || '')
+          // 更新cardSubTitle为新的mediaInfo.title
+          setCardSubTitle(playStatus.mediaInfo.title)
+          setAlbumCover(playStatus.mediaInfo.cover)
+        } else if (cardSubTitle === '') {
+          // 如果cardSubTitle为空，则设置为当前播放的title
+          setCardSubTitle(playStatus.mediaInfo.title)
+          setAlbumCover(playStatus.mediaInfo.cover)
+        }
+      } else if (item.track) {
+        setCardSubTitle(item.track.title)
+        setAlbumCover(item.track?.image?.url)
       }
-    } else if (item.track) {
-      setCardSubTitle(item.track.title)
-      setAlbumCover(item.track?.image?.url)
-    } else if (item.ai_radio_info) {
-      setCardSubTitle(item.ai_radio_info.title)
-      setAlbumCover(item.ai_radio_info.cover)
+    } else if (item.type === BannerCardType.AI_RADIO) {
+      if (item.ai_radio_info) {
+        // setCardSubTitle(item.ai_radio_info.title)
+        setAlbumCover(item.ai_radio_info.cover)
+      }
+    } else {
+      console.log('item.type = ', item.type)
     }
-  }, [playStatus.mediaInfo, trackId, cardSubTitle])
+
+  }, [item, playStatus.mediaInfo, trackId, cardSubTitle])
 
   console.log('cardSubTitle = ', cardSubTitle)
   useEffect(() => {
@@ -225,12 +240,12 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     } else if (item.type === BannerCardType.AI_RADIO) {
       // 定位到该tab下
       if (item.ai_radio_info) {
-        console.log('item.ai_radio_info = ', item.ai_radio_info)
+        console.log('item.ai_radio_info = ', item.ai_radio_info?.radio_id)
         navigation.navigate('AIChannelPlayerPage', {
-          type: item.ai_radio_info?.type,
-          source: "list",
-          radioId: item.ai_radio_info?.radio_id
+          source: "ai_channel_list",
+          sourceRadioId: item.ai_radio_info?.radio_id
         })
+        NativeModules.Log.d("airadio_create", "'item.ai_radio_info: " + item.ai_radio_info.radio_id)
       } else {
         console.log('item.ai_radio_info = ', item.ai_radio_info)
       }
@@ -318,9 +333,9 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
   // 渲染AI电台卡片
   const renderBannerAIRadioItem = () => {
+    console.log('renderBannerAIRadioItem isPlaying = ', isPlaying)
     return (
-      // <Touch activeOpacity={1} onPress={handlePressCardJump}>
-      <Touch activeOpacity={1} >
+      <Touch activeOpacity={1} onPress={handlePressCardJump}>
         <View
           style={[
             styles.container,

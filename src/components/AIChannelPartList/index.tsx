@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useContext } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { xmCarUIShortSpace } from '../../utils/bigScreen';
-import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService';
+import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
 import PlayListContext from '../../context/PlayListContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import LottieView from 'lottie-react-native';
@@ -11,7 +11,7 @@ import AIChannelPartItem from './AIChannelPartItem';
  * A numbered list component that displays AI channel parts with selection support
  */
 const AIChannelPartList: React.FC = () => {
-  const { aiChannelInfoStatus } = useWebSocket();
+  const aiChannelInfoStatus = useAiChannelInfoStatus();
   const { playList } = useContext(PlayListContext);
 
   console.log("ai_part_list", "列表 开始渲染")

@@ -1,7 +1,7 @@
 import React, { useEffect, memo, useCallback } from 'react'
 import { Modal, View, Text, StyleSheet, ActivityIndicator, NativeModules } from 'react-native'
 import aiRadioCreate from '../../services/requestAIRadioCreate'
-import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService'
+import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket, useCurrentRadioID, useAiChannelInfoStatus } from '../../context/webSocketService'
 import { useNavigation } from '@react-navigation/native'
 
 interface GlobalModalProps {
@@ -24,7 +24,9 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
   // const { createAiChannelEvent, getPlayInfoEvent } = useWebSocket();
   // createAiChannelEvent("创建AI电台");
   const navigation = useNavigation();
-  const { loadAIChannelFrameWorkInfo, loadEpisodeListInfo, aiChannelInfoStatus, setAIChannelInfoStatus, createRadioID } = useWebSocket();
+  const { loadAIChannelFrameWorkInfo, loadEpisodeListInfo } = useWebSocket();
+  const createRadioID = useCurrentRadioID();
+  const aiChannelInfoStatus = useAiChannelInfoStatus();
 
   useEffect(() => {
     if (visible) {
@@ -53,7 +55,6 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
     if (visible) {
       const fetchData = async () => {
         try {
-          setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING)
           NativeModules.Log.d("airadio_create", "Modal: 开始创建AI电台")
           const response = await aiRadioCreate('我想听旅游相关资讯')
           const data: AIRadioResponse = JSON.parse(response)
