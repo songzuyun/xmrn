@@ -73,8 +73,8 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   const hasScrolledToCurrentItem = useRef(false);
   const isPositioning = useRef(false);
   
-  // 加载状态
-  // const [loadingData, setLoadingData] = useState<boolean>(false);
+  // 添加一个ref标记手动滚动状态
+  const isManualScrolling = useRef(false);
   
   // 所有的状态定义必须在组件顶层，且不能在条件语句中
   const [loadingMore, setLoadingMore] = useState(false);
@@ -317,6 +317,8 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     // const currentIndex = playListRef?.current?.findIndex(item => item.track_id === currentTrackId) ?? -1;
     if (currentIndex > -1) {
     try {
+          // 设置手动滚动标记
+          isManualScrolling.current = true;
           console.log('【接口调用前】scrollToIndex - 当前索引');
           listRef.current.scrollToIndex({
             index: currentIndex, 
@@ -325,9 +327,15 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
           });
           setIsPositionVisible(true)
           console.log('【接口调用后】scrollToIndex - 当前索引');
+          
+          // 延迟重置标记
+          setTimeout(() => {
+            isManualScrolling.current = false;
+          }, 500);
         } catch (e) {
           console.log('【接口错误】scrollToIndex失败:', e);
-          // 如果直接定位失败，使用自定义索引的强制定位
+          // 错误时重置标记
+          isManualScrolling.current = false;
         }
       }
    
@@ -1397,6 +1405,12 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
 
   // 修改handleViewableItemsChanged函数
   const handleViewableItemsChanged = useCallback(({ viewableItems, changed }: { viewableItems: ExtendedViewToken[], changed: ExtendedViewToken[] }) => {
+    // 如果是手动滚动中，不更新isPositionVisible状态
+    if (isManualScrolling.current) {
+      console.log('【播放ID变化】跳过可见性更新，因为正在手动滚动');
+      return;
+    }
+    
     // 跳过空播放列表
     console.log('【播放ID变化】viewableItems');
     if (!playList) return;
