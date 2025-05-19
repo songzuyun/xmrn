@@ -65,7 +65,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
   useEffect(() => {
     NativeModules.Log.d("airadio_banner", "radioType1111:" + radioType + ", currentRadioType:" + currentRadioType)
     if (radioType == null) {
-        if (currentRadioType == "my") {
+        if (currentRadioType == "my" || currentRadioType == "subscribe") {
             radioType = "subscribe"
         }else {
             radioType = "official"
