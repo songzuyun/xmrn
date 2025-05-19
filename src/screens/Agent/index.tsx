@@ -374,14 +374,15 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       statusBarTranslucent
       onRequestClose={() => handleCloseDialog()}
     >
-      <View style={[styles.backdrop, { justifyContent: isShow ? 'center' : 'flex-start' }]}>
+      {/* { justifyContent: isShow ? 'center' : 'flex-start' } */}
+      <View style={[styles.backdrop, ]}>
         {/* 遮罩层，点击关闭 */}
         <TouchableWithoutFeedback onPress={() => handleCloseDialog()}>
           <View style={[styles.overlay]} />
         </TouchableWithoutFeedback>
         {/* 弹窗内容，不响应关闭事件 */}
         <View style={[styles.cardContainer,
-        { borderRadius: xmCarUIFix(isShow ? 20 : 80) },
+        { borderRadius: xmCarUIFix(isShow ? 12 : 80) },
         { backgroundColor: theme.agent_dialog_bg_color }
         ]} >
           {/* 上半部分：聊天组件 */}
@@ -476,9 +477,7 @@ const styles = StyleSheet.create({
     paddingRight: xmCarUIVSpace(70),
   },
   createRadioSection: {
-    width: '100%',
-    padding: xmCarUIVSpace(16),
-    height: xmCarUIFix(300),
+    height: xmCarUIFix(280),
   },
 });
 
