@@ -49,7 +49,7 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
     <View>
       {/* 文本区域 */}
       < View style={[styles.infoBox, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]} >
-        <Text style={styles.infoText} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
+        <Text style={[styles.infoText,{color:theme.textColor}]} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
       </View >
       <View style={[styles.content]}>
         {/* 内容 */}
@@ -112,7 +112,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: xmCarUIFix(40),
   },
   infoText: {
-    color: '#222',
     fontSize: xmCarUIFont(24),
     lineHeight: xmCarUIFont(34),
   },
