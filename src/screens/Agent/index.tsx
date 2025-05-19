@@ -194,6 +194,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     if (isConnected) {
       console.log('agent_create', "开始录音")
       NativeModules.Agent.startInteractive();
+      NativeModules.Agent.enqueuePlayAgentInteraction();
       startRecord([]);
     }
   }, [isConnected]);
@@ -320,7 +321,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           setIsShow(true)
           if (params?.scene === '2') {
             // AI搜索场景
-            setReply(directive.payload.text)
+            setReply(prev => prev + directive.payload.text)
             setShowContentComponent(true)
             setShowChatComponent(true)
             setShowCreateRadioComponent(false)

@@ -30,13 +30,26 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
 }) => {
   const theme = useContext(ThemeContext);
 
+  // 根据contentType动态设置numberOfLines
+  const getNumberOfLines = (type: string): number => {
+    switch (type) {
+      case 'searchAlbum':
+        return 1;
+      case 'oneKeyListen':
+        return 1;
+      case 'aiSearch':
+        return 5;
+      default:
+        return 8;
+    }
+  };
+
   return (
 
     <View>
       {/* 文本区域 */}
       < View style={[styles.infoBox, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]} >
-        {/* <Text style={styles.infoText} numberOfLines={5} >{reply}</Text> */}
-        <Text style={styles.infoText} numberOfLines={5} >12234324</Text>
+        <Text style={styles.infoText} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
       </View >
       <View style={[styles.content]}>
         {/* 内容 */}
