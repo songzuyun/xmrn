@@ -1224,10 +1224,9 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         return (
             <View style={styles.searchResultsContainer}>
                 <FlatList
-                    key={`${selectedTab}_${selectedTab === SearchTab.FEATURED ? 1 : (finalShowTwoColumns ? 2 : 1)}`}
+                    key={selectedTab}
                     data={processedData}
                     renderItem={renderGridItem}
-                    numColumns={selectedTab === SearchTab.FEATURED ? 1 : (finalShowTwoColumns ? 2 : 1)}
                     keyExtractor={getItemKey}
                     style={styles.searchResults}
                     contentContainerStyle={[
@@ -1237,41 +1236,19 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                             paddingBottom: xmCarUIEle(20)
                         }
                     ]}
-                    columnWrapperStyle={selectedTab === SearchTab.FEATURED ? undefined : (finalShowTwoColumns ? styles.gridColumnWrapper : undefined)}
-                    ListEmptyComponent={null}
+                    showsVerticalScrollIndicator={false}
                     onEndReached={handleLoadMore}
                     onEndReachedThreshold={0.5}
-                    removeClippedSubviews={true}
-                    maxToRenderPerBatch={3}
-                    windowSize={3}
-                    initialNumToRender={6}
-                    updateCellsBatchingPeriod={50}
-                    showsVerticalScrollIndicator={false}
                     ListFooterComponent={isLoadingMore ? renderLoading : null}
+                    initialNumToRender={20}
+                    windowSize={10}
+                    maxToRenderPerBatch={20}
+                    updateCellsBatchingPeriod={10}
                     getItemLayout={(data, index) => ({
                         length: xmCarUIEle(134),
                         offset: xmCarUIEle(134) * index,
                         index,
                     })}
-                    maintainVisibleContentPosition={{
-                        minIndexForVisible: 0,
-                        autoscrollToTopThreshold: 10
-                    }}
-                    scrollEventThrottle={16}
-                    onScrollBeginDrag={() => {
-                        Image.prefetch = () => Promise.resolve(false);
-                    }}
-                    onScrollEndDrag={() => {
-                        Image.prefetch = require('react-native').Image.prefetch;
-                    }}
-                    scrollEnabled={true}
-                    directionalLockEnabled={true}
-                    alwaysBounceVertical={false}
-                    bounces={false}
-                    overScrollMode="never"
-                    scrollsToTop={false}
-                    automaticallyAdjustContentInsets={false}
-                    contentInsetAdjustmentBehavior="never"
                 />
             </View>
         );
