@@ -102,20 +102,38 @@ const getLabelByType = (type: string, defaultTitle: string | null): string => {
     if (defaultTitle && defaultTitle.length > 0) {
         return defaultTitle;
     }
-
     switch (type) {
-        case 'album':
+        case 'album': // AlbumV2
             return '专辑';
-        case 'track':
+        case 'track':// TrackV2
             return '声音';
-        case 'user':
-            return '主播';
-        case 'live':
+        case 'recommendLive': // Radio
+            return '推荐广播';
+        case 'live': // Radio 
             return '广播';
-        case 'categoryAlbum':
+        case 'liveroom': // LiveModel 
+            return '直播房';
+        case 'hotLiveRoom':// LiveModel 
+            return '直播间';
+        case 'categoryAlbum': // AlbumV2
             return '推荐专辑';
-        case 'serialAlbum':
+        case 'serialAlbum': // AlbumV2
             return '系列专辑';
+        case 'recommendAlbum': // AlbumV2
+            return '推荐专辑';
+
+
+        case 'user': // AlbumAnchorModuleItem
+            return '主播';
+        case 'recommendAnchor':// AlbumAnchorModuleItem
+            return '推荐主播流';
+        case 'categoryAnchor': // AlbumAnchorModuleItem
+            return '热门主播流';
+        case 'hotAnchor':// AlbumAnchorModuleItem
+            return '热门主播流';
+        case 'albumAnchorExpand': // AlbumAnchorModuleItem
+            return '主播流';
+
         default:
             return '';
     }
@@ -126,12 +144,25 @@ const getTitleByType = (type: string, item: UnifiedSearchItem): String => {
         case 'album':
         case 'track':
         case 'live':
+        case 'liveroom':
         case 'categoryAlbum':
         case 'serialAlbum':
+        case 'recommendAlbum':
             return item.title;
         case 'user':
+        case 'recommendAnchor':
+        case 'categoryAnchor':
+        case 'hotAnchor':
+        case 'albumAnchorExpand':
             let data = item as AlbumAnchorModuleItem
             return data.nickname;
+        case 'hotLiveRoom':
+            let liveModel = item as LiveModel
+            return liveModel.nickname || '';
+
+        case 'recommendLive':
+            let radio = item as Radio
+            return radio.name || '';
         default:
             return '';
     }
@@ -140,12 +171,20 @@ const getTitleByType = (type: string, item: UnifiedSearchItem): String => {
 const getImageUrlByType = (item: SearchTypeItem, lastItem: UnifiedSearchItem): String | undefined => {
     let imageUrl: String | undefined;
     switch (item.type) {
-        case 'serialAlbum':
-        case 'categoryAlbum':
         case 'album':
+        case 'categoryAlbum':
+        case 'serialAlbum':
+        case 'recommendAlbum':
             let albumItems = lastItem as AlbumV2
             if (albumItems) {
                 imageUrl = albumItems.cover?.middle.url;
+            }
+            break;
+        case 'liveroom':
+        case 'hotLiveRoom':
+            let liveItems = lastItem as LiveModel
+            if (liveItems) {
+                imageUrl = liveItems?.cover_middle;
             }
             break;
         case 'track':
@@ -155,15 +194,20 @@ const getImageUrlByType = (item: SearchTypeItem, lastItem: UnifiedSearchItem): S
             }
             break;
         case 'user':
+        case 'recommendAnchor':
+        case 'categoryAnchor':
+        case 'hotAnchor':
+        case 'albumAnchorExpand':
             let userItems = lastItem as AlbumAnchorModuleItem
             if (userItems) {
-                imageUrl = userItems.small_pic;
+                imageUrl = userItems.small_pic ? userItems.small_pic : userItems.smallPic;
             }
             break;
         case 'live':
-            let liveItems = lastItem as LiveModel
-            if (liveItems) {
-                imageUrl = liveItems.cover_middle
+        case 'recommendLive':
+            let radioItems = lastItem as Radio
+            if (radioItems) {
+                imageUrl = radioItems.large_cover_url
             }
             break;
         default:
@@ -470,7 +514,6 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             SearchTab.FEATURED,
             SearchTab.ALBUM,
             SearchTab.TRACK,
-            SearchTab.RADIO,
             SearchTab.ANCHOR
         ];
         return (
@@ -669,11 +712,20 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                 if (module.data && module.data.length > 0) {
                     let sectionType = module.data[0].type
                     let sectionTitle = getLabelByType(module.data[0].type, module.data[0].title);
-                    unifiedResults.push({
-                        type: 'header',
-                        title: sectionTitle
-                    } as SectionHeader);
-                    module.data.forEach((dataItem, dataIndex) => {
+                    const filteredData = module.data.filter((item) => {
+                        if (item.type == 'user' || item.type == 'track' || item.type == 'album' || item.type == 'categoryAlbum' || item.type == 'serialAlbum' || item.type == 'recommendAlbum') {
+                            return true
+                        }
+                        return false
+                    })
+                    if (filteredData.length > 0) {
+                        unifiedResults.push({
+                            type: 'header',
+                            title: sectionTitle
+                        } as SectionHeader);
+                    }
+
+                    filteredData.forEach((dataItem, dataIndex) => {
                         if (dataItem.title != sectionTitle && sectionType != dataItem.type) {
                             sectionTitle = getLabelByType(dataItem.type, dataItem.title);
                             sectionType = dataItem.type
