@@ -160,7 +160,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
               <GlobalText 
                 style={[styles.cardSubTitle]} 
                 numberOfLines={1} ellipsizeMode='tail'>
-                {description}
+                {isPlaying ? playStatus.mediaInfo?.ai_title : description}
               </GlobalText>
             </View>
 
