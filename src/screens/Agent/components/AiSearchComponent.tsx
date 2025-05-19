@@ -39,16 +39,17 @@ interface AiSearchComponentProps {
 const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, actions, onItemPress }) => {
   const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
-  const NUM_COLUMNS = 4;
-  const CARD_GAP = 30;
-  const CARD_SIZE = 208; // 固定卡片宽度
-  const SEQ_OVERFLOW = 30;
+ const NUM_COLUMNS = 4;
+  const CARD_GAP = 50;         // 卡片之间的间距
+  const CARD_SIZE = 208;       // 固定卡片宽度
+  const SEQ_OVERFLOW = 26;     // 序号溢出空间
+  const CONTAINER_PADDING = 20; // 容器内边距
 
   // 计算实际每个卡片占用的总宽度（包括序号溢出空间）
   const CARD_TOTAL_WIDTH = CARD_SIZE + SEQ_OVERFLOW;
   // 根据卡片实际占用宽度计算弹窗宽度
-  const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1) + xmCarUIFix(20));
-  const POPUP_HEIGHT = Math.round(windowHeight * 0.60);
+  const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1))+ (CONTAINER_PADDING * 2);
+  const POPUP_HEIGHT = CARD_SIZE+ SEQ_OVERFLOW + 74 + 16 ;
 
   const handleItemPress = (item: Item, index: number) => {
     // 这里处理点击后的业务逻辑
@@ -63,14 +64,13 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
         activeOpacity={1}
         onPress={() => handleItemPress(item, index)}
         style={[
-          styles.albumCardWrapper,
-          { width: CARD_TOTAL_WIDTH },
+          { width:xmCarUIFix(CARD_TOTAL_WIDTH)},
           !isLastInRow && { marginRight: CARD_GAP }
         ]}
       >
-        <View style={[styles.albumCard, { width: CARD_SIZE }]}>
-          <View style={[{ width: CARD_SIZE, height: CARD_SIZE }]}>
-             <FastImage
+        <View style={[{ width: xmCarUIFix(CARD_TOTAL_WIDTH) }]}>
+          <View style={[{ width:xmCarUIFix(CARD_SIZE) , height: xmCarUIFix(CARD_SIZE) }]}>
+            <FastImage
               style={[
                 styles.coverMask,
                 {
@@ -95,12 +95,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   };
 
   return (
-    <View style={[styles.container, { width: POPUP_WIDTH, maxHeight: POPUP_HEIGHT }]}>
-      {/* 推荐文本 */}
-      <View style={[styles.infoBox, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]}>
-        <Text style={styles.infoText} numberOfLines={5} >{reply}</Text>
-      </View>
-      {/* 专辑网格 */}
+    <View style={[{ width:xmCarUIFix(POPUP_WIDTH) , height:xmCarUIFix(POPUP_HEIGHT)}]}>
       <FlatList
         data={items}
         renderItem={renderAlbum}
@@ -108,43 +103,12 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
         horizontal={true}               // 开启横向滚动
         scrollEnabled={true}
         showsHorizontalScrollIndicator={false} // 隐藏横向滚动条
-        contentContainerStyle={[styles.albumList]}
+        contentContainerStyle={[{ paddingTop: SEQ_OVERFLOW }]}
       />
-      {/* 底部操作按钮 */}
-      {actions && actions.length > 0 && (
-        <View style={[styles.actionsRow, { backgroundColor: theme.agent_dialog_bg_color }]}>
-          {actions.map((btn, idx) => (
-            <TouchableOpacity
-              key={btn.label + idx}
-              style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
-              activeOpacity={0.7}
-              onPress={btn.onPress}
-            >
-              <Text style={[styles.actionText, { color: theme.listColor }]}>{btn.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
     </View>
   );
 };
 const styles = StyleSheet.create({
-  container: {
-    borderRadius: xmCarUIFix(12),
-    alignSelf: 'center',
-    paddingBottom: 150
-  },
-  albumList: {
-    paddingVertical: xmCarUIVSpace(30),
-  },
-
-  albumCardWrapper: {
-    alignItems: 'flex-start',
-  },
-  albumCard: {
-    alignItems: 'center',
-    borderRadius: xmCarUIFix(12),
-  },
   cover: {
     width: '100%',
     height: '100%',
@@ -173,8 +137,8 @@ const styles = StyleSheet.create({
   },
   playBtn: {
     position: 'absolute',
-    left: xmCarUIFix(10),
-    bottom: xmCarUIFix(10),
+    left: xmCarUIFix(16),
+    bottom: xmCarUIFix(16),
     backgroundColor: 'rgba(255,255,255,0.85)',
     borderRadius: xmCarUIFix(20),
     width: xmCarUIFix(40),
@@ -182,85 +146,39 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 2,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: xmCarUIFix(4),
-    shadowOffset: { width: 0, height: xmCarUIFix(1) },
   },
   playIcon: {
     color: '#131313',
     fontSize: xmCarUIIcon(22),
     fontWeight: 'bold',
-    marginLeft: xmCarUIFix(2),
   },
   albumIndex: {
     position: 'absolute',
-    top: xmCarUIFix(-22),
-    right: xmCarUIFix(-22),
+    top: xmCarUIFix(-24),
+    right: xmCarUIFix(-24),
     borderRadius: xmCarUIFix(24),
-    width: xmCarUIFix(44),
-    height: xmCarUIFix(44),
+    width: xmCarUIFix(48),
+    height: xmCarUIFix(48),
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 3,
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowRadius: xmCarUIFix(4),
-    shadowOffset: { width: 0, height: xmCarUIFix(1) },
     borderWidth: xmCarUIFix(2),
   },
   indexText: {
     color: '#222',
-    fontSize: xmCarUIFont(20),
+    fontSize: xmCarUIFont(30),
     fontWeight: 'bold',
   },
   albumTitle: {
     fontSize: xmCarUIShortFont(24),
     marginTop: xmCarUIVSpace(16),
+    height:xmCarUIFix(74)
   },
-  actionsRow: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    position: 'absolute',
-    bottom: xmCarUIVSpace(1),
-    paddingVertical: xmCarUIFix(40),
-  },
-  actionBtn: {
-    borderRadius: 12,
-    shadowColor: '#3146AC',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.18,
-    shadowRadius: 20,
-    elevation:3, // Android阴影
-    paddingVertical: xmCarUIVSpace(16),
-    paddingHorizontal: xmCarUIVSpace(32),
-    marginRight: xmCarUIVSpace(32),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  actionText: {
-    fontSize: xmCarUIFont(22),
-    fontWeight: '600',
-  },
-  infoBox: {
-    width: '100%',
-    borderRadius: xmCarUIFix(8),
-    marginBottom: xmCarUIVSpace(20),
-    alignSelf: 'center',
-    paddingVertical: xmCarUIFix(20),
-    paddingHorizontal: xmCarUIFix(40)
-  },
-  infoText: {
-    color: '#222',
-    fontSize: xmCarUIFont(24),
-    lineHeight: xmCarUIFont(34),
-  },
-    coverMask: {
+  coverMask: {
     position: 'absolute',
     zIndex: 1,
     height: '100%',
-    right:xmCarUIVSpace(-26),
+    right: xmCarUIVSpace(-26),
   }
 });
 

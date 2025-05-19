@@ -87,53 +87,20 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     stateRef.current = state;
   }, [state]);
 
-  // track
-  const handleTrackActionPress = useCallback((label: string) => {
+  const handleActionPress = useCallback((label: string) => {
     // 处理点击逻辑
     console.log(`点击了: ${label}`);
     sendSpeechTextQueryEvent(label)
   }, []);
 
-  const trackActions: ItemActionButton[] = useMemo(
+
+  const actionButtons: ActionButton[] = useMemo(
     () =>
       suggestions.map(label => ({
         label,
-        onPress: () => handleTrackActionPress(label),
+        onPress: () => handleActionPress(label),
       })),
-    [suggestions, handleTrackActionPress]
-  );
-
-  // album
-  const handleAlbumActionPress = useCallback((label: string) => {
-    // 处理点击逻辑
-    console.log(`点击了: ${label}`);
-    sendSpeechTextQueryEvent(label)
-
-  }, []);
-
-  const albumActions: ActionButton[] = useMemo(
-    () =>
-      suggestions.map(label => ({
-        label,
-        onPress: () => handleAlbumActionPress(label),
-      })),
-    [suggestions, handleAlbumActionPress]
-  );
-
-  // aiSearch
-  const handleAiSearchActionPress = useCallback((label: string) => {
-    // 处理点击逻辑
-    console.log(`点击了: ${label}`);
-    sendSpeechTextQueryEvent(label)
-  }, []);
-
-  const aiSearchActions: ItemActionButton[] = useMemo(
-    () =>
-      suggestions.map(label => ({
-        label,
-        onPress: () => handleAiSearchActionPress(label),
-      })),
-    [suggestions, handleAiSearchActionPress]
+    [suggestions, handleActionPress]
   );
 
   // 获取sug列表
@@ -435,9 +402,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
               albumItems={items}
               trackItems={items}
               aiSearchItems={items}
-              albumActions={albumActions}
-              trackActions={trackActions}
-              aiSearchActions={aiSearchActions}
+              actionButtons={actionButtons}
               onItemPress={handlePlay}
             />
           </View>)}
@@ -485,7 +450,7 @@ const styles = StyleSheet.create({
     maxWidth: xmCarUIFix(800)
   },
   contentSection: {
-    maxHeight: xmCarUIFix(656),
+    maxHeight: xmCarUIFix(1000),
     paddingLeft: xmCarUIVSpace(70),
     paddingRight: xmCarUIVSpace(70),
   },
