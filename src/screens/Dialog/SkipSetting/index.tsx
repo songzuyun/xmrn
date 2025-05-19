@@ -208,7 +208,7 @@ const SkipSettingsDialog = () => {
                           }}
                         />
                         {recommendButtonVisible ? <View style={{ position: 'relative', left: `${(settings.recommendOutro / (120 * 1000)) * 100}%`, top: xmCarUIEle(5), transform: [{ translateX: -xmCarUIEle(60) }] }}>
-                          <Image style={{ width: xmCarUIEle(140) }} source={require('../../../RNImage/light/ic_recommend_tag.webp')} />
+                          <Image style={[{ width: xmCarUIEle(140) }, { tintColor: themeContext.dialog_button_color }]} source={require('../../../RNImage/light/ic_recommend_tag.webp')} />
                           <GlobalText style={[styles.suggestText, { width: xmCarUIEle(140), height: xmCarUIEle(55), textAlign: 'center', textAlignVertical: 'center', borderRadius: xmCarUIEle(8), backgroundColor: themeContext.dialog_button_color, color: themeContext.titleColor }]}>建议位置</GlobalText>
                         </View> : <View />}
                       </View>

@@ -18,9 +18,10 @@ const SpeedDialog = () => {
   const [onlyForAlbum, setOnlyForAlbum] = useState(false)
   const slideAnim = useMemo(() => new Animated.Value(0), [])
   const { layoutOrientation } = useContainerSize()
-  const [sliderWidth, setSliderWidth] = useState(0)
+  const [sliderWidth, setSliderWidth] = useState(xmCarUIEle(48))
   const [trackWidth, setTrackWidth] = useState(0)
   const lastOffset = useRef(0)
+  const latestSavePromise = useRef<Promise<void> | null>(null)
 
   const speeds = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
   const MIN_SPEED = 0.5
@@ -31,7 +32,7 @@ const SpeedDialog = () => {
   const updateSlidePosition = useCallback((speed: number) => {
     if (trackWidth === 0) return
 
-    const sliderWidth = xmCarUIEle(48)
+    // const sliderWidth = xmCarUIEle(48)
     const maxMove = trackWidth - sliderWidth
     const percentage = ((speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * 100
 
@@ -71,17 +72,30 @@ const SpeedDialog = () => {
     SpeedManager.hide()
   }, [])
 
-  // 点击刻度-选择速度
+
+  // 统一的配置保存方法
+  const saveConfig = useCallback(async (onlyForAlbum: boolean, oldSpeed: number, newSpeed: number) => {
+    try {
+      const savePromise = NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, oldSpeed, newSpeed)
+      latestSavePromise.current = savePromise
+      await savePromise
+      if (latestSavePromise.current === savePromise) {
+        console.log('🎨🎨🎨 配置保存成功', { onlyForAlbum, oldSpeed, newSpeed })
+      }
+    } catch (error) {
+      console.error('🎨🎨🎨 配置保存失败', error)
+    }
+  }, [])
+
+  // 点击数字刻度-选择速度
   const handleSpeedSelect = useCallback((speed: number) => {
-    // 只有当速度值发生变化时才更新
-    console.log('点击刻度-选择速度', speed, cacheSpeed.current, currentSpeed)
     if (currentSpeed !== speed) {
       cacheSpeed.current = currentSpeed
       setCurrentSpeed(speed)
       updateSlidePosition(speed)
-      NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum,  cacheSpeed.current, speed)
+      saveConfig(onlyForAlbum, cacheSpeed.current, speed)
     }
-  }, [updateSlidePosition, currentSpeed])
+  }, [updateSlidePosition, currentSpeed, saveConfig, onlyForAlbum])
 
   // 点击加减按钮-调整速度
   const handleSpeedAdjust = useCallback((increment: boolean) => {
@@ -90,24 +104,17 @@ const SpeedDialog = () => {
         ? Math.min(prevSpeed + 0.1, MAX_SPEED)
         : Math.max(prevSpeed - 0.1, MIN_SPEED)
       const roundedSpeed = Number(newSpeed.toFixed(1))
-
-      // 只有当速度值发生变化时才更新
-      if (cacheSpeed.current !== roundedSpeed) {
-        updateSlidePosition(roundedSpeed)
-        cacheSpeed.current = prevSpeed
-        NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum,  prevSpeed, roundedSpeed)
-      }
-
+      updateSlidePosition(roundedSpeed)
+      cacheSpeed.current = prevSpeed
+      saveConfig(onlyForAlbum, prevSpeed, roundedSpeed)
       return roundedSpeed
     })
-  }, [updateSlidePosition])
+  }, [updateSlidePosition, saveConfig, onlyForAlbum])
 
   const handleOnlyForAlbumChange = useCallback((value: boolean) => {
     setOnlyForAlbum(value)
-    // TODO: 调用原生方法设置是否仅应用于当前专辑
-    console.log('🎨🎨🎨 设置是否仅应用于当前专辑', value, currentSpeed, cacheSpeed.current)
-    NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(value, cacheSpeed.current, currentSpeed)
-  }, [currentSpeed])
+    saveConfig(value, cacheSpeed.current, currentSpeed)
+  }, [currentSpeed, saveConfig])
 
   // 生成刻度线
   const renderScales = (startSpeed: number, endSpeed: number) => {
@@ -148,7 +155,7 @@ const SpeedDialog = () => {
     onPanResponderGrant: () => {
       if (trackWidth === 0) return
 
-      const sliderWidth = xmCarUIEle(48)
+      // const sliderWidth = xmCarUIEle(48)
       const maxMove = trackWidth - sliderWidth
       const currentValue = Number(JSON.stringify(slideAnim))
 
@@ -163,7 +170,7 @@ const SpeedDialog = () => {
     onPanResponderMove: (_, gestureState) => {
       if (trackWidth === 0) return
 
-      const sliderWidth = xmCarUIEle(48)
+      // const sliderWidth = xmCarUIEle(48)
       const maxMove = trackWidth - sliderWidth
       const moveX = lastOffset.current + (gestureState.dx / maxMove) * 100
       const boundedX = Math.max(0, Math.min(100, moveX))
@@ -177,7 +184,7 @@ const SpeedDialog = () => {
       const roundedSpeed = Number(newSpeed.toFixed(1))
 
       // 只有当速度值发生变化时才更新
-      if (roundedSpeed >= MIN_SPEED && roundedSpeed <= MAX_SPEED && cacheSpeed.current !== roundedSpeed) {
+      if (roundedSpeed >= MIN_SPEED && roundedSpeed <= MAX_SPEED) {
         console.log('🎨🎨🎨 手指移动时，更新当前速度', roundedSpeed)
         setCurrentSpeed(roundedSpeed)
       }
@@ -185,14 +192,17 @@ const SpeedDialog = () => {
     onPanResponderRelease: () => {
       // 松手时使用简单的动画过渡到最终位置
       const currentValue = Number(JSON.stringify(slideAnim))
+      // 计算最终速度值
+      const speedRange = MAX_SPEED - MIN_SPEED
+      const finalSpeed = MIN_SPEED + (currentValue / 100) * speedRange
+      const roundedFinalSpeed = Number(finalSpeed.toFixed(1))
+      setCurrentSpeed(roundedFinalSpeed)
       Animated.timing(slideAnim, {
         toValue: currentValue,
         duration: 200,
         useNativeDriver: false
       }).start(() => {
-        console.log('🎨🎨🎨 松手时使用简单的动画过渡到最终位置', cacheSpeed.current, currentSpeed)
-        // 动画完成后保存当前速度设置
-        NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, cacheSpeed.current, currentSpeed)
+        saveConfig(onlyForAlbum, cacheSpeed.current, roundedFinalSpeed)
       })
       lastOffset.current = currentValue
     }
@@ -214,90 +224,90 @@ const SpeedDialog = () => {
       >
         <View style={[styles.container, { backgroundColor: themeContext.dialog_mask_color }]}>
           <TouchableWithoutFeedback>
-             <View  style={[styles.content, isPortrait ? { width: '80%', height: '48%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}>
-            {/* 标题和关闭按钮 */}
-            <View style={styles.header}>
-              <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-                <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={ImageLoader.loadImage('icon_dialog_close')} />
-              </TouchableOpacity>
-              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>当前倍速</GlobalText>
+            <View style={[styles.content, isPortrait ? { width: '80%', height: '48%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}>
+              {/* 标题和关闭按钮 */}
+              <View style={styles.header}>
+                <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
+                  <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={ImageLoader.loadImage('icon_dialog_close')} />
+                </TouchableOpacity>
+                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                  <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>当前倍速</GlobalText>
+                </View>
+                <View style={{ width: xmCarUIEle(40) }} />
               </View>
-              <View style={{ width: xmCarUIEle(40) }} />
-            </View>
 
-            {/* 当前倍速显示 */}
-            <View style={styles.currentSpeedContainer}>
-              <TouchableOpacity
-                style={[styles.speedButton, { backgroundColor: isDarkMode ? "#FFFFFF" : "#131313" }]}
-                onPress={() => handleSpeedAdjust(false)}
-              >
-                <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>-</GlobalText>
-              </TouchableOpacity>
-              <GlobalText style={[styles.currentSpeed, { color: themeContext.titleColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
-              <TouchableOpacity
-                style={[styles.speedButton, { backgroundColor: isDarkMode ? "#FFFFFF" : "#131313" }]}
-                onPress={() => handleSpeedAdjust(true)}
-              >
-                <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>+</GlobalText>
-              </TouchableOpacity>
-            </View>
-
-            {/* 倍速选择器 */}
-            <View style={[styles.speedSelector, { marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(163) }]}>
-              <View style={[styles.speedOptionsContainer, { backgroundColor: themeContext.dialog_speed_track_color }]}>
-                <View
-                  style={[styles.speedOptions, { backgroundColor: themeContext.dialog_speed_track_color }]}
-                  onLayout={handleTrackLayout}
+              {/* 当前倍速显示 */}
+              <View style={styles.currentSpeedContainer}>
+                <TouchableOpacity
+                  style={[styles.speedButton, { backgroundColor: isDarkMode ? "#FFFFFF" : "#131313" }]}
+                  onPress={() => handleSpeedAdjust(false)}
                 >
-                  {speeds.map((speed, index) => (
-                    <React.Fragment key={speed}>
-                      <TouchableOpacity
-                        style={styles.speedOption}
-                        onPress={() => handleSpeedSelect(speed)}
-                      >
-                        <GlobalText style={[
-                          styles.speedText,
-                          { color: themeContext.listColor },
-                          Math.abs(currentSpeed - speed) < 0.05 && styles.speedTextActive
-                        ]}>{speed.toFixed(1)}x</GlobalText>
-                      </TouchableOpacity>
-                      {index < speeds.length - 1 && (
-                        <View style={styles.scaleContainer}>
-                          {renderScales(speed, speeds[index + 1])}
-                        </View>
-                      )}
-                    </React.Fragment>
-                  ))}
-                  <Animated.View
-                    {...panResponder.panHandlers}
-                    style={[
-                      styles.slider,
-                      {
-                        backgroundColor: themeContext.slider_thumb_color,
-                        left: slideAnim.interpolate({
-                          inputRange: [-2, 110],
-                          outputRange: ['0%', '100%']
-                        })
-                      }
-                    ]}
+                  <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>-</GlobalText>
+                </TouchableOpacity>
+                <GlobalText style={[styles.currentSpeed, { color: themeContext.titleColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
+                <TouchableOpacity
+                  style={[styles.speedButton, { backgroundColor: isDarkMode ? "#FFFFFF" : "#131313" }]}
+                  onPress={() => handleSpeedAdjust(true)}
+                >
+                  <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>+</GlobalText>
+                </TouchableOpacity>
+              </View>
+
+              {/* 倍速选择器 */}
+              <View style={[styles.speedSelector, { marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(163) }]}>
+                <View style={[styles.speedOptionsContainer, { backgroundColor: themeContext.dialog_speed_track_color }]}>
+                  <View
+                    style={[styles.speedOptions, { backgroundColor: themeContext.dialog_speed_track_color }]}
+                    onLayout={handleTrackLayout}
                   >
-                    <GlobalText style={[styles.sliderText, { color: themeContext.listColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
-                  </Animated.View>
+                    {speeds.map((speed, index) => (
+                      <React.Fragment key={speed}>
+                        <TouchableOpacity
+                          style={styles.speedOption}
+                          onPress={() => handleSpeedSelect(speed)}
+                        >
+                          <GlobalText style={[
+                            styles.speedText,
+                            { color: themeContext.listColor },
+                            Math.abs(currentSpeed - speed) < 0.05 && styles.speedTextActive
+                          ]}>{speed.toFixed(1)}x</GlobalText>
+                        </TouchableOpacity>
+                        {index < speeds.length - 1 && (
+                          <View style={styles.scaleContainer}>
+                            {renderScales(speed, speeds[index + 1])}
+                          </View>
+                        )}
+                      </React.Fragment>
+                    ))}
+                    <Animated.View
+                      {...panResponder.panHandlers}
+                      style={[
+                        styles.slider,
+                        {
+                          backgroundColor: themeContext.slider_thumb_color,
+                          left: slideAnim.interpolate({
+                            inputRange: [-2, 110],
+                            outputRange: ['0%', '100%']
+                          })
+                        }
+                      ]}
+                    >
+                      <GlobalText style={[styles.sliderText, { color: themeContext.listColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
+                    </Animated.View>
+                  </View>
                 </View>
               </View>
-            </View>
 
-            {/* 仅应用于当前专辑开关 */}
-            <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color, marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240) }]}>
-              <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>只应用到本专辑</GlobalText>
-              <Switch
-                value={onlyForAlbum}
-                onValueChange={handleOnlyForAlbumChange}
-                trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
-                thumbColor={'#FFFFFF'}
-              />
-            </View>
+              {/* 仅应用于当前专辑开关 */}
+              <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color, marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240) }]}>
+                <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>只应用到本专辑</GlobalText>
+                <Switch
+                  value={onlyForAlbum}
+                  onValueChange={handleOnlyForAlbumChange}
+                  trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
+                  thumbColor={'#FFFFFF'}
+                />
+              </View>
             </View>
           </TouchableWithoutFeedback>
         </View>
@@ -353,6 +363,7 @@ const styles = StyleSheet.create({
     color: '#131313',
     textAlign: 'center',
     fontWeight: 'bold',
+    fontFamily: 'PingFangSC-Medium',
     marginHorizontal: xmCarUIEle(40),
   },
   speedButton: {
@@ -415,22 +426,25 @@ const styles = StyleSheet.create({
   scaleText: {
     fontSize: xmCarUIFont(16),
     color: '#999999',
-    fontWeight: '300',
+    fontWeight: '400',
+    fontFamily: 'PingFangSC-Medium',
   },
   speedText: {
     fontSize: xmCarUIFont(32),
     color: '#666666',
-    fontFamily: 'PingFangSC-Medium',
     fontWeight: '500',
+    fontFamily: 'PingFangSC-Medium',
   },
   speedTextActive: {
     color: '#333333',
     fontWeight: '500',
+    fontFamily: 'PingFangSC-Medium',
   },
   sliderText: {
     fontSize: xmCarUIFont(32),
     color: '#333333',
     fontWeight: '500',
+    fontFamily: 'PingFangSC-Medium',
     textAlign: 'center',
     width: '100%',
   },
@@ -471,6 +485,7 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(28),
     color: '#333333',
     fontWeight: '500',
+    alignSelf: 'center',
   },
 })
 

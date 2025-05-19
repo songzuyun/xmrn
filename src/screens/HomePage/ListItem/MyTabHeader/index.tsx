@@ -21,6 +21,7 @@ import isEqual from 'lodash.isequal'
 import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
 import GlobalText from '../../../../components/GlobalText'
 import useRNImage from '../../../../hooks/useRNImage'
+import { color } from 'react-native-reanimated'
 
 type Props = {
   data: any
@@ -167,12 +168,12 @@ const MyTabHeader = (props: Props) => {
             onPress={handleButton}>
             {userInfo.detailInfo?.isLogin ? (
               <View style={styles.infoButtonView}>
-                <GlobalText style={styles.buttonLabel}>购买会员</GlobalText>
+                <GlobalText style={[styles.buttonLabel, { color: theme.item_title_color }]}>购买会员</GlobalText>
                 <Image style={styles.iconPlay} source={icon_my_tab_play} />
               </View>
             ) : (
               <View style={styles.infoButtonView}>
-                <GlobalText style={styles.buttonLabel}>立即登录</GlobalText>
+                <GlobalText style={[styles.buttonLabel, { color: theme.item_title_color }]}>立即登录</GlobalText>
               </View>
             )}
           </Touch>

@@ -39,6 +39,14 @@ const MoreSettingsDialog = () => {
     SkipSettingsManager.addSettingsChangedListener((settings) => {
       skipSettingsRef.current = settings
       console.log('skipSettingsRef.current', skipSettingsRef.current)
+
+      if ((settings.recommendIntro !== 0 || settings.recommendOutro !== 0)
+        && (settings.initIntro === settings.recommendIntro && settings.initOutro === settings.recommendOutro)) {
+        setSkipMethod("已定位到建议位置")
+      } else {
+        setSkipMethod("点击设置定位位置")
+      }
+
     })
 
     return () => {
@@ -235,7 +243,7 @@ const MoreSettingsDialog = () => {
                   </View>
 
                   {skipTailEnabled && (
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       onPress={handleSkipMethodPress}
                       activeOpacity={0.7}
                     >
@@ -277,7 +285,7 @@ const MoreSettingsDialog = () => {
                 </TouchableOpacity>
 
                 {/* 专辑链接 */}
-                <TouchableOpacity 
+                <TouchableOpacity
                   onPress={handleAlbumPagePress}
                   activeOpacity={0.7}
                 >
@@ -288,7 +296,7 @@ const MoreSettingsDialog = () => {
                 </TouchableOpacity>
 
                 {/* 主播链接 */}
-                <TouchableOpacity 
+                <TouchableOpacity
                   onPress={handleAnnouncerPagePress}
                   activeOpacity={0.7}
                 >
@@ -363,6 +371,7 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(28),
     color: '#444444',
     fontWeight: '500',
+    marginRight: xmCarUIEle(16),
     flex: 1,
     flexShrink: 1,
   },

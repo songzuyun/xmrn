@@ -107,7 +107,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         }
       }
     } else if (item.type === BannerCardType.AI_RADIO) {
-       if (playStatus.mediaInfo?.radio_id === item.ai_radio_info?.radio_id.toString()) {
+      if (playStatus.mediaInfo?.radio_id === item.ai_radio_info?.radio_id.toString()) {
         setIsPlaying(playStatus.state === PlaybackState.STATE_PLAYING)
       } else {
         setIsPlaying(false)
@@ -137,7 +137,11 @@ const BannerItem = ({ item, index, width, style }: Props) => {
       }
     } else if (item.type === BannerCardType.AI_RADIO) {
       if (item.ai_radio_info) {
-        // setCardSubTitle(item.ai_radio_info.title)
+        if (playStatus.mediaInfo?.radio_id === item.ai_radio_info?.radio_id.toString()) {
+          setCardSubTitle(playStatus.mediaInfo.title)
+        } else {
+          setCardSubTitle(item.ai_radio_info.sub_title)
+        }
         setAlbumCover(item.ai_radio_info.cover)
       }
     } else {

@@ -421,7 +421,7 @@ const MyTabUser = (props: Props) => {
                   ]}>
                     <GlobalText style={[
                       vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel,
-                      vipType > 0 ? { color: getVipButtonTextColor(vipType, theme) } : {}
+                      vipType > 0 ? { color: getVipButtonTextColor(vipType, theme) } : { color: theme.titleColor }
                     ]}>
                       {vipType > 0 ? '续费会员' : '开通会员'}
                     </GlobalText>
@@ -436,7 +436,7 @@ const MyTabUser = (props: Props) => {
                 accessibilityRole="button"
                 accessibilityHint="点击退出当前账号">
                 <View style={[styles.logoutButtonView, { backgroundColor: theme.exit_login_bg_color }]}>
-                  <GlobalText style={styles.logoutButtonLabel}>退出登录</GlobalText>
+                  <GlobalText style={[styles.logoutButtonLabel, { color: theme.titleColor }]}>退出登录</GlobalText>
                 </View>
               </Touch>
             </View>
@@ -450,7 +450,7 @@ const MyTabUser = (props: Props) => {
               accessibilityRole="button"
               accessibilityHint="点击去登录账号">
               <View style={[styles.loginButtonView, { backgroundColor: theme.login_btn_bg_color }]}>
-                <GlobalText style={styles.logoutButtonLabel}>立即登录</GlobalText>
+                <GlobalText style={[styles.logoutButtonLabel, { color: theme.titleColor }]}>立即登录</GlobalText>
               </View>
             </Touch>
           )}
