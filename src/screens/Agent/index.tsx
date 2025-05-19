@@ -136,6 +136,13 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   }, []);
 
   useEffect(() => {
+
+    if (aiChannelInfoStatus === AI_CHANNEL_STATUS.ERROR) {
+      console.log('airadio_create', "AI频道状态为错误，关闭创建电台弹窗。。。")
+      AgentDialogManager.hide()
+      return
+    }
+
     if (aiChannelInfoStatus === AI_CHANNEL_STATUS.LOADED && visible) {
       console.log('airadio_create', "关闭创建电台弹窗。。。")
       console.log('airadio_create', "createRadioID value:", createRadioID)

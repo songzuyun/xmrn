@@ -104,6 +104,13 @@ export interface PlayUrlDirective extends Directive<PlayUrlPayload> {
 
 }
 
+export interface ErrorPayload extends Payload {
+    message: string;
+}
+export interface ErrorDirective extends Directive<ErrorPayload> {
+    conversationId: string;
+}
+
 export interface Noop extends Directive<{}> {}
 
 // 语音播放url Directive

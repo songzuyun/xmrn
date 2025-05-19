@@ -9,6 +9,7 @@ import AIChannelPlayerInfo from '../../components/AIChannelPlayerInfo';
 import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
 import { PageType } from '../../types/pageType';
+import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
 interface AIChannelPlayerPageProps {
   route: {
     params: {
@@ -28,6 +29,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   const { source, sourceRadioId, radioType } = route.params;
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
+  const aiChannelInfoStatus = useAiChannelInfoStatus()
 
   const isLandscape = useMemo(() => {
     return width > height;
@@ -46,6 +48,12 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
       NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
     };
   }, []);
+
+  useEffect(() => {
+    if (aiChannelInfoStatus === AI_CHANNEL_STATUS.ERROR) {
+      navigation.goBack();
+    }
+  }, [aiChannelInfoStatus])
   
   const handleBackPress = useCallback(() => {
     navigation.goBack();

@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
-import { DeviceEventEmitter, NativeEventEmitter, NativeModules } from 'react-native';
+import { DeviceEventEmitter, NativeEventEmitter, NativeModules, ToastAndroid } from 'react-native';
 import useAIChannel, { AIChannelItem } from '../models/AIChannel';
 import { createSceneEvent, createEventContext, createPlayEvent } from '../utils/AgentUtil';
-import { ImageDirective, PlayUrlDirective, WrittenAnswerDirective } from '../types/directive';
+import { ErrorDirective, ImageDirective, PlayUrlDirective, WrittenAnswerDirective } from '../types/directive';
 import getAIRaidoEpisode from '../services/getAIRaidoEpisode';
 
 export const WEBSOCKET_STATE = {
@@ -129,7 +129,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       console.log('airadio_create', "New state after update:", newState);
       return newState;
     })
-    if (status === AI_CHANNEL_STATUS.LOADED) {
+    if (status === AI_CHANNEL_STATUS.LOADED || status === AI_CHANNEL_STATUS.ERROR) {
       setTimeout(() => {
         console.log('airadio_create', "Resetting AIChannelStatus to IDLE");
         setState(prevState => {
@@ -430,6 +430,11 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                   
               // }
 
+              if (directive.name == 'Error') {
+                  ToastAndroid.show("电台获取失败", ToastAndroid.SHORT)
+                  updateAIChannelStatus(AI_CHANNEL_STATUS.ERROR)
+              }
+
              
               // if (aiChannelState == FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE 
               //   || aiChannelState == FRAMEWORK_STATUS.AICHANNEL_CREATE_COMPLETE 
@@ -487,13 +492,16 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     updateAIChannelStatus(AI_CHANNEL_STATUS.LOADING);
     const episodeInfo = await _getEpisodeInfo(radio_id);
     NativeModules.Log.d("airadio_create", "episodeInfo status : " + episodeInfo.status);
-    if (episodeInfo.status === 3) {
+    episodeInfo.status = 500
+    if (episodeInfo.status == 3) {
       NativeModules.Log.d("airadio_create", "调用websocket event: " + radio_id);
       updateAiChannel(radio_id);
       return FRAMEWORK_STATUS.AICHANNEL_UPDATING;
     }
-    if (episodeInfo.status === 7) {
+    if (episodeInfo.status == 7) {
+      ToastAndroid.show("电台获取失败", ToastAndroid.SHORT)
       aiChannelState = FRAMEWORK_STATUS.AICHANNEL_FAIL;
+      updateAIChannelStatus(AI_CHANNEL_STATUS.ERROR);
       return FRAMEWORK_STATUS.AICHANNEL_FAIL;
     }
     if (episodeInfo.part_list != null) {
@@ -541,7 +549,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
     if (retryCount >= maxRetries) {
       console.log('Max polling retries reached');
+      ToastAndroid.show("电台获取失败", ToastAndroid.SHORT)
       aiChannelState = FRAMEWORK_STATUS.AICHANNEL_FAIL;
+      updateAIChannelStatus(AI_CHANNEL_STATUS.ERROR);
       return FRAMEWORK_STATUS.AICHANNEL_FAIL;
     }
     retryCount++;
