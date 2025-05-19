@@ -4,13 +4,14 @@ import BigList from 'react-native-big-list';
 import LinearGradient from 'react-native-linear-gradient';
 import IconFont from '../../components/IconFont';
 import { ThemeContext } from '../../context/themeContext';
-import PlayListContext, { PlayItem } from '../../context/PlayListContext';
+import PlayListContext, { PlayItem, PlayListOperationType } from '../../context/PlayListContext';
 import PlayStatusContext from '../../context/playStatusContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import PlayListItem from '../PlayListItem';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
 import { IconMap } from '../../constants/iconMap';
 import PlayListRefreshContext from '../../context/playListRefreshContext';
+import GlobalText from '../GlobalText';
 
 // 扩展ViewToken类型，添加percentVisible属性
 interface ExtendedViewToken extends RNViewToken {
@@ -78,7 +79,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   // 所有的状态定义必须在组件顶层，且不能在条件语句中
   const [loadingMore, setLoadingMore] = useState(false);
   const [canRefresh, setCanRefresh] = useState(false);
-  const [isLastItemVisible, setIsLastItemVisible] = useState(false);
+  // const [isLastItemVisible, setIsLastItemVisible] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
   const [showRefreshHeader, setShowRefreshHeader] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -91,13 +92,13 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   const playListRefreshContext = useContext(PlayListRefreshContext);
   // 所有的ref定义
   const listRef = useRef<any>(null);
-  const refreshTimeoutRef = useRef<NodeJS.Timeout | null>(null); // 添加刷新专用的超时引用
-  const lastRefreshTimeRef = useRef<number>(0); // 添加最后刷新时间引用
+  // const refreshTimeoutRef = useRef<NodeJS.Timeout | null>(null); // 添加刷新专用的超时引用
+  // const lastRefreshTimeRef = useRef<number>(0); // 添加最后刷新时间引用
   const lastScrollY = useRef(0);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const positioningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const positioningResetTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const firstVisibleMediaIdRef = useRef<string | null>(null);
+  // const firstVisibleMediaIdRef = useRef<string | null>(null);
   const isLockingFirstVisibleMediaId = useRef<boolean>(false);
   const loadingMoreRef = useRef(false);
   const pullMoveY = useRef(0);
@@ -137,16 +138,16 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   // const hasExecutedOrderChangePositioning = useRef(false);
   // const playListUpdateTimeRef = useRef(0);
   
-  // 定义定位类型枚举
-  enum PositioningType {
-    INITIAL = 'initial',           // 初始定位
-    ORDER_CHANGE = 'orderChange',  // 顺序变化定位
-    MEDIA_CHANGE = 'mediaChange',  // 媒体ID变化定位
-    MANUAL = 'manual'              // 手动按钮定位
-  }
+  // // 定义定位类型枚举
+  // enum PositioningType {
+  //   INITIAL = 'initial',           // 初始定位
+  //   ORDER_CHANGE = 'orderChange',  // 顺序变化定位
+  //   MEDIA_CHANGE = 'mediaChange',  // 媒体ID变化定位
+  //   MANUAL = 'manual'              // 手动按钮定位
+  // }
   
   // 当前正在执行的定位类型
-  const currentPositioningType = useRef<PositioningType | null>(null);
+  // const currentPositioningType = useRef<PositioningType | null>(null);
   // 最后执行定位的时间
   const lastPositioningTime = useRef(0);
   
@@ -1143,12 +1144,12 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       isLockingFirstVisibleMediaId.current = true;
       
       // 记录当前第一个可见项
-      if (firstVisibleMediaIdRef.current && playList) {
-        const firstVisibleItem = playList.find(item => item.mediaId === firstVisibleMediaIdRef.current);
+      // if (firstVisibleMediaIdRef.current && playList) {
+      //   const firstVisibleItem = playList.find(item => item.mediaId === firstVisibleMediaIdRef.current);
         
-        // 标记需要定位到第一个可见项
-        // shouldLocateToFirstVisibleItem.current = true;
-      }
+      //   // 标记需要定位到第一个可见项
+      //   // shouldLocateToFirstVisibleItem.current = true;
+      // }
       
       // 调用加载API
       await NativeModules.RNAudioPlayer.refreshList(true);
@@ -1161,7 +1162,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       
       // 如果当前播放项是最后一个，强制设置为可见
       if (playList && currentMediaId) {
-        const currentTrackId = getTrackId(currentMediaId);
+        // const currentTrackId = getTrackId(currentMediaId);
         const currentIndex = playList.findIndex(item => item.track_id === currentTrackId && currentTrackId !== null);
         if (currentIndex === playList.length - 1) {
           // 不需要设置visible状态，只需确保hasScrolledToCurrentItem标记正确
@@ -1313,7 +1314,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     
     // 设置刷新状态和锁定
     isRefreshingRef.current = true;
-    lastRefreshTimeRef.current = Date.now();
+    // lastRefreshTimeRef.current = Date.now();
     setIsRefreshing(true);
     setShowRefreshHeader(true);
     setCanTriggerRefresh(false);
@@ -1346,10 +1347,10 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       performSnapbackAnimation();
       
       // 清除可能已设置的超时定时器
-      if (refreshTimeoutRef.current) {
-        clearTimeout(refreshTimeoutRef.current);
-        refreshTimeoutRef.current = null;
-      }
+      // if (refreshTimeoutRef.current) {
+      //   clearTimeout(refreshTimeoutRef.current);
+      //   refreshTimeoutRef.current = null;
+      // }
       
       // 延迟解锁刷新功能
       setTimeout(() => {
@@ -1498,51 +1499,51 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
 
   // 渲染底部加载更多指示器
   const renderFooter = useCallback((): ReactElement => {
-    const shouldShowLoading = loadingMore && !canRefresh;
+    // const shouldShowLoading = loadingMore && !canRefresh;
 
-    if (!shouldShowLoading) {
-      const isNearEnd = playList && playList.length > 10;
-      // 没有加载时显示可点击的"加载更多"按钮
-      if (isNearEnd && isLastItemVisible) {
-        return (
-          <TouchableOpacity 
-            style={[styles.loadingFooter, { 
-              height: xmCarUIShortSpace(60), 
-              paddingVertical: xmCarUIShortSpace(8),
-              backgroundColor: 'transparent'
-            }]}
-            activeOpacity={0.6}
-            disabled={loadingMore}
-            onPress={() => {
-              if (!loadingMore) {
-                if (handleLoadMoreRef.current) {
-                  handleLoadMoreRef.current();
-                }
-              }
-            }}
-          >
-            <Text style={[styles.loadingText, { 
-              fontSize: xmCarUIShortFont(14), 
-              marginLeft: xmCarUIShortSpace(8), 
-              color: theme.textColor 
-            }]}>
-              点击加载更多
-            </Text>
-          </TouchableOpacity>
-        );
-      }
-      return <View />; // 返回空View而不是null
-    }
+    // if (!shouldShowLoading) {
+    //   const isNearEnd = playList && playList.length > 10;
+    //   // 没有加载时显示可点击的"加载更多"按钮
+    //   if (isNearEnd && isLastItemVisible) {
+    //     return (
+    //       <TouchableOpacity 
+    //         style={[styles.loadingFooter, { 
+    //           height: xmCarUIShortSpace(60), 
+    //           paddingVertical: xmCarUIShortSpace(8),
+    //           backgroundColor: 'transparent'
+    //         }]}
+    //         activeOpacity={0.6}
+    //         disabled={loadingMore}
+    //         onPress={() => {
+    //           if (!loadingMore) {
+    //             if (handleLoadMoreRef.current) {
+    //               handleLoadMoreRef.current();
+    //             }
+    //           }
+    //         }}
+    //       >
+    //         <GlobalText style={[styles.loadingText, { 
+    //           fontSize: xmCarUIShortFont(14), 
+    //           marginLeft: xmCarUIShortSpace(8), 
+    //           color: theme.textColor 
+    //         }]}>
+    //           加载更多
+    //         </GlobalText>
+    //       </TouchableOpacity>
+    //     );
+    //   }
+    //   return <View />; // 返回空View而不是null
+    // }
 
     return (
       <View style={[styles.loadingFooter, { height: xmCarUIShortSpace(60), paddingVertical: xmCarUIShortSpace(8) }]}>
         <ActivityIndicator size="small" color={theme.textColor} />
-        <Text style={[styles.loadingText, { fontSize: xmCarUIShortFont(14), marginLeft: xmCarUIShortSpace(8), color: theme.textColor }]}>
+        <GlobalText style={[styles.loadingText, { fontSize: xmCarUIShortFont(14), marginLeft: xmCarUIShortSpace(8), color: theme.textColor }]}>
           正在加载下一页...
-        </Text>
+        </GlobalText>
       </View>
     );
-  }, [loadingMore, canRefresh, isLastItemVisible, playList, theme.textColor, handleLoadMoreRef]);
+  }, [theme.textColor]);
 
   // 更新所有函数引用
   useEffect(() => {
@@ -1566,7 +1567,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   console.log('【播放列表】渲染:', {
     hasScrolled: hasScrolledToCurrentItem.current,
     isCurrentItemVisible: !isPositionVisible,
-    currentPositioningType: currentPositioningType.current
+    // currentPositioningType: currentPositioningType.current
   });
 
   // 渲染完整的播放列表
@@ -1642,8 +1643,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
               // 添加防抖，避免在定位后立即触发加载
               if (
                 isPositioning.current || 
-                currentPositioningType.current === PositioningType.ORDER_CHANGE ||
-                (new Date().getTime() - lastPositioningTime.current < 3000) // 定位后3秒内不触发
+                (new Date().getTime() - lastPositioningTime.current < 1000) // 定位后3秒内不触发
               ) {
                 return;
               }
