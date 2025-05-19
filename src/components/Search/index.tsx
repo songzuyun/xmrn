@@ -801,6 +801,13 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             albumId: item.id,
         });
     };
+
+    const navigateToUserList = (item: { title: string; id: string | number }) => {
+        navigation.navigate('AnnouncerAlbumPage', {
+            announcerId: item?.id,
+            title: item.title
+        })
+    };
     // 处理搜索结果项点击
     const handleSearchItemClick = async (item: CommonItem | BestMatchItemType) => {
         console.log('handlePress handleSearchItemClick = ' + JSON.stringify(item))
@@ -814,13 +821,17 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     navigateToPlayPage(navigation, item.id)
                 }
                 break;
+            case 'user':
+                navigateToUserList(item);
+                break;
+
         }
     };
 
     // 处理搜索结果项点击
-    const handleCommonSearchItemClick = async (item: UnifiedSearchItem) => {
-        console.log('handlePress handleCommonSearchItemClick = ' + JSON.stringify(item))
-        switch (selectedTab) {
+    const handleCommonSearchItemClick = async (item: UnifiedSearchItem, tab: SearchTab) => {
+        console.log('selectedTab handleCommonSearchItemClick:', tab)
+        switch (tab) {
             default:
                 navigateToAlbumDetail(item);
                 break;
@@ -830,6 +841,9 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     playTrack(item.id, track.album_id, track.play_source || null)
                     navigateToPlayPage(navigation, item.id)
                 }
+                break;
+            case SearchTab.ANCHOR:
+                navigateToUserList(item);
                 break;
         }
     };
@@ -1115,7 +1129,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         } else {
             return renderCommonItem(item);
         }
-    }, [searchText, theme]);
+    }, [searchText, theme, selectedTab]);
 
     // 渲染分组标题（加粗）
     const renderSectionHeader = ({ item }: { item: SectionHeader }) => (
@@ -1283,7 +1297,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                         width: albumItemWidth,
                     }
                 ]}
-                onPress={() => handleCommonSearchItemClick(item)}
+                onPress={() => handleCommonSearchItemClick(item, selectedTab)}
             >
                 <View
                     style={[
