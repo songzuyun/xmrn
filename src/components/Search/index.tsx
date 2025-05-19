@@ -1228,7 +1228,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                 style={[
                     styles.searchItem,
                     {
-                        width: 500,
+                        width: albumItemWidth,
                     }
                 ]}
                 onPress={() => handleCommonSearchItemClick(item)}
