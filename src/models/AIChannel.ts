@@ -88,20 +88,22 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
       const response = await requestAIRaidoList('subscribe', page_no);
       const res: AIChannelResponse = JSON.parse(response);
 
-      if (page_no === 1) {
-        set((state) => ({
-          myListNoMore: false,
-          myList: null,
-          myListPageNo: 1,
-          myFetchStatus: FetchStatus.idle
-        }));
-        NativeModules.Log.d("aichannel_list", 'fetchMyChannels 重置状态完成');
-    }
+    //   if (page_no === 1) {
+    //     set((state) => ({
+    //       myListNoMore: false,
+    //       myList: null,
+    //       myListPageNo: 1,
+    //       myFetchStatus: FetchStatus.idle
+    //     }));
+    //     NativeModules.Log.d("aichannel_list", 'fetchMyChannels 重置状态完成');
+    // }
       
       let resList;
       if (page_no > currentState.myListPageNo) {
         if (res.items === null || res.items.length === 0) {
           set({ myListNoMore: true });
+        }else {
+          set({ myListNoMore: false });
         }
         resList = [...(currentState.myList ?? []), ...(res.items ?? [])];
       } else {
@@ -147,19 +149,21 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
       const response = await requestAIRaidoList('official', page_no);
       const res: AIChannelResponse = JSON.parse(response);
 
-      if (page_no === 1) {
-        set((state) => ({
-          recommendListNoMore: false,
-          recommendList: null,
-          recommendListPageNo: 1,
-          recommendFetchStatus: FetchStatus.idle
-        }));
-      }
+      // if (page_no === 1) {
+      //   set((state) => ({
+      //     recommendListNoMore: false,
+      //     recommendList: null,
+      //     recommendListPageNo: 1,
+      //     recommendFetchStatus: FetchStatus.idle
+      //   }));
+      // }
       
       let resList;
       if (page_no > currentState.recommendListPageNo) {
         if (res.items === null || res.items.length === 0) {
           set({ recommendListNoMore: true });
+        }else {
+          set({ recommendListNoMore: false });
         }
         resList = [...(currentState.recommendList ?? []), ...(res.items ?? [])];
       } else {

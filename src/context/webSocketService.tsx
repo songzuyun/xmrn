@@ -82,6 +82,7 @@ interface WebSocketContextType {
   loadEpisodeListInfo: (radio_id: string) => Promise<number>;
   handleLoadMore: (type: string) => void;
   updateAIChannelStatus: (status: typeof AI_CHANNEL_STATUS[keyof typeof AI_CHANNEL_STATUS]) => void;
+  updateCurrentRadioType: (radioType: string) => void;
 }
 
 let retryCount = 0;
@@ -92,6 +93,7 @@ type State = {
   aiChannelInfoStatus: number;
   isConnected: boolean;
   createRadioID: string;
+  currentRadioType: string;
 }
 
 const WebSocketContext = createContext<WebSocketContextType>({} as WebSocketContextType);
@@ -99,6 +101,7 @@ const WebSocketContext = createContext<WebSocketContextType>({} as WebSocketCont
 const AiChannelInfoStatusContext = createContext<State["aiChannelInfoStatus"]>({} as State["aiChannelInfoStatus"]);
 const ConnectedContext = createContext<State["isConnected"]>({} as State["isConnected"]);
 const CurrentRadioIDContext = createContext<State["createRadioID"]>({} as State["createRadioID"]);
+const CurrentRadioTypeContext = createContext<State["currentRadioType"]>({} as State["currentRadioType"]);
 
 let aiChannelState: typeof FRAMEWORK_STATUS[keyof typeof FRAMEWORK_STATUS] = FRAMEWORK_STATUS.AICHANNEL_IDEL;
 
@@ -110,7 +113,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [state, setState] = useState<State>({
     aiChannelInfoStatus: AI_CHANNEL_STATUS.IDLE,
     isConnected: false,
-    createRadioID: ""
+    createRadioID: "",
+    currentRadioType: ""
   })
 
   /**
@@ -604,22 +608,29 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return 1;
   }, [fetchAIChannels]);
 
+  const updateCurrentRadioType = useCallback((radioType: string) => {
+    setState(prevState => ({ ...prevState, currentRadioType: radioType }));
+  }, []);
+
   return (
     <AiChannelInfoStatusContext.Provider value={state.aiChannelInfoStatus}>
       <ConnectedContext.Provider value={state.isConnected}>
         <CurrentRadioIDContext.Provider value={state.createRadioID}>
-          <WebSocketContext.Provider value={{ 
-            connect,
-            createAiChannel,
-            getPlayInfo,
-            updateAiChannel,
-            loadAIChannelFrameWorkInfo,
-            loadEpisodeListInfo,
-            handleLoadMore,
-            updateAIChannelStatus,
-          }}>
-            {children}
-          </WebSocketContext.Provider>
+          <CurrentRadioTypeContext.Provider value={state.currentRadioType}>
+            <WebSocketContext.Provider value={{ 
+              connect,
+              createAiChannel,
+              getPlayInfo,
+              updateAiChannel,
+              loadAIChannelFrameWorkInfo,
+              loadEpisodeListInfo,
+              handleLoadMore,
+              updateAIChannelStatus,
+              updateCurrentRadioType
+            }}>
+              {children}
+            </WebSocketContext.Provider>
+          </CurrentRadioTypeContext.Provider>
         </CurrentRadioIDContext.Provider>
       </ConnectedContext.Provider>
     </AiChannelInfoStatusContext.Provider>
@@ -646,6 +657,14 @@ export const useIsConnected = (): boolean => {
   const context = useContext(ConnectedContext);
   if (context === undefined) {
     throw new Error('useIsConnected must be used within a WebSocketProvider');
+  }
+  return context;
+};
+
+export const useCurrentRadioType = (): string => {
+  const context = useContext(CurrentRadioTypeContext);
+  if (context === undefined) {
+    throw new Error('useCurrentRadioType must be used within a WebSocketProvider');
   }
   return context;
 };

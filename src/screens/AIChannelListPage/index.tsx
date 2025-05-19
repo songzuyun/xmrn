@@ -213,6 +213,7 @@ const AIChannelListPage: React.FC = () => {
                 title={channelItem.title}
                 description={channelItem.tag}
                 imageUrl={channelItem.cover}
+                radioType={channelItem.type}
                 type={channelItem.type}
                 radioId={channelItem.radio_id}
                 style={{

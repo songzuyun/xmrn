@@ -9,12 +9,12 @@ import AIChannelPlayerInfo from '../../components/AIChannelPlayerInfo';
 import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
 import { PageType } from '../../types/pageType';
-
 interface AIChannelPlayerPageProps {
   route: {
     params: {
       source: string;
       sourceRadioId: string;
+      radioType?: string;
     };
   };
 }
@@ -25,7 +25,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation();
-  const { source, sourceRadioId } = route.params;
+  const { source, sourceRadioId, radioType } = route.params;
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
 
@@ -96,6 +96,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
               screenWidth={screenWidth}
               source={source}
               sourceRadioId={sourceRadioId}
+              radioType={radioType}
             />
           </View>
           <AIChannelPlayerInfo isLandscape={isLandscape} />

@@ -60,10 +60,6 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     AgentDialogManager.show({ scene: '1', navigation: navigation })
   };
 
-  const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
-      navigation.navigate('AIChannelPlayerPage', {"source": "list", "sourceRadioId": item.radio_id});
-  };
-
   if (type === 'subscribe' && myList?.length == null) {
       return null;
   }
@@ -85,6 +81,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
           title={item.title}
           description={item.tag}
           imageUrl={item.cover}
+          radioType={item.type}
           type={type}
           width={itemWidth}
         />

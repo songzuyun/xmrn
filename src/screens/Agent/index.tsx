@@ -144,7 +144,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       AgentDialogManager.hide()
       NativeModules.Log.d("airadio_create", "Agent弹窗关闭，跳转播放页 createRadioID: " + createRadioID)
       if (createRadioID) {
-        params?.navigation?.navigate('AIChannelPlayerPage', { "source": "create_radio", "sourceRadioId": createRadioID });
+        params?.navigation?.navigate('AIChannelPlayerPage', { "source": "create_radio", "sourceRadioId": createRadioID, "radioType": "subscribe" });
       } else {
         console.log('airadio_create', "Warning: createRadioID is empty when trying to navigate");
       }

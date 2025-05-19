@@ -50,7 +50,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const playStatus = useContext(PlayStatusContext)
   const navigation = useNavigation()
   const currentTime = Date.now()
-  const { loadEpisodeListInfo } = useWebSocket()
+  const { loadEpisodeListInfo, updateCurrentRadioType } = useWebSocket()
 
   // console.log('item = ', item)
   let card_segment_list =
@@ -163,6 +163,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     console.log('handlePressPlayIcon item.type = ', item.type)
     if (item.type === BannerCardType.AI_RADIO) {
       if (item.ai_radio_info?.radio_id) {
+        updateCurrentRadioType(item.ai_radio_info.type)
         loadEpisodeListInfo(item.ai_radio_info?.radio_id.toString())
       }
     }
@@ -241,9 +242,17 @@ const BannerItem = ({ item, index, width, style }: Props) => {
       // 定位到该tab下
       if (item.ai_radio_info) {
         console.log('item.ai_radio_info = ', item.ai_radio_info?.radio_id)
+        NativeModules.Log.d("ai_radio_info", "'item.ai_radio_info type: " + item.ai_radio_info.type)
+        let radioType = ""
+        if (item.ai_radio_info.type === 'my') {
+          radioType = "subscribe"
+        }else {
+          radioType = "official"
+        }
         navigation.navigate('AIChannelPlayerPage', {
           source: "ai_channel_list",
-          sourceRadioId: item.ai_radio_info?.radio_id
+          sourceRadioId: item.ai_radio_info?.radio_id,
+          radioType: radioType
         })
         NativeModules.Log.d("airadio_create", "'item.ai_radio_info: " + item.ai_radio_info.radio_id)
       } else {

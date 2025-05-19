@@ -11,7 +11,7 @@ import UnsubscribeConfirmManager from '../../screens/Dialog/AIChannelUnsubscribe
 import banner_cover_mask from '../../appImages/banner_cover_mask';
 import { useNavigation } from '@react-navigation/native';
 import { RootNavigationProps } from '../../routes/type';
-import { PLAYER_SOURCE, useWebSocket } from '../../context/webSocketService';
+import { PLAYER_SOURCE, useCurrentRadioType, useWebSocket } from '../../context/webSocketService';
 import useRNImage from '../../hooks/useRNImage';
 import { PlaybackState } from '../../context/playStatusContext';
 import PlayStatusContext from '../../context/playStatusContext';
@@ -26,6 +26,7 @@ interface AIChannelCardProps {
   description: string;
   /** 封面图片地址 */
   imageUrl: string;
+  radioType: string;
   type: string;
   /** 卡片宽度 */
   width?: number;
@@ -43,6 +44,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   title,
   description,
   imageUrl,
+  radioType,
   width,
   style,
   type,
@@ -58,6 +60,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   const playStatus = useContext(PlayStatusContext)
   const [playerId, setPlayerId] = useState('')
   const [isPlaying, setIsPlaying] = useState(false)
+  const {updateCurrentRadioType} = useWebSocket();
 
   useEffect(() => {
     if (radioId) {
@@ -108,7 +111,8 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   const handleCardPress = () => {
     navigation.navigate('AIChannelPlayerPage', {
       source: PLAYER_SOURCE.AI_CHANNEL_LIST,
-      sourceRadioId: radioId
+      sourceRadioId: radioId,
+      radioType: radioType
     });
   };
 
@@ -122,7 +126,8 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
         NativeModules.Log.d("airadio_card", `pause radioId = ${radioId}`)
         NativeModules.RNAudioPlayer.play();
       } else {
-        NativeModules.Log.d("airadio_card", `loadEpisodeListInfo radioId = ${radioId}`)
+        NativeModules.Log.d("airadio_card", `loadEpisodeListInfo radioId = ${radioId}, radioType = ${radioType}`)
+        updateCurrentRadioType(radioType);
         loadEpisodeListInfo(radioId);
       }
     }
