@@ -149,7 +149,7 @@ const PlayListControl = () => {
             {playModeInfo.text}
           </GlobalText>
         </TouchableOpacity>
-        <View style={[styles.divider, { backgroundColor: theme.regularTextColor, height: xmCarUIShortSpace(32) }]} />
+        <View style={[styles.divider, { backgroundColor: 'rgba(255, 255, 255, 0.08)', height: xmCarUIShortSpace(32) }]} />
         <TouchableOpacity 
           style={[styles.button, { paddingHorizontal: xmCarUIShortSpace(16) }]} 
           onPress={handleOrderPress}
