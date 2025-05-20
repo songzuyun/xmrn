@@ -110,7 +110,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   // 获取历史数据，确保数据结构完整性
-  const historyData = data?.module_data?.history || { title: '历史播放', item_list: [] }
+  const historyData = data?.module_data?.history || { title: '播放历史', item_list: [] }
   // 确保item_list存在
   if (!historyData.item_list) {
     historyData.item_list = [];
