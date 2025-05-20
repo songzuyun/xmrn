@@ -81,7 +81,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
               resizeMode='cover'
               source={icon_cover_light}
             />
-            <Image source={IMAGES.albumCover} style={styles.cover} resizeMode="cover" />
+            <Image source={{ uri: item.cover }} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
             <View style={styles.playBtn}>
               <Text style={styles.playIcon}>▶</Text>

@@ -41,7 +41,7 @@ const BAR_COUNT = 3;
 const BAR_ANIMATION_DURATION = 500;
 
 // 工具函数：截断字符串，超出10个字符加省略号
-const limitText = (text: string | undefined, maxLength = 6): string => {
+const limitText = (text: string | undefined, maxLength = 12): string => {
   if (!text) return '';
   return text.length > maxLength ? text.slice(0, maxLength) + '…' : text;
 };
