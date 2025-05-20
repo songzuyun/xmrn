@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     itemContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: xmCarUIVSpace(22),
+        height:  xmCarUIVSpace(136),
         paddingStart: xmCarUIHSpace(35),
         paddingEnd: xmCarUIHSpace(24),
     },
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
         lineHeight: xmCarUIEle(32),
     },
     infoRow: {
-        marginTop: xmCarUIEle(11),
+        marginTop: xmCarUIEle(16),
         flexDirection: 'row',
         alignItems: 'center',
         height: xmCarUIEle(32),

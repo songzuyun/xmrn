@@ -31,6 +31,11 @@ import { IconMap } from '../../constants/iconMap';
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
+interface PageInfo {
+    historyMediaId: string;
+    targetPosition: number;
+}
+
 const AlbumDetailPage: React.FC = () => {
     const theme = useContext(ThemeContext);
     const playStatus = useContext(PlayStatusContext);
@@ -46,6 +51,8 @@ const AlbumDetailPage: React.FC = () => {
     const [isPaused, setIsPaused] = useState(false);
     const [isSubscribed, setIsSubscribed] = useState(false);
     const [trackList, setTrackList] = useState<TrackItem[] | null>(null);
+    const [historyMediaId, setHistoryMediaId] = useState<string | null>(null);
+    const [targetPosition, setTargetPosition] = useState<number | null>(null);
     const {width, height} = useWindowDimensions();
     const isLandscape = useMemo(() => width > height, [width, height]);
     const [isInOrder, setIsInOrder] = useState(true)
@@ -63,6 +70,10 @@ const AlbumDetailPage: React.FC = () => {
             handleTrackListChange,
         )
 
+        const pageInfoChangeListener = GlobalEventEmitter.addListener(
+            'onPageInfoChanged',
+            handlePageInfoChange)
+
         const trackListOrderChangedListener = GlobalEventEmitter.addListener(
             'onTrackListOrderChanged',
             (data: { isInOrder: boolean }) => {
@@ -72,6 +83,7 @@ const AlbumDetailPage: React.FC = () => {
 
         return () => {
             console.log('🎵🎵🎵 移除事件监听器');
+            pageInfoChangeListener.remove()
             trackListChangeListener.remove();
             trackListOrderChangedListener.remove();
             NativeModules.RNAlbumDetail.release();
@@ -103,6 +115,16 @@ const AlbumDetailPage: React.FC = () => {
             if (trackListContext.setTrackList) {
                 trackListContext.setTrackList(list.albumList)
             }
+        }
+    }
+
+    const handlePageInfoChange = (info: PageInfo): void => {
+        console.log('🎵🎵🎵handlePageInfoChange🎵🎵🎵', info);
+        if (info.historyMediaId) {
+            setHistoryMediaId(info.historyMediaId)
+        }
+        if (info.targetPosition) {
+            setTargetPosition(info.targetPosition)
         }
     }
 
@@ -201,6 +223,9 @@ const AlbumDetailPage: React.FC = () => {
             } else if (isPaused) {
                 return '继续播放';
             }
+        }
+        if (historyMediaId) {
+            return '继续播放'
         }
         return '开始播放';
     };
@@ -502,6 +527,7 @@ const AlbumDetailPage: React.FC = () => {
                     onRefresh={handleRefresh}
                     onLoadMore={handleLoadMore}
                     onItemPress={handleTrackPress}
+                    targetPosition={targetPosition}
                 />
             </View>
         </View>
