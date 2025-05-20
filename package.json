@@ -7,7 +7,7 @@
     "start": "node devQR && react-native start --reset-cache ",
     "image": "node imageProcessor.js",
     "build:ios": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version ios-rn72-test --bundle-name rn_car --reset-cache  --platform ios --minify true --bundle-dir ./bundle --max-workers 1  --dev false --serveLocal",
-    "build:android": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version android-rn72-test --bundle-name rn_car --reset-cache  --platform android --minify true --bundle-dir ./bundle --max-workers 1  --dev false --serveLocal"
+    "build:android": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version android-rn78-test --bundle-name rn_car --reset-cache  --platform android --minify true --bundle-dir ./bundle --max-workers 1  --dev false --useBaseBundle false --serveLocal"
   },
   "dependencies": {
     "@react-native-community/slider": "3.0.3",
@@ -16,6 +16,7 @@
     "@xmly/rn-core": "1.0.14-alpha.13",
     "@xmly/rn-scrollable-tab-view": "^0.7.1",
     "@xmly/xm-rn-core": "2.0.0-alpha.7",
+    "@react-navigation/stack": "6.0.11",
     "@xmly/xmlog-rn": "^1.0.2",
     "crypto-js": "^4.2.0",
     "events": "^3.3.0",
