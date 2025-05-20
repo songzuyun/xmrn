@@ -59,7 +59,7 @@ const TopControls: React.FC = () => {
               marginBottom: xmCarUIShortSpace(4)
             }]} 
           />
-          <Text style={[styles.speedText, { fontSize: xmCarUIShortFont(18) }]}>{formatSpeed(speed)}</Text>
+          <Text style={[styles.speedText, { fontSize: xmCarUIShortFont(16),lineHeight: xmCarUIShortFont(16) }]}>{formatSpeed(speed)}</Text>
         </View>
         <GlobalText style={[styles.controlText, { fontSize: xmCarUIShortFont(24) }]}>倍速</GlobalText>
       </TouchableOpacity>
