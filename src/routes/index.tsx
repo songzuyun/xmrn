@@ -179,7 +179,7 @@ const Router = ({
             <LazyScreen
               {...props}
               fallback={null}
-              factory={() => import('../screens/PlayerPage')}
+              factory={() => import('../screens/DynamicPlayerPage')}
             />
           )}
         </RootStack.Screen>
