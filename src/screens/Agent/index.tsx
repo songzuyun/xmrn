@@ -84,6 +84,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const createRadioID = useCurrentRadioID();
   const aiChannelInfoStatus = useAiChannelInfoStatus();
   const isConnected = useIsConnected();
+  const messageTypeMap = useRef<Map<string, string>>(new Map());
 
   useEffect(() => {
     stateRef.current = state;
@@ -99,10 +100,15 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     console.log('airadio_create', "Agent component aiChannelInfoStatus changed:", aiChannelInfoStatus);
   }, [aiChannelInfoStatus]);
 
+  const currentLabelRef = useRef<string | null>(null);
+
   const handleActionPress = useCallback((label: string) => {
     // 处理点击逻辑
     console.log(`点击了: ${label}`);
+    currentLabelRef.current = label;
     sendSpeechTextQueryEvent(label)
+    setRecognizeResult(label)
+    setState('thinking')
   }, []);
 
 
@@ -220,7 +226,9 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   // 上传搜索场景事件
   const sendSearchScentEvent = () => {
-    let event = createSceneEvent(dialogId, Date.now().toString(), {
+    const messageId = Date.now().toString();
+    messageTypeMap.current.set(messageId, 'ChatXmlyAgentScene');
+    let event = createSceneEvent(dialogId, messageId, {
       agentId: "3",
       functionAgentId: "10011",
       scene: "IOVSearch"
@@ -233,7 +241,9 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   // 上传创建电台场景事件
   const sendCreateRadioScentEvent = () => {
-    let event = createSceneEvent(dialogId, Date.now().toString(), {
+    const messageId = Date.now().toString();
+    messageTypeMap.current.set(messageId, 'ChatXmlyAgentScene');
+    let event = createSceneEvent(dialogId, messageId, {
       agentId: "3",
       functionAgentId: "10010",
       scene: "IOVAIRadio"
@@ -246,7 +256,9 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   // 上传 SpeechRecognize Event
   const sendSpeechRecognizeEvent = (items: Item[]) => {
-    let event = createSpeechRecognizeEvent(dialogId, Date.now().toString());
+    const messageId = Date.now().toString();
+    messageTypeMap.current.set(messageId, 'SpeechRecognize');
+    let event = createSpeechRecognizeEvent(dialogId, messageId);
     let context = createEventContext(items);
     let speechRecognizeEvent = JSON.stringify({ event, context });
     console.log('sendSpeechRecognizeEvent', speechRecognizeEvent);
@@ -255,6 +267,8 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   // 上传 SpeechRecognizeEnded Event
   const sendSpeechRecognizeEndedEvent = () => {
+    const messageId = Date.now().toString();
+    messageTypeMap.current.set(messageId, 'SpeechRecognizeEnded');
     let event = createSpeechRecognizeEndedEvent(dialogId, Date.now().toString());
     let context = createEventContext();
     let speechRecognizeEndedEvent = JSON.stringify({ event, context });
@@ -263,7 +277,9 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   // 上传文本查询
   const sendSpeechTextQueryEvent = (text: string) => {
-    let event = createSpeechTextQueryEvent(dialogId, Date.now().toString(), text);
+    const messageId = Date.now().toString();
+    messageTypeMap.current.set(messageId, 'SpeechTextQuery');
+    let event = createSpeechTextQueryEvent(dialogId, messageId, text);
     let context = createEventContext();
     let speechTextQueryEvent = JSON.stringify({ event, context });
     console.log('sendSpeechTextQueryEvent', speechTextQueryEvent);
@@ -278,6 +294,14 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   };
 
   const handleCloseDialog = () => {
+    if (params?.scene === '1' && showCreateRadioComponent) {
+      return;
+    }
+    NativeModules.Agent.stopInteractive();
+    AgentDialogManager.hide()
+  }
+
+  const closeCreateAiRadioDialog = () => {
     NativeModules.Agent.stopInteractive();
     AgentDialogManager.hide()
   }
@@ -325,18 +349,18 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           break
         case 'WrittenAnswer':
           setState('replying')
-          setIsShow(true)
           if (params?.scene === '2') {
             // AI搜索场景
+            setIsShow(true)
             setReply(prev => prev + directive.payload.text)
             setShowContentComponent(true)
             setShowChatComponent(true)
             setShowCreateRadioComponent(false)
           } else if (params?.scene === '1') {
             // 创建电台场景
-            setShowChatComponent(false)
-            setShowContentComponent(false)
-            setShowCreateRadioComponent(true)
+            // setShowChatComponent(false)
+            // setShowContentComponent(false)
+            // setShowCreateRadioComponent(true)
           }
           break
         case 'Suggestions':
@@ -355,13 +379,42 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           setState('thinking')
           break
         case 'Select':
-          console.log('Select')
+          const seq = directive.payload.seq
+          console.log('Select====>', seq)
+          handlePlay(items[seq])
+          break
+        case 'Intent':
+          console.log('Intent')
+          if (params?.scene === '1') {
+            // 创建电台场景
+            const intent = directive.payload.intent
+            if (intent === 'GENERATE_AI_RADIO') {
+              setIsShow(true)
+              setShowChatComponent(false)
+              setShowContentComponent(false)
+              setShowCreateRadioComponent(true)
+            }
+          }
           break
         case 'Error':
           console.log('Error')
           break
         case 'Noop':
           console.log('Noop')
+          const messageId = directive.messageId;
+          const type = messageTypeMap.current.get(messageId);
+          console.log('Noop, messageId:', messageId, 'type:', type);
+          messageTypeMap.current.delete(messageId);
+          if (type === 'ChatXmlyAgentScene') {
+            // 
+          } else if (type === 'SpeechRecognize') {
+            setState('listening')
+            startRecord(items)
+          } else if (type === 'SpeechTextQuery') {
+            // console.log('SpeechTextQuery====>', currentLabelRef.current)
+            // setRecognizeResult(currentLabelRef.current || '')
+            // setState('thinking')
+          }
           break
         default:
           console.warn(`unknown directive name: ${directive.name}`);
@@ -382,7 +435,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       onRequestClose={() => handleCloseDialog()}
     >
       {/* { justifyContent: isShow ? 'center' : 'flex-start' } */}
-      <View style={[styles.backdrop, ]}>
+      <View style={[styles.backdrop,]}>
         {/* 遮罩层，点击关闭 */}
         <TouchableWithoutFeedback onPress={() => handleCloseDialog()}>
           <View style={[styles.overlay]} />
@@ -394,7 +447,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         ]} >
           {/* 上半部分：聊天组件 */}
 
-          {showChatComponent && (<View style={[styles.chatSection,isShow ? { width: xmCarUIFix(800) } : null]}>
+          {showChatComponent && (<View style={[styles.chatSection, isShow ? { width: xmCarUIFix(800) } : null]}>
             <ChatComponent
               icon={ai_icon}
               type={
@@ -438,7 +491,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           {/* 创建电台组件 */}
           {showCreateRadioComponent && (<View style={styles.createRadioSection}>
             <CreateRadioComponent
-              onCancel={handleCloseDialog} />
+              onCancel={closeCreateAiRadioDialog} />
           </View>)}
 
         </View>
