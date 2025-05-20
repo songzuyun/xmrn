@@ -200,7 +200,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           position: 'relative',
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />
-          <PlayListContainer backgroundColor={'rgba(0, 0, 0, 0.2)'} />
+          <PlayListContainer />
         </View>
       </View>
     </View>

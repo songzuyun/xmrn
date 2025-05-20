@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef, useEffect, ReactElement, useCallback } from 'react';
+import React, { useContext, useState, useRef, useEffect, ReactElement, useCallback, useMemo } from 'react';
 import { View, StyleSheet, ActivityIndicator, Text, NativeScrollEvent, NativeSyntheticEvent, ViewToken as RNViewToken, TouchableOpacity, NativeModules, Platform, RefreshControl, Animated } from 'react-native';
 import BigList from 'react-native-big-list';
 import LinearGradient from 'react-native-linear-gradient';
@@ -12,6 +12,67 @@ import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
 import { IconMap } from '../../constants/iconMap';
 import PlayListRefreshContext from '../../context/playListRefreshContext';
 import GlobalText from '../GlobalText';
+
+// 添加颜色混合函数
+// 解析颜色字符串为RGB对象
+const parseColor = (color: string): { r: number, g: number, b: number, a: number } => {
+  // 默认值
+  let r = 0, g = 0, b = 0, a = 1;
+  
+  // 处理hex格式: #RGB 或 #RRGGBB
+  if (color.startsWith('#')) {
+    const hex = color.replace('#', '');
+    if (hex.length === 3) {
+      r = parseInt(hex[0] + hex[0], 16);
+      g = parseInt(hex[1] + hex[1], 16);
+      b = parseInt(hex[2] + hex[2], 16);
+    } else if (hex.length === 6) {
+      r = parseInt(hex.substring(0, 2), 16);
+      g = parseInt(hex.substring(2, 4), 16);
+      b = parseInt(hex.substring(4, 6), 16);
+    }
+  } 
+  // 处理rgba格式: rgba(r, g, b, a)
+  else if (color.startsWith('rgba')) {
+    const values = color.match(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
+    if (values) {
+      r = parseInt(values[1], 10);
+      g = parseInt(values[2], 10);
+      b = parseInt(values[3], 10);
+      a = parseFloat(values[4]);
+    }
+  } 
+  // 处理rgb格式: rgb(r, g, b)
+  else if (color.startsWith('rgb')) {
+    const values = color.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+    if (values) {
+      r = parseInt(values[1], 10);
+      g = parseInt(values[2], 10);
+      b = parseInt(values[3], 10);
+    }
+  }
+  
+  return { r, g, b, a };
+};
+
+// 将颜色与黑色半透明混合
+const overlayWithBlack = (baseColor: string, opacity: number = 0.2): string => {
+  try {
+    if (!baseColor) return `rgba(0, 0, 0, ${opacity})`;
+    
+    const { r, g, b, a } = parseColor(baseColor);
+    
+    // 应用黑色覆盖（简化计算）
+    const newR = Math.round(r * (1 - opacity));
+    const newG = Math.round(g * (1 - opacity));
+    const newB = Math.round(b * (1 - opacity));
+    
+    return `rgba(${newR}, ${newG}, ${newB}, ${a})`;
+  } catch (error) {
+    console.log('颜色混合出错:', error);
+    return baseColor; // 出错时返回原始颜色
+  }
+};
 
 // 扩展ViewToken类型，添加percentVisible属性
 interface ExtendedViewToken extends RNViewToken {
@@ -31,11 +92,6 @@ const getTrackId = (mediaId: string | undefined): string | null => {
   const match = mediaId.match(/track_id=(\d+)/);
   return match ? match[1] : null;
 };
-
-interface PlayListProps {
-  backgroundColor: string;
-}
-
 // 修改防抖工具函数确保事件持久化
 const debounce = (func: Function, wait: number) => {
   let timeout: NodeJS.Timeout | null = null;
@@ -53,13 +109,13 @@ const debounce = (func: Function, wait: number) => {
   };
 };
 
-const PlayList = ({ backgroundColor }: PlayListProps) => {
+const PlayList = () => {
   // 获取上下文
   const theme = useContext(ThemeContext);
   const { playList } = useContext(PlayListContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
-  const playStatus = useContext(PlayStatusContext);
-  const playerPageInfoCtx = useContext(PlayerPageInfoContext);
+  // const playStatus = useContext(PlayStatusContext);
+  // const playerPageInfoCtx = useContext(PlayerPageInfoContext);
   
   // 添加isMounted引用，用于跟踪组件是否挂载
   const isMounted = useRef(true);
@@ -68,9 +124,12 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   const [refreshHeaderHeight] = useState(xmCarUIShortSpace(60));
   const pullDownAnim = useRef(new Animated.Value(0)).current;
   const [isPositionVisible, setIsPositionVisible] = useState(true);
-  const currentMediaId = pageInfo.mediaId;
+  const currentMediaId = pageInfo?.mediaId;
   const currentTrackId = getTrackId(currentMediaId);
   
+  // 添加渐变色状态
+  const [gradientColors, setGradientColors] = useState(['transparent', 'rgba(0, 0, 0, 0.5)']);
+
   // 定位相关状态
   // const [isListReady, setIsListReady] = useState(false);
   const hasScrolledToCurrentItem = useRef(false);
@@ -400,16 +459,8 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
 
   // 2. 播放状态初始化和更新 - 监听播放上下文
   useEffect(() => {    
-    if (playStatus && playerPageInfoCtx && playerPageInfoCtx.pageInfo) {
-      const pageInfo = playerPageInfoCtx.pageInfo;
-      // 根据PlayerPageInfo中isRandom属性判断播放模式
-      // isRandom=2表示随机播放，isRandom=1表示顺序播放
       isRandomPlayRef.current = pageInfo.isRandom
-      
-      // 单曲循环无法直接从上下文获取，暂时设为false
-      // isSingleLoopRef.current = false;
-    }
-  }, [playerPageInfoCtx?.pageInfo?.isRandom]); // 添加依赖，当播放模式变化时重新计算
+  }, [pageInfo?.isRandom]); // 添加依赖，当播放模式变化时重新计算
 
   // 4. 更新所有函数引用，避免循环依赖
   // useEffect(() => {
@@ -457,48 +508,48 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   }, []);
 
   // 新增一个辅助函数，更准确地判断可见项
-  const getCorrectedViewableItems = (viewableItems: ExtendedViewToken[]) => {
-    if (!viewableItems || viewableItems.length === 0) {
-      return [];
-    }
+  // const getCorrectedViewableItems = (viewableItems: ExtendedViewToken[]) => {
+  //   if (!viewableItems || viewableItems.length === 0) {
+  //     return [];
+  //   }
     
-    // 按照新规则修正可见项列表:
-    // 1. 如果项目少于6个，不做调整
-    // 2. 如果项目是6个或更多，去掉最后一个
-    // 3. 尝试添加第一个可见项的上一个项目
-    let correctedItems = viewableItems;
+  //   // 按照新规则修正可见项列表:
+  //   // 1. 如果项目少于6个，不做调整
+  //   // 2. 如果项目是6个或更多，去掉最后一个
+  //   // 3. 尝试添加第一个可见项的上一个项目
+  //   let correctedItems = viewableItems;
     
-    // 如果有足够的项目，去掉最后一个（实际UI上不可见）
-    if (viewableItems.length >= 6) {
-      correctedItems = viewableItems.slice(0, viewableItems.length - 1);
-    }
+  //   // 如果有足够的项目，去掉最后一个（实际UI上不可见）
+  //   if (viewableItems.length >= 6) {
+  //     correctedItems = viewableItems.slice(0, viewableItems.length - 1);
+  //   }
     
-    // 尝试添加第一个可见项的上一个项目
-    if (viewableItems.length > 0 && playList) {
-      const firstItem = viewableItems[0];
-      if (firstItem && typeof firstItem.index === 'number' && firstItem.index > 0) {
-        const previousItemIndex = firstItem.index - 1;
-        if (previousItemIndex >= 0 && previousItemIndex < playList.length) {
-          const previousItem = playList[previousItemIndex];
-          if (previousItem) {
-            // 构造一个与原viewableItems结构相似的项目
-            const syntheticViewToken: ExtendedViewToken = {
-              item: previousItem,
-              key: previousItem.mediaId,
-              index: previousItemIndex,
-              isViewable: true,
-              percentVisible: 100
-            };
+  //   // 尝试添加第一个可见项的上一个项目
+  //   if (viewableItems.length > 0 && playList) {
+  //     const firstItem = viewableItems[0];
+  //     if (firstItem && typeof firstItem.index === 'number' && firstItem.index > 0) {
+  //       const previousItemIndex = firstItem.index - 1;
+  //       if (previousItemIndex >= 0 && previousItemIndex < playList.length) {
+  //         const previousItem = playList[previousItemIndex];
+  //         if (previousItem) {
+  //           // 构造一个与原viewableItems结构相似的项目
+  //           const syntheticViewToken: ExtendedViewToken = {
+  //             item: previousItem,
+  //             key: previousItem.mediaId,
+  //             index: previousItemIndex,
+  //             isViewable: true,
+  //             percentVisible: 100
+  //           };
             
-            // 将这个项目添加到校正后的列表前面
-            correctedItems = [syntheticViewToken, ...correctedItems];
-          }
-        }
-      }
-    }
+  //           // 将这个项目添加到校正后的列表前面
+  //           correctedItems = [syntheticViewToken, ...correctedItems];
+  //         }
+  //       }
+  //     }
+  //   }
     
-    return correctedItems;
-  };
+  //   return correctedItems;
+  // };
 
   // 修改checkIsCurrentItemVisible函数
   // const checkIsCurrentItemVisible = useCallback(() => {
@@ -1581,6 +1632,20 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     handleScrollRef.current = handleScroll;
   }, [handleScroll]);
 
+  // 添加计算渐变色的useEffect
+  useEffect(() => {
+    if (!pageInfo) {
+      setGradientColors(['transparent', 'rgba(0, 0, 0, 0.5)']);
+      return;
+    }
+    
+    const baseColor = pageInfo.spatialdominantColor || 'rgba(0, 0, 0, 0.5)';
+    const overlayedColor = overlayWithBlack(baseColor, 0.2);
+    console.log('计算渐变颜色，基础颜色:', baseColor, '覆盖后:', overlayedColor);
+    
+    setGradientColors(['transparent', overlayedColor]);
+  }, [pageInfo]);
+
   // 恢复原始emptyPlayList检查
   if (!playList) {
     return null;
@@ -1754,11 +1819,11 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
         )}
         
         <LinearGradient
-          style={[styles.gradient, { height: xmCarUIShortSpace(100) }]}
-          colors={['transparent', backgroundColor]}
-          locations={[0, 1]}
-          pointerEvents="none"
-        />
+            colors={gradientColors}
+            style={[styles.gradient, { height: xmCarUIShortSpace(100) }]}
+            start={{x: 0, y: 0}}
+            end={{x: 0, y: 1}}
+          />
       </View>
     </View>
   );
