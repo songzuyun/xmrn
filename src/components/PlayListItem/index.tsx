@@ -67,7 +67,7 @@ const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item, currentMed
             <GlobalText style={[styles.orderNumberText, { 
               color: textColor,
               fontSize: xmCarUIShortFont(28),
-              lineHeight: xmCarUIShortFont(30)
+              lineHeight: xmCarUIShortFont(30),
             }]}>
               {(parseInt(item.orderNum) + 1).toString()}
             </GlobalText>
@@ -113,6 +113,7 @@ const styles = StyleSheet.create({
   },
   orderNumberText: {
     fontWeight: '500',
+    fontFamily: 'xmly_number',
   },
   contentContainer: {
     flex: 1,
@@ -121,7 +122,9 @@ const styles = StyleSheet.create({
   title: {
     fontWeight: '500',
   },
-  duration: {},
+  duration: {
+    fontFamily: 'xmly_number',
+  },
 });
 
 export default PlayListItem; 
