@@ -24,7 +24,7 @@ interface BannerProps {
   radioType?: string;
 }
 
-const ITEM_SPACING = xmCarUIHSpace(32);
+const ITEM_SPACING = xmCarUIHSpace(0);
 const ITEM_COUNT = 3;
 
 const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, radioType }) => {

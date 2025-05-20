@@ -22,7 +22,7 @@ const ChannelItem: React.FC<ChannelItemProps> = memo(({
   const themeImages = useRNImage() 
 
   const renderContent = () => (
-    <View style={styles.channelBgContainer}>
+    <View style={[styles.channelBgContainer, {paddingHorizontal: backgroundImage ? xmCarUIEle(48) : 0}]}>
       <View style={[styles.channelItem, {backgroundColor: theme.aichannel_banner_item_bg_color}]}>
         <Image 
           source={{ uri: item.cover }} 
