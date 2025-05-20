@@ -622,7 +622,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       zIndex: 0,
     } as ImageStyle,
     titleContainer: {
-      marginLeft: isLandscape ? xmCarUIEle(32) : xmCarUIShortSpace(32),
+      paddingLeft: isLandscape ? xmCarUIEle(32) : xmCarUIShortSpace(32),
       marginTop: isLandscape ? xmCarUIShortSpace(20) : xmCarUIEle(20),
       // 在全屏文档模式下，让标题容器占满宽度
       ...(docfullscreen && isLandscape ? { width: '100%' } : {}),
@@ -636,6 +636,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         ? xmCarUIShortFont(docfullscreen ? 54 : 48) 
         : xmCarUIEle(docfullscreen ? 54 : 48),
       textAlign: isLandscape ? 'left' : 'center',
+      paddingRight: 12, // 确保省略号有足够空间显示
     } as TextStyle,
     albumRow: {
       marginTop: isLandscape ? xmCarUIShortSpace(16) : xmCarUIEle(16),
@@ -1083,6 +1084,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#FFFFFF',
     minWidth: 0,
+    marginRight: 5, // 增加右侧边距确保文字末尾省略号完整显示
   },
   albumRow: {
     flexDirection: 'row',
