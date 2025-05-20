@@ -162,10 +162,12 @@ const AlbumDetailPage: React.FC = () => {
     };
 
     const handleRefresh = async () => {
+        console.log('🎵🎵🎵 handleRefresh');
         NativeModules.RNAlbumDetail.refreshList(false)
     };
 
     const handleLoadMore = async () => {
+        console.log('🎵🎵🎵 handleLoadMore');
         NativeModules.RNAlbumDetail.refreshList(true)
     };
 
@@ -246,11 +248,14 @@ const AlbumDetailPage: React.FC = () => {
                 NativeModules.RNAudioPlayer.pause();
             } else if (isPaused) {
                 NativeModules.RNAudioPlayer.play();
+                navigation.navigate('PlayPage',{albumId: albumId})
             } else {
                 NativeModules.RNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
+                navigation.navigate('PlayPage',{albumId: albumId})
             }
         } else {
             NativeModules.RNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
+            navigation.navigate('PlayPage',{albumId: albumId})
         }
     };
 
@@ -502,6 +507,9 @@ const AlbumDetailPage: React.FC = () => {
                     </View>
                 </View>
         </>)
+
+    // const lastIndex = trackList?.at(trackList?.length - 1)?.playIndex;
+    console.log('🎵🎵🎵 trackList 最后一条数据', trackList?.length)
 
     return (
         <View style={[styles.container, {backgroundColor: theme.album_detail_header_bg_color}]}>
