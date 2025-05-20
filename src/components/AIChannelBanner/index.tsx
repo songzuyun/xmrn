@@ -128,7 +128,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
         setCurrentIndex(targetIndex);
       }
     }
-  }, [type, radioId, ITEM_WIDTH, ITEM_SPACING]);
+  }, [type, radioId, ITEM_WIDTH, ITEM_SPACING, channelData]);
 
   const handleLoadEpisodeListInfo = (radioId: string) => {
     // setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING);
