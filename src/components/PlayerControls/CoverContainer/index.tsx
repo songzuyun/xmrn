@@ -133,7 +133,7 @@ const MemoCoverImage = React.memo(({
 }) => {
   // 使用Context获取coverUri和defaultSource
   const { coverUri, defaultSource } = useContext(CoverContext);
-  
+  console.log('coverUri', coverUri)
   // 在组件内部声明一个useEffect，专门跟踪style变化
   useEffect(() => {
     console.log('MemoCoverImage接收到新style:', {
@@ -283,6 +283,7 @@ const MemoCoverImage = React.memo(({
       /> */}
       {/* 只渲染实际封面 */}
       <FastImage
+        key={coverUri}
         style={imageStyle}
         source={currentImageSource}
         resizeMode="cover"
@@ -298,6 +299,15 @@ const MemoCoverImage = React.memo(({
         />
       )}
     </View>
+  );
+}, (prevProps, nextProps) => {
+  // 优化比较函数，确保关键属性变化时组件会重新渲染
+  return (
+    prevProps.width === nextProps.width &&
+    prevProps.height === nextProps.height &&
+    prevProps.isFullscreen === nextProps.isFullscreen &&
+    prevProps.isLandscapeMode === nextProps.isLandscapeMode
+    // 注意：我们不比较coverUri，因为它来自Context
   );
 });
 
@@ -524,6 +534,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     return () => clearTimeout(timer);
   }, [cover]);
   
+  // 监听cover变化，更新renderKey强制重新渲染
+  useEffect(() => {
+    if (cover) {
+      console.log('封面地址变化，强制重新渲染:', cover);
+      setRenderKey(prev => prev + 1);
+    }
+  }, [cover]);
+  
   // 恢复强制重渲染逻辑，但只影响父容器布局
   useEffect(() => {
     console.log('docfullscreen changed:', docfullscreen);
@@ -722,7 +740,6 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   };
 }, [isLandscape, docfullscreen, coverSize]);
 
-  // 添加useLayoutEffect监听docfullscreen变化
   // 创建Context Provider值
   const coverContextValue = useMemo(() => ({
     coverUri: cover,
@@ -988,7 +1005,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               <View style={styles.titleContainerPortrait}>
                 <GlobalText
                   style={[styles.title, dynamicStyles.title]}
-                  numberOfLines={1}
+                  numberOfLines={(isAISubtitleEnabled && hasDocument)?1:2}
                   ellipsizeMode="tail"
                 >
                   {title}
@@ -1089,6 +1106,7 @@ const styles = StyleSheet.create({
   titleContainerPortrait: {
     width: '100%',
     alignItems: 'center',
+    marginTop: xmCarUIEle(64),
   },
   title: {
     fontWeight: '600',
