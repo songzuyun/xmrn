@@ -596,8 +596,8 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       flexDirection: 'column' as const,
       height: xmCarUIShortSpace(392),
     } : {
-      height: xmCarUIEle(800),
-      marginTop: xmCarUIEle(78),
+      // height: xmCarUIEle(800),
+      // marginTop: xmCarUIEle(78),
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
     } as ViewStyle,
@@ -606,7 +606,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         width: '100%',
         display: 'flex',
         justifyContent: 'center',
-        marginBottom: xmCarUIEle(40),
+        marginBottom: xmCarUIEle(60),
     } as ViewStyle,
     // 在全屏文档模式下，封面尺寸缩小一半
     cover: {
@@ -644,20 +644,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       height: isLandscape ? xmCarUIShortSpace(42) : xmCarUIEle(42),
     } as ViewStyle,
     lyricsContainer: {
-      marginTop: isLandscape ? xmCarUIShortSpace(48) : xmCarUIEle(16),
+      marginTop: isLandscape ? xmCarUIShortSpace(48) : xmCarUIEle(48),
       width: '100%',
       ...(docfullscreen 
         ? { flex: 1 } 
-        : { height: isLandscape ? xmCarUIShortSpace(150) : 'auto' }),
+        : { height: isLandscape ? xmCarUIShortSpace(150) : xmCarUIEle(288) }),
     } as ViewStyle,
      albumRowPortrait: {
         marginTop: xmCarUIEle(20),
-    } as ViewStyle,
-    lyricsContainerPortrait: {
-        marginTop: xmCarUIEle(20),
-        width: '100%', 
-        height: docfullscreen ? 'auto' : xmCarUIEle(288),
-        ...(docfullscreen ? { flex: 1 } : {}),
     } as ViewStyle,
     albumTitle: {
       fontSize: isLandscape ? xmCarUIShortFont(28) : xmCarUIEle(28),
@@ -727,13 +721,6 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     } as ViewStyle,
   };
 }, [isLandscape, docfullscreen, coverSize]);
-
-  // 添加日志来调试
-  useEffect(() => {
-    if (!isLandscape && !docfullscreen) {
-      console.log('竖屏非全屏模式 - lyricsContainerPortrait:', dynamicStyles.lyricsContainerPortrait);
-    }
-  }, [isLandscape, docfullscreen, dynamicStyles]);
 
   // 添加useLayoutEffect监听docfullscreen变化
   // 创建Context Provider值
@@ -961,16 +948,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     onDocFullscreenToggle={onDocFullscreenToggle}
                     lineHeight={lyricLineHeight}
                   />
-                  {docfullscreen && (
-                    <LinearGradient
-                      colors={gradientColors}
-                      style={dynamicStyles.lyricsGradient}
-                      onLayout={handleGradientLayout}
-                      testID="gradientView"
-                      start={{x: 0, y: 0}}
-                      end={{x: 0, y: 1}}
-                    />
-                  )}
+                  
+                  <LinearGradient
+                    colors={gradientColors}
+                    style={dynamicStyles.lyricsGradient}
+                    onLayout={handleGradientLayout}
+                    testID="gradientView"
+                    start={{x: 0, y: 0}}
+                    end={{x: 0, y: 1}}
+                  />
                 </View>
               )}
             </>
@@ -1018,12 +1004,12 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               </View>
               
               {/* 添加额外的包装容器并确保可见性 */}
-              <View style={{ 
+              {isAISubtitleEnabled && hasDocument && (<View style={{ 
                 height: xmCarUIEle(288), 
                 width: '100%', 
                 marginTop: xmCarUIEle(48)
               }}>
-                {isAISubtitleEnabled && hasDocument && (
+                
                   <DocLyricPlayer 
                     style={{ 
                       height: '100%', 
@@ -1034,8 +1020,17 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     onDocFullscreenToggle={onDocFullscreenToggle}
                     lineHeight={lyricLineHeight}
                   />
-                )}
-              </View>
+               
+                <LinearGradient
+                        colors={gradientColors}
+                        style={[dynamicStyles.lyricsGradient, {height: xmCarUIEle(60)}]}
+                        onLayout={handleGradientLayout}
+                        testID="gradientView"
+                        start={{x: 0, y: 0}}
+                        end={{x: 0, y: 1}}
+                      />
+                
+              </View>)}
             </View>
           )
         )}

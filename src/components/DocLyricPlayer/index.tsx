@@ -143,7 +143,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   
   // 获取当前字体大小和行高，使用customLineHeight或默认值
   const fontSize = isPortrait ? xmCarUIFont(40) : xmCarUIShortFont(40);
-  const actualLineHeight = customLineHeight || (isPortrait ? xmCarUIFont(80) : xmCarUIShortFont(80));
+  const actualLineHeight = isPortrait ? xmCarUIFont(96) : xmCarUIShortFont(80);
 
   // 行位置信息
   const linePositionsRef = useRef<{[key: string]: number}>({});
