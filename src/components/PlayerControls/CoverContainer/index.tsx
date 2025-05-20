@@ -962,8 +962,21 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
             </>
           ) : (
             // 竖屏 + 普通模式
-            <View style={{ width: '100%', flexDirection: 'column' }}>
-              <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
+            <View style={{ 
+              width: '100%', 
+              flexDirection: 'column',
+              // 当没有歌词时，让内容垂直居中
+              ...(!(isAISubtitleEnabled && hasDocument) ? { 
+                flex: 1, 
+                justifyContent: 'center' 
+              } : {})
+            }}>
+              <View style={[
+                styles.coverWrapperPortrait, 
+                dynamicStyles.coverWrapperPortrait,
+                // 当没有歌词时，减少底部margin
+                !(isAISubtitleEnabled && hasDocument) ? { marginBottom: xmCarUIEle(30) } : {}
+              ]}>
                 <MemoCoverImage
                   style={[styles.cover, dynamicStyles.cover]}
                   width={coverSize}
