@@ -61,6 +61,9 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   const playStatus = useContext(PlayStatusContext);
   const playerPageInfoCtx = useContext(PlayerPageInfoContext);
   
+  // 添加isMounted引用，用于跟踪组件是否挂载
+  const isMounted = useRef(true);
+  
   // 添加动画相关状态
   const [refreshHeaderHeight] = useState(xmCarUIShortSpace(60));
   const pullDownAnim = useRef(new Animated.Value(0)).current;
@@ -344,7 +347,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
 
   
   useEffect(() => {
-    if (playListRefreshContext?.hasPre === false) {
+    if (playListRefreshContext?.hasPre === false && isMounted.current) {
       NativeModules.XMToast.showToast("已经是第一页了")
     }
   },[playListRefreshContext?.hasPre])
@@ -353,7 +356,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     currentAscRef.current = pageInfo.isAsc;
   },[pageInfo.isAsc])
   useEffect(() => {
-    if (playListRefreshContext?.hasNext === false) {
+    if (playListRefreshContext?.hasNext === false && isMounted.current) {
       NativeModules.XMToast.showToast("已经是最后一页了")
     }
   },[playListRefreshContext?.hasNext])
@@ -375,7 +378,13 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
 
   // 所有的useEffect必须在组件顶层
   useEffect(() => {
+    // 组件挂载时设置为true
+    isMounted.current = true;
+    
     return () => {
+      // 组件卸载时设置为false
+      isMounted.current = false;
+      
       // 清理所有timeouts
       if (scrollTimeoutRef.current) {
         clearTimeout(scrollTimeoutRef.current);
