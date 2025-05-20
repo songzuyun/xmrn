@@ -646,7 +646,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       width: '100%',
       ...(docfullscreen 
         ? { flex: 1 } 
-        : { height: isLandscape ? xmCarUIShortSpace(160) : 'auto' }),
+        : { height: isLandscape ? xmCarUIShortSpace(150) : 'auto' }),
     } as ViewStyle,
      albumRowPortrait: {
         marginTop: xmCarUIEle(20),
@@ -664,18 +664,25 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       height: isLandscape ? xmCarUIShortSpace(42) : xmCarUIEle(42),
     } as TextStyle,
     subscribeButton: {
-      width: isLandscape ? xmCarUIEle(160) : xmCarUIShortSpace(160),
+      // width: isLandscape ? xmCarUIEle(160) : xmCarUIShortSpace(160),
+      paddingLeft: isLandscape ? xmCarUIEle(16) : xmCarUIShortSpace(16),
+      paddingRight: isLandscape ? xmCarUIEle(16) : xmCarUIShortSpace(16),
       height: isLandscape ? xmCarUIShortSpace(42) : xmCarUIEle(42),
       borderRadius: isLandscape ? xmCarUIShortSpace(42) : xmCarUIEle(42),
+      justifyContent: 'center',
+      alignItems: 'center',
     } as ViewStyle,
     subscribeIcon: {
       width: isLandscape ? xmCarUIShortFont(24) : xmCarUIEle(24),
       height: isLandscape ? xmCarUIShortFont(24) : xmCarUIEle(24),
+      alignSelf: 'center',
     } as ImageStyle,
     subscribeText: {
       marginLeft: isLandscape ? xmCarUIEle(8) : xmCarUIShortSpace(8),
       fontSize: isLandscape ? xmCarUIShortFont(24) : xmCarUIEle(24),
-      lineHeight: isLandscape ? xmCarUIShortFont(32) : xmCarUIEle(32),
+      lineHeight: isLandscape ? xmCarUIShortFont(30) : xmCarUIEle(30),
+      textAlignVertical: 'center',
+      includeFontPadding: false,
     } as TextStyle,
     coverColumn: {
       flexDirection: 'column',
@@ -708,6 +715,13 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       height: '10%',
       pointerEvents: 'none',
       zIndex: 1,
+    } as ViewStyle,
+    subscribeButtonInner: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      height: '100%',
+      paddingTop: 1,  // 轻微向下调整，解决安卓文字偏上问题
     } as ViewStyle,
   };
 }, [isLandscape, docfullscreen, coverSize]);
@@ -795,7 +809,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                       </Touch>
                     ) : null}
                     <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
-                      <View style={styles.subscribeButtonInner}>
+                      <View style={dynamicStyles.subscribeButtonInner}>
                         {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                         <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                           {isSubscribe ? '已订阅' : '免费订阅'}
@@ -868,7 +882,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                       </Touch>
                     ) : null}
                     <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
-                      <View style={styles.subscribeButtonInner}>
+                      <View style={dynamicStyles.subscribeButtonInner}>
                         {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                         <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                           {isSubscribe ? '已订阅' : '免费订阅'}
@@ -926,8 +940,8 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     </Touch>
                   ) : null}
                   <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
-                    <View style={styles.subscribeButtonInner}>
-                      <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
+                    <View style={dynamicStyles.subscribeButtonInner}>
+                      {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                       <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                         {isSubscribe ? '已订阅' : '免费订阅'}
                       </GlobalText>
@@ -990,8 +1004,8 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     </Touch>
                   ) : null}
                   <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
-                    <View style={styles.subscribeButtonInner}>
-                      <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />
+                    <View style={dynamicStyles.subscribeButtonInner}>
+                      {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                       <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                         {isSubscribe ? '已订阅' : '免费订阅'}
                       </GlobalText>
@@ -1096,12 +1110,15 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   subscribeButtonInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     height: '100%',
   },
   subscribeText: {
     color: 'rgba(255, 255, 255, 0.8)',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
   },
   coverColumn: {
     flexDirection: 'column',
