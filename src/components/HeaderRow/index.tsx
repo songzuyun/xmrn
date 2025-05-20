@@ -249,7 +249,7 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
                 <GlobalText style={[styles.buyButtonText, {
                   color: getBaseColor(buyTipsResult),
                   fontSize: xmCarUIShortSpace(24),
-                  lineHeight: xmCarUIShortSpace(34),
+                  lineHeight: xmCarUIShortSpace(46),
                 }]}
                 >
                   {buyTipsResult?.button_text || '立即购买'}
