@@ -82,11 +82,12 @@ const styles = StyleSheet.create({
   },
   title: {
     marginLeft: xmCarUIShortSpace(16),
-    fontSize: xmCarUIShortFont(28),
+    fontSize: xmCarUIShortFont(24),
     color: '#2C2C3C',
     flex: 1,
     lineHeight: xmCarUIShortSpace(120),
     textAlignVertical: 'center',
+    paddingRight: xmCarUIShortSpace(10),
   },
   selectedText: {
     color: '#FF4444',
