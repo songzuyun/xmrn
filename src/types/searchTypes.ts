@@ -255,6 +255,7 @@ export interface CommonItem extends BaseSearchResult {
     play_count: number
     album_id?: number
     play_source?: string
+    isUser?: boolean
 }
 
 export type FlatListItem = SectionHeader | BestMatchItemType | CommonItem

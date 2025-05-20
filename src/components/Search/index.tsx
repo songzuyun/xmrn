@@ -100,6 +100,7 @@ const HistorySearchManager = {
 // 根据type获取标题
 const getLabelByType = (type: string, defaultTitle: string | null): string => {
     if (defaultTitle && defaultTitle.length > 0) {
+        console.log('defaultTitle:', defaultTitle)
         return defaultTitle;
     }
     switch (type) {
@@ -220,6 +221,11 @@ interface SearchPageProps {
     showTwoColumns?: boolean;  // 是否显示两列
     defaultKeyword?: string;   // 默认搜索文
 }
+
+// 判断是否为主播相关类型
+const isAnchorType = (type: string): boolean => {
+    return type === 'user' || type === 'hotAnchor' || type === 'categoryAnchor';
+};
 
 // 搜索页面组件
 const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps) => {
@@ -713,7 +719,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     let sectionType = module.data[0].type
                     let sectionTitle = getLabelByType(module.data[0].type, module.data[0].title);
                     const filteredData = module.data.filter((item) => {
-                        if (item.type == 'user' || item.type == 'track' || item.type == 'album' || item.type == 'categoryAlbum' || item.type == 'serialAlbum' || item.type == 'recommendAlbum') {
+                        if (isAnchorType(item.type) || item.type == 'track' || item.type == 'album' || item.type == 'categoryAlbum' || item.type == 'serialAlbum' || item.type == 'recommendAlbum') {
                             return true
                         }
                         return false
@@ -723,6 +729,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                             type: 'header',
                             title: sectionTitle
                         } as SectionHeader);
+                        console.log('精选unifiedResults0:', sectionTitle, filteredData.length)
                     }
 
                     filteredData.forEach((dataItem, dataIndex) => {
@@ -733,6 +740,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                 type: 'header',
                                 title: sectionTitle
                             } as SectionHeader);
+                            console.log('精选unifiedResults1:', sectionTitle, filteredData.length)
                         }
 
                         if (moduleIndex == 0) {
@@ -742,6 +750,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                 if ('uid' in item) {
                                     itemId = (item as AlbumAnchorModuleItem).uid
                                 }
+                                var isUser = isAnchorType(dataItem.type)
                                 return {
                                     type: 'bestMatch',
                                     searchType: dataItem.type,
@@ -749,7 +758,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                     title: getTitleByType(dataItem.type, item),
                                     imageUrl: getImageUrlByType(dataItem, item),
                                     intro: lastItem.intro,
-                                    play_count: lastItem.play_count || 0,
+                                    play_count: isUser ? (lastItem as AlbumAnchorModuleItem).followers_counts || 0 : lastItem.play_count || 0,
                                     playCount: (lastItem.play_count || 0).toString(),
                                     album_id: dataItem.type == 'track' ? (lastItem as TrackV2).album_id : null,
                                     play_source: dataItem.type == 'track' ? (lastItem as TrackV2).play_source : null
@@ -763,6 +772,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                     if ('uid' in item) {
                                         itemId = (item as AlbumAnchorModuleItem).uid
                                     }
+                                    var isUser = isAnchorType(dataItem.type)
                                     return {
                                         type: 'Common',
                                         searchType: dataItem.type,
@@ -770,10 +780,11 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                         title: getTitleByType(dataItem.type, item),
                                         imageUrl: getImageUrlByType(dataItem, item),
                                         intro: item.intro ?? null,
-                                        play_count: item.play_count || 0,
+                                        play_count: isUser ? (item as AlbumAnchorModuleItem).followers_counts || 0 : item.play_count || 0,
                                         playCount: (item.play_count || 0).toString(),
                                         album_id: dataItem.type == 'track' ? (item as TrackV2).album_id : null,
-                                        play_source: dataItem.type == 'track' ? (item as TrackV2).play_source : null
+                                        play_source: dataItem.type == 'track' ? (item as TrackV2).play_source : null,
+                                        isUser: isUser
                                     } as CommonItem;
                                 }).filter((item): item is CommonItem => !!item);
                                 unifiedResults = unifiedResults.concat(items);
@@ -1264,7 +1275,6 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             : finalShowTwoColumns
                 ? (w - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
                 : w - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
-        console.log('屏幕宽度:', w, 'item宽度:', albumItemWidth, SCREEN_WIDTH > SCREEN_HEIGHT ? '横屏' : '竖屏');
 
         return (
             <TouchableOpacity
@@ -1370,7 +1380,6 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             : finalShowTwoColumns
                 ? (w - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
                 : w - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
-        console.log('屏幕宽度:', w, 'item宽度:', albumItemWidth, SCREEN_WIDTH > SCREEN_HEIGHT ? '横屏' : '竖屏');
         return (
             <TouchableOpacity
                 style={[
@@ -1422,7 +1431,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
 
                     <View style={styles.playCountContainer}>
                         <Image
-                            source={playIcon}
+                            source={item.isUser ? fansIcon : playIcon}
                             style={[styles.playCountIcon, { tintColor: theme.search_play_count_icon_color }]}
                         />
                         <Text
