@@ -27,9 +27,9 @@ const PlayListControl = () => {
   }
 
   const { isAsc, recordDesc, isRandom } = useMemo(() => ({
-    isAsc: pageInfo.isAsc,
-    recordDesc: pageInfo.recordDesc,
-    isRandom: pageInfo.isRandom
+    isAsc: pageInfo.isAsc ?? true,
+    recordDesc: pageInfo.recordDesc ?? true,
+    isRandom: pageInfo.isRandom ?? 1
   }), [pageInfo.isAsc, pageInfo.recordDesc, pageInfo.isRandom]);
 
   const playModeInfo = useMemo(() => {
@@ -149,7 +149,7 @@ const PlayListControl = () => {
             {playModeInfo.text}
           </GlobalText>
         </TouchableOpacity>
-        <View style={[styles.divider, { backgroundColor: theme.regularTextColor, height: xmCarUIShortSpace(32) }]} />
+        <View style={[styles.divider, { backgroundColor: 'rgba(255, 255, 255, 0.08)', height: xmCarUIShortSpace(32) }]} />
         <TouchableOpacity 
           style={[styles.button, { paddingHorizontal: xmCarUIShortSpace(16) }]} 
           onPress={handleOrderPress}

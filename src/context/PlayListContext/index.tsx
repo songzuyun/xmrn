@@ -1,7 +1,14 @@
 import React, { createContext, useContext, useState, ReactNode, useMemo } from 'react'
 
+export enum PlayListOperationType {
+  PREPEND = 'PREPEND', // 前面追加
+  APPEND = 'APPEND',  // 后面追加
+  REPLACE = 'REPLACE' // 替换
+}
+
 export interface PlayItem {
   mediaId: string
+  track_id: string
   title: string
   orderNum: string
   duration: string
@@ -9,6 +16,7 @@ export interface PlayItem {
 
 export interface PlayListContextType {
   playList: PlayItem[] | null
+  type: PlayListOperationType
 }
 
 interface PlayListContextValue {
@@ -22,12 +30,14 @@ const PlayListInternalContext = createContext<PlayListContextValue | undefined>(
 // 导出的默认Context仍然是简单的播放列表对象Context，保持向后兼容
 const PlayListContext = createContext<PlayListContextType>({
   playList: null,
+  type: PlayListOperationType.REPLACE
 })
 
 // Provider组件
 export const PlayListProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [playListData, setPlayListData] = useState<PlayListContextType>({
     playList: null,
+    type: PlayListOperationType.REPLACE
   })
 
   const value = useMemo(() => ({ playListData, setPlayListData }), [playListData])

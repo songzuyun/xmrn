@@ -12,8 +12,10 @@ interface PlayListItemProps {
     title: string;
     duration: string;
     mediaId: string;
+    track_id?: string;
   };
   currentMediaId: string;
+  currentTrackId: string | null;
 }
 
 // 辅助函数，用于从 mediaId 字符串提取 track_id
@@ -24,15 +26,18 @@ const getTrackId = (mediaId: string | undefined): string | null => {
 };
 
 // 使用 React.memo 包裹组件以优化性能
-const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item, currentMediaId }) => {
+const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item, currentMediaId, currentTrackId }) => {
   const theme = useContext(ThemeContext);
   
-  const isCurrentPlaying = getTrackId(item.mediaId) === getTrackId(currentMediaId);
+  const itemTrackId = getTrackId(item.mediaId);
+  const isCurrentPlaying = itemTrackId === currentTrackId;
   const textColor = isCurrentPlaying ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)';
   
   console.log('【播放列表】Item MediaId对比:', {
     itemMediaId: item.mediaId,
+    itemTrackId,
     currentMediaId,
+    currentTrackId,
     isCurrentPlaying,
     itemTitle: item.title
   });
@@ -62,7 +67,7 @@ const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item, currentMed
             <GlobalText style={[styles.orderNumberText, { 
               color: textColor,
               fontSize: xmCarUIShortFont(28),
-              lineHeight: xmCarUIShortFont(30)
+              lineHeight: xmCarUIShortFont(30),
             }]}>
               {(parseInt(item.orderNum) + 1).toString()}
             </GlobalText>
@@ -108,6 +113,7 @@ const styles = StyleSheet.create({
   },
   orderNumberText: {
     fontWeight: '500',
+    fontFamily: 'xmly_number',
   },
   contentContainer: {
     flex: 1,
@@ -116,7 +122,9 @@ const styles = StyleSheet.create({
   title: {
     fontWeight: '500',
   },
-  duration: {},
+  duration: {
+    fontFamily: 'xmly_number',
+  },
 });
 
 export default PlayListItem; 

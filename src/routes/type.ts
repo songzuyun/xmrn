@@ -75,6 +75,7 @@ export type RootStackParamList = {
     AIChannelPlayerPage: {
         source: string;
         sourceRadioId?: string;
+        radioType?: string;
     }
     AIChannelListPage: undefined
     AIChannelListDetailPage: {

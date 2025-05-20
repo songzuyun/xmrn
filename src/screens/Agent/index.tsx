@@ -24,7 +24,7 @@ import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIVSpace
 import { ThemeContext } from '../../context/themeContext';
 import CreateRadioComponent from './components/CreateRadioComponent';
 import { RootNavigationProps } from '../../routes/type';
-import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
+import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket, useCurrentRadioID, useAiChannelInfoStatus, useIsConnected } from '../../context/webSocketService';
 
 export interface Item {
   itemType: string;
@@ -77,63 +77,42 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const stateRef = useRef(state);
   const [isSuggestionsFetched, setIsSuggestionsFetched] = useState(false);
-  // const [isConnected, setIsConnected] = useState(false);
   const [showChatComponent, setShowChatComponent] = useState<boolean>(true);
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
   const [showCreateRadioComponent, setShowCreateRadioComponent] = useState<boolean>(false);
-  const { createAiChannel, isConnected, connect, aiChannelInfoStatus, updateAIChannelStatus, createRadioID } = useWebSocket()
+  const { createAiChannel, connect, updateAIChannelStatus } = useWebSocket()
+  const createRadioID = useCurrentRadioID();
+  const aiChannelInfoStatus = useAiChannelInfoStatus();
+  const isConnected = useIsConnected();
 
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
 
-  // track
-  const handleTrackActionPress = useCallback((label: string) => {
+  // Add logging for createRadioID changes
+  useEffect(() => {
+    console.log('airadio_create', "Agent component createRadioID changed:", createRadioID);
+  }, [createRadioID]);
+
+  // Add logging for aiChannelInfoStatus changes
+  useEffect(() => {
+    console.log('airadio_create', "Agent component aiChannelInfoStatus changed:", aiChannelInfoStatus);
+  }, [aiChannelInfoStatus]);
+
+  const handleActionPress = useCallback((label: string) => {
     // 处理点击逻辑
     console.log(`点击了: ${label}`);
     sendSpeechTextQueryEvent(label)
   }, []);
 
-  const trackActions: ItemActionButton[] = useMemo(
+
+  const actionButtons: ActionButton[] = useMemo(
     () =>
       suggestions.map(label => ({
         label,
-        onPress: () => handleTrackActionPress(label),
+        onPress: () => handleActionPress(label),
       })),
-    [suggestions, handleTrackActionPress]
-  );
-
-  // album
-  const handleAlbumActionPress = useCallback((label: string) => {
-    // 处理点击逻辑
-    console.log(`点击了: ${label}`);
-    sendSpeechTextQueryEvent(label)
-
-  }, []);
-
-  const albumActions: ActionButton[] = useMemo(
-    () =>
-      suggestions.map(label => ({
-        label,
-        onPress: () => handleAlbumActionPress(label),
-      })),
-    [suggestions, handleAlbumActionPress]
-  );
-
-  // aiSearch
-  const handleAiSearchActionPress = useCallback((label: string) => {
-    // 处理点击逻辑
-    console.log(`点击了: ${label}`);
-    sendSpeechTextQueryEvent(label)
-  }, []);
-
-  const aiSearchActions: ItemActionButton[] = useMemo(
-    () =>
-      suggestions.map(label => ({
-        label,
-        onPress: () => handleAiSearchActionPress(label),
-      })),
-    [suggestions, handleAiSearchActionPress]
+    [suggestions, handleActionPress]
   );
 
   // 获取sug列表
@@ -157,12 +136,27 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   }, []);
 
   useEffect(() => {
+
+    if (aiChannelInfoStatus === AI_CHANNEL_STATUS.ERROR) {
+      console.log('airadio_create', "AI频道状态为错误，关闭创建电台弹窗。。。")
+      AgentDialogManager.hide()
+      return
+    }
+
     if (aiChannelInfoStatus === AI_CHANNEL_STATUS.LOADED && visible) {
       console.log('airadio_create', "关闭创建电台弹窗。。。")
+      console.log('airadio_create', "createRadioID value:", createRadioID)
+      console.log('airadio_create', "aiChannelInfoStatus:", aiChannelInfoStatus)
+      console.log('airadio_create', "visible:", visible)
       AgentDialogManager.hide()
-      params?.navigation?.navigate('AIChannelPlayerPage', { "source": "create_radio", "sourceRadioId": createRadioID });
+      NativeModules.Log.d("airadio_create", "Agent弹窗关闭，跳转播放页 createRadioID: " + createRadioID)
+      if (createRadioID) {
+        params?.navigation?.navigate('AIChannelPlayerPage', { "source": "create_radio", "sourceRadioId": createRadioID, "radioType": "subscribe" });
+      } else {
+        console.log('airadio_create', "Warning: createRadioID is empty when trying to navigate");
+      }
     }
-  }, [aiChannelInfoStatus])
+  }, [aiChannelInfoStatus, createRadioID, visible])
 
   // 初始化连接层SDK，监听连接状态
   useEffect(() => {
@@ -207,6 +201,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     if (isConnected) {
       console.log('agent_create', "开始录音")
       NativeModules.Agent.startInteractive();
+      NativeModules.Agent.enqueuePlayAgentInteraction();
       startRecord([]);
     }
   }, [isConnected]);
@@ -333,7 +328,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           setIsShow(true)
           if (params?.scene === '2') {
             // AI搜索场景
-            setReply(directive.payload.text)
+            setReply(prev => prev + directive.payload.text)
             setShowContentComponent(true)
             setShowChatComponent(true)
             setShowCreateRadioComponent(false)
@@ -386,14 +381,15 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       statusBarTranslucent
       onRequestClose={() => handleCloseDialog()}
     >
-      <View style={[styles.backdrop, { justifyContent: isShow ? 'center' : 'flex-start' }]}>
+      {/* { justifyContent: isShow ? 'center' : 'flex-start' } */}
+      <View style={[styles.backdrop, ]}>
         {/* 遮罩层，点击关闭 */}
         <TouchableWithoutFeedback onPress={() => handleCloseDialog()}>
           <View style={[styles.overlay]} />
         </TouchableWithoutFeedback>
         {/* 弹窗内容，不响应关闭事件 */}
         <View style={[styles.cardContainer,
-        { borderRadius: xmCarUIFix(isShow ? 20 : 80) },
+        { borderRadius: xmCarUIFix(isShow ? 12 : 80) },
         { backgroundColor: theme.agent_dialog_bg_color }
         ]} >
           {/* 上半部分：聊天组件 */}
@@ -435,9 +431,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
               albumItems={items}
               trackItems={items}
               aiSearchItems={items}
-              albumActions={albumActions}
-              trackActions={trackActions}
-              aiSearchActions={aiSearchActions}
+              actionButtons={actionButtons}
               onItemPress={handlePlay}
             />
           </View>)}
@@ -485,14 +479,12 @@ const styles = StyleSheet.create({
     maxWidth: xmCarUIFix(800)
   },
   contentSection: {
-    maxHeight: xmCarUIFix(656),
+    maxHeight: xmCarUIFix(1000),
     paddingLeft: xmCarUIVSpace(70),
     paddingRight: xmCarUIVSpace(70),
   },
   createRadioSection: {
-    width: '100%',
-    padding: xmCarUIVSpace(16),
-    height: xmCarUIFix(300),
+    height: xmCarUIFix(280),
   },
 });
 

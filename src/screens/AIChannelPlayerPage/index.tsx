@@ -9,12 +9,13 @@ import AIChannelPlayerInfo from '../../components/AIChannelPlayerInfo';
 import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
 import { PageType } from '../../types/pageType';
-
+import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
 interface AIChannelPlayerPageProps {
   route: {
     params: {
       source: string;
       sourceRadioId: string;
+      radioType?: string;
     };
   };
 }
@@ -25,9 +26,10 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation();
-  const { source, sourceRadioId } = route.params;
+  const { source, sourceRadioId, radioType } = route.params;
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
+  const aiChannelInfoStatus = useAiChannelInfoStatus()
 
   const isLandscape = useMemo(() => {
     return width > height;
@@ -46,6 +48,12 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
       NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
     };
   }, []);
+
+  useEffect(() => {
+    if (aiChannelInfoStatus === AI_CHANNEL_STATUS.ERROR) {
+      navigation.goBack();
+    }
+  }, [aiChannelInfoStatus])
   
   const handleBackPress = useCallback(() => {
     navigation.goBack();
@@ -96,6 +104,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
               screenWidth={screenWidth}
               source={source}
               sourceRadioId={sourceRadioId}
+              radioType={radioType}
             />
           </View>
           <AIChannelPlayerInfo isLandscape={isLandscape} />
@@ -106,9 +115,10 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
         <View style={styles.partListContainer}>
           <View style={styles.listWrapper}>
             <AIChannelPartList />
-            <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} />
           </View>
         </View>
+        <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} pointerEvents="none" />
+
       </View>
 
     </View>
@@ -205,10 +215,11 @@ const styles = StyleSheet.create({
   },
   fadeOverlay: {
     position: 'absolute',
+    width: '100%',
     bottom: 0,
     left: 0,
     right: 0,
-    height: xmCarUIShortSpace(120),
+    height: xmCarUIShortSpace(180),
     backgroundColor: 'rgba(255, 255, 255, 0.7)',
     alignItems: 'center',
   },

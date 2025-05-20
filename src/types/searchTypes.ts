@@ -96,7 +96,7 @@ export interface UnifiedSearchItem {
     updated_at?: number
 }
 
-export interface UnifiedSearchResponse extends PaginatedResponse<UnifiedSearchItem> {}
+export interface UnifiedSearchResponse extends PaginatedResponse<UnifiedSearchItem> { }
 
 // 专辑相关接口
 export interface AlbumV2 extends UnifiedSearchItem {
@@ -165,12 +165,7 @@ export interface LiveModel extends UnifiedSearchItem {
     category_name?: string
     nickname?: string
     avatar?: string
-    mode?: {
-        mode_type: number
-        mode_name: string
-        first_color: string
-        second_color: string
-    }
+    mode?: LiveModeModel
     start_at?: number
     end_at?: number
     actual_start_at?: number
@@ -186,6 +181,7 @@ export interface AlbumAnchorModuleItem extends UnifiedSearchItem {
     tracks_counts: number
     followers_counts: number
     small_pic?: string
+    smallPic?: string
 }
 
 export interface AnnouncerInfo {
@@ -261,4 +257,16 @@ export interface CommonItem extends BaseSearchResult {
     play_source?: string
 }
 
-export type FlatListItem = SectionHeader | BestMatchItemType | CommonItem 
+export type FlatListItem = SectionHeader | BestMatchItemType | CommonItem
+
+// 直播模式类型
+export interface LiveModeModel {
+    /** 直播模式类型 */
+    mode_type: number;
+    /** 直播模式名称 */
+    mode_name: string;
+    /** 主色 */
+    first_color: string;
+    /** 次色 */
+    second_color: string;
+}

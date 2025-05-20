@@ -1,7 +1,7 @@
 import React, { useEffect, memo, useCallback } from 'react'
 import { Modal, View, Text, StyleSheet, ActivityIndicator, NativeModules } from 'react-native'
 import aiRadioCreate from '../../services/requestAIRadioCreate'
-import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService'
+import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket, useCurrentRadioID, useAiChannelInfoStatus } from '../../context/webSocketService'
 import { useNavigation } from '@react-navigation/native'
 
 interface GlobalModalProps {
@@ -24,7 +24,9 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
   // const { createAiChannelEvent, getPlayInfoEvent } = useWebSocket();
   // createAiChannelEvent("创建AI电台");
   const navigation = useNavigation();
-  const { loadAIChannelFrameWorkInfo, loadEpisodeListInfo, aiChannelInfoStatus, createRadioID } = useWebSocket();
+  const { loadAIChannelFrameWorkInfo, loadEpisodeListInfo } = useWebSocket();
+  const createRadioID = useCurrentRadioID();
+  const aiChannelInfoStatus = useAiChannelInfoStatus();
 
   useEffect(() => {
     if (visible) {

@@ -34,18 +34,21 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
   const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
   const NUM_COLUMNS = 4;
-  const CARD_GAP = 50;
-  const CONTAINER_PADDING = 20;
-  const CARD_SIZE = 208; // 固定卡片宽度
-  const SEQ_OVERFLOW = 24;
+  const CARD_GAP = 50;         // 卡片之间的间距
+  const CONTAINER_PADDING = 20; // 容器内边距
+  const CARD_SIZE = 208;       // 固定卡片宽度
+  const SEQ_OVERFLOW = 24;     // 序号溢出空间
 
-  const ROW_GAP = 60; // 行间距
+  const ROW_GAP = 60;          // 行间距（垂直方向）
 
   // 计算实际每个卡片占用的总宽度（包括序号溢出空间）
   const CARD_TOTAL_WIDTH = CARD_SIZE + SEQ_OVERFLOW;
   // 根据卡片实际占用宽度计算弹窗宽度
   const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)) + (CONTAINER_PADDING * 2);
-  const POPUP_HEIGHT = Math.round(windowHeight * 0.60 + 180);
+  // 计算弹窗高度（确保包含两行卡片+行间距+内边距）
+  const CARD_ACTUAL_HEIGHT = CARD_SIZE + SEQ_OVERFLOW + 16 + 74; // 卡片实际高度（包含底部文字间距）
+  const POPUP_HEIGHT = xmCarUIFix(CARD_ACTUAL_HEIGHT * 2 + ROW_GAP + CONTAINER_PADDING);
+
 
   // 专辑卡片点击逻辑
   const handleAlbumPress = (item: Item, index: number) => {
@@ -60,10 +63,9 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
         activeOpacity={1}
         onPress={() => handleAlbumPress(item, index)}
         style={[
-          styles.albumCardWrapper,
           { width: xmCarUIFix(CARD_TOTAL_WIDTH) },
           !isLastInRow && { marginRight: CARD_GAP },
-          { marginBottom: ROW_GAP }
+          index >= NUM_COLUMNS && { marginTop: xmCarUIFix(ROW_GAP) }
         ]}
       >
         <View style={[styles.albumCard, { width: xmCarUIFix(CARD_SIZE + 24) }]}>
@@ -93,59 +95,25 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
   };
 
   return (
-    <View style={[styles.container, { width: xmCarUIFix(POPUP_WIDTH), height: xmCarUIFix(POPUP_HEIGHT) }]}>
-      <View style={{ paddingBottom: xmCarUIHSpace(160) }}>
-        <FlatList
-          data={items}
-          renderItem={renderAlbum}
-          keyExtractor={item => String(item.id)}
-          numColumns={4}
-          scrollEnabled={true}
-          columnWrapperStyle={styles.row}
-          contentContainerStyle={[
-            styles.albumList,
-            { paddingVertical: CONTAINER_PADDING } // 添加垂直内边距
-          ]}
-        />
-      </View>
-      {/* 底部操作按钮 */}
-      {actions && actions.length > 0 && (
-        <View style={styles.actionsRow}>
-          {actions.map((btn, idx) => (
-            <TouchableOpacity
-              key={btn.label + idx}
-              style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
-              activeOpacity={0.7}
-              onPress={btn.onPress}
-            >
-              <Text style={[styles.actionText, { color: theme.listColor }]}>{btn.label}</Text>
-              <Text style={[styles.actionText, { color: theme.listColor }]}>{btn.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
+    <View
+      style={[{ width: xmCarUIFix(POPUP_WIDTH), height: xmCarUIFix(POPUP_HEIGHT)}]
+      }>
+      <FlatList
+        data={items}
+        renderItem={renderAlbum}
+        keyExtractor={item => String(item.id)}
+        numColumns={4}
+        scrollEnabled={true}
+        contentContainerStyle={[
+          { paddingTop: CONTAINER_PADDING }, // 添加垂直内边距
+          { minHeight: POPUP_HEIGHT }
+        ]}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    borderRadius: xmCarUIFix(12),
-    paddingTop: xmCarUIHSpace(20),
-    alignSelf: 'center',
-    backgroundColor: 'transparent',
-  },
-  albumList: {
-    // marginBottom: xmCarUIVSpace(16),
-    // paddingTop: xmCarUIVSpace(22),
-  },
-  row: {
-    flexDirection: 'row',
-    marginBottom: xmCarUIVSpace(16),
-  },
-  albumCardWrapper: {
-    alignItems: 'flex-start',
-  },
   albumCard: {
     alignItems: 'center',
     borderRadius: xmCarUIFix(18),
@@ -186,8 +154,8 @@ const styles = StyleSheet.create({
   },
   playBtn: {
     position: 'absolute',
-    left: xmCarUIHSpace(24),
-    bottom: xmCarUIVSpace(24),
+    left: xmCarUIHSpace(16),
+    bottom: xmCarUIVSpace(14),
     backgroundColor: 'rgba(255,255,255,0.85)',
     borderRadius: xmCarUIFix(20),
     width: xmCarUIFix(40),
@@ -204,15 +172,15 @@ const styles = StyleSheet.create({
   },
   albumIndex: {
     position: 'absolute',
-    top: xmCarUIVSpace(-22),
-    right: xmCarUIHSpace(-22),
+    top: xmCarUIVSpace(-24),
+    right: xmCarUIHSpace(-24),
     borderRadius: xmCarUIFix(24),
     width: xmCarUIFix(48),
     height: xmCarUIFix(48),
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 3,
-    borderWidth: xmCarUIFix(1),
+    borderWidth: xmCarUIFix(2),
   },
   indexText: {
     fontSize: xmCarUIShortFont(30),
@@ -223,40 +191,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center', // iOS 垂直居中（需配合父容器）
   },
   albumTitle: {
+    height:xmCarUIFix(74),
     fontSize: xmCarUIShortFont(24),
     fontWeight: '600',
-    // marginBottom: xmCarUIVSpace(60),
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    // justifyContent: 'flex-start',
-    position: 'absolute',
-    bottom: xmCarUIVSpace(1),
-    paddingVertical: xmCarUIFix(40),
-  },
-  actionBtn: {
-    borderRadius: 12,
-    shadowColor: '#3146AC',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.18,
-    shadowRadius: 20,
-    elevation: 4, // Android阴影
-    paddingVertical: xmCarUIVSpace(16),
-    paddingHorizontal: xmCarUIVSpace(32),
-    marginRight: xmCarUIVSpace(32),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  actionText: {
-    fontSize: xmCarUIFont(22),
-    fontWeight: '500',
-    textAlign: 'center'
   },
   coverMask: {
     position: 'absolute',
     zIndex: 1,
     height: '100%',
-    right:xmCarUIVSpace(-26),
+    right: xmCarUIVSpace(-24),
   }
 });
 

@@ -4,13 +4,14 @@ import BigList from 'react-native-big-list';
 import LinearGradient from 'react-native-linear-gradient';
 import IconFont from '../../components/IconFont';
 import { ThemeContext } from '../../context/themeContext';
-import PlayListContext, { PlayItem } from '../../context/PlayListContext';
-import PlayStatusContext, { PlayStatusContextType, PlaybackState } from '../../context/playStatusContext';
+import PlayListContext, { PlayItem, PlayListOperationType } from '../../context/PlayListContext';
+import PlayStatusContext from '../../context/playStatusContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import PlayListItem from '../PlayListItem';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
 import { IconMap } from '../../constants/iconMap';
 import PlayListRefreshContext from '../../context/playListRefreshContext';
+import GlobalText from '../GlobalText';
 
 // 扩展ViewToken类型，添加percentVisible属性
 interface ExtendedViewToken extends RNViewToken {
@@ -18,8 +19,8 @@ interface ExtendedViewToken extends RNViewToken {
   item: any;
 }
 
-// 定义统一的超时时间
-const LOADING_TIMEOUT = 5000;
+// // 定义统一的超时时间
+// const LOADING_TIMEOUT = 5000;
 // 默认可见项数量（前N个项目不需要额外定位）
 const VISIBLE_ITEM_COUNT = 6;
 
@@ -63,490 +64,284 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   // 添加动画相关状态
   const [refreshHeaderHeight] = useState(xmCarUIShortSpace(60));
   const pullDownAnim = useRef(new Animated.Value(0)).current;
-  
+  const [isPositionVisible, setIsPositionVisible] = useState(true);
   const currentMediaId = pageInfo.mediaId;
+  const currentTrackId = getTrackId(currentMediaId);
   
   // 定位相关状态
   // const [isListReady, setIsListReady] = useState(false);
   const hasScrolledToCurrentItem = useRef(false);
   const isPositioning = useRef(false);
   
-  // 加载状态
-  const [loadingData, setLoadingData] = useState<boolean>(false);
+  // 添加一个ref标记手动滚动状态
+  const isManualScrolling = useRef(false);
   
   // 所有的状态定义必须在组件顶层，且不能在条件语句中
   const [loadingMore, setLoadingMore] = useState(false);
   const [canRefresh, setCanRefresh] = useState(false);
-  const [isLastItemVisible, setIsLastItemVisible] = useState(false);
+  // const [isLastItemVisible, setIsLastItemVisible] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
   const [showRefreshHeader, setShowRefreshHeader] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [canTriggerRefresh, setCanTriggerRefresh] = useState(false);
-  const [isViewRendered, setIsViewRendered] = useState(false);
+  // const [isViewRendered, setIsViewRendered] = useState(false);
   // 添加刷新锁定状态
   const [isRefreshLocked, setIsRefreshLocked] = useState(false);
   
-  const initialLayoutCompleted = useRef(false);
+  // const initialLayoutCompleted = useRef(false);
   const playListRefreshContext = useContext(PlayListRefreshContext);
   // 所有的ref定义
   const listRef = useRef<any>(null);
-  const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const refreshTimeoutRef = useRef<NodeJS.Timeout | null>(null); // 添加刷新专用的超时引用
-  const lastRefreshTimeRef = useRef<number>(0); // 添加最后刷新时间引用
+  // const refreshTimeoutRef = useRef<NodeJS.Timeout | null>(null); // 添加刷新专用的超时引用
+  // const lastRefreshTimeRef = useRef<number>(0); // 添加最后刷新时间引用
   const lastScrollY = useRef(0);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const visibilityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const positioningTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const positioningResetTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const firstVisibleMediaIdRef = useRef<string | null>(null);
+  // const firstVisibleMediaIdRef = useRef<string | null>(null);
   const isLockingFirstVisibleMediaId = useRef<boolean>(false);
   const loadingMoreRef = useRef(false);
   const pullMoveY = useRef(0);
   const userHasScrolled = useRef(false);
   const requireManualRefresh = useRef(true);
-  const didInitialRender = useRef(false);
-  const hasRefreshedOnce = useRef(false);
-  const shouldLocateToFirstVisibleItem = useRef(false);
-  const positioningStartTimeRef = useRef<number | null>(null);
+  // const didInitialRender = useRef(false);
+  // const hasRefreshedOnce = useRef(false);
+  // const shouldLocateToFirstVisibleItem = useRef(false);
+  // const positioningStartTimeRef = useRef<number | null>(null);
   const isRefreshingRef = useRef(false); // 添加刷新状态引用，方便在异步操作中使用
   // 添加标记，用于跟踪是否需要在播放列表更新后执行顺序变化定位
-  const pendingOrderChangePositioning = useRef(false);
-  const oldTrackIdForOrderChange = useRef<string | null>(null);
+  // const pendingOrderChangePositioning = useRef(false);
+  // const oldTrackIdForOrderChange = useRef<string | null>(null);
   
   // 函数引用，用于避免循环依赖
   const handleLoadMoreRef = useRef<((...args: any[]) => any) | null>(null);
   const handleRefreshRef = useRef<((...args: any[]) => any) | null>(null);
   const handleScrollRef = useRef<((...args: any[]) => any) | null>(null);
-  const scrollToCurrentItemRef = useRef<(() => void) | null>(null);
+  // const scrollToCurrentItemRef = useRef<(() => void) | null>(null);
   
   // 提前进行空数据检查
-  const emptyPlayList = !playList;
+  // const emptyPlayList = !playList;
   
   // 为不同播放需求添加ref
   const playListRef = useRef(playList);
-  const currentMediaIdRef = useRef(currentMediaId);
-  const lastPlayedMediaIdRef = useRef<string | null>(null);
-  const isRandomPlayRef = useRef(false); // 是否随机播放模式
-  const isSingleLoopRef = useRef(false); // 是否单曲循环模式
+  // const currentMediaIdRef = useRef(currentTrackId);
+  const currentTrackIdRef = useRef<string | null>(null);
+  // const lastPlayedMediaIdRef = useRef<string | null>(null);
+  const isRandomPlayRef = useRef(1); // 是否随机播放模式
+  // const isSingleLoopRef = useRef(false); // 是否单曲循环模式
   const lastAscRef = useRef<boolean | null>(null); // 上一次的排序状态
-
+  const currentAscRef = useRef<boolean | null>(null); // 当前的排序状态
   // 添加一个ref用于控制初次进入应用时的定位，避免多次定位
-  const hasExecutedInitialPositioning = useRef(false);
+  // const hasExecutedInitialPositioning = useRef(false);
   
   // 添加一个ref用于追踪顺序变化是否已触发定位
-  const hasExecutedOrderChangePositioning = useRef(false);
-  const playListUpdateTimeRef = useRef(0);
+  // const hasExecutedOrderChangePositioning = useRef(false);
+  // const playListUpdateTimeRef = useRef(0);
   
-  // 定义定位类型枚举
-  enum PositioningType {
-    INITIAL = 'initial',           // 初始定位
-    ORDER_CHANGE = 'orderChange',  // 顺序变化定位
-    MEDIA_CHANGE = 'mediaChange',  // 媒体ID变化定位
-    MANUAL = 'manual'              // 手动按钮定位
-  }
+  // // 定义定位类型枚举
+  // enum PositioningType {
+  //   INITIAL = 'initial',           // 初始定位
+  //   ORDER_CHANGE = 'orderChange',  // 顺序变化定位
+  //   MEDIA_CHANGE = 'mediaChange',  // 媒体ID变化定位
+  //   MANUAL = 'manual'              // 手动按钮定位
+  // }
   
   // 当前正在执行的定位类型
-  const currentPositioningType = useRef<PositioningType | null>(null);
+  // const currentPositioningType = useRef<PositioningType | null>(null);
   // 最后执行定位的时间
   const lastPositioningTime = useRef(0);
   
   // 辅助函数，检查是否真的需要执行定位
-  const shouldExecutePositioning = useCallback((fromSource: PositioningType) => {
-    const now = new Date().getTime();
-    const timeSinceLastPositioning = now - lastPositioningTime.current;
+  // const shouldExecutePositioning = useCallback((fromSource: PositioningType) => {
+  //   const now = new Date().getTime();
+  //   const timeSinceLastPositioning = now - lastPositioningTime.current;
     
-    // 如果有正在执行的定位操作，且时间间隔小于500ms，避免交叉
-    if (currentPositioningType.current !== null && timeSinceLastPositioning < 500) {
-      // 允许手动定位覆盖其他定位类型
-      if (fromSource !== PositioningType.MANUAL) {
-        return false;
-      }
-    }
+  //   // 如果有正在执行的定位操作，且时间间隔小于500ms，避免交叉
+  //   if (currentPositioningType.current !== null && timeSinceLastPositioning < 500) {
+  //     // 允许手动定位覆盖其他定位类型
+  //     if (fromSource !== PositioningType.MANUAL) {
+  //       return false;
+  //     }
+  //   }
     
-    // 获取当前播放曲目的orderNum以及可见范围
-    const getOrderNum = () => {
-      if (!currentMediaId || !playList) return null;
-      const currentTrackId = getTrackId(currentMediaId);
-      if (!currentTrackId) return null;
+  //   // 获取当前播放曲目的orderNum以及可见范围
+  //   const getOrderNum = () => {
+  //     if (!currentMediaId || !playList) return null;
+  //     if (!currentTrackId) return null;
       
-      const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId);
-      return currentIndex >= 0 ? playList[currentIndex].orderNum : null;
-    };
+  //     const currentIndex = playList.findIndex(item => item.track_id === currentTrackId);
+  //     return currentIndex >= 0 ? playList[currentIndex].orderNum : null;
+  //   };
     
-    // 判断当前orderNum是否超出了可见范围
-    const isOrderNumOutOfVisibleRange = () => {
-      const currentOrderNum = getOrderNum();
-      // 假设可见的最后一项是orderNum=5
-      return currentOrderNum !== null && Number(currentOrderNum) > 5;
-    };
+  //   // 判断当前orderNum是否超出了可见范围
+  //   const isOrderNumOutOfVisibleRange = () => {
+  //     const currentOrderNum = getOrderNum();
+  //     // 假设可见的最后一项是orderNum=5
+  //     return currentOrderNum !== null && Number(currentOrderNum) > 5;
+  //   };
     
-    // 如果当前项已在可视范围内且不是初始化、顺序变化、手动定位或orderNum超出可见范围，跳过定位
-    if (hasExecutedInitialPositioning.current && 
-        checkIsCurrentItemVisible() && // 使用函数替代状态 
-        fromSource !== PositioningType.INITIAL && 
-        fromSource !== PositioningType.ORDER_CHANGE &&
-        fromSource !== PositioningType.MANUAL &&
-        !isOrderNumOutOfVisibleRange()) {
-      return false;
-    }
+  //   // 如果当前项已在可视范围内且不是初始化、顺序变化、手动定位或orderNum超出可见范围，跳过定位
+  //   if (
+  //       checkIsCurrentItemVisible() && // 使用函数替代状态 
+  //       fromSource !== PositioningType.INITIAL && 
+  //       fromSource !== PositioningType.ORDER_CHANGE &&
+  //       fromSource !== PositioningType.MANUAL &&
+  //       !isOrderNumOutOfVisibleRange()) {
+  //     return false;
+  //   }
     
-    if (isPositioning.current) {
-      return false;
-    }
+  //   if (isPositioning.current) {
+  //     return false;
+  //   }
     
-    // 记录当前定位类型和时间
-    currentPositioningType.current = fromSource;
-    lastPositioningTime.current = now;
+  //   // 记录当前定位类型和时间
+  //   currentPositioningType.current = fromSource;
+  //   lastPositioningTime.current = now;
     
-    return true;
-  }, [hasScrolledToCurrentItem, currentMediaId, playList]);
+  //   return true;
+  // }, [hasScrolledToCurrentItem, currentMediaId, playList]);
   
-  // 创建可靠的强制定位函数（直接替换原有的scrollToCurrentItem逻辑）
-  const forceScrollToCurrentItem = useCallback((fromSource: PositioningType = PositioningType.MANUAL) => {
-    // 检查是否应该执行定位
-    if (!shouldExecutePositioning(fromSource)) {
-      return;
-    }
-    
-    if (!playList || !currentMediaId) {
-      currentPositioningType.current = null;
-      return;
-    }
-
-    const currentTrackId = getTrackId(currentMediaId);
-    if (!currentTrackId) {
-      currentPositioningType.current = null;
-      return;
-    }
-
-    // 查找当前索引
-    const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId);
-
-    if (currentIndex === -1) {
-      currentPositioningType.current = null;
-      return;
-    }
-
-    if (!listRef.current) {
-      currentPositioningType.current = null;
-      return;
-    }
-
-    try {
-      // 重置相关状态
-      isPositioning.current = false;
+    // 添加一个函数定位到指定索引
+    // const forceScrollToCustomIndex = useCallback((targetIndex: number, fromSource: PositioningType = PositioningType.ORDER_CHANGE) => {
+    //   // 检查是否应该执行定位
+    //   if (!shouldExecutePositioning(fromSource)) {
+    //     return;
+    //   }
       
-      // 清除可能存在的定时器
-      if (positioningResetTimeoutRef.current) {
-        clearTimeout(positioningResetTimeoutRef.current);
-        positioningResetTimeoutRef.current = null;
-      }
-      
-      if (positioningTimeoutRef.current) {
-        clearTimeout(positioningTimeoutRef.current);
-        positioningTimeoutRef.current = null;
-      }
-      
-      // 设置为正在定位状态
-      isPositioning.current = true;
-      positioningStartTimeRef.current = new Date().getTime();
-      
-      // 顺序播放时的特殊处理
-      if (!isRandomPlayRef.current) {
-        // 获取当前可见的第一个项目索引(假设)
-        const visibleStartIndex = Math.max(0, listRef.current?.firstVisibleIndex || 0);
-        // 获取当前可见的最后一个项目索引(假设)
-        const visibleEndIndex = listRef.current?.lastVisibleIndex || (visibleStartIndex + 5);
+    //   if (!playList || targetIndex < 0 || targetIndex >= playList.length) {
+    //     console.log('【强制定位】无效的目标索引，无法定位:', targetIndex, '列表长度:', playList?.length);
+    //     currentPositioningType.current = null;
+    //     return;
+    //   }
+  
+    //   if (!listRef.current) {
+    //     console.log('【强制定位】列表引用不可用，无法定位');
+    //     currentPositioningType.current = null;
+    //     return;
+    //   }
+  
+    //   try {
+    //     // 重置相关状态
+    //     isPositioning.current = false;
         
-        // 判断当前项与可见列表的相对位置
-        if (currentIndex < visibleStartIndex) {
-          // 如果当前项在可见列表前面，定位到当前项本身
+    //     // 清除可能存在的定时器
+    //     if (positioningResetTimeoutRef.current) {
+    //       clearTimeout(positioningResetTimeoutRef.current);
+    //       positioningResetTimeoutRef.current = null;
+    //     }
+        
+    //     if (positioningTimeoutRef.current) {
+    //       clearTimeout(positioningTimeoutRef.current);
+    //       positioningTimeoutRef.current = null;
+    //     }
+        
+    //     // 设置为正在定位状态
+    //     isPositioning.current = true;
+    //     // positioningStartTimeRef.current = new Date().getTime();
+        
+    //     console.log('【强制定位】执行强制定位到指定索引:', targetIndex, '定位类型:', fromSource);
+        
+    //     // 标准定位流程: 尝试三种不同的定位方法，确保至少一种生效
+        
+    //     // 方法1: 使用scrollToOffset直接定位到精确位置
+    //     try {
+    //       const itemHeight = xmCarUIShortSpace(128); // item高度
+    //       const offset = targetIndex * itemHeight;
+    //       console.log('【强制定位】方法1: 直接滚动到偏移量:', offset);
+    //       listRef.current.scrollToOffset({
+    //         offset,
+    //         animated: true
+    //       });
+    //     } catch (e) {
+    //       console.log('【强制定位】方法1失败:', e);
+    //     }
+        
+    //     // 短暂延迟后尝试方法2
+    //     setTimeout(() => {
+    //       try {
+    //         // 方法2: 使用标准scrollToIndex且确保在可视区域
+    //         console.log('【强制定位】方法2: 滚动到索引:', targetIndex);
+    //         listRef.current?.scrollToIndex({
+    //           index: targetIndex,
+    //           animated: true,
+    //           viewPosition: 0.3 // 尝试滚动到顶部附近位置
+    //         });
+    //       } catch (e) {
+    //         console.log('【强制定位】方法2失败:', e);
+    //       }
+          
+    //       // 再次延迟尝试方法3
+    //       setTimeout(() => {
+    //         try {
+    //           // 方法3: 再次尝试定位，这次设置为居中
+    //           console.log('【强制定位】方法3: 居中定位到索引:', targetIndex);
+    //           listRef.current?.scrollToIndex({
+    //             index: targetIndex,
+    //             animated: true,
+    //             viewPosition: 0.5 // 居中位置
+    //           });
+              
+    //           // 定位完成，标记状态
+    //           console.log('【强制定位】定位操作完成，重置状态标志');
+    //           setTimeout(() => {
+    //             hasScrolledToCurrentItem.current = true;
+    //             isPositioning.current = false;
+    //             currentPositioningType.current = null;
+    //           }, 300);
+    //         } catch (e) {
+    //           console.log('【强制定位】方法3失败:', e);
+    //           // 即使方法3失败也重置定位状态
+    //           isPositioning.current = false;
+    //           currentPositioningType.current = null;
+    //         }
+    //       }, 300);
+    //     }, 100);
+        
+    //     // 安全保障：设置超时自动重置定位状态
+    //     positioningResetTimeoutRef.current = setTimeout(() => {
+    //       if (isPositioning.current) {
+    //         isPositioning.current = false;
+    //         currentPositioningType.current = null;
+    //       }
+    //     }, 3000);
+        
+    //   } catch (error) {
+    //     console.error('【强制定位】执行过程中发生错误:', error);
+    //     // 确保出错时也重置定位状态
+    //     isPositioning.current = false;
+    //     currentPositioningType.current = null;
+    //   }
+    // }, [playList, shouldExecutePositioning]);
+  // 创建可靠的强制定位函数（直接替换原有的scrollToCurrentItem逻辑）
+  const forceScrollToIndex = useCallback((currentIndex: number) => {
+    // const currentIndex = playListRef?.current?.findIndex(item => item.track_id === currentTrackId) ?? -1;
+    if (currentIndex > -1) {
+    try {
+          // 设置手动滚动标记
+          isManualScrolling.current = true;
+          console.log('【接口调用前】scrollToIndex - 当前索引');
           listRef.current.scrollToIndex({
-            index: currentIndex,
-            animated: false,
-            viewPosition: 0.1 // 靠近顶部位置
-          });
-          
-          // 定位操作结束
-          setTimeout(() => {
-            hasScrolledToCurrentItem.current = true;
-            isPositioning.current = false;
-            currentPositioningType.current = null;
-          }, 300);
-          
-          // 设置安全定时器
-          positioningResetTimeoutRef.current = setTimeout(() => {
-            if (isPositioning.current) {
-              isPositioning.current = false;
-              currentPositioningType.current = null;
-            }
-          }, 3000);
-          
-          return;
-        } else if (currentIndex > visibleEndIndex) {
-          // 如果当前项在可见列表后面，定位到可见列表的第二个项
-          // 此时应该定位的目标索引是当前索引往前偏移一定数量，让当前项在底部
-          const targetIndex = Math.max(1, currentIndex - 5); // 显示的第二个项目
-          
-          // 直接使用scrollToIndex定位到目标位置
-          listRef.current.scrollToIndex({
-            index: targetIndex,
+            index: currentIndex, 
             animated: false,
             viewPosition: 0 // 顶部对齐
           });
+          setIsPositionVisible(true)
+          console.log('【接口调用后】scrollToIndex - 当前索引');
           
-          // 定位操作结束
+          // 延迟重置标记
           setTimeout(() => {
-            hasScrolledToCurrentItem.current = true;
-            isPositioning.current = false;
-            currentPositioningType.current = null;
-          }, 300);
-          
-          // 设置安全定时器
-          positioningResetTimeoutRef.current = setTimeout(() => {
-            if (isPositioning.current) {
-              isPositioning.current = false;
-              currentPositioningType.current = null;
-            }
-          }, 3000);
-          
-          return;
-        }
-        // 如果当前项已在可见列表中，无需特殊处理，继续使用默认的定位策略
-      }
-      
-      // 判断是否是点击下一首后的定位 - 这个判断留着兼容随机播放模式
-      const isProbablyNextTrack = lastPlayedMediaIdRef.current && 
-                               currentMediaId !== lastPlayedMediaIdRef.current && 
-                               playList.findIndex(item => getTrackId(item.mediaId) === getTrackId(lastPlayedMediaIdRef.current || '')) === currentIndex - 1;
-      
-      // 如果是下一首，且随机播放模式，定位到前面几个位置
-      if (isProbablyNextTrack && currentIndex > 1 && fromSource === PositioningType.MEDIA_CHANGE && isRandomPlayRef.current) {
-        try {
-          // 调整定位位置，使当前项位于底部
-          const targetIndex = Math.max(0, currentIndex - 2); // 显示当前项的前两项
-          
-          listRef.current.scrollToIndex({
-            index: targetIndex,
-            animated: false,
-            viewPosition: 0 // 顶部对齐，这样当前项就会在底部
-          });
-          
-          // 定位操作结束
-          setTimeout(() => {
-            hasScrolledToCurrentItem.current = true;
-            isPositioning.current = false;
-            currentPositioningType.current = null;
-          }, 300);
-          
-          // 设置安全定时器，确保状态会被重置
-          positioningResetTimeoutRef.current = setTimeout(() => {
-            if (isPositioning.current) {
-              isPositioning.current = false;
-              currentPositioningType.current = null;
-            }
-          }, 3000);
-          
-          return; // 已完成定位，提前返回
+            isManualScrolling.current = false;
+          }, 500);
         } catch (e) {
-          // 继续执行标准定位流程
+          console.log('【接口错误】scrollToIndex失败:', e);
+          // 错误时重置标记
+          isManualScrolling.current = false;
         }
       }
-      
-      // 标准定位流程: 尝试三种不同的定位方法，确保至少一种生效
-      
-      // 方法1: 使用scrollToOffset直接定位到精确位置
-      try {
-        const itemHeight = xmCarUIShortSpace(128); // item高度
-        const offset = currentIndex * itemHeight;
-        listRef.current.scrollToOffset({
-          offset,
-          animated: false
-        });
-      } catch (e) {
-        // 方法1失败，继续尝试方法2
-      }
-      
-      // 短暂延迟后尝试方法2
-      setTimeout(() => {
-        try {
-          // 方法2: 使用标准scrollToIndex且确保在可视区域
-          listRef.current?.scrollToIndex({
-            index: currentIndex,
-            animated: false,
-            viewPosition: 0.1 // 尝试滚动到顶部附近位置
-          });
-        } catch (e) {
-          // 方法2失败，继续尝试方法3
-        }
-        
-        // 再次延迟尝试方法3
-        setTimeout(() => {
-          try {
-            // 方法3: 再次尝试定位，这次设置为居中
-            listRef.current?.scrollToIndex({
-              index: currentIndex,
-              animated: true,
-              viewPosition: 0.5 // 居中位置
-            });
-            
-            // 定位完成，标记状态
-            setTimeout(() => {
-              hasScrolledToCurrentItem.current = true;
-              isPositioning.current = false;
-              currentPositioningType.current = null;
-            }, 300);
-          } catch (e) {
-            // 即使方法3失败也重置定位状态
-            isPositioning.current = false;
-            currentPositioningType.current = null;
-          }
-        }, 300);
-      }, 100);
-      
-      // 安全保障：设置超时自动重置定位状态
-      positioningResetTimeoutRef.current = setTimeout(() => {
-        if (isPositioning.current) {
-          isPositioning.current = false;
-          currentPositioningType.current = null;
-        }
-      }, 3000);
-      
-    } catch (error) {
-      console.error('【强制定位】执行过程中发生错误:', error);
-      // 确保出错时也重置定位状态
-      isPositioning.current = false;
-      currentPositioningType.current = null;
-    }
-  }, [playList, currentMediaId, shouldExecutePositioning]);
+   
+  }, []);
   
-  // 添加一个函数定位到指定索引
-  const forceScrollToCustomIndex = useCallback((targetIndex: number, fromSource: PositioningType = PositioningType.ORDER_CHANGE) => {
-    // 检查是否应该执行定位
-    if (!shouldExecutePositioning(fromSource)) {
-      return;
-    }
-    
-    if (!playList || targetIndex < 0 || targetIndex >= playList.length) {
-      console.log('【强制定位】无效的目标索引，无法定位:', targetIndex, '列表长度:', playList?.length);
-      currentPositioningType.current = null;
-      return;
-    }
 
-    if (!listRef.current) {
-      console.log('【强制定位】列表引用不可用，无法定位');
-      currentPositioningType.current = null;
-      return;
-    }
-
-    try {
-      // 重置相关状态
-      isPositioning.current = false;
-      
-      // 清除可能存在的定时器
-      if (positioningResetTimeoutRef.current) {
-        clearTimeout(positioningResetTimeoutRef.current);
-        positioningResetTimeoutRef.current = null;
-      }
-      
-      if (positioningTimeoutRef.current) {
-        clearTimeout(positioningTimeoutRef.current);
-        positioningTimeoutRef.current = null;
-      }
-      
-      // 设置为正在定位状态
-      isPositioning.current = true;
-      positioningStartTimeRef.current = new Date().getTime();
-      
-      console.log('【强制定位】执行强制定位到指定索引:', targetIndex, '定位类型:', fromSource);
-      
-      // 标准定位流程: 尝试三种不同的定位方法，确保至少一种生效
-      
-      // 方法1: 使用scrollToOffset直接定位到精确位置
-      try {
-        const itemHeight = xmCarUIShortSpace(128); // item高度
-        const offset = targetIndex * itemHeight;
-        console.log('【强制定位】方法1: 直接滚动到偏移量:', offset);
-        listRef.current.scrollToOffset({
-          offset,
-          animated: true
-        });
-      } catch (e) {
-        console.log('【强制定位】方法1失败:', e);
-      }
-      
-      // 短暂延迟后尝试方法2
-      setTimeout(() => {
-        try {
-          // 方法2: 使用标准scrollToIndex且确保在可视区域
-          console.log('【强制定位】方法2: 滚动到索引:', targetIndex);
-          listRef.current?.scrollToIndex({
-            index: targetIndex,
-            animated: true,
-            viewPosition: 0.3 // 尝试滚动到顶部附近位置
-          });
-        } catch (e) {
-          console.log('【强制定位】方法2失败:', e);
-        }
-        
-        // 再次延迟尝试方法3
-        setTimeout(() => {
-          try {
-            // 方法3: 再次尝试定位，这次设置为居中
-            console.log('【强制定位】方法3: 居中定位到索引:', targetIndex);
-            listRef.current?.scrollToIndex({
-              index: targetIndex,
-              animated: true,
-              viewPosition: 0.5 // 居中位置
-            });
-            
-            // 定位完成，标记状态
-            console.log('【强制定位】定位操作完成，重置状态标志');
-            setTimeout(() => {
-              hasScrolledToCurrentItem.current = true;
-              isPositioning.current = false;
-              currentPositioningType.current = null;
-            }, 300);
-          } catch (e) {
-            console.log('【强制定位】方法3失败:', e);
-            // 即使方法3失败也重置定位状态
-            isPositioning.current = false;
-            currentPositioningType.current = null;
-          }
-        }, 300);
-      }, 100);
-      
-      // 安全保障：设置超时自动重置定位状态
-      positioningResetTimeoutRef.current = setTimeout(() => {
-        if (isPositioning.current) {
-          isPositioning.current = false;
-          currentPositioningType.current = null;
-        }
-      }, 3000);
-      
-    } catch (error) {
-      console.error('【强制定位】执行过程中发生错误:', error);
-      // 确保出错时也重置定位状态
-      isPositioning.current = false;
-      currentPositioningType.current = null;
-    }
-  }, [playList, shouldExecutePositioning]);
-  
-  // 在BigList加载完成时强制执行一次定位
-  // useEffect(() => {
-  //   if (isListReady && playList && playList.length > 0 && currentMediaId && !hasScrolledToCurrentItem.current && !isPositioning.current) {
-  //     console.log('【强制定位】列表已准备好，自动执行强制定位!');
-      
-  //     // 延迟执行，确保UI充分渲染
-  //     setTimeout(() => {
-  //       if (!hasScrolledToCurrentItem.current) {
-  //         console.log('【强制定位】执行自动定位');
-  //         // 直接调用强制定位函数
-  //         forceScrollToCurrentItem(PositioningType.INITIAL);
-  //       }
-  //     }, 500);
-  //   }
-  // }, [isListReady, playList, currentMediaId, forceScrollToCurrentItem]);
   
   useEffect(() => {
     if (playListRefreshContext?.hasPre === false) {
@@ -554,6 +349,9 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     }
   },[playListRefreshContext?.hasPre])
 
+  useEffect(() => {
+    currentAscRef.current = pageInfo.isAsc;
+  },[pageInfo.isAsc])
   useEffect(() => {
     if (playListRefreshContext?.hasNext === false) {
       NativeModules.XMToast.showToast("已经是最后一页了")
@@ -579,14 +377,8 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   useEffect(() => {
     return () => {
       // 清理所有timeouts
-      if (loadingTimeoutRef.current) {
-        clearTimeout(loadingTimeoutRef.current);
-      }
       if (scrollTimeoutRef.current) {
         clearTimeout(scrollTimeoutRef.current);
-      }
-      if (visibilityTimeoutRef.current) {
-        clearTimeout(visibilityTimeoutRef.current);
       }
       if (positioningTimeoutRef.current) {
         clearTimeout(positioningTimeoutRef.current);
@@ -603,19 +395,19 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       const pageInfo = playerPageInfoCtx.pageInfo;
       // 根据PlayerPageInfo中isRandom属性判断播放模式
       // isRandom=2表示随机播放，isRandom=1表示顺序播放
-      isRandomPlayRef.current = pageInfo.isRandom === 2;
+      isRandomPlayRef.current = pageInfo.isRandom
       
       // 单曲循环无法直接从上下文获取，暂时设为false
-      isSingleLoopRef.current = false;
+      // isSingleLoopRef.current = false;
     }
   }, [playerPageInfoCtx?.pageInfo?.isRandom]); // 添加依赖，当播放模式变化时重新计算
 
   // 4. 更新所有函数引用，避免循环依赖
-  useEffect(() => {
-    scrollToCurrentItemRef.current = () => {
-      forceScrollToCurrentItem();
-    };
-  }, [forceScrollToCurrentItem]);
+  // useEffect(() => {
+  //   scrollToCurrentItemRef.current = () => {
+  //     forceScrollToCurrentItem();
+  //   };
+  // }, [forceScrollToCurrentItem]);
   
   // 添加超时重置逻辑，确保不会卡在刷新状态
   useEffect(() => {
@@ -700,161 +492,266 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   };
 
   // 修改checkIsCurrentItemVisible函数
-  const checkIsCurrentItemVisible = useCallback(() => {
-    if (!playList || !currentMediaId || !listRef.current || !listRef.current.viewableItems) {
-      return false;
-    }
+  // const checkIsCurrentItemVisible = useCallback(() => {
+  //   if (!playListRef.current || !currentTrackIdRef.current || !listRef.current || !listRef.current.viewableItems) {
+  //     return false;
+  //   }
     
-    const currentTrackId = getTrackId(currentMediaId);
-    if (!currentTrackId) return false;
     
-    // 获取当前项的索引和orderNum
-    const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId);
+  //   // 获取当前项的索引和orderNum
+  //   const currentIndex = playListRef.current?.findIndex(item => item.track_id === currentTrackIdRef.current);
     
-    // 获取校正后的可见项
-    const correctedViewableItems = getCorrectedViewableItems(listRef.current.viewableItems);
+  //   const visibleItems = listRef.current?.viewableItems || [];
+  //   console.log('【播放ID变化】可见项数量:', visibleItems.length);
     
-    // 检查当前项是否在校正后的可见项列表中
-    const isVisible = correctedViewableItems.some(
-      (item) => {
-        const isCurrentItem = getTrackId(item.item?.mediaId) === currentTrackId;
-        const isVisibleEnough = item.isViewable;
-        
-        return isCurrentItem && isVisibleEnough;
-      }
-    );
+  //   // 直接从可见项数组中获取第一个和最后一个项目的索引
+  //   const visibleStartIndex = visibleItems.length > 0 && visibleItems[0]?.index !== undefined ? 
+  //                             visibleItems[0].index : 0;
+  //   const visibleEndIndex = visibleItems.length > 0 && visibleItems[visibleItems.length - 1]?.index !== undefined ? 
+  //                           visibleItems[visibleItems.length - 1].index : 5;
     
-    return isVisible;
-  }, [playList, currentMediaId, getTrackId]);
+  //   // 检查当前项是否在校正后的可见项列表中
+  //   const isVisible = currentIndex >= visibleStartIndex && currentIndex <= visibleEndIndex;
+    
+  //   return isVisible;
+  // }, []);
 
   // 5. 监听当前播放项变化，处理定位逻辑
-  useEffect(() => {
-    // 跳过初始空值
-    if (!currentMediaId) {
-      return;
-    }
+  // useEffect(() => {
+  //   // 跳过初始空值
+  //   if (!currentMediaId) {
+  //     return;
+  //   }
 
-    // 更新引用
-    const previousMediaId = currentMediaIdRef.current;
-    currentMediaIdRef.current = currentMediaId;
+  //   // 更新引用
+  //   const previousMediaId = currentMediaIdRef.current;
+  //   currentMediaIdRef.current = currentMediaId;
     
-    // 如果是首次设置，不需要特殊处理
-    if (!previousMediaId) {
-      lastPlayedMediaIdRef.current = currentMediaId;
-      return;
-    }
+  //   // 如果是首次设置，不需要特殊处理
+  //   if (!previousMediaId) {
+  //     lastPlayedMediaIdRef.current = currentMediaId;
+  //     return;
+  //   }
     
-    // 跳过空播放列表
-    if (emptyPlayList) return;
+  //   // 跳过空播放列表
+  //   if (emptyPlayList) return;
     
-    const currentTrackId = getTrackId(currentMediaId);
-    const previousTrackId = getTrackId(previousMediaId);
+  //   const previousTrackId = getTrackId(previousMediaId);
 
-    // 如果track_id没变，则退出
-    if (currentTrackId === previousTrackId && previousTrackId !== null) {
-      return;
-    }
+  //   // 如果track_id没变，则退出
+  //   if (currentTrackId === previousTrackId && previousTrackId !== null) {
+  //     return;
+  //   }
     
-    // 如果是单曲循环，则退出
-    if (isSingleLoopRef.current) {
-      return;
-    }
+  //   // 如果是单曲循环，则退出
+  //   if (isRandomPlayRef.current >= 3) {
+  //     return;
+  //   }
     
-    // 查找当前和上一首歌在播放列表中的索引
-    const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
-    const previousIndex = playList.findIndex(item => getTrackId(item.mediaId) === previousTrackId && previousTrackId !== null);
+  //   // 查找当前和上一首歌在播放列表中的索引
+  //   const currentIndex = playList.findIndex(item => item.track_id === currentTrackId && currentTrackId !== null);
+  //   const previousIndex = playList.findIndex(item => item.track_id === previousTrackId && previousTrackId !== null);
     
+  //   // 获取当前可见的项目索引范围 - 直接使用viewableItems，不进行多余的排序
+  //   const visibleItems = listRef.current?.viewableItems || [];
+    
+  //   // 直接从可见项数组中获取第一个和最后一个项目的索引
+  //   const visibleStartIndex = visibleItems.length > 0 && visibleItems[0]?.index !== undefined ? 
+  //                             visibleItems[0].index : 0;
+  //   const visibleEndIndex = visibleItems.length > 0 && visibleItems[visibleItems.length - 1]?.index !== undefined ? 
+  //                           visibleItems[visibleItems.length - 1].index : 5;
+
+  //   // 主动检查当前播放项是否在可视范围内
+  //   const actuallyVisible = checkIsCurrentItemVisible();
+    
+  //   // 检查当前项是否是可见列表的最后一项或倒数第二项（考虑偏差）
+  //   const isLastVisibleItem = currentIndex === visibleEndIndex || currentIndex === visibleEndIndex - 1;
+    
+  //   // 规则1: 当新的mediaId在可视范围内并且不是可见列表的最后一项或倒数第二项时，不需要定位
+  //   if (actuallyVisible && !isLastVisibleItem) {
+  //     return;
+  //   }
+    
+  //   // 即使当前项可见，如果它是可见列表的最后一项或倒数第二项，仍然执行定位
+  //   if (actuallyVisible && isLastVisibleItem) {
+  //     // 定位到可见列表的第二个项目
+  //     const targetIndex = Math.max(1, visibleStartIndex + 1);
+      
+  //     try {
+  //       listRef.current.scrollToIndex({
+  //         index: targetIndex,
+  //         animated: false,
+  //         viewPosition: 0 // 顶部对齐
+  //       });
+  //     } catch (e) {
+  //       forceScrollToCustomIndex(targetIndex, PositioningType.MEDIA_CHANGE);
+  //     }
+      
+  //     return;
+  //   }
+
+  //   // 到这里表示当前项不在可视范围内，需要根据不同情况进行定位
+    
+  //   // 随机播放模式的处理
+  //   if (isRandomPlayRef.current === 2) {
+  //     console.log('【随机播放】检测到随机播放模式下媒体切换，执行定位');
+  //     // 使用PositioningType.MEDIA_CHANGE确保最高优先级
+  //     forceScrollToCurrentItem(PositioningType.MEDIA_CHANGE);
+  //     return;
+  //   }
+    
+  //   // 顺序播放模式下的处理
+    
+  //   // 判断当前项与可见列表的相对位置
+  //   if (currentIndex < visibleStartIndex) {
+  //     // 规则2: 如果是可见列表的上一个，定位到新的mediaId对应的index
+      
+  //     // 直接定位到当前项
+  //     try {
+  //       listRef.current.scrollToIndex({
+  //         index: currentIndex,
+  //         animated: false,
+  //         viewPosition: 0.1 // 靠近顶部位置
+  //       });
+  //     } catch (e) {
+  //       forceScrollToCurrentItem(PositioningType.MEDIA_CHANGE);
+  //     }
+      
+  //     return;
+  //   } else if (currentIndex > visibleEndIndex) {
+  //     // 规则3: 如果是可见列表的下一个，定位到可见列表的第二个item
+  //     const targetIndex = Math.max(1, visibleStartIndex + 1); // 可见列表的第二个项目
+      
+  //     // 定位到可见列表的第二个项
+  //     try {
+  //       listRef.current.scrollToIndex({
+  //         index: targetIndex, 
+  //         animated: false,
+  //         viewPosition: 0 // 顶部对齐
+  //       });
+  //     } catch (e) {
+  //       // 如果直接定位失败，使用自定义索引的强制定位
+  //       forceScrollToCustomIndex(targetIndex, PositioningType.MEDIA_CHANGE);
+  //     }
+      
+  //     return;
+  //   }
+    
+  //   // 其他情况，可能是跳跃播放，直接定位到当前项
+  //   forceScrollToCurrentItem(PositioningType.MEDIA_CHANGE);
+    
+  //   // 更新上一次播放的媒体ID
+  //   lastPlayedMediaIdRef.current = currentMediaId;
+  // }, [currentMediaId, currentTrackId, checkIsCurrentItemVisible, forceScrollToCurrentItem, forceScrollToCustomIndex]);
+
+
+  useEffect(() => { 
+    console.log('【useEffect开始】currentTrackIdRef.current:', currentTrackIdRef.current);
+    console.log('【useEffect开始】currentTrackId:', currentTrackId);
+    console.log('【useEffect开始】playListRef.current:', playListRef.current?.length);
+    console.log('【useEffect开始】playList:', playList?.length);
     // 获取当前可见的项目索引范围 - 直接使用viewableItems，不进行多余的排序
     const visibleItems = listRef.current?.viewableItems || [];
+    console.log('【播放ID变化】可见项数量:', visibleItems.length);
     
     // 直接从可见项数组中获取第一个和最后一个项目的索引
     const visibleStartIndex = visibleItems.length > 0 && visibleItems[0]?.index !== undefined ? 
                               visibleItems[0].index : 0;
     const visibleEndIndex = visibleItems.length > 0 && visibleItems[visibleItems.length - 1]?.index !== undefined ? 
                             visibleItems[visibleItems.length - 1].index : 5;
+    
+    if (currentTrackIdRef.current !== currentTrackId) {
+      console.log('【播放ID变化】currentTrackIdRef.current:', currentTrackIdRef.current, '-> currentTrackId:', currentTrackId);
+      if (!currentTrackId) {
+        console.log('【播放ID变化】currentTrackId为空，退出');
+        return;
+      }
+      const currentIndex = playListRef.current?.findIndex(item => item.track_id === currentTrackId && currentTrackId !== null);
+      const previousIndex = playListRef.current?.findIndex(item => item.track_id === currentTrackIdRef.current && currentTrackIdRef.current !== null);
+      currentTrackIdRef.current = currentTrackId;
+      console.log('【播放ID变化】当前索引:', currentIndex, '上一个索引:', previousIndex);
+      
+      if (currentIndex === -1 || previousIndex === -1 || previousIndex === undefined || currentIndex === undefined) {
+        console.log('【播放ID变化】索引无效，退出');
+        return;
+      }
+      
+      console.log('【播放ID变化】可见范围:', visibleStartIndex, '-', visibleEndIndex);
 
-    // 主动检查当前播放项是否在可视范围内
-    const actuallyVisible = checkIsCurrentItemVisible();
-    
-    // 检查当前项是否是可见列表的最后一项或倒数第二项（考虑偏差）
-    const isLastVisibleItem = currentIndex === visibleEndIndex || currentIndex === visibleEndIndex - 1;
-    
-    // 规则1: 当新的mediaId在可视范围内并且不是可见列表的最后一项或倒数第二项时，不需要定位
-    if (actuallyVisible && !isLastVisibleItem) {
-      return;
-    }
-    
-    // 即使当前项可见，如果它是可见列表的最后一项或倒数第二项，仍然执行定位
-    if (actuallyVisible && isLastVisibleItem) {
-      // 定位到可见列表的第二个项目
-      const targetIndex = Math.max(1, visibleStartIndex + 1);
-      
-      try {
-        listRef.current.scrollToIndex({
-          index: targetIndex,
-          animated: false,
-          viewPosition: 0 // 顶部对齐
-        });
-      } catch (e) {
-        forceScrollToCustomIndex(targetIndex, PositioningType.MEDIA_CHANGE);
+      if (visibleItems.length < 2) {
+        console.log('【播放ID变化】可见项太少，退出');
+        return;
       }
+      // 主动检查当前播放项是否在可视范围内
+      console.log('【播放ID变化】开始检查当前项是否可见');
+      const actuallyVisible = currentIndex >= visibleStartIndex && currentIndex <= visibleEndIndex;
+      console.log('【播放ID变化】当前项是否可见:', actuallyVisible);
       
-      return;
-    }
+      // 规则1: 当新的mediaId在可视范围内并且不是可见列表的最后一项或倒数第二项时，不需要定位
+      if (actuallyVisible) {
+        console.log('【播放ID变化】当前项可见，无需定位');
+        return;
+      }
 
-    // 到这里表示当前项不在可视范围内，需要根据不同情况进行定位
-    
-    // 随机播放模式的处理
-    if (isRandomPlayRef.current) {
-      console.log('【随机播放】检测到随机播放模式下媒体切换，执行定位');
-      // 使用PositioningType.MEDIA_CHANGE确保最高优先级
-      forceScrollToCurrentItem(PositioningType.MEDIA_CHANGE);
-      return;
-    }
-    
-    // 顺序播放模式下的处理
-    
-    // 判断当前项与可见列表的相对位置
-    if (currentIndex < visibleStartIndex) {
-      // 规则2: 如果是可见列表的上一个，定位到新的mediaId对应的index
-      
-      // 直接定位到当前项
-      try {
-        listRef.current.scrollToIndex({
-          index: currentIndex,
-          animated: false,
-          viewPosition: 0.1 // 靠近顶部位置
-        });
-      } catch (e) {
-        forceScrollToCurrentItem(PositioningType.MEDIA_CHANGE);
+      console.log('【播放ID变化】随机播放模式:', isRandomPlayRef.current);
+      if (isRandomPlayRef.current === 2) {
+        console.log('【播放ID变化】随机播放模式下执行定位，目标索引:', currentIndex);
+        forceScrollToIndex(currentIndex);
+        return;
+      }
+
+      console.log('【播放ID变化】检查是否顺序播放下一首:', previousIndex + 1 === currentIndex);
+      if (previousIndex + 1 === currentIndex) {
+        console.log('【播放ID变化】顺序播放下一首，直接定位到当前索引:', currentIndex);
+        forceScrollToIndex(currentIndex);
+        return
+      }
+      console.log('【播放ID变化】检查是否最后一项切换到下一首:', currentIndex >= visibleEndIndex);
+      if (currentIndex >= visibleEndIndex) {
+        const index = visibleStartIndex+1;
+        console.log('【播放ID变化】最后一项切换到下一首，定位到起始可见项+1:', index);
+        forceScrollToIndex(index);
+        return
       }
       
-      return;
-    } else if (currentIndex > visibleEndIndex) {
-      // 规则3: 如果是可见列表的下一个，定位到可见列表的第二个item
-      const targetIndex = Math.max(1, visibleStartIndex + 1); // 可见列表的第二个项目
+      console.log('【播放ID变化】更新currentTrackIdRef');
       
-      // 定位到可见列表的第二个项
-      try {
-        listRef.current.scrollToIndex({
-          index: targetIndex, 
-          animated: false,
-          viewPosition: 0 // 顶部对齐
-        });
-      } catch (e) {
-        // 如果直接定位失败，使用自定义索引的强制定位
-        forceScrollToCustomIndex(targetIndex, PositioningType.MEDIA_CHANGE);
+    } else if (playListRef.current !== playList) {
+      console.log('【播放列表变化】列表已更新');
+      const currentIndex = playList?.findIndex(item => item.track_id === currentTrackIdRef.current);
+      console.log('【播放列表变化】当前索引:', currentIndex);
+      if (currentIndex === -1 || currentIndex === undefined) {
+        console.log('【播放列表变化】未找到当前项，退出');
+        return;
+      }
+      playListRef.current = playList;
+      console.log('【播放列表变化】检查当前项是否可见');
+      const isVisible = currentIndex >= visibleStartIndex && currentIndex <= visibleEndIndex;
+      console.log('【播放列表变化】当前项是否可见:', isVisible);
+      if (isVisible) {
+        console.log('【随机播放】当前播放项已在可见范围内，无需定位');
+        return;
       }
       
-      return;
+      console.log('【播放列表变化】排序状态:', '当前:', currentAscRef.current, '上一次:', lastAscRef.current);
+      if (currentAscRef.current !== lastAscRef.current) {
+        console.log('【播放列表变化】排序已变化，定位到当前索引:', currentIndex);
+        forceScrollToIndex(currentIndex);
+        lastAscRef.current = currentAscRef.current
+        return;
+      }
+      console.log('【播放列表变化】随机播放模式:', isRandomPlayRef.current);
+      //todo: 随机播放模式下，列表更新后，定位按钮逻辑会有问题
+      if (isRandomPlayRef.current === 2 && currentTrackIdRef.current) {
+        console.log('【播放列表变化】随机播放模式下列表更新，定位到当前索引:', currentIndex);
+        forceScrollToIndex(currentIndex);
+        return;
+      }
+      console.log('【播放列表变化】更新playListRef');
+      
     }
-    
-    // 其他情况，可能是跳跃播放，直接定位到当前项
-    forceScrollToCurrentItem(PositioningType.MEDIA_CHANGE);
-    
-    // 更新上一次播放的媒体ID
-    lastPlayedMediaIdRef.current = currentMediaId;
-  }, [currentMediaId, checkIsCurrentItemVisible, forceScrollToCurrentItem, forceScrollToCustomIndex]);
+    console.log('【useEffect结束】没有满足任何条件');
+  }, [currentTrackId, playList])
 
   // 6. 监听isListReady变化，处理初始化定位
   // useEffect(() => {
@@ -911,86 +808,86 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   // }, [pageInfo.isAsc, currentMediaId, playList]);
 
   // 监听播放列表更新，处理定位
-  useEffect(() => {
-    // 确保列表存在且有等待处理的顺序变化定位
-    if (playList && pendingOrderChangePositioning.current && oldTrackIdForOrderChange.current) {
-      const trackId = oldTrackIdForOrderChange.current;
-      const newIndex = playList.findIndex(item => getTrackId(item.mediaId) === trackId);
+  // useEffect(() => {
+  //   // 确保列表存在且有等待处理的顺序变化定位
+  //   if (playList && pendingOrderChangePositioning.current && oldTrackIdForOrderChange.current) {
+  //     const trackId = oldTrackIdForOrderChange.current;
+  //     const newIndex = playList.findIndex(item => getTrackId(item.mediaId) === trackId);
       
-      // 重置标记
-      pendingOrderChangePositioning.current = false;
-      oldTrackIdForOrderChange.current = null;
+  //     // 重置标记
+  //     pendingOrderChangePositioning.current = false;
+  //     oldTrackIdForOrderChange.current = null;
       
-      if (newIndex >= 0) {
-        // 延迟一点执行定位，确保UI已更新
-        setTimeout(() => {
-          // 直接强制定位到找到的索引
-          try {
-            if (listRef.current) {
-              // 方法1: 直接定位到索引
-              listRef.current.scrollToIndex({
-                index: newIndex,
-                animated: true,
-                viewPosition: 0.3 // 尝试让项目在视图上部位置
-              });
+  //     if (newIndex >= 0) {
+  //       // 延迟一点执行定位，确保UI已更新
+  //       setTimeout(() => {
+  //         // 直接强制定位到找到的索引
+  //         try {
+  //           if (listRef.current) {
+  //             // 方法1: 直接定位到索引
+  //             listRef.current.scrollToIndex({
+  //               index: newIndex,
+  //               animated: true,
+  //               viewPosition: 0.3 // 尝试让项目在视图上部位置
+  //             });
               
-              // 额外标记当前项可见
-              hasScrolledToCurrentItem.current = true;
-            }
-          } catch (error) {
-            // 出错时回退到备用方法
-            forceScrollToCustomIndex(newIndex, PositioningType.ORDER_CHANGE);
-          }
-        }, 300);
-      } else {
-        // 未找到特定trackId时，尝试定位到当前媒体
-        forceScrollToCurrentItem(PositioningType.ORDER_CHANGE);
-      }
-    }
-  }, [playList, forceScrollToCustomIndex, forceScrollToCurrentItem]);
+  //             // 额外标记当前项可见
+  //             hasScrolledToCurrentItem.current = true;
+  //           }
+  //         } catch (error) {
+  //           // 出错时回退到备用方法
+  //           forceScrollToCustomIndex(newIndex, PositioningType.ORDER_CHANGE);
+  //         }
+  //       }, 300);
+  //     } else {
+  //       // 未找到特定trackId时，尝试定位到当前媒体
+  //       forceScrollToCurrentItem(PositioningType.ORDER_CHANGE);
+  //     }
+  //   }
+  // }, [playList, forceScrollToCustomIndex, forceScrollToCurrentItem]);
 
   // 8. 播放列表更新，不再触发定位，仅更新引用
-  useEffect(() => {
-    // 仅更新引用，不触发定位
-    if (playList) {
-      playListRef.current = playList;
+  // useEffect(() => {
+  //   // 仅更新引用，不触发定位
+  //   if (playList) {
+  //     playListRef.current = playList;
       
-      // 如果是随机播放模式，且有当前播放的媒体ID，则在播放列表更新后主动定位
-      if (isRandomPlayRef.current && currentMediaId && !isPositioning.current) {
-        console.log('【随机播放】检测到随机播放模式下播放列表更新，准备定位到当前播放项');
+  //     // 如果是随机播放模式，且有当前播放的媒体ID，则在播放列表更新后主动定位
+  //     if (isRandomPlayRef.current === 2 && currentMediaId && !isPositioning.current) {
+  //       console.log('【随机播放】检测到随机播放模式下播放列表更新，准备定位到当前播放项');
         
-        // 计算当前播放曲目的索引
-        const currentTrackId = getTrackId(currentMediaId);
-        if (!currentTrackId) {
-          return;
-        }
+  //       // 计算当前播放曲目的索引
+  //       const currentTrackId = getTrackId(currentMediaId);
+  //       if (!currentTrackId) {
+  //         return;
+  //       }
         
-        const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId);
-        if (currentIndex === -1) {
-          console.log('【随机播放】未找到当前播放项，无法定位');
-          return;
-        }
+  //       const currentIndex = playList.findIndex(item => item.track_id === currentTrackId);
+  //       if (currentIndex === -1) {
+  //         console.log('【随机播放】未找到当前播放项，无法定位');
+  //         return;
+  //       }
         
-        // 检查当前项是否在可见范围内
-        const isVisible = checkIsCurrentItemVisible();
-        if (isVisible) {
-          console.log('【随机播放】当前播放项已在可见范围内，无需定位');
-          return;
-        }
+  //       // 检查当前项是否在可见范围内
+  //       const isVisible = checkIsCurrentItemVisible();
+  //       if (isVisible) {
+  //         console.log('【随机播放】当前播放项已在可见范围内，无需定位');
+  //         return;
+  //       }
         
-        console.log('【随机播放】找到当前播放项索引:', currentIndex, '，执行定位');
+  //       console.log('【随机播放】找到当前播放项索引:', currentIndex, '，执行定位');
         
-        // 设置一个短暂的延迟，确保UI已完全更新
-        setTimeout(() => {
-          // 避免连续多次定位
-          if (!isPositioning.current) {
-            console.log('【随机播放】执行强制定位到当前播放项');
-            forceScrollToCurrentItem(PositioningType.MEDIA_CHANGE);
-          }
-        }, 300);
-      }
-    }
-  }, [playList, currentMediaId, forceScrollToCurrentItem]);
+  //       // 设置一个短暂的延迟，确保UI已完全更新
+  //       setTimeout(() => {
+  //         // 避免连续多次定位
+  //         if (!isPositioning.current) {
+  //           console.log('【随机播放】执行强制定位到当前播放项');
+  //           forceScrollToCurrentItem(PositioningType.MEDIA_CHANGE);
+  //         }
+  //       }, 300);
+  //     }
+  //   }
+  // }, [playList, currentMediaId, forceScrollToCurrentItem]);
 
   // 9. 监听isCurrentItemVisible变化，控制定位按钮的显示
   // useEffect(() => {
@@ -1001,49 +898,49 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   // }, [isCurrentItemVisible]);
   
   // 在BigList渲染完成后触发初始定位
-  useEffect(() => {
-    if (playList && playList.length > 0 && currentMediaId && isViewRendered && !hasScrolledToCurrentItem.current) {
-      // 如果顺序变化已触发定位，则跳过初始化定位
-      if (hasExecutedOrderChangePositioning.current) {
-        console.log('【定位】初始化定位被跳过，因为顺序变化已触发定位');
-        return;
-      }
+  // useEffect(() => {
+  //   if (playList && playList.length > 0 && currentMediaId && isViewRendered && !hasScrolledToCurrentItem.current) {
+  //     // 如果顺序变化已触发定位，则跳过初始化定位
+  //     if (hasExecutedOrderChangePositioning.current) {
+  //       console.log('【定位】初始化定位被跳过，因为顺序变化已触发定位');
+  //       return;
+  //     }
       
-      console.log('【定位】初始化定位条件已满足，延迟执行定位');
+  //     console.log('【定位】初始化定位条件已满足，延迟执行定位');
       
-      // 设置一个标记，避免重复执行初始定位
-      const isInitialPositioning = !hasScrolledToCurrentItem.current && !isPositioning.current;
+  //     // 设置一个标记，避免重复执行初始定位
+  //     const isInitialPositioning = !hasScrolledToCurrentItem.current && !isPositioning.current;
       
-      // 强制重置定位状态，确保可以执行初始定位
-      isPositioning.current = false;
+  //     // 强制重置定位状态，确保可以执行初始定位
+  //     isPositioning.current = false;
       
-      const timeoutId = setTimeout(() => {
-        if (isInitialPositioning && !hasExecutedOrderChangePositioning.current) {
-          console.log('【定位】执行初始定位，强制设置isPositioning为false');
+  //     const timeoutId = setTimeout(() => {
+  //       if (isInitialPositioning && !hasExecutedOrderChangePositioning.current) {
+  //         console.log('【定位】执行初始定位，强制设置isPositioning为false');
           
-          // 确保可以执行定位
-          if (positioningResetTimeoutRef.current) {
-            clearTimeout(positioningResetTimeoutRef.current);
-          }
+  //         // 确保可以执行定位
+  //         if (positioningResetTimeoutRef.current) {
+  //           clearTimeout(positioningResetTimeoutRef.current);
+  //         }
           
-          if (scrollToCurrentItemRef && scrollToCurrentItemRef.current) {
-            scrollToCurrentItemRef.current();
-          }
-        }
-      }, 500);
+  //         if (scrollToCurrentItemRef && scrollToCurrentItemRef.current) {
+  //           scrollToCurrentItemRef.current();
+  //         }
+  //       }
+  //     }, 500);
       
-      return () => clearTimeout(timeoutId);
-    }
-  }, [playList, currentMediaId, isViewRendered]);
+  //     return () => clearTimeout(timeoutId);
+  //   }
+  // }, [playList, currentMediaId, isViewRendered]);
 
   // 处理组件渲染完成
-  const handleComponentLayout = useCallback(() => {
-    if (!initialLayoutCompleted.current) {
-      console.log('【定位】组件初始布局完成');
-      initialLayoutCompleted.current = true;
-      setIsViewRendered(true);
-    }
-  }, []);
+  // const handleComponentLayout = useCallback(() => {
+  //   if (!initialLayoutCompleted.current) {
+  //     console.log('【定位】组件初始布局完成');
+  //     initialLayoutCompleted.current = true;
+  //     setIsViewRendered(true);
+  //   }
+  // }, []);
 
   // 使用防抖包装handleScroll函数
   const debouncedScroll = useCallback(
@@ -1126,40 +1023,40 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
           }
           
           // 只有在初始渲染完成后才处理下拉刷新
-          if (didInitialRender.current) {
-            // 如果下拉距离超过阈值，显示刷新头部
-            if (pullMoveY.current > 8 && !showRefreshHeader && !isRefreshing && !loadingMore && !isRefreshLocked) {
-              setShowRefreshHeader(true);
-            }
+          // if (didInitialRender.current) {
+          //   // 如果下拉距离超过阈值，显示刷新头部
+          //   if (pullMoveY.current > 8 && !showRefreshHeader && !isRefreshing && !loadingMore && !isRefreshLocked) {
+          //     setShowRefreshHeader(true);
+          //   }
             
-            // 如果正在下拉且达到触发条件，则触发刷新
-            const triggerThreshold = 15;
+          //   // 如果正在下拉且达到触发条件，则触发刷新
+          //   const triggerThreshold = 15;
             
-            // 只有当下拉距离超过阈值时才触发刷新，并确保只触发一次
-            if (pullMoveY.current > triggerThreshold && !isRefreshing && !loadingMore && !isRefreshLocked) {
-              if (!canTriggerRefresh) {
-                console.log('【调试日志】滚动下拉距离超过阈值，设置canTriggerRefresh=true', {
-                  pullMoveY: pullMoveY.current,
-                  triggerThreshold
-                });
-                setCanTriggerRefresh(true);
-              }
+          //   // 只有当下拉距离超过阈值时才触发刷新，并确保只触发一次
+          //   if (pullMoveY.current > triggerThreshold && !isRefreshing && !loadingMore && !isRefreshLocked) {
+          //     if (!canTriggerRefresh) {
+          //       console.log('【调试日志】滚动下拉距离超过阈值，设置canTriggerRefresh=true', {
+          //         pullMoveY: pullMoveY.current,
+          //         triggerThreshold
+          //       });
+          //       setCanTriggerRefresh(true);
+          //     }
               
-              // 延迟一小段时间，确保canTriggerRefresh状态已更新
-              setTimeout(() => {
-                if (!isRefreshing && !loadingMore && !isRefreshLocked && handleRefreshRef.current) {
-                  console.log('【调试日志】滚动触发handleRefresh', {
-                    pullMoveY: pullMoveY.current,
-                    canTriggerRefresh,
-                    isRefreshing,
-                    loadingMore,
-                    isRefreshLocked
-                  });
-                  handleRefreshRef.current();
-                }
-              }, 50);
-            }
-          }
+          //     // 延迟一小段时间，确保canTriggerRefresh状态已更新
+          //     setTimeout(() => {
+          //       if (!isRefreshing && !loadingMore && !isRefreshLocked && handleRefreshRef.current) {
+          //         console.log('【调试日志】滚动触发handleRefresh', {
+          //           pullMoveY: pullMoveY.current,
+          //           canTriggerRefresh,
+          //           isRefreshing,
+          //           loadingMore,
+          //           isRefreshLocked
+          //         });
+          //         handleRefreshRef.current();
+          //       }
+          //     }, 50);
+          //   }
+          // }
         } else if (currentY > 10 && showRefreshHeader && !isRefreshing) {
           // 已经离开顶部，重置下拉状态
           setShowRefreshHeader(false);
@@ -1226,14 +1123,14 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
 
   // 上拉加载更多处理函数
   const handleLoadMore = useCallback(async () => {
-    console.log('【调试日志】handleLoadMore被调用', {
-      loadingMore: loadingMoreRef.current,
-      hasNext: playListRefreshContext?.hasNext,
-      isPositioning: isPositioning.current,
-      currentPositioningType: currentPositioningType.current,
-      lastPositioningTime: new Date().getTime() - lastPositioningTime.current,
-      stackTrace: new Error().stack
-    });
+    // console.log('【调试日志】handleLoadMore被调用', {
+    //   loadingMore: loadingMoreRef.current,
+    //   hasNext: playListRefreshContext?.hasNext,
+    //   isPositioning: isPositioning.current,
+    //   currentPositioningType: currentPositioningType.current,
+    //   lastPositioningTime: new Date().getTime() - lastPositioningTime.current,
+    //   stackTrace: new Error().stack
+    // });
     
     if (loadingMoreRef.current) {
       return;
@@ -1255,12 +1152,12 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       isLockingFirstVisibleMediaId.current = true;
       
       // 记录当前第一个可见项
-      if (firstVisibleMediaIdRef.current && playList) {
-        const firstVisibleItem = playList.find(item => item.mediaId === firstVisibleMediaIdRef.current);
+      // if (firstVisibleMediaIdRef.current && playList) {
+      //   const firstVisibleItem = playList.find(item => item.mediaId === firstVisibleMediaIdRef.current);
         
-        // 标记需要定位到第一个可见项
-        shouldLocateToFirstVisibleItem.current = true;
-      }
+      //   // 标记需要定位到第一个可见项
+      //   // shouldLocateToFirstVisibleItem.current = true;
+      // }
       
       // 调用加载API
       await NativeModules.RNAudioPlayer.refreshList(true);
@@ -1271,39 +1168,22 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       // 解锁第一个可见项
       isLockingFirstVisibleMediaId.current = false;
       
-      // 清除可能已设置的超时定时器
-      if (loadingTimeoutRef.current) {
-        clearTimeout(loadingTimeoutRef.current);
-        loadingTimeoutRef.current = null;
-      }
-      
       // 如果当前播放项是最后一个，强制设置为可见
       if (playList && currentMediaId) {
-        const currentTrackId = getTrackId(currentMediaId);
-        const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId && currentTrackId !== null);
+        // const currentTrackId = getTrackId(currentMediaId);
+        const currentIndex = playList.findIndex(item => item.track_id === currentTrackId && currentTrackId !== null);
         if (currentIndex === playList.length - 1) {
           // 不需要设置visible状态，只需确保hasScrolledToCurrentItem标记正确
           hasScrolledToCurrentItem.current = true;
         }
       }
-      
-      // 仍然设置一个安全超时，以防数据返回但UI没有更新
-      loadingTimeoutRef.current = setTimeout(() => {
-        if (loadingMoreRef.current) {
-          loadingMoreRef.current = false;
-          setLoadingMore(false);
-          isLockingFirstVisibleMediaId.current = false;
-        }
-        loadingTimeoutRef.current = null;
-      }, LOADING_TIMEOUT);
-      
     } catch (error) {
       loadingMoreRef.current = false;
       setLoadingMore(false);
       // 解锁第一个可见项
       isLockingFirstVisibleMediaId.current = false;
       // 重置标记
-      shouldLocateToFirstVisibleItem.current = false;
+      // shouldLocateToFirstVisibleItem.current = false;
     }
   }, [playList, currentMediaId]);
 
@@ -1413,13 +1293,13 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
 
   // 修改handleRefresh函数，确保在刷新完成后正确回弹
   const handleRefresh = useCallback(async () => {
-    console.log('【调试日志】handleRefresh被调用', {
-      loadingMore: loadingMore, 
-      isRefreshing: isRefreshingRef.current,
-      isRefreshLocked: isRefreshLocked,
-      hasPre: playListRefreshContext?.hasPre,
-      stackTrace: new Error().stack
-    });
+    // console.log('【调试日志】handleRefresh被调用', {
+    //   loadingMore: loadingMore, 
+    //   isRefreshing: isRefreshingRef.current,
+    //   isRefreshLocked: isRefreshLocked,
+    //   hasPre: playListRefreshContext?.hasPre,
+    //   stackTrace: new Error().stack
+    // });
     
     // 防止重复触发刷新
     if (loadingMore || isRefreshingRef.current || isRefreshLocked) {
@@ -1442,7 +1322,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     
     // 设置刷新状态和锁定
     isRefreshingRef.current = true;
-    lastRefreshTimeRef.current = Date.now();
+    // lastRefreshTimeRef.current = Date.now();
     setIsRefreshing(true);
     setShowRefreshHeader(true);
     setCanTriggerRefresh(false);
@@ -1475,10 +1355,10 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       performSnapbackAnimation();
       
       // 清除可能已设置的超时定时器
-      if (refreshTimeoutRef.current) {
-        clearTimeout(refreshTimeoutRef.current);
-        refreshTimeoutRef.current = null;
-      }
+      // if (refreshTimeoutRef.current) {
+      //   clearTimeout(refreshTimeoutRef.current);
+      //   refreshTimeoutRef.current = null;
+      // }
       
       // 延迟解锁刷新功能
       setTimeout(() => {
@@ -1519,17 +1399,45 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       key={`${item.mediaId}-${item.orderNum}`} 
       item={item} 
       currentMediaId={currentMediaId || ''} 
+      currentTrackId={currentTrackId}
     />;
-  }, [currentMediaId]);
+  }, [currentMediaId, currentTrackId]);
 
   // 修改handleViewableItemsChanged函数
   const handleViewableItemsChanged = useCallback(({ viewableItems, changed }: { viewableItems: ExtendedViewToken[], changed: ExtendedViewToken[] }) => {
+    // 如果是手动滚动中，不更新isPositionVisible状态
+    if (isManualScrolling.current) {
+      console.log('【播放ID变化】跳过可见性更新，因为正在手动滚动');
+      return;
+    }
+    
     // 跳过空播放列表
-    if (emptyPlayList) return;
+    console.log('【播放ID变化】viewableItems');
+    if (!playList) return;
     
     // 使用校正后的可见项列表
-    const correctedViewableItems = getCorrectedViewableItems(viewableItems);
-
+    // const correctedViewableItems = getCorrectedViewableItems(viewableItems);
+    // 获取当前项的索引和orderNum
+    const currentIndex = playList.findIndex(item => item.track_id === currentTrackIdRef.current) ?? -1;
+    console.log('【播放ID变化】当前索引:', currentIndex);
+    const visibleItems = viewableItems || [];
+    console.log('【播放ID变化】可见项数量:', visibleItems.length);
+    
+    // 直接从可见项数组中获取第一个和最后一个项目的索引
+    const visibleStartIndex = visibleItems.length > 0 && visibleItems[0]?.index !== undefined ? 
+                              visibleItems[0].index : 0;
+    console.log('【播放ID变化】可见项开始索引:', visibleStartIndex);
+    const visibleEndIndex = visibleItems.length > 0 && visibleItems[visibleItems.length - 1]?.index !== undefined ? 
+                            visibleItems[visibleItems.length - 1].index : 5;
+    console.log('【播放ID变化】可见项结束索引:', visibleEndIndex);
+    if (visibleStartIndex === null || visibleEndIndex === null) {
+      setIsPositionVisible(false);
+      return;
+    }
+    // 检查当前项是否在校正后的可见项列表中
+    const isVisible = currentIndex >= visibleStartIndex && currentIndex <= visibleEndIndex;
+    console.log('【播放ID变化】当前项是否可见:', isVisible);
+    setIsPositionVisible(isVisible);
     // 检查并设置列表就绪状态 - 当有可见项时认为列表已就绪
     // if (!isListReady && correctedViewableItems.length > 0) {
     //   console.log('【播放列表】检测到可见项，设置列表为就绪状态');
@@ -1538,142 +1446,142 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     // }
 
     // 更新首个可见项
-    if (!isLockingFirstVisibleMediaId.current && correctedViewableItems.length > 0) {
-      // 更新首个可见项
-      const firstVisibleItem = correctedViewableItems.find(item => 
-        item.isViewable && (item.percentVisible === undefined || item.percentVisible > 80)
-      );
+    // if (!isLockingFirstVisibleMediaId.current && correctedViewableItems.length > 0) {
+    //   // 更新首个可见项
+    //   const firstVisibleItem = correctedViewableItems.find(item => 
+    //     item.isViewable && (item.percentVisible === undefined || item.percentVisible > 80)
+    //   );
       
-      if (firstVisibleItem && firstVisibleItem.item) {
-        firstVisibleMediaIdRef.current = firstVisibleItem.item.mediaId;
-      }
-    }
+    //   if (firstVisibleItem && firstVisibleItem.item) {
+    //     firstVisibleMediaIdRef.current = firstVisibleItem.item.mediaId;
+    //   }
+    // }
 
     // 检查第一个item是否在可视范围内
-    const isFirstItemVisible = correctedViewableItems.some(
-      (item) => item.index === 0 && 
-               item.isViewable && 
-               (item.percentVisible === undefined || item.percentVisible > 80)
-    );
+    // const isFirstItemVisible = correctedViewableItems.some(
+    //   (item) => item.index === 0 && 
+    //            item.isViewable && 
+    //            (item.percentVisible === undefined || item.percentVisible > 80)
+    // );
     
     // 只有在初始渲染完成后且状态真正变化时才处理刷新逻辑
-    if (didInitialRender.current && !isPositioning.current) {
-      // 状态需要变化时才更新canRefresh
-      if (isFirstItemVisible !== canRefresh) {
-        setCanRefresh(isFirstItemVisible);
+    // if (didInitialRender.current && !isPositioning.current) {
+    //   // 状态需要变化时才更新canRefresh
+    //   if (isFirstItemVisible !== canRefresh) {
+    //     setCanRefresh(isFirstItemVisible);
         
-        // 如果第一个item可见且用户已滚动，设置为可触发刷新状态
-        if (isFirstItemVisible && (userHasScrolled.current || lastScrollY.current === 0)) {
-          setCanTriggerRefresh(true);
-        }
-      } 
-      // 即使状态没变，只要第一个item可见且用户已滚动，也应允许刷新
-      else if (isFirstItemVisible && userHasScrolled.current && !canTriggerRefresh) {
-        setCanTriggerRefresh(true);
-      }
-    }
+    //     // 如果第一个item可见且用户已滚动，设置为可触发刷新状态
+    //     if (isFirstItemVisible && (userHasScrolled.current || lastScrollY.current === 0)) {
+    //       setCanTriggerRefresh(true);
+    //     }
+    //   } 
+    //   // 即使状态没变，只要第一个item可见且用户已滚动，也应允许刷新
+    //   else if (isFirstItemVisible && userHasScrolled.current && !canTriggerRefresh) {
+    //     setCanTriggerRefresh(true);
+    //   }
+    // }
 
     // 检查最后一个item是否在可视范围内
-    const isLastItem = correctedViewableItems.some(
-      (item) => item.index === (playList?.length || 0) - 1 && 
-               item.isViewable && 
-               (item.percentVisible === undefined || item.percentVisible > 80)
-    );
+    // const isLastItem = correctedViewableItems.some(
+    //   (item) => item.index === (playList?.length || 0) - 1 && 
+    //            item.isViewable && 
+    //            (item.percentVisible === undefined || item.percentVisible > 80)
+    // );
     
     // 只有当状态真正变化时才更新
-    if (!isPositioning.current && isLastItem !== isLastItemVisible) {
-      setIsLastItemVisible(isLastItem);
-      // 当最后一项变为可见且未加载更多时，触发加载
-      if (isLastItem && !loadingMore && handleLoadMoreRef.current) {
-        console.log('【调试日志】检测到最后一项可见，自动触发handleLoadMore', {
-          isLastItem,
-          loadingMore,
-          length: playList?.length || 0
-        });
-        handleLoadMoreRef.current();
-      }
-    }
+    // if (!isPositioning.current && isLastItem !== isLastItemVisible) {
+    //   setIsLastItemVisible(isLastItem);
+    //   // 当最后一项变为可见且未加载更多时，触发加载
+    //   if (isLastItem && !loadingMore && handleLoadMoreRef.current) {
+    //     console.log('【调试日志】检测到最后一项可见，自动触发handleLoadMore', {
+    //       isLastItem,
+    //       loadingMore,
+    //       length: playList?.length || 0
+    //     });
+    //     handleLoadMoreRef.current();
+    //   }
+    // }
   }, [ 
-    emptyPlayList,
-    currentMediaId, 
-    canRefresh,
-    canTriggerRefresh,
-    isLastItemVisible,
-    loadingMore,
-    playList?.length
+    playList,
+    // currentMediaId, 
+    // canRefresh,
+    // canTriggerRefresh,
+    // isLastItemVisible,
+    // loadingMore,
+    // playList?.length
   ]);
 
   // 渲染底部加载更多指示器
   const renderFooter = useCallback((): ReactElement => {
-    const shouldShowLoading = loadingMore && !canRefresh;
+    // const shouldShowLoading = loadingMore && !canRefresh;
 
-    if (!shouldShowLoading) {
-      const isNearEnd = playList && playList.length > 10;
-      // 没有加载时显示可点击的"加载更多"按钮
-      if (isNearEnd && isLastItemVisible) {
-        return (
-          <TouchableOpacity 
-            style={[styles.loadingFooter, { 
-              height: xmCarUIShortSpace(60), 
-              paddingVertical: xmCarUIShortSpace(8),
-              backgroundColor: 'transparent'
-            }]}
-            activeOpacity={0.6}
-            disabled={loadingMore}
-            onPress={() => {
-              if (!loadingMore) {
-                if (handleLoadMoreRef.current) {
-                  handleLoadMoreRef.current();
-                }
-              }
-            }}
-          >
-            <Text style={[styles.loadingText, { 
-              fontSize: xmCarUIShortFont(14), 
-              marginLeft: xmCarUIShortSpace(8), 
-              color: theme.textColor 
-            }]}>
-              点击加载更多
-            </Text>
-          </TouchableOpacity>
-        );
-      }
-      return <View />; // 返回空View而不是null
-    }
+    // if (!shouldShowLoading) {
+    //   const isNearEnd = playList && playList.length > 10;
+    //   // 没有加载时显示可点击的"加载更多"按钮
+    //   if (isNearEnd && isLastItemVisible) {
+    //     return (
+    //       <TouchableOpacity 
+    //         style={[styles.loadingFooter, { 
+    //           height: xmCarUIShortSpace(60), 
+    //           paddingVertical: xmCarUIShortSpace(8),
+    //           backgroundColor: 'transparent'
+    //         }]}
+    //         activeOpacity={0.6}
+    //         disabled={loadingMore}
+    //         onPress={() => {
+    //           if (!loadingMore) {
+    //             if (handleLoadMoreRef.current) {
+    //               handleLoadMoreRef.current();
+    //             }
+    //           }
+    //         }}
+    //       >
+    //         <GlobalText style={[styles.loadingText, { 
+    //           fontSize: xmCarUIShortFont(14), 
+    //           marginLeft: xmCarUIShortSpace(8), 
+    //           color: theme.textColor 
+    //         }]}>
+    //           加载更多
+    //         </GlobalText>
+    //       </TouchableOpacity>
+    //     );
+    //   }
+    //   return <View />; // 返回空View而不是null
+    // }
 
     return (
       <View style={[styles.loadingFooter, { height: xmCarUIShortSpace(60), paddingVertical: xmCarUIShortSpace(8) }]}>
         <ActivityIndicator size="small" color={theme.textColor} />
-        <Text style={[styles.loadingText, { fontSize: xmCarUIShortFont(14), marginLeft: xmCarUIShortSpace(8), color: theme.textColor }]}>
+        <GlobalText style={[styles.loadingText, { fontSize: xmCarUIShortFont(14), marginLeft: xmCarUIShortSpace(8), color: theme.textColor }]}>
           正在加载下一页...
-        </Text>
+        </GlobalText>
       </View>
     );
-  }, [loadingMore, canRefresh, isLastItemVisible, playList, theme.textColor, handleLoadMoreRef]);
+  }, [theme.textColor]);
 
   // 更新所有函数引用
   useEffect(() => {
     handleLoadMoreRef.current = handleLoadMore;
   }, [handleLoadMore]);
   
-  useEffect(() => {
-    handleRefreshRef.current = handleRefresh;
-  }, [handleRefresh]);
+  // useEffect(() => {
+  //   handleRefreshRef.current = handleRefresh;
+  // }, [handleRefresh]);
   
   useEffect(() => {
     handleScrollRef.current = handleScroll;
   }, [handleScroll]);
 
   // 恢复原始emptyPlayList检查
-  if (emptyPlayList) {
+  if (!playList) {
     return null;
   }
 
   // 渲染时也打印状态
   console.log('【播放列表】渲染:', {
     hasScrolled: hasScrolledToCurrentItem.current,
-    isCurrentItemVisible: checkIsCurrentItemVisible(),
-    currentPositioningType: currentPositioningType.current
+    isCurrentItemVisible: !isPositionVisible,
+    // currentPositioningType: currentPositioningType.current
   });
 
   // 渲染完整的播放列表
@@ -1749,8 +1657,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
               // 添加防抖，避免在定位后立即触发加载
               if (
                 isPositioning.current || 
-                currentPositioningType.current === PositioningType.ORDER_CHANGE ||
-                (new Date().getTime() - lastPositioningTime.current < 3000) // 定位后3秒内不触发
+                (new Date().getTime() - lastPositioningTime.current < 1000) // 定位后3秒内不触发
               ) {
                 return;
               }
@@ -1769,17 +1676,17 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
               console.log(`【onLayout】当前状态:`, {
                 hasScrolled: hasScrolledToCurrentItem.current,
                 isPositioning: isPositioning.current,
-                mediaId: currentMediaId ? getTrackId(currentMediaId) : null,
+                mediaId: currentMediaId ? currentTrackId : null,
                 listLength: playList?.length || 0
               });
               
               // 布局完成后延迟执行强制定位
               if (!hasScrolledToCurrentItem.current && playList && playList.length > 0 && currentMediaId) {
                 // 判断当前播放的item是否是在前VISIBLE_ITEM_COUNT个
-                const currentTrackId = getTrackId(currentMediaId);
-                if (currentTrackId) {
-                  const currentIndex = playList.findIndex(item => getTrackId(item.mediaId) === currentTrackId);
-                  
+                playListRef.current = playList;
+                const currentIndex = playList.findIndex(item => item.track_id === currentTrackId) ?? -1;
+                if (currentIndex) {
+                  currentTrackIdRef.current = currentTrackId;
                   // 如果当前播放项在前VISIBLE_ITEM_COUNT个，就不需要定位
                   if (currentIndex >= 0 && currentIndex < VISIBLE_ITEM_COUNT) {
                     console.log(`【onLayout】当前播放项在前${VISIBLE_ITEM_COUNT}个，无需定位，索引:`, currentIndex);
@@ -1808,20 +1715,25 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
                 // 延迟执行定位，确保UI已渲染完成
                 setTimeout(() => {
                   if (!hasScrolledToCurrentItem.current) {
-                    forceScrollToCurrentItem(PositioningType.INITIAL);
+                    forceScrollToIndex(currentIndex)
                   }
                 }, 500);
+                
               }
             }}
           />
         </Animated.View>
         
         {/* 内置定位按钮 */}
-        {!checkIsCurrentItemVisible() && (
+        {!isPositionVisible && (
           <View style={styles.locateButtonContainer} pointerEvents="box-none">
             <TouchableOpacity
               style={styles.locateButton}
-              onPress={() => forceScrollToCurrentItem()}
+              onPress={() => {
+                const currentIndex = playListRef?.current?.findIndex(item => item.track_id === currentTrackIdRef.current) ?? -1;
+                console.log('【定位按钮】当前索引:', currentIndex);
+                forceScrollToIndex(currentIndex)
+              }}
               activeOpacity={1}
             >
               <IconFont 

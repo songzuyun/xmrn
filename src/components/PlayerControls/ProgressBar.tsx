@@ -148,7 +148,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   timeText: {
-    color: '#FFFFFF',
+    color: 'rgba(255, 255, 255, 0.8)',
+    fontFamily: 'xmly_number',
   },
   timeTextLeft: {
     textAlign: 'left',

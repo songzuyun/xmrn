@@ -1,9 +1,11 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useContext } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import SearchAlbumComponent, { ActionButton } from './SearchAlbumComponent';
 import OneKeyListenComponent, { ItemActionButton } from './OneKeyListenCompont';
 import AiSearchComponent from './AiSearchComponent';
 import type { Item } from '../index';
+import { xmCarUIFix, xmCarUIFont, xmCarUIVSpace } from '../../../utils/bigScreen';
+import { ThemeContext } from '../../../context/themeContext';
 
 interface ContentComponentProps {
   contentType: 'searchAlbum' | 'oneKeyListen' | 'aiSearch' | string;
@@ -12,9 +14,7 @@ interface ContentComponentProps {
   albumItems: Item[];
   trackItems: Item[];
   aiSearchItems: Item[];
-  albumActions: ActionButton[];
-  trackActions: ItemActionButton[];
-  aiSearchActions: ItemActionButton[];
+  actionButtons: ActionButton[];
   reply: string;
   onItemPress?: (item: Item) => void;
   onCancel?: () => void;
@@ -23,47 +23,134 @@ interface ContentComponentProps {
 const ContentComponent: React.FC<ContentComponentProps> = ({
   contentType, icon, title,
   albumItems, trackItems, aiSearchItems,
-  albumActions, trackActions, aiSearchActions,
+  actionButtons,
   reply = '',
   onCancel,
   onItemPress
 }) => {
-  if (contentType === 'searchAlbum') {
-    return (
-      <SearchAlbumComponent
-        icon={icon}
-        title={title}
-        items={albumItems}
-        actions={albumActions}
-        onItemPress={onItemPress}
-      />
-    );
-  }
-  if (contentType === 'oneKeyListen') {
-    return (
-      <OneKeyListenComponent
-        icon={icon}
-        title={title}
-        items={trackItems}
-        actions={trackActions}
-        onItemPress={onItemPress}
-      />
-    );
-  }
-  if (contentType === 'aiSearch') {
-    return (
-      <AiSearchComponent
-        icon={icon}
-        title={title}
-        reply={reply || ''}
-        items={aiSearchItems}
-        actions={aiSearchActions}
-        onItemPress={onItemPress}
-      />
-    );
-  }
-  // 其它情况
-  return null;
+  const theme = useContext(ThemeContext);
+
+  // 根据contentType动态设置numberOfLines
+  const getNumberOfLines = (type: string): number => {
+    switch (type) {
+      case 'searchAlbum':
+        return 1;
+      case 'oneKeyListen':
+        return 1;
+      case 'aiSearch':
+        return 5;
+      default:
+        return 8;
+    }
+  };
+
+  return (
+
+    <View>
+      {/* 文本区域 */}
+      < View style={[styles.infoBox, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]} >
+        <Text style={[styles.infoText,{color:theme.textColor}]} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
+      </View >
+      <View style={[styles.content]}>
+        {/* 内容 */}
+        {contentType === 'searchAlbum' && (
+          <SearchAlbumComponent
+            icon={icon}
+            title={title}
+            items={albumItems}
+            onItemPress={onItemPress}
+          />
+        )}
+        {contentType === 'oneKeyListen' && (
+          <OneKeyListenComponent
+            icon={icon}
+            title={title}
+            items={trackItems}
+            onItemPress={onItemPress}
+          />
+        )}
+        {contentType === 'aiSearch' && (
+          <AiSearchComponent
+            icon={icon}
+            title={title}
+            reply={reply || ''}
+            items={aiSearchItems}
+            onItemPress={onItemPress}
+          />
+        )}
+      </View>
+      {/* 操作 */}
+      <View style={[styles.operatingButton,{ backgroundColor: theme.agent_dialog_bg_color } ]} >
+        {
+          actionButtons && actionButtons.length > 0 && (
+            <View style={styles.actionsRow}>
+              {actionButtons.map((btn, idx) => (
+                <TouchableOpacity
+                  key={btn.label + idx}
+                  style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
+                  activeOpacity={0.7}
+                  onPress={btn.onPress}
+                >
+                  <Text style={[styles.actionText, { color: theme.listColor }]}>{btn.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )
+        }
+      </View>
+    </View>
+
+  )
 };
+const styles = StyleSheet.create({
+  infoBox: {
+    width: '100%',
+    borderRadius: xmCarUIFix(8),
+    marginBottom: xmCarUIVSpace(54),
+    alignSelf: 'center',
+    paddingVertical: xmCarUIFix(20),
+    paddingHorizontal: xmCarUIFix(40),
+  },
+  infoText: {
+    fontSize: xmCarUIFont(24),
+    lineHeight: xmCarUIFont(34),
+  },
+  content: {
+    // 这里可以改成动态设置
+    paddingBottom: xmCarUIFix(140)
+  },
+  operatingButton: {
+    width: '100%',
+    position: 'absolute',
+    bottom: xmCarUIVSpace(0),
+    paddingVertical: xmCarUIFix(40),
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+  },
+  actionsRow: {
+    height:xmCarUIFix(60),
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+  },
+  actionBtn: {
+    borderRadius: 12,
+    shadowColor: '#3146AC',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    elevation: 3, // Android阴影
+    paddingVertical: xmCarUIVSpace(16),
+    paddingHorizontal: xmCarUIVSpace(32),
+    marginRight: xmCarUIVSpace(32),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  actionText: {
+    fontSize: xmCarUIFont(22),
+    fontWeight: '600',
+  },
+
+})
 
 export default ContentComponent; 
