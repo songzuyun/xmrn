@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState, useRef, useCallback } from 'react';
-import { StyleSheet, View, useWindowDimensions, Text, ActivityIndicator, DeviceEventEmitter } from 'react-native';
+import { StyleSheet, View, useWindowDimensions, Text, ActivityIndicator, DeviceEventEmitter, Animated, Image, Easing } from 'react-native';
 import { PlayPageNavigationProp } from '../../routes/type';
 import { ThemeContext } from '../../context/themeContext';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
@@ -32,6 +32,27 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   const { nativeInfo, isDarkMode, userInfo } = useApp();
   const [docfullscreen, setDocfullscreen] = useState(false);
   const albumInfoRef = useRef<AlbumInfo | null>(null)
+
+  // 添加旋转动画值
+  const spinValue = useRef(new Animated.Value(0)).current;
+  
+  // 启动旋转动画
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(spinValue, {
+        toValue: 1,
+        duration: 1500,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    ).start();
+  }, []);
+  
+  // 创建旋转插值
+  const spin = spinValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
 
   const toggleDocFullscreen = () => {
     setDocfullscreen(prev => !prev);
@@ -151,8 +172,15 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           docfullscreen={docfullscreen}
           style={{ marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44) }}
         />
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color="#fff" />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center',backgroundColor: '#666574' }}>
+          <Animated.Image
+            source={require('../../images/player_loading.webp')}
+            style={{
+              width: xmCarUIShortSpace(80),
+              height: xmCarUIShortSpace(80),
+              transform: [{ rotate: spin }]
+            }}
+          />
         </View>
       </View>
     );
