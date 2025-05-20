@@ -1,5 +1,5 @@
 import React, {memo, useContext, useEffect, useRef, useState} from 'react'
-import {View, StyleSheet, FlatList, Image} from 'react-native'
+import {View, StyleSheet, FlatList, Image, NativeModules} from 'react-native'
 import {
     xmCarUIEle,
     xmCarUIFont,
@@ -16,9 +16,11 @@ import TrackItem from "./TrackItem"
 import ListFooter from "../CategoryListPage/ListFooter"
 import {FetchStatus} from "../../types/fetchStatus"
 import Header from "../../components/Header";
-import {RouteProp, useRoute} from "@react-navigation/native";
+import {RouteProp, useNavigation, useRoute} from "@react-navigation/native";
 import {HistoryItemData} from "../../types/tabContent";
 import default_none_content from "../../appImages/default_none_content";
+import {PageType} from "../../types/pageType";
+import {RootNavigationProps} from "../../routes/type";
 
 interface RouteParams {
     title: string
@@ -28,6 +30,7 @@ type PlayHistoryPageRouteProp = RouteProp<{ PlayHistoryPage: RouteParams }, 'Pla
 
 const PlayHistoryPage = () => {
     const theme = useContext(ThemeContext)
+    const navigation = useNavigation<RootNavigationProps>()
     const route = useRoute<PlayHistoryPageRouteProp>()
     const {title} = route.params
     const [historyList, setHistoryList] = useState<HistoryItemData[]>([])
@@ -37,11 +40,20 @@ const PlayHistoryPage = () => {
     const pageNo = useRef(1)
 
     useEffect(() => {
+        NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
         pageNo.current = 1
         setHistoryList([])
         setHasMore(true)
         setFetchStatus(FetchStatus.loading)
         fetchHistoryData()
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+        return () => {
+            console.log('🎵🎵🎵 移除事件监听器');
+            unsubscribeFocus()
+        };
     }, [])
 
     const fetchHistoryData = async () => {

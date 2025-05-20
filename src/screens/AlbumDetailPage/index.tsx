@@ -28,6 +28,7 @@ import {TrackItem} from '../../context/AlbumListContext';
 import TrackListContext from '../../context/AlbumListContext';
 import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
+import {PageType} from "../../types/pageType";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -57,6 +58,8 @@ const AlbumDetailPage: React.FC = () => {
     const isLandscape = useMemo(() => width > height, [width, height]);
     const [isInOrder, setIsInOrder] = useState(true)
 
+
+
     useEffect(() => {
         fetchAlbumDetail();
     }, [albumId]);
@@ -64,6 +67,7 @@ const AlbumDetailPage: React.FC = () => {
     useEffect(() => {
         console.log('🎵🎵🎵 注册事件监听器');
         NativeModules.RNAlbumDetail.init(safetyToString(albumId), true);
+        NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
 
         const trackListChangeListener = GlobalEventEmitter.addListener(
             'onAlbumListChanged',
@@ -81,12 +85,18 @@ const AlbumDetailPage: React.FC = () => {
             }
         )
 
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+
         return () => {
             console.log('🎵🎵🎵 移除事件监听器');
             pageInfoChangeListener.remove()
             trackListChangeListener.remove();
             trackListOrderChangedListener.remove();
             NativeModules.RNAlbumDetail.release();
+            unsubscribeFocus()
         };
     }, [albumId]);
 

@@ -1,5 +1,5 @@
 import {
-  Image,
+  Image, NativeModules,
   NativeScrollEvent,
   NativeSyntheticEvent,
   StyleSheet,
@@ -28,6 +28,8 @@ import CommonView from '../../components/CommonView'
 import default_none_wifi from '../../appImages/default_none_wifi'
 import default_none_content from '../../appImages/default_none_content'
 import { useContainerSize } from '../../context/ContainerSizeContext'
+import {PageType} from "../../types/pageType";
+import {useNavigation} from "@react-navigation/native";
 
 type Props = AlbumListPageNavigationProp
 
@@ -35,6 +37,7 @@ const ScrollAnalyticWapperId = 'AlbumListPageWapper'
 
 const AlbumListPage = ({ route }: Props) => {
   const theme = useContext(ThemeContext)
+  const navigation = useNavigation()
   const pageNo = useRef(1)
   const [contentList, setContentList] = useState<AlbumT[]>([])
   const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
@@ -42,7 +45,16 @@ const AlbumListPage = ({ route }: Props) => {
   const { containerWidth, containerHeight } = useContainerSize()
 
   useEffect(() => {
+    NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
     fetchData()
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      // 页面获得焦点时重新设置全屏
+      NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+    });
+    return () => {
+      console.log('🎵🎵🎵 移除事件监听器');
+      unsubscribeFocus()
+    };
   }, [])
 
   const listFooterInViewChecker = useRef(
@@ -170,7 +182,7 @@ const AlbumListPage = ({ route }: Props) => {
             renderItem={renderItem}
             estimatedItemSize={xmCarUIEle(240)}
             getItemType={(_) => 'Album'}
-            contentContainerStyle={{ 
+            contentContainerStyle={{
               paddingHorizontal: xmCarUIEle(30),
             }}
             onScroll={handleScroll}

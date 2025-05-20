@@ -3,11 +3,11 @@ import {
     StyleSheet,
     Text,
     SafeAreaView,
-    Image,
+    Image, NativeModules,
 } from 'react-native'
 import Header from '../../components/Header'
 import React, {useState, useEffect, useRef, useContext} from 'react'
-import {useRoute, RouteProp} from '@react-navigation/native'
+import {useRoute, RouteProp, useNavigation} from '@react-navigation/native'
 import {xmCarUIEle, xmCarUIFont, xmCarUIVSpace} from '../../utils/bigScreen'
 import {FetchStatus} from '../../types/fetchStatus'
 import {useContainerSize} from '../../context/ContainerSizeContext'
@@ -23,6 +23,7 @@ import TrackItem from "./TrackItem";
 import AlbumItem from "./AlbumItem";
 import ListFooter from "../CategoryListPage/ListFooter";
 import {ThemeContext} from "../../context/themeContext";
+import {PageType} from "../../types/pageType";
 
 interface RouteParams {
     sceneId: string
@@ -36,6 +37,7 @@ const SceneListPage = () => {
     const route = useRoute<SceneListRouteProp>()
     const {sceneId, sceneName, sceneNamespace} = route.params
     const theme = useContext(ThemeContext)
+    const navigation = useNavigation()
     const [itemsPerRow, setItemsPerRow] = useState(2)
     const [isAlbumItems, setIsAlbumItems] = useState<boolean>(true)
     const pageNo = useRef(1)
@@ -54,11 +56,21 @@ const SceneListPage = () => {
     }, [containerWidth, isAlbumItems])
 
     useEffect(() => {
+        NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
         pageNo.current = 1
         setContentList(null)
         setHasMore(true)
         setFetchStatus(FetchStatus.loading)
         initLoadPages()
+
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+        return () => {
+            console.log('🎵🎵🎵 移除事件监听器');
+            unsubscribeFocus()
+        };
     }, [])
 
     const initLoadPages = async () => {
