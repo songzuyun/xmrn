@@ -116,22 +116,22 @@ const App = (props: NativeInfo) => {
 
 // 渠道初始化组件
 const ChannelInitializer = () => {
-  const { setChannel } = useChannel();
+  // const { setChannel } = useChannel();
   
-  useEffect(() => {
-    const initChannel = async () => {
-      try {
-        const env = await NativeModules.Env.getChannelConfig() as AppConfig
-        console.log('env', env);
-        await setChannel(env.channelName);
-        console.log('渠道设置成功');
-      } catch (e) {
-        console.error('设置渠道失败', e);
-      }
-    };
+  // useEffect(() => {
+  //   const initChannel = async () => {
+  //     try {
+  //       const env = await NativeModules.Env.getChannelConfig() as AppConfig
+  //       console.log('env', env);
+  //       await setChannel(env.channelName);
+  //       console.log('渠道设置成功');
+  //     } catch (e) {
+  //       console.error('设置渠道失败', e);
+  //     }
+  //   };
     
-    initChannel();
-  }, []);
+  //   initChannel();
+  // }, []);
   
   return null; // 这个组件不渲染任何内容
 };
