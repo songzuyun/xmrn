@@ -68,10 +68,6 @@ export type RootStackParamList = {
         title: string
         albumId: number
     }
-    AnnouncerAlbumPage: {
-        announcerId: number
-        title: string
-    }
     AIChannelPlayerPage: {
         source: string;
         sourceRadioId?: string;

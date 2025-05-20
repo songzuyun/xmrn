@@ -636,6 +636,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         ? xmCarUIShortFont(docfullscreen ? 54 : 48) 
         : xmCarUIEle(docfullscreen ? 54 : 48),
       textAlign: isLandscape ? 'left' : 'center',
+      fontWeight: '600',
       paddingRight: 12, // 确保省略号有足够空间显示
     } as TextStyle,
     albumRow: {
@@ -788,6 +789,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   styles.titleContainer, 
                   dynamicStyles.titleContainer,
                   // 如果没有文稿显示，让标题垂直居中
+                  docfullscreen ? { justifyContent: 'center' } : null,
                   !(isAISubtitleEnabled && hasDocument) ? { justifyContent: 'center' } : null
                 ]}>
                   <GlobalText
@@ -823,7 +825,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               {isAISubtitleEnabled && hasDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
                   <DocLyricPlayer 
-                    style={{ flex: 1, width: '100%' }} 
+                    style={{ flex: 1, width: '100%', paddingTop: xmCarUIShortSpace(48) }} 
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
                     onDocFullscreenToggle={onDocFullscreenToggle}

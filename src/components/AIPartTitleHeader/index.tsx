@@ -32,7 +32,7 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
           numberOfLines={1}
           ellipsizeMode="tail"
         >{playStatus.mediaInfo?.ai_title}</GlobalText>
-        <GlobalText style={[styles.subtitle, {color: theme.aichannel_player_banner_subtitle_color}]}>{pageInfo.pageInfo.albumTitle}</GlobalText>
+        <GlobalText style={[styles.subtitle, {color: theme.aichannel_player_banner_subtitle_color}]}>来自专辑: {pageInfo.pageInfo.albumTitle}</GlobalText>
       </View>
     </View>
   );

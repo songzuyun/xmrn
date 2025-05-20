@@ -75,9 +75,9 @@ const PlayControls: React.FC = () => {
           style={[
             styles.playButton,
             {
-              width: xmCarUIShortSpace(88),
-              height: xmCarUIShortSpace(88),
-              marginHorizontal: xmCarUIEle(80)
+              width: xmCarUIShortSpace(96),
+              height: xmCarUIShortSpace(96),
+              marginHorizontal: xmCarUIEle(80),
             }
           ]} 
           onPress={handlePlayPause}

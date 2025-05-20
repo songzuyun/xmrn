@@ -37,6 +37,7 @@ interface HeaderRowProps {
   albumId?: string | null;
   trackId?: string;
   priorLogin?: boolean;
+  docfullscreen?: boolean;
 }
 
 const getBaseColor = (buyTipsResult: BuyTipsResult | null) => {
@@ -92,7 +93,7 @@ const getBuyDesc = (buyTipsResult: BuyTipsResult | null) => {
   }
 };
 
-const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, style }) => {
+const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, style, docfullscreen }) => {
   const { userInfo } = useApp();
   const playStatus = React.useContext(PlayStatusContext);
   const isMounted = useIsMounted();
@@ -131,8 +132,10 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
     }
   }
   React.useEffect(() => {
-    getBuyTips(Number(albumId), Number(trackId), userInfo?.detailInfo?.isLogin || false)
-  }, [albumId,trackId, userInfo?.detailInfo?.isLogin]);
+    if (!docfullscreen) {
+      getBuyTips(Number(albumId), Number(trackId), userInfo?.detailInfo?.isLogin || false)
+    }
+  }, [albumId, trackId, userInfo?.detailInfo?.isLogin, docfullscreen]);
 
   const getColors = () => {
     if (!buyTipsResult) return {};
@@ -205,57 +208,71 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
           }]}
         />
       </Touch>
-      {buyTipsResult && (
-        <View style={[styles.tipsContainer, {
-          width: isLandscape? xmCarUIEle(856) : xmCarUIShortSpace(856),
-          height: '100%',
-          marginLeft: isLandscape? xmCarUIEle(40) : xmCarUIShortSpace(40),
-          borderRadius: xmCarUIShortSpace(9),
-          borderWidth: 0.8,
-          borderStyle: 'solid',
-          ...getColors(),
+      
+      {docfullscreen ? (
+        // 全屏阅读模式下显示"退出全屏阅读"文案
+        <GlobalText style={[styles.fullscreenExitText, {
+          marginLeft: isLandscape ? xmCarUIEle(40) : xmCarUIShortSpace(40),
+          fontSize: 28,
+          fontWeight: '500',
+          color: 'rgba(255, 255, 255, 0.8)',
+          textAlignVertical: 'center',
+          includeFontPadding: false,
         }]}>
-          {getTipsImage() && (
-            <Touch
-              onPress={handleBuyPress}
-              style={styles.tipsContentWrapper}
-              activeOpacity={1}
-              >
-              <Image
-                source={getTipsImage()}
-                style={[styles.tipsImage, {
-                  height: isLandscape? xmCarUIShortSpace(40) : xmCarUIEle(40),
-                  width:isLandscape? xmCarUIEle(tipsImageWidth) : xmCarUIShortSpace(tipsImageWidth),
-                  marginLeft: isLandscape? xmCarUIEle(32) : xmCarUIShortSpace(32),
-                }]}
-                resizeMode="contain"
-              />
-              <View style={[styles.divider, {
-                width: isLandscape? xmCarUIEle(1) : xmCarUIShortSpace(1),
-                height: xmCarUIShortSpace(24),
-                backgroundColor: `#${getBaseColor(buyTipsResult).slice(1)}4D`,
-                marginLeft: isLandscape? xmCarUIEle(16) : xmCarUIShortSpace(16),
-              }]} />
-              <View
-                style={[styles.buyButton, {
-                  height: xmCarUIShortSpace(46),
-                  borderRadius: xmCarUIShortSpace(100),
-                  marginLeft: isLandscape? xmCarUIEle(16) : xmCarUIShortSpace(16),
-                  marginRight: isLandscape? xmCarUIEle(16) : xmCarUIShortSpace(16),
-                  paddingHorizontal: xmCarUIShortSpace(16),
-                  backgroundColor: `#${getBaseColor(buyTipsResult).slice(1)}1F`,
-                }]}
-              >
-                <GlobalText style={[styles.buyButtonText, {
-                  color: getBaseColor(buyTipsResult),
-                  fontSize: xmCarUIShortSpace(24),
-                  lineHeight: xmCarUIShortSpace(34),
-                }]}
+          退出全屏阅读
+        </GlobalText>
+      ) : (
+        // 非全屏模式下显示购买提示
+        buyTipsResult && (
+          <View style={[styles.tipsContainer, {
+            width: isLandscape? xmCarUIEle(856) : xmCarUIShortSpace(856),
+            height: '100%',
+            marginLeft: isLandscape? xmCarUIEle(40) : xmCarUIShortSpace(40),
+            borderRadius: xmCarUIShortSpace(9),
+            borderWidth: 0.8,
+            borderStyle: 'solid',
+            ...getColors(),
+          }]}>
+            {getTipsImage() && (
+              <Touch
+                onPress={handleBuyPress}
+                style={styles.tipsContentWrapper}
+                activeOpacity={1}
                 >
-                  {buyTipsResult?.button_text || '立即购买'}
-                </GlobalText>
-              </View>
-              {getBuyDesc(buyTipsResult) && (
+                <Image
+                  source={getTipsImage()}
+                  style={[styles.tipsImage, {
+                    height: isLandscape? xmCarUIShortSpace(40) : xmCarUIEle(40),
+                    width:isLandscape? xmCarUIEle(tipsImageWidth) : xmCarUIShortSpace(tipsImageWidth),
+                    marginLeft: isLandscape? xmCarUIEle(32) : xmCarUIShortSpace(32),
+                  }]}
+                  resizeMode="contain"
+                />
+                <View style={[styles.divider, {
+                  width: isLandscape? xmCarUIEle(1) : xmCarUIShortSpace(1),
+                  height: xmCarUIShortSpace(24),
+                  backgroundColor: `#${getBaseColor(buyTipsResult).slice(1)}4D`,
+                  marginLeft: isLandscape? xmCarUIEle(16) : xmCarUIShortSpace(16),
+                }]} />
+                <View
+                  style={[styles.buyButton, {
+                    height: xmCarUIShortSpace(46),
+                    borderRadius: xmCarUIShortSpace(100),
+                    marginLeft: isLandscape? xmCarUIEle(16) : xmCarUIShortSpace(16),
+                    marginRight: isLandscape? xmCarUIEle(16) : xmCarUIShortSpace(16),
+                    paddingHorizontal: xmCarUIShortSpace(16),
+                    backgroundColor: `#${getBaseColor(buyTipsResult).slice(1)}1F`,
+                  }]}
+                >
+                  <GlobalText style={[styles.buyButtonText, {
+                    color: getBaseColor(buyTipsResult),
+                    fontSize: xmCarUIShortSpace(24),
+                    lineHeight: xmCarUIShortSpace(46),
+                  }]}>
+                    {buyTipsResult?.button_text || '立即购买'}
+                  </GlobalText>
+                </View>
+                {getBuyDesc(buyTipsResult) && (
                   <GlobalText
                     style={[
                       {
@@ -269,9 +286,10 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
                     {getBuyDesc(buyTipsResult)}
                   </GlobalText>
                 )}
-            </Touch>
-          )}
-        </View>
+              </Touch>
+            )}
+          </View>
+        )
       )}
     </View>
   );
@@ -312,6 +330,14 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
     includeFontPadding: false,
     textAlign: 'center',
+  },
+  fullscreenExitText: {
+    marginLeft: xmCarUIShortSpace(40),
+    fontSize: 28,
+    fontWeight: '500',
+    color: 'rgba(255, 255, 255, 0.8)',
+    textAlignVertical: 'center',
+    includeFontPadding: false,
   },
 });
 

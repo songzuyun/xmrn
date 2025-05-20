@@ -105,6 +105,10 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   const isLandscape = screenWidth > screenHeight;
   console.log('PlayerPage isLandscape', isLandscape);
   const handleBack = () => {
+    if (docfullscreen) {
+      toggleDocFullscreen()
+      return
+    }
     navigation.goBack();
   };
 
@@ -144,6 +148,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
         <HeaderRow
           onPressBack={handleBack}
           isLandscape={isLandscape}
+          docfullscreen={docfullscreen}
           style={{ marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44) }}
         />
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -165,6 +170,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           <HeaderRow
             onPressBack={handleBack}
             isLandscape={isLandscape}
+            docfullscreen={docfullscreen}
             style={{
               marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44),
             }}
@@ -194,7 +200,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           position: 'relative',
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />
-          <PlayListContainer backgroundColor={'rgba(0, 0, 0, 0.2)'} />
+          <PlayListContainer />
         </View>
       </View>
     </View>

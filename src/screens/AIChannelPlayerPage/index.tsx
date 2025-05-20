@@ -43,9 +43,25 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   useEffect(() => {
     NativeModules.RNAudioPlayer.isEntryPlayer(true);
     NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
-    return () => {
-      NativeModules.RNAudioPlayer.isEntryPlayer(false);
+
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      // 页面获得焦点时重新设置全屏
+      NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
+
+      NativeModules.RNAudioPlayer.isEntryPlayer(true);
+    });
+
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      // 页面失去焦点时退出全屏
       NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
+      NativeModules.RNAudioPlayer.isEntryPlayer(false);
+    });
+
+    return () => {
+      NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
+      NativeModules.RNAudioPlayer.isEntryPlayer(false);
+      unsubscribeFocus()
+      unsubscribeBlur()
     };
   }, []);
 
