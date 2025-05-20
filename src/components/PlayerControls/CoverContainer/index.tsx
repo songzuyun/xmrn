@@ -636,6 +636,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         ? xmCarUIShortFont(docfullscreen ? 54 : 48) 
         : xmCarUIEle(docfullscreen ? 54 : 48),
       textAlign: isLandscape ? 'left' : 'center',
+      fontWeight: '600',
       paddingRight: 12, // 确保省略号有足够空间显示
     } as TextStyle,
     albumRow: {
