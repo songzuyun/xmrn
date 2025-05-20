@@ -185,9 +185,9 @@ const ListenItem = memo(
                       style={[styles.playIcon,{ color: theme.item_title_color }]}
                     />
                   </View>
-                  <GlobalText style={[styles.lastListenText, { color: theme.item_title_color }]}>
+                  <Text style={[styles.lastListenText, { color: theme.item_title_color }]}>
                     {item.tag || '上次听到'}
-                  </GlobalText>
+                  </Text>
                 </View>
               </View>
             </LinearGradient>
@@ -515,6 +515,7 @@ const styles = StyleSheet.create({
   lastListenText: {
     fontSize: xmCarUIFont(20),
     lineHeight: xmCarUIFont(24),
+    alignSelf: 'center',
   },
   playButtonWrapper: {
     padding: xmCarUIEle(8),

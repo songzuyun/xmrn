@@ -10,22 +10,15 @@ import DarkModeContext from '../../../context/darkModeContext'
 import ImageLoader from '../../../utils/imageLoader'
 import GlobalText from '../../../components/GlobalText'
 import { useAISubtitle } from '../../../context/AISubtitleContext'
-
-interface AlbumInfo {
-  title: string
-  id: number
-  announcerId: string
-  announcerName: string
-}
+import { useMediaMetadata } from '../../../context/MediaMetadataContext'
 
 const MoreSettingsDialog = () => {
   const [visible, setVisible] = useState(false)
   const [skipTailEnabled, setSkipTailEnabled] = useState(false)
-  const [aiSubtitleSupport, setAiSubtitleSupport] = useState(true)
   const { isEnabled: aiSubtitleEnabled, setEnabled: setAiSubtitleEnabled } = useAISubtitle()
   const [skipMethod, setSkipMethod] = useState('')
   const skipSettingsRef = useRef<SkipSettings | null>(null)
-  const albumInfoRef = useRef<AlbumInfo | null>(null)
+  const { metadata } = useMediaMetadata()
   const { layoutOrientation } = useContainerSize()
 
 
@@ -102,8 +95,8 @@ const MoreSettingsDialog = () => {
   // 获取 AI 文稿信息
   const getAiSubtitleInfo = async () => {
     try {
-      const isSupport = await NativeModules.AlbumConfig.isSupportAISubtitle()
-      setAiSubtitleSupport(isSupport)
+      // const isSupport = await NativeModules.AlbumConfig.isSupportAISubtitle()
+      // setAiSubtitleSupport(isSupport)
 
       const enable = await NativeModules.AlbumConfig.getAISubtitleEnable()
       setAiSubtitleEnabled(enable)
@@ -119,20 +112,8 @@ const MoreSettingsDialog = () => {
   useEffect(() => {
     getSkipEnable()
     getAiSubtitleInfo()
-    getAlbumInfo()
     //这里会请求两次
   }, [visible])
-
-
-  const getAlbumInfo = async () => {
-    const albumInfo = await NativeModules.AlbumConfig.getAlbumInfo()
-    if (albumInfo) {
-      console.log('albumInfo', albumInfo)
-      albumInfoRef.current = albumInfo
-    } else {
-      console.log('PlayerPage albumInfo is null');
-    }
-  }
 
   const setSkipConfig = async (value: boolean) => {
     try {
@@ -186,13 +167,13 @@ const MoreSettingsDialog = () => {
     console.log('handleAlbumPagePress', "跳转专辑详情页")
     DeviceEventEmitter.emit("jump", { page: "AlbumDetailPage" })
     handleClose()
-  }, [albumInfoRef.current])
+  }, [])
 
   const handleAnnouncerPagePress = useCallback(() => {
     console.log('handleSpecialPress', "关闭弹窗")
     DeviceEventEmitter.emit("jump", { page: "AnnouncerAlbumPage" })
     handleClose()
-  }, [albumInfoRef.current])
+  }, [])
 
   const isPortrait = layoutOrientation === 1
   console.log('🎨🎨🎨 布局方向', layoutOrientation)
@@ -232,7 +213,7 @@ const MoreSettingsDialog = () => {
                 {/* 跳过片尾和跳过方式 */}
                 <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }, { backgroundColor: themeContext.dialog_setting_item_color }]}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
-                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过片尾</GlobalText>
+                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过头尾</GlobalText>
                     <Switch
                       value={skipTailEnabled}
                       onValueChange={handleSkipTailSwitchChange}
@@ -263,7 +244,7 @@ const MoreSettingsDialog = () => {
                   <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
                     <View style={{ width: '50%' }}>
                       <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>AI文稿</GlobalText>
-                      {!aiSubtitleSupport && (
+                      {!metadata.album_bundle?.has_doc && (
                         <GlobalText style={{
                           marginTop: xmCarUIEle(8),
                           fontSize: xmCarUIFont(24),
@@ -273,13 +254,13 @@ const MoreSettingsDialog = () => {
                       )}
                     </View>
                     <Switch
-                      disabled={!aiSubtitleSupport}
+                      disabled={!metadata.album_bundle?.has_doc}
                       value={aiSubtitleEnabled}
                       onValueChange={handleAiSubtitleSwitchChange}
                       trackColor={{ false: '#EBEDF0', true: '#FF5100' }}
                       thumbColor={'#FFFFFF'}
                       accessibilityLabel="AI文稿"
-                      style={{ opacity: !aiSubtitleSupport ? 0.3 : 1 }}
+                      style={{ opacity: !metadata.album_bundle?.has_doc ? 0.3 : 1 }}
                     />
                   </View>
                 </TouchableOpacity>
@@ -290,7 +271,7 @@ const MoreSettingsDialog = () => {
                   activeOpacity={0.7}
                 >
                   <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
-                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">专辑：{albumInfoRef.current?.title}</GlobalText>
+                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">专辑：{metadata.album_bundle?.album_name}</GlobalText>
                     <GlobalText style={styles.arrow}>›</GlobalText>
                   </View>
                 </TouchableOpacity>
@@ -301,7 +282,7 @@ const MoreSettingsDialog = () => {
                   activeOpacity={0.7}
                 >
                   <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
-                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">主播：{albumInfoRef.current?.announcerName}</GlobalText>
+                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">主播：{metadata.artist}</GlobalText>
                     <GlobalText style={styles.arrow}>›</GlobalText>
                   </View>
                 </TouchableOpacity>
