@@ -100,20 +100,12 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
     )
 }
 
-// 格式化音频时长
-function formatDuration(seconds: number): string {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-    const finalMinutes = remainingSeconds >= 30 ? minutes + 1 : minutes;
-    return `${finalMinutes}分钟`;
-}
-
 const styles = StyleSheet.create({
     itemContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingVertical: xmCarUIVSpace(22),
-        paddingStart: xmCarUIHSpace(65),
+        paddingStart: xmCarUIHSpace(35),
         paddingEnd: xmCarUIHSpace(24),
     },
     leftIcon: {
@@ -122,7 +114,7 @@ const styles = StyleSheet.create({
         marginRight: xmCarUIHSpace(16),
     },
     playingIconContainer:{
-        width: xmCarUIEle(64),
+        width: xmCarUIEle(120),
         height: xmCarUIEle(64),
         alignItems: 'center',
         justifyContent: 'center',
@@ -133,7 +125,7 @@ const styles = StyleSheet.create({
     },
     indexText: {
         fontSize: xmCarUIEle(32),
-        width: xmCarUIEle(70),
+        width: xmCarUIEle(120),
         height: xmCarUIEle(64),
         textAlign: 'center',
         textAlignVertical: 'center',
@@ -145,7 +137,6 @@ const styles = StyleSheet.create({
     content: {
         flex: 1,
         flexDirection: 'column',
-        marginStart: xmCarUIEle(16),
     },
     title: {
         fontSize: xmCarUIEle(28),
