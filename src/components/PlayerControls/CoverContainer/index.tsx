@@ -610,7 +610,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     } as ViewStyle,
     // 在全屏文档模式下，封面尺寸缩小一半
     cover: {
-        borderRadius: xmCarUIEle(6),
+        borderRadius: isLandscape ? xmCarUIShortSpace(6) : xmCarUIEle(6),
         // 不再设置宽高，由组件参数直接控制
     } as ImageStyle,
     maskImage: {
