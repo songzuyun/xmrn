@@ -5,6 +5,8 @@
  * @format
  */
 
+const {mergeConfig, getDefaultConfig} = require('@react-native/metro-config');
+const xmlyMetroConfig = require('@xmly/react-native-xmly/metro.config');
 const fs = require('fs')
 
 if (!process.env.MB_DEBUG) {
@@ -19,23 +21,19 @@ if (!process.env.MB_DEBUG) {
   } catch (err) {}
 }
 
-module.exports = {
+
+/**
+ * @type {import("metro-config").ConfigT}
+ */
+const config = {
   transformer: {
     getTransformOptions: async () => ({
       transform: {
         experimentalImportSupport: false,
-        inlineRequires: false,
+        inlineRequires: true,
       },
     }),
   },
-  resolver: {
-    resolverMainFields: ['react-native', 'browser', 'main'],
-  },
-  serializer: {
-    polyfillModuleNames: [
-      require.resolve(
-        '@xmly/react-native-launch-performance/src/lib/polyfills/require.js',
-      ),
-    ],
-  },
-}
+};
+
+module.exports = mergeConfig(getDefaultConfig(__dirname), xmlyMetroConfig, config);

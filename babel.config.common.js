@@ -8,7 +8,7 @@ const bigScreenFuncName = [
   'xmUIEle',
 ]
 const config = {
-  presets: ['module:metro-react-native-babel-preset'],
+  presets: ['module:@react-native/babel-preset'],
   plugins: [
     [
       'import',
@@ -71,7 +71,12 @@ const config = {
       },
       '@xmly/rn-components',
     ],
-  ],
+   
+	 
+	'@xmly/babel-plugin-rn-svg', 
+	'react-native-reanimated/plugin',
+	 
+	],
 }
 
 module.exports = config
