@@ -1,5 +1,5 @@
 import React, {useContext, useEffect, useState, useRef} from 'react'
-import {View, StyleSheet, FlatList, Text, SafeAreaView} from 'react-native'
+import {View, StyleSheet, FlatList, Text, SafeAreaView, NativeModules} from 'react-native'
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native'
 import {xmCarUIEle} from '../../utils/bigScreen'
 import {ThemeContext} from '../../context/themeContext'
@@ -11,6 +11,7 @@ import {FlashList} from "@shopify/flash-list";
 import ListFooter from "../CategoryListPage/ListFooter";
 import {FetchStatus} from '../../types/fetchStatus'
 import RankDetail from "./RankDetail";
+import {PageType} from "../../types/pageType";
 
 interface RouteParams {
     title: string
@@ -32,11 +33,24 @@ const RankDetailPage = () => {
     const [isLoadingMore, setIsLoadingMore] = useState(false)
 
     useEffect(() => {
+        NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+
         pageNo.current = 1
         setRankDetailList([])
         setHasMore(true)
         setFetchStatus(FetchStatus.loading)
         fetchRankDetailList()
+
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+
+        return () => {
+            console.log('🎵🎵🎵 移除事件监听器');
+            unsubscribeFocus()
+        };
+
     }, [])
 
     const fetchRankDetailList = async () => {

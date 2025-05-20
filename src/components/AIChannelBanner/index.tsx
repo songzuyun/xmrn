@@ -24,7 +24,7 @@ interface BannerProps {
   radioType?: string;
 }
 
-const ITEM_SPACING = xmCarUIHSpace(32);
+const ITEM_SPACING = xmCarUIHSpace(0);
 const ITEM_COUNT = 3;
 
 const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, radioType }) => {
@@ -209,6 +209,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     NativeModules.Log.d("airadio_banner", "channelData[targetIndex]:" + JSON.stringify(channelData[targetIndex]))
     if (channelData[targetIndex]) {
       // setCurrentRadioId(channelData[targetIndex].radio_id);
+      setRadioId(channelData[targetIndex].radio_id)
       NativeModules.Log.d("airadio_banner", "targetIndex:" + targetIndex + " channelData[targetIndex].radio_id:" + channelData[targetIndex].radio_id)
       handleLoadEpisodeListInfo(channelData[targetIndex].radio_id);
     }
@@ -224,7 +225,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     if (targetIndex >= Math.floor(channelData.length / 2)) {
       handleLoadMore(type);
     }
-  }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH, radioId]);
+  }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH, channelData]);
 
   const renderBannerItem = useCallback((item: AIChannelItem, index: number) => {
     return (

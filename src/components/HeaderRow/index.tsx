@@ -227,7 +227,7 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
           <View style={[styles.tipsContainer, {
             width: isLandscape? xmCarUIEle(856) : xmCarUIShortSpace(856),
             height: '100%',
-            marginLeft: isLandscape? xmCarUIEle(40) : xmCarUIShortSpace(40),
+            marginLeft: isLandscape? xmCarUIEle(40) : xmCarUIShortSpace(8),
             borderRadius: xmCarUIShortSpace(9),
             borderWidth: 0.8,
             borderStyle: 'solid',

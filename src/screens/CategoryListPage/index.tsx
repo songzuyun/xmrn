@@ -6,11 +6,11 @@ import {
     TouchableOpacity,
     SafeAreaView,
     Image,
-    NativeSyntheticEvent, NativeScrollEvent
+    NativeSyntheticEvent, NativeScrollEvent, NativeModules
 } from 'react-native'
 import Header from '../../components/Header'
 import React, {useState, useEffect, useRef, useContext} from 'react'
-import {RouteProp, useRoute} from '@react-navigation/native'
+import {RouteProp, useNavigation, useRoute} from '@react-navigation/native'
 import {xmCarUIEle, xmCarUIFont, xmCarUIVSpace} from '../../utils/bigScreen'
 import {requestCategory, requestCategoryAlbum,} from "../../services/requestCategory";
 import {CategoryAlbumList, categoryDetails, SortList, TagList} from "../../types/categoryDetails";
@@ -29,6 +29,8 @@ import ListFooter from "./ListFooter";
 import {getItemsPerRow, ListType} from "../../utils/layoutUtils";
 import {ThemeContext} from "../../context/themeContext";
 import {safetyToString} from "@xmly/rn-utils";
+import {RootNavigationProps} from "../../routes/type";
+import {PageType} from "../../types/pageType";
 
 interface RouteParams {
     categoryId: number
@@ -41,6 +43,7 @@ const CategoryListPage = () => {
     const route = useRoute<CategoryListRouteProp>()
     const {categoryId, categoryName} = route.params
     const theme = useContext(ThemeContext)
+    const navigation = useNavigation<RootNavigationProps>()
     const [activeTab, setActiveTab] = useState(0)
     const [activeSortOption, setActiveSortOption] = useState(0)
     const [sortOptions, setSortOptions] = useState<SortList[]>([])
@@ -139,7 +142,16 @@ const CategoryListPage = () => {
     }
 
     useEffect(() => {
+        NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
         fetchCategories()
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+        return () => {
+            console.log('🎵🎵🎵 移除事件监听器');
+            unsubscribeFocus()
+        };
     }, [])
 
     const renderSortOptions = () => {

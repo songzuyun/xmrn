@@ -133,7 +133,7 @@ const MemoCoverImage = React.memo(({
 }) => {
   // 使用Context获取coverUri和defaultSource
   const { coverUri, defaultSource } = useContext(CoverContext);
-  
+  console.log('coverUri', coverUri)
   // 在组件内部声明一个useEffect，专门跟踪style变化
   useEffect(() => {
     console.log('MemoCoverImage接收到新style:', {
@@ -283,6 +283,7 @@ const MemoCoverImage = React.memo(({
       /> */}
       {/* 只渲染实际封面 */}
       <FastImage
+        key={coverUri}
         style={imageStyle}
         source={currentImageSource}
         resizeMode="cover"
@@ -298,6 +299,15 @@ const MemoCoverImage = React.memo(({
         />
       )}
     </View>
+  );
+}, (prevProps, nextProps) => {
+  // 优化比较函数，确保关键属性变化时组件会重新渲染
+  return (
+    prevProps.width === nextProps.width &&
+    prevProps.height === nextProps.height &&
+    prevProps.isFullscreen === nextProps.isFullscreen &&
+    prevProps.isLandscapeMode === nextProps.isLandscapeMode
+    // 注意：我们不比较coverUri，因为它来自Context
   );
 });
 
@@ -524,6 +534,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     return () => clearTimeout(timer);
   }, [cover]);
   
+  // 监听cover变化，更新renderKey强制重新渲染
+  useEffect(() => {
+    if (cover) {
+      console.log('封面地址变化，强制重新渲染:', cover);
+      setRenderKey(prev => prev + 1);
+    }
+  }, [cover]);
+  
   // 恢复强制重渲染逻辑，但只影响父容器布局
   useEffect(() => {
     console.log('docfullscreen changed:', docfullscreen);
@@ -596,8 +614,8 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       flexDirection: 'column' as const,
       height: xmCarUIShortSpace(392),
     } : {
-      height: xmCarUIEle(800),
-      marginTop: xmCarUIEle(78),
+      // height: xmCarUIEle(800),
+      // marginTop: xmCarUIEle(78),
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
     } as ViewStyle,
@@ -606,7 +624,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         width: '100%',
         display: 'flex',
         justifyContent: 'center',
-        marginBottom: xmCarUIEle(40),
+        marginBottom: xmCarUIEle(60),
     } as ViewStyle,
     // 在全屏文档模式下，封面尺寸缩小一半
     cover: {
@@ -644,20 +662,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       height: isLandscape ? xmCarUIShortSpace(42) : xmCarUIEle(42),
     } as ViewStyle,
     lyricsContainer: {
-      marginTop: isLandscape ? xmCarUIShortSpace(48) : xmCarUIEle(16),
+      marginTop: isLandscape ? xmCarUIShortSpace(48) : xmCarUIEle(48),
       width: '100%',
       ...(docfullscreen 
         ? { flex: 1 } 
-        : { height: isLandscape ? xmCarUIShortSpace(150) : 'auto' }),
+        : { height: isLandscape ? xmCarUIShortSpace(150) : xmCarUIEle(288) }),
     } as ViewStyle,
      albumRowPortrait: {
         marginTop: xmCarUIEle(20),
-    } as ViewStyle,
-    lyricsContainerPortrait: {
-        marginTop: xmCarUIEle(20),
-        width: '100%', 
-        height: docfullscreen ? 'auto' : xmCarUIEle(288),
-        ...(docfullscreen ? { flex: 1 } : {}),
     } as ViewStyle,
     albumTitle: {
       fontSize: isLandscape ? xmCarUIShortFont(28) : xmCarUIEle(28),
@@ -728,14 +740,6 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   };
 }, [isLandscape, docfullscreen, coverSize]);
 
-  // 添加日志来调试
-  useEffect(() => {
-    if (!isLandscape && !docfullscreen) {
-      console.log('竖屏非全屏模式 - lyricsContainerPortrait:', dynamicStyles.lyricsContainerPortrait);
-    }
-  }, [isLandscape, docfullscreen, dynamicStyles]);
-
-  // 添加useLayoutEffect监听docfullscreen变化
   // 创建Context Provider值
   const coverContextValue = useMemo(() => ({
     coverUri: cover,
@@ -961,23 +965,35 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     onDocFullscreenToggle={onDocFullscreenToggle}
                     lineHeight={lyricLineHeight}
                   />
-                  {docfullscreen && (
-                    <LinearGradient
-                      colors={gradientColors}
-                      style={dynamicStyles.lyricsGradient}
-                      onLayout={handleGradientLayout}
-                      testID="gradientView"
-                      start={{x: 0, y: 0}}
-                      end={{x: 0, y: 1}}
-                    />
-                  )}
+                  
+                  <LinearGradient
+                    colors={gradientColors}
+                    style={dynamicStyles.lyricsGradient}
+                    onLayout={handleGradientLayout}
+                    testID="gradientView"
+                    start={{x: 0, y: 0}}
+                    end={{x: 0, y: 1}}
+                  />
                 </View>
               )}
             </>
           ) : (
             // 竖屏 + 普通模式
-            <View style={{ width: '100%', flexDirection: 'column' }}>
-              <View style={[styles.coverWrapperPortrait, dynamicStyles.coverWrapperPortrait]}>
+            <View style={{ 
+              width: '100%', 
+              flexDirection: 'column',
+              // 当没有歌词时，让内容垂直居中
+              ...(!(isAISubtitleEnabled && hasDocument) ? { 
+                flex: 1, 
+                justifyContent: 'center' 
+              } : {})
+            }}>
+              <View style={[
+                styles.coverWrapperPortrait, 
+                dynamicStyles.coverWrapperPortrait,
+                // 当没有歌词时，减少底部margin
+                !(isAISubtitleEnabled && hasDocument) ? { marginBottom: xmCarUIEle(30) } : {}
+              ]}>
                 <MemoCoverImage
                   style={[styles.cover, dynamicStyles.cover]}
                   width={coverSize}
@@ -989,7 +1005,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               <View style={styles.titleContainerPortrait}>
                 <GlobalText
                   style={[styles.title, dynamicStyles.title]}
-                  numberOfLines={1}
+                  numberOfLines={(isAISubtitleEnabled && hasDocument)?1:2}
                   ellipsizeMode="tail"
                 >
                   {title}
@@ -1018,12 +1034,12 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               </View>
               
               {/* 添加额外的包装容器并确保可见性 */}
-              <View style={{ 
+              {isAISubtitleEnabled && hasDocument && (<View style={{ 
                 height: xmCarUIEle(288), 
                 width: '100%', 
                 marginTop: xmCarUIEle(48)
               }}>
-                {isAISubtitleEnabled && hasDocument && (
+                
                   <DocLyricPlayer 
                     style={{ 
                       height: '100%', 
@@ -1034,8 +1050,17 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     onDocFullscreenToggle={onDocFullscreenToggle}
                     lineHeight={lyricLineHeight}
                   />
-                )}
-              </View>
+               
+                <LinearGradient
+                        colors={gradientColors}
+                        style={[dynamicStyles.lyricsGradient, {height: xmCarUIEle(60)}]}
+                        onLayout={handleGradientLayout}
+                        testID="gradientView"
+                        start={{x: 0, y: 0}}
+                        end={{x: 0, y: 1}}
+                      />
+                
+              </View>)}
             </View>
           )
         )}
@@ -1081,6 +1106,7 @@ const styles = StyleSheet.create({
   titleContainerPortrait: {
     width: '100%',
     alignItems: 'center',
+    marginTop: xmCarUIEle(64),
   },
   title: {
     fontWeight: '600',

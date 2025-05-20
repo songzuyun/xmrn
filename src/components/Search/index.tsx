@@ -100,6 +100,7 @@ const HistorySearchManager = {
 // 根据type获取标题
 const getLabelByType = (type: string, defaultTitle: string | null): string => {
     if (defaultTitle && defaultTitle.length > 0) {
+        console.log('defaultTitle:', defaultTitle)
         return defaultTitle;
     }
     switch (type) {
@@ -220,6 +221,11 @@ interface SearchPageProps {
     showTwoColumns?: boolean;  // 是否显示两列
     defaultKeyword?: string;   // 默认搜索文
 }
+
+// 判断是否为主播相关类型
+const isAnchorType = (type: string): boolean => {
+    return type === 'user' || type === 'hotAnchor' || type === 'categoryAnchor';
+};
 
 // 搜索页面组件
 const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps) => {
@@ -713,7 +719,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     let sectionType = module.data[0].type
                     let sectionTitle = getLabelByType(module.data[0].type, module.data[0].title);
                     const filteredData = module.data.filter((item) => {
-                        if (item.type == 'user' || item.type == 'track' || item.type == 'album' || item.type == 'categoryAlbum' || item.type == 'serialAlbum' || item.type == 'recommendAlbum') {
+                        if (isAnchorType(item.type) || item.type == 'track' || item.type == 'album' || item.type == 'categoryAlbum' || item.type == 'serialAlbum' || item.type == 'recommendAlbum') {
                             return true
                         }
                         return false
@@ -723,6 +729,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                             type: 'header',
                             title: sectionTitle
                         } as SectionHeader);
+                        console.log('精选unifiedResults0:', sectionTitle, filteredData.length)
                     }
 
                     filteredData.forEach((dataItem, dataIndex) => {
@@ -733,6 +740,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                 type: 'header',
                                 title: sectionTitle
                             } as SectionHeader);
+                            console.log('精选unifiedResults1:', sectionTitle, filteredData.length)
                         }
 
                         if (moduleIndex == 0) {
@@ -742,6 +750,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                 if ('uid' in item) {
                                     itemId = (item as AlbumAnchorModuleItem).uid
                                 }
+                                var isUser = isAnchorType(dataItem.type)
                                 return {
                                     type: 'bestMatch',
                                     searchType: dataItem.type,
@@ -749,10 +758,11 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                     title: getTitleByType(dataItem.type, item),
                                     imageUrl: getImageUrlByType(dataItem, item),
                                     intro: lastItem.intro,
-                                    play_count: lastItem.play_count || 0,
+                                    play_count: isUser ? (lastItem as AlbumAnchorModuleItem).followers_counts || 0 : lastItem.play_count || 0,
                                     playCount: (lastItem.play_count || 0).toString(),
                                     album_id: dataItem.type == 'track' ? (lastItem as TrackV2).album_id : null,
-                                    play_source: dataItem.type == 'track' ? (lastItem as TrackV2).play_source : null
+                                    play_source: dataItem.type == 'track' ? (lastItem as TrackV2).play_source : null,
+                                    subscript_configs: lastItem.subscript_configs
                                 } as BestMatchItemType;
                             }).filter((item): item is BestMatchItemType => !!item);
                             unifiedResults = unifiedResults.concat(items);
@@ -763,6 +773,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                     if ('uid' in item) {
                                         itemId = (item as AlbumAnchorModuleItem).uid
                                     }
+                                    var isUser = isAnchorType(dataItem.type)
                                     return {
                                         type: 'Common',
                                         searchType: dataItem.type,
@@ -770,10 +781,12 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                         title: getTitleByType(dataItem.type, item),
                                         imageUrl: getImageUrlByType(dataItem, item),
                                         intro: item.intro ?? null,
-                                        play_count: item.play_count || 0,
+                                        play_count: isUser ? (item as AlbumAnchorModuleItem).followers_counts || 0 : item.play_count || 0,
                                         playCount: (item.play_count || 0).toString(),
                                         album_id: dataItem.type == 'track' ? (item as TrackV2).album_id : null,
-                                        play_source: dataItem.type == 'track' ? (item as TrackV2).play_source : null
+                                        play_source: dataItem.type == 'track' ? (item as TrackV2).play_source : null,
+                                        isUser: isUser,
+                                        subscript_configs: item.subscript_configs
                                     } as CommonItem;
                                 }).filter((item): item is CommonItem => !!item);
                                 unifiedResults = unifiedResults.concat(items);
@@ -818,7 +831,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             case 'track':
                 if (item && item.album_id) {
                     playTrack(item.id, item.album_id, item.play_source || null)
-                    navigateToPlayPage(navigation, item.id)
+                    navigateToPlayPage(navigation, item.album_id)
                 }
                 break;
             case 'user':
@@ -839,7 +852,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                 const track = item as TrackV2
                 if (track && track.album_id) {
                     playTrack(item.id, track.album_id, track.play_source || null)
-                    navigateToPlayPage(navigation, item.id)
+                    navigateToPlayPage(navigation, track.album_id)
                 }
                 break;
             case SearchTab.ANCHOR:
@@ -1257,14 +1270,12 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     // 渲染通用的项（非精选tab下的专辑、声音、广播、主播等）
     const renderCommonItem = (item: UnifiedSearchItem) => {
         const imageSize = xmCarUIEle(120);
-
         const w = SCREEN_WIDTH > SCREEN_HEIGHT ? SCREEN_WIDTH : SCREEN_HEIGHT
         const albumItemWidth = selectedTab === SearchTab.FEATURED
             ? w - xmCarUIEle(520) - xmCarUIEle(56) * 2
             : finalShowTwoColumns
                 ? (w - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
-                : w - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
-        console.log('屏幕宽度:', w, 'item宽度:', albumItemWidth, SCREEN_WIDTH > SCREEN_HEIGHT ? '横屏' : '竖屏');
+                :w - xmCarUIEle(520) - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
 
         return (
             <TouchableOpacity
@@ -1288,6 +1299,22 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                         }
                     ]}
                 >
+                    {/* VIP图标（数据驱动） */}
+                    {(() => {
+                        if (Array.isArray(item.subscript_configs)) {
+                            const vipConfig = item.subscript_configs.find((c: any) => c.url);
+                            if (vipConfig && vipConfig.url) {
+                                return (
+                                    <Image
+                                        source={{ uri: vipConfig.url }}
+                                        style={styles.vipIcon}
+                                    />
+                                );
+                            }
+                        }
+                        return null;
+                    })()}
+                    {/* 原有图片内容 */}
                     {selectedTab === SearchTab.ALBUM ? (
                         <CoverImage
                             cover={item.image?.url || ''}
@@ -1370,7 +1397,6 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             : finalShowTwoColumns
                 ? (w - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
                 : w - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
-        console.log('屏幕宽度:', w, 'item宽度:', albumItemWidth, SCREEN_WIDTH > SCREEN_HEIGHT ? '横屏' : '竖屏');
         return (
             <TouchableOpacity
                 style={[
@@ -1387,6 +1413,21 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                         marginRight: xmCarUIEle(16)
                     }
                 ]}>
+                    {/* VIP图标（数据驱动） */}
+                    {(() => {
+                        if (Array.isArray(item.subscript_configs)) {
+                            const vipConfig = item.subscript_configs.find((c: any) => c.url);
+                            if (vipConfig && vipConfig.url) {
+                                return (
+                                    <Image
+                                        source={{ uri: vipConfig.url }}
+                                        style={styles.vipIcon}
+                                    />
+                                );
+                            }
+                        }
+                        return null;
+                    })()}
                     <CoverImage
                         cover={item.imageUrl}
                         picSize={xmCarUIEle(120)}
@@ -1422,7 +1463,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
 
                     <View style={styles.playCountContainer}>
                         <Image
-                            source={playIcon}
+                            source={item.isUser ? fansIcon : playIcon}
                             style={[styles.playCountIcon, { tintColor: theme.search_play_count_icon_color }]}
                         />
                         <Text
@@ -1443,6 +1484,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         return (
             <BestMatchItem
                 item={item}
+                subscript_configs={item.subscript_configs}
                 onPress={() => handleSearchItemClick(item)}
                 searchText={searchText}
             />
@@ -1558,11 +1600,11 @@ const styles = StyleSheet.create({
         paddingVertical: xmCarUIEle(16),
     },
     imageContainer: {
+        position: 'relative',
         borderRadius: xmCarUIEle(6),
         overflow: 'hidden',
         justifyContent: 'center',
         alignItems: 'center',
-        position: 'relative'
     },
     itemImage: {
         width: '100%',
@@ -1790,6 +1832,14 @@ const styles = StyleSheet.create({
     loadingMoreText: {
         fontSize: xmCarUIEle(24),
         marginLeft: xmCarUIEle(10),
+    },
+    vipIcon: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: xmCarUIEle(68),
+        height: xmCarUIEle(30),
+        zIndex: 2
     },
 })
 

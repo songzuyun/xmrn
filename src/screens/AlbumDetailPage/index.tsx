@@ -28,8 +28,14 @@ import {TrackItem} from '../../context/AlbumListContext';
 import TrackListContext from '../../context/AlbumListContext';
 import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
+import {PageType} from "../../types/pageType";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
+
+interface PageInfo {
+    historyMediaId: string;
+    targetPosition: number;
+}
 
 const AlbumDetailPage: React.FC = () => {
     const theme = useContext(ThemeContext);
@@ -46,9 +52,13 @@ const AlbumDetailPage: React.FC = () => {
     const [isPaused, setIsPaused] = useState(false);
     const [isSubscribed, setIsSubscribed] = useState(false);
     const [trackList, setTrackList] = useState<TrackItem[] | null>(null);
+    const [historyMediaId, setHistoryMediaId] = useState<string | null>(null);
+    const [targetPosition, setTargetPosition] = useState<number | null>(null);
     const {width, height} = useWindowDimensions();
     const isLandscape = useMemo(() => width > height, [width, height]);
     const [isInOrder, setIsInOrder] = useState(true)
+
+
 
     useEffect(() => {
         fetchAlbumDetail();
@@ -57,11 +67,16 @@ const AlbumDetailPage: React.FC = () => {
     useEffect(() => {
         console.log('🎵🎵🎵 注册事件监听器');
         NativeModules.RNAlbumDetail.init(safetyToString(albumId), true);
+        NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
 
         const trackListChangeListener = GlobalEventEmitter.addListener(
             'onAlbumListChanged',
             handleTrackListChange,
         )
+
+        const pageInfoChangeListener = GlobalEventEmitter.addListener(
+            'onPageInfoChanged',
+            handlePageInfoChange)
 
         const trackListOrderChangedListener = GlobalEventEmitter.addListener(
             'onTrackListOrderChanged',
@@ -70,11 +85,18 @@ const AlbumDetailPage: React.FC = () => {
             }
         )
 
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+
         return () => {
             console.log('🎵🎵🎵 移除事件监听器');
+            pageInfoChangeListener.remove()
             trackListChangeListener.remove();
             trackListOrderChangedListener.remove();
             NativeModules.RNAlbumDetail.release();
+            unsubscribeFocus()
         };
     }, [albumId]);
 
@@ -106,6 +128,16 @@ const AlbumDetailPage: React.FC = () => {
         }
     }
 
+    const handlePageInfoChange = (info: PageInfo): void => {
+        console.log('🎵🎵🎵handlePageInfoChange🎵🎵🎵', info);
+        if (info.historyMediaId) {
+            setHistoryMediaId(info.historyMediaId)
+        }
+        if (info.targetPosition) {
+            setTargetPosition(info.targetPosition)
+        }
+    }
+
     const handleTrackListOrderChange = (data: { isInOrder: boolean }): void => {
         console.log('🎵🎵🎵 handleTrackListOrderChange 被调用，参数:', data);
         setIsInOrder(data.isInOrder);
@@ -130,10 +162,12 @@ const AlbumDetailPage: React.FC = () => {
     };
 
     const handleRefresh = async () => {
+        console.log('🎵🎵🎵 handleRefresh');
         NativeModules.RNAlbumDetail.refreshList(false)
     };
 
     const handleLoadMore = async () => {
+        console.log('🎵🎵🎵 handleLoadMore');
         NativeModules.RNAlbumDetail.refreshList(true)
     };
 
@@ -202,6 +236,9 @@ const AlbumDetailPage: React.FC = () => {
                 return '继续播放';
             }
         }
+        if (historyMediaId) {
+            return '继续播放'
+        }
         return '开始播放';
     };
 
@@ -211,11 +248,14 @@ const AlbumDetailPage: React.FC = () => {
                 NativeModules.RNAudioPlayer.pause();
             } else if (isPaused) {
                 NativeModules.RNAudioPlayer.play();
+                navigation.navigate('PlayPage',{albumId: albumId})
             } else {
                 NativeModules.RNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
+                navigation.navigate('PlayPage',{albumId: albumId})
             }
         } else {
             NativeModules.RNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
+            navigation.navigate('PlayPage',{albumId: albumId})
         }
     };
 
@@ -468,6 +508,9 @@ const AlbumDetailPage: React.FC = () => {
                 </View>
         </>)
 
+    // const lastIndex = trackList?.at(trackList?.length - 1)?.playIndex;
+    console.log('🎵🎵🎵 trackList 最后一条数据', trackList?.length)
+
     return (
         <View style={[styles.container, {backgroundColor: theme.album_detail_header_bg_color}]}>
             {isLandscape ? LandscapeHeader: PortraitHeader}
@@ -502,6 +545,7 @@ const AlbumDetailPage: React.FC = () => {
                     onRefresh={handleRefresh}
                     onLoadMore={handleLoadMore}
                     onItemPress={handleTrackPress}
+                    targetPosition={targetPosition}
                 />
             </View>
         </View>

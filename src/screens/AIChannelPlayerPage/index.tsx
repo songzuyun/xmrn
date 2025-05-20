@@ -37,7 +37,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   // 计算左侧部分的宽度
   const screenWidth = useMemo(() => {
-    return isLandscape ? width * 0.75 : width;
+    return isLandscape ? width * 0.73 : width;
   }, [isLandscape, width]);
 
   useEffect(() => {
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   },
   leftSection: {
     backgroundColor: '#F7F9FC',
-    width: '75%',
+    width: '73%',
     height: '100%',
   },
   headerBackground: {
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   rightSection: {
-    width: '25%',
+    width: '27%',
     height: '100%',
   },
   backButton: {

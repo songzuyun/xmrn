@@ -1,5 +1,14 @@
 import React, {useContext, useEffect, useState} from 'react'
-import {StyleSheet, SafeAreaView, View, ScrollView, TouchableOpacity, Text, ActivityIndicator} from 'react-native'
+import {
+    StyleSheet,
+    SafeAreaView,
+    View,
+    ScrollView,
+    TouchableOpacity,
+    Text,
+    ActivityIndicator,
+    NativeModules
+} from 'react-native'
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native'
 import {RootNavigationProps} from '../../routes/type'
 import Header from "../../components/Header";
@@ -9,6 +18,7 @@ import {RankBatch, RankInfo, RankItemInfo, RanksGroup} from "../../types/rankInf
 import {xmCarUIEle} from "../../utils/bigScreen";
 import RankGroup from "../../components/RankGroup";
 import {FlashList} from '@shopify/flash-list'
+import {PageType} from "../../types/pageType";
 
 interface RouteParams {
     title: string
@@ -61,7 +71,16 @@ const RankAllPage = () => {
     }
 
     useEffect(() => {
+        NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
         fetchRankTabs()
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+        return () => {
+            console.log('🎵🎵🎵 移除事件监听器');
+            unsubscribeFocus()
+        };
     }, [])
 
     useEffect(() => {

@@ -1,10 +1,12 @@
-import React, { useContext } from 'react';
-import { View, Image, StyleSheet } from 'react-native';
+import React, { useContext, useEffect, useRef } from 'react';
+import { View, Image, StyleSheet, NativeModules } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIEle } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import { ThemeContext } from '../../context/themeContext';
-import PlayStatusContext from '../../context/playStatusContext';
+import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
+import MediaTypes from '../../constants/mediaTypes';
+import { useNavigation } from '@react-navigation/native';
 
 interface TitleHeaderProps {}
 
@@ -12,8 +14,21 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext)
   const pageInfo = useContext(PlayerPageInfoContext)
+  const navigation = useNavigation();
+  const isFirstRender = useRef(true);
 
-  
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      NativeModules.Log.d('AiPartTitleHeader', '第一次进入')
+      return;
+    }
+
+    if (playStatus.mediaInfo?.kind !== MediaTypes.TYPE_AI) {
+      NativeModules.Log.d('AiPartTitleHeader', '双端流转退出AI播放页')
+      navigation.goBack();
+    }
+  }, [playStatus.mediaInfo?.kind, navigation]);
 
   if (playStatus.mediaInfo?.ai_title == null || playStatus.mediaInfo?.cover == null || pageInfo.pageInfo.albumTitle == null) {
       return null
@@ -24,7 +39,7 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
       <Image 
         source={{ uri: playStatus.mediaInfo.cover }} 
         style={styles.image}
-        resizeMode="cover"
+        resizeMode='stretch'
       />
       <View style={styles.textContainer}>
         <GlobalText 
@@ -57,11 +72,11 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIShortSpace(36),
     color: '#2C2C3C',
     fontWeight: 'bold',
-    marginBottom: xmCarUIShortSpace(16),
   },
   subtitle: {
     fontSize: xmCarUIShortSpace(24),
     color: '#2C2C3C',
+    marginTop: xmCarUIShortSpace(4),
   },
 });
 
