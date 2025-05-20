@@ -5,18 +5,19 @@ import { ThemeContext } from '../../../context/themeContext'
 import { useContext } from 'react'
 import CoverImage from '../CoverImage'
 import { formatPlayCount } from '../../../utils'
-import { BestMatchItemType } from '../../../types/searchTypes'
+import { BestMatchItemType, SubscriptConfig } from '../../../types/searchTypes'
 import GlobalText from '../../../components/GlobalText'
 import useRNImage from '../../../hooks/useRNImage';
 
 
 interface Props {
     item: BestMatchItemType
+    subscript_configs?: SubscriptConfig[] | null
     onPress: () => void
     searchText: string
 }
 
-const BestMatchItem = ({ item, onPress, searchText }: Props) => {
+const BestMatchItem = ({ item, onPress, searchText, subscript_configs }: Props) => {
     const theme = useContext(ThemeContext)
     const { icon_play_small: playIcon,
         icon_player: playerIcon } = useRNImage()
@@ -44,6 +45,12 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
         }
     }
 
+    // VIP角标逻辑
+    let vipConfig: any = null
+    if (Array.isArray(subscript_configs)) {
+        vipConfig = subscript_configs.find((c: any) => c.url)
+    }
+
     return (
         <View style={styles.bestMatchContainer}>
             <TouchableOpacity
@@ -53,14 +60,23 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
                 ]}
                 onPress={onPress}
             >
-                <View style={[
-                    styles.bestMatchImageContainer,
-                ]}>
+                <View style={{ position: 'relative', display: 'flex' }}>
+                    {/* VIP图标（数据驱动） */}
+                    {vipConfig && (
+                        <Image
+                            source={{ uri: vipConfig.url }}
+                            style={styles.vipIcon}
+                        />
+                    )}
                     <CoverImage
                         cover={item.imageUrl}
                         picSize={xmCarUIEle(140)}
                         coverSize={xmCarUIEle(156)}
                     />
+                </View>
+                <View style={[
+                    styles.bestMatchImageContainer,
+                ]}>
                     <Image
                         source={playerIcon}
                         style={styles.bestMatchPlayerIcon}
@@ -181,6 +197,14 @@ const styles = StyleSheet.create({
     playCount: {
         fontSize: xmCarUIFont(22),
         lineHeight: xmCarUIFont(28),
+    },
+    vipIcon: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: xmCarUIEle(68),
+        height: xmCarUIEle(30),
+        zIndex: 2
     },
 })
 

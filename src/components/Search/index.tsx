@@ -241,7 +241,8 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         icon_delete: deleteIcon,
         default_none_content: emptyImage,
         default_none_wifi: wifiImage,
-        icon_player: playerIcon
+        icon_player: playerIcon,
+        my_tabheader_vip: vipIcon
     } = useRNImage()
 
     const [isLandscape, setIsLandscape] = useState(false);
@@ -761,7 +762,8 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                     play_count: isUser ? (lastItem as AlbumAnchorModuleItem).followers_counts || 0 : lastItem.play_count || 0,
                                     playCount: (lastItem.play_count || 0).toString(),
                                     album_id: dataItem.type == 'track' ? (lastItem as TrackV2).album_id : null,
-                                    play_source: dataItem.type == 'track' ? (lastItem as TrackV2).play_source : null
+                                    play_source: dataItem.type == 'track' ? (lastItem as TrackV2).play_source : null,
+                                    subscript_configs: lastItem.subscript_configs
                                 } as BestMatchItemType;
                             }).filter((item): item is BestMatchItemType => !!item);
                             unifiedResults = unifiedResults.concat(items);
@@ -784,7 +786,8 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                         playCount: (item.play_count || 0).toString(),
                                         album_id: dataItem.type == 'track' ? (item as TrackV2).album_id : null,
                                         play_source: dataItem.type == 'track' ? (item as TrackV2).play_source : null,
-                                        isUser: isUser
+                                        isUser: isUser,
+                                        subscript_configs: item.subscript_configs
                                     } as CommonItem;
                                 }).filter((item): item is CommonItem => !!item);
                                 unifiedResults = unifiedResults.concat(items);
@@ -1298,6 +1301,22 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                         }
                     ]}
                 >
+                    {/* VIP图标（数据驱动） */}
+                    {(() => {
+                        if (Array.isArray(item.subscript_configs)) {
+                            const vipConfig = item.subscript_configs.find((c: any) => c.url);
+                            if (vipConfig && vipConfig.url) {
+                                return (
+                                    <Image
+                                        source={{ uri: vipConfig.url }}
+                                        style={styles.vipIcon}
+                                    />
+                                );
+                            }
+                        }
+                        return null;
+                    })()}
+                    {/* 原有图片内容 */}
                     {selectedTab === SearchTab.ALBUM ? (
                         <CoverImage
                             cover={item.image?.url || ''}
@@ -1396,6 +1415,21 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                         marginRight: xmCarUIEle(16)
                     }
                 ]}>
+                    {/* VIP图标（数据驱动） */}
+                    {(() => {
+                        if (Array.isArray(item.subscript_configs)) {
+                            const vipConfig = item.subscript_configs.find((c: any) => c.url);
+                            if (vipConfig && vipConfig.url) {
+                                return (
+                                    <Image
+                                        source={{ uri: vipConfig.url }}
+                                        style={styles.vipIcon}
+                                    />
+                                );
+                            }
+                        }
+                        return null;
+                    })()}
                     <CoverImage
                         cover={item.imageUrl}
                         picSize={xmCarUIEle(120)}
@@ -1452,6 +1486,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         return (
             <BestMatchItem
                 item={item}
+                subscript_configs={item.subscript_configs}
                 onPress={() => handleSearchItemClick(item)}
                 searchText={searchText}
             />
@@ -1567,11 +1602,11 @@ const styles = StyleSheet.create({
         paddingVertical: xmCarUIEle(16),
     },
     imageContainer: {
+        position: 'relative',
         borderRadius: xmCarUIEle(6),
         overflow: 'hidden',
         justifyContent: 'center',
         alignItems: 'center',
-        position: 'relative'
     },
     itemImage: {
         width: '100%',
@@ -1799,6 +1834,14 @@ const styles = StyleSheet.create({
     loadingMoreText: {
         fontSize: xmCarUIEle(24),
         marginLeft: xmCarUIEle(10),
+    },
+    vipIcon: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: xmCarUIEle(68),
+        height: xmCarUIEle(30),
+        zIndex: 2
     },
 })
 
