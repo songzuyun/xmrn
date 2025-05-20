@@ -241,8 +241,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         icon_delete: deleteIcon,
         default_none_content: emptyImage,
         default_none_wifi: wifiImage,
-        icon_player: playerIcon,
-        my_tabheader_vip: vipIcon
+        icon_player: playerIcon
     } = useRNImage()
 
     const [isLandscape, setIsLandscape] = useState(false);
@@ -1271,13 +1270,12 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     // 渲染通用的项（非精选tab下的专辑、声音、广播、主播等）
     const renderCommonItem = (item: UnifiedSearchItem) => {
         const imageSize = xmCarUIEle(120);
-
         const w = SCREEN_WIDTH > SCREEN_HEIGHT ? SCREEN_WIDTH : SCREEN_HEIGHT
         const albumItemWidth = selectedTab === SearchTab.FEATURED
             ? w - xmCarUIEle(520) - xmCarUIEle(56) * 2
             : finalShowTwoColumns
                 ? (w - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
-                : w - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
+                :w - xmCarUIEle(520) - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
 
         return (
             <TouchableOpacity
