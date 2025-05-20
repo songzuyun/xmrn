@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   toolButtonWrapper: {
     height: xmCarUIEle(182),
-    borderRadius: xmCarUIEle(12),
+    borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',

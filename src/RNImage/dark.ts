@@ -6,6 +6,8 @@ const icon_yigou = require('../images/icon_yigou_dark.png')
 const icon_settings = require('../images/icon_settings_dark.png')
 const default_album_cover = require('../images/default_album_cover_dark.webp')
 
+//公共图片
+
 // 搜索相关图片
 const icon_back = require('../images/icon_back_dark.webp')
 const icon_search = require('../images/icon_search.webp')  // 使用亮色图标

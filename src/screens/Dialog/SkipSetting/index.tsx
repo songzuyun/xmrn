@@ -100,7 +100,7 @@ const SkipSettingsDialog = () => {
         onPress={handleClose}>
         <View style={styles.container}>
           <TouchableWithoutFeedback>
-            <View style={[styles.content, isPortrait ? { width: '80%', height: xmCarUIEle(820) } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}>
+            <View style={[styles.content, isPortrait ? { width: '80%', height: '50%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}>
               <View style={styles.header}>
                 <Touch style={styles.backButton} onPress={handleClose}>
                   <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={

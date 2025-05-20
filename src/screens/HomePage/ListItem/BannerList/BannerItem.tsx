@@ -166,9 +166,18 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const handlePressPlayIcon = useCallback(() => {
     console.log('handlePressPlayIcon item.type = ', item.type)
     if (item.type === BannerCardType.AI_RADIO) {
-      if (item.ai_radio_info?.radio_id) {
-        updateCurrentRadioType(item.ai_radio_info.type)
-        loadEpisodeListInfo(item.ai_radio_info?.radio_id.toString())
+      if (playStatus.mediaInfo?.radio_id === item.ai_radio_info?.radio_id.toString()) {
+        if (isPlaying) {
+          // 如果正在播放，则暂停
+          NativeModules.RNAudioPlayer.pause()
+        } else {
+          NativeModules.RNAudioPlayer.play()
+        }
+      } else {
+        if (item.ai_radio_info?.radio_id) {
+          updateCurrentRadioType(item.ai_radio_info.type)
+          loadEpisodeListInfo(item.ai_radio_info?.radio_id.toString())
+        }
       }
     }
   }, [item.type, isPlaying])
@@ -250,7 +259,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         let radioType = ""
         if (item.ai_radio_info.type === 'my') {
           radioType = "subscribe"
-        }else {
+        } else {
           radioType = "official"
         }
         navigation.navigate('AIChannelPlayerPage', {
@@ -838,7 +847,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: xmCarUIEle(0),
     bottom: xmCarUIVSpace(0),
-    width: xmCarUIEle(200),
+    width: xmCarUIEle(225),
     height: xmCarUIEle(56),
     zIndex: 1, // 添加zIndex确保遮罩显示在封面图片后面
   },

@@ -130,7 +130,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
         <View style={styles.row}>
           {/* 历史模块 */}
           <View
-            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
+            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color }]}
             onLayout={handleContainerLayout}
           >
             <ModuleTitle title={historyData.title} onPress={handleJumpHistoryPage} />
@@ -174,7 +174,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
           <View style={styles.spacer} />
           {/* 订阅模块 */}
           <View
-            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color, borderRadius: xmCarUIEle(12) }]}
+            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color }]}
             onLayout={handleContainerLayout}
           >
             <ModuleTitle title={subscribeData.title} onPress={handleJumpSubscribePage} />
@@ -233,6 +233,7 @@ const styles = StyleSheet.create({
   },
   moduleContainer: {
     flex: 1,
+    borderRadius: xmCarUIEle(6),
   },
   moduleHeader: {
     flexDirection: 'row',

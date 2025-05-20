@@ -46,7 +46,7 @@ const light: ThemeStyle = {
   search_play_count_color: '#ACACAF',
   search_play_count_icon_color: '#999999',
   search_empty_text_color: '#8D8D91',
-  search_item_title_color: '#131313',
+  search_item_title_color: '#393942',
   search_item_subtitle_color: '#ACACAF',
   search_tab_selected_color: '#131313',
   search_tab_unselected_color: '#444444',

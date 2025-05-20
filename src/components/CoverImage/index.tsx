@@ -22,6 +22,7 @@ import PlayStatusContext, { PlaybackState } from '../../context/playStatusContex
 import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 import GlobalText from '../GlobalText'
 import useRNImage from '../../hooks/useRNImage'
+import imageLoader from '../../utils/imageLoader'
 
 type Props = {
   cover?: string | null | undefined
@@ -221,7 +222,7 @@ const CoverImage = ({
           }
         ]}
         resizeMode='stretch'
-        source={icon_cover_light}
+        source={imageLoader.loadImage('icon_cover_cd')}
       />
       {/* {typeof playCount === 'number' ? (
         <View style={styles.playCountWrapper}>

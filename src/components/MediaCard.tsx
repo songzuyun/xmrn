@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     flex: 1,
     marginLeft: xmCarUIHSpace(12),
-    justifyContent: 'center',
+    justifyContent: 'space-between',
   },
   title: {
     fontSize: xmCarUIFont(24),
@@ -195,7 +195,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'nowrap',
     height: xmCarUIFont(28),
-    marginTop: xmCarUIVSpace(4),
   },
   albumTitle: {
     fontSize: xmCarUIFont(22),
