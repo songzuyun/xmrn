@@ -81,6 +81,7 @@ const light: ThemeStyle = {
   aichannel_player_list_title_color: "#2C2C3C",
   aichannel_player_overlay_bg_color: 'rgba(255, 255, 255, 0.7)',
   aichannel_player_channel_list_text_color: "#2C2C3C",
+  aichannel_subscribe_dialog_bg_color: 'rgba(231, 234, 240, 0.8)',
   //agent弹窗相关
   agent_dialog_bg_color: '#FFFFFF',
   agent_dialog_btn_color: '#FFFFFF',
