@@ -107,7 +107,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
             >
               <Image 
                 source={themeImages.ic_aichannel_player_channel_list} 
-                style={styles.channelListIcon}
+                style={[styles.channelListIcon, {opacity: 0.6}]}
                 resizeMode="contain"
               />
               <GlobalText style={[styles.channelListText, {color: theme.aichannel_player_channel_list_text_color}]}>
