@@ -21,7 +21,12 @@ interface AlbumInfo {
   title: string
   id: number
   announcerId: string
-  announcerName: string
+  announcerName: string 
+}
+
+interface BarHeight { 
+  statusBarHeight: number
+  navigatorBarHeight: number
 }
 
 const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => {
@@ -32,10 +37,22 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   const { nativeInfo, isDarkMode, userInfo } = useApp();
   const [docfullscreen, setDocfullscreen] = useState(false);
   const albumInfoRef = useRef<AlbumInfo | null>(null)
-
+  const [barHeight, setBarHeight] = useState<BarHeight | null>(null)
   // 添加旋转动画值
   const spinValue = useRef(new Animated.Value(0)).current;
   
+  useEffect(() => {
+    if (screenWidth === 0 || screenHeight === 0) {
+      return
+    }
+    const getBarHeight = async () => {
+      const barHeight = await NativeModules.ActivityConfig.getSystemBarHeight()
+      console.log('PlayerPage barHeight', barHeight)
+      setBarHeight(barHeight)
+      // console.log('PlayerPage barHeight', barHeight)
+    }
+    getBarHeight()
+  }, [screenWidth,screenHeight]);
   // 启动旋转动画
   useEffect(() => {
     Animated.loop(
@@ -147,6 +164,10 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     if (!trackId) trackId = params['track_id'];
     if (!cardId) cardId = params['card_id'];
   }
+  let originMargintop = isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44)
+  if (originMargintop - (barHeight?.statusBarHeight ?? 0) < 30) {
+    originMargintop = (barHeight?.statusBarHeight ?? 0) + 30
+  }
   console.log('PlayerPage albumId', albumId);
   console.log('PlayerPage trackId', trackId);
   console.log('PlayerPage cardId', cardId);
@@ -170,7 +191,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           onPressBack={handleBack}
           isLandscape={isLandscape}
           docfullscreen={docfullscreen}
-          style={{ marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44) }}
+          style={{ marginTop: originMargintop}}
         />
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center',backgroundColor: '#666574' }}>
           <Animated.Image
@@ -200,7 +221,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
             isLandscape={isLandscape}
             docfullscreen={docfullscreen}
             style={{
-              marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44),
+              marginTop: originMargintop,
             }}
           />
           <View style={[styles.leftContentInner, {
@@ -228,7 +249,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           position: 'relative',
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />
-          <PlayListContainer />
+          <PlayListContainer style={{ marginBottom: xmCarUIShortSpace(104) }}/>
         </View>
       </View>
     </View>

@@ -28,6 +28,9 @@ interface AppConfig {
   packageId: string;
   versionCode: number;
   versionName: string;
+  buildTime: string;
+  deviceId: string;
+  RNVersion: string;
 }
 // 使用Context Provider包裹的内部App组件
 const InnerApp = (props: NativeInfo) => {
