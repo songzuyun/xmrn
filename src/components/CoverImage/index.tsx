@@ -8,7 +8,6 @@ import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIPic } from '../../utils/
 import { Tag } from '../../types/tabContent'
 import useApp from '../../hooks/useApp'
 import { ThemeContext } from '../../context/themeContext'
-import icon_cover_light from '../../appImages/icon_cover_light'
 import icon_play from '../../appImages/icon_play'
 import album_icon_play from '../../appImages/album_icon_play'
 import album_icon_pause from '../../appImages/album_icon_pause'

@@ -3,10 +3,10 @@ import {findNodeHandle, Image, StyleSheet, Text, TouchableOpacity, View} from 'r
 import {FastImage, BetterImage} from '@xmly/rn-components'
 import useApp from "../../../hooks/useApp";
 import {ThemeContext} from "../../../context/themeContext";
-import icon_cover_light from "../../../appImages/icon_cover_light";
 import {xmCarUIEle} from "../../../utils/bigScreen";
 import {Tag} from "../../../types/tabContent";
 import useRNImage from '../../../hooks/useRNImage';
+import imageLoader from '../../../utils/imageLoader';
 
 type Props = {
     cover?: string
@@ -83,7 +83,7 @@ const CoverImage = ({
                     }
                 ]}
                 resizeMode='cover'
-                source={icon_cover_light}
+                source={imageLoader.loadImage('icon_cover_cd')}
             />
             {renderTag()}
         </View>
