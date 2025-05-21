@@ -34,7 +34,7 @@ const ic_aichannel_player_list = require('./dark/ic_aichannel_palyer_list.webp')
 const ic_aichannel_card_more = require('./light/ic_aichannel_card_more.webp')
 const ic_aichannel_partlist_dialog_close = require('./dark/ic_aichannel_partlist_dialog_close.webp')
 const ic_aichannel_item_playing = require('./light/ic_aichannel_item_playing.webp')
-const ic_aichannel_item_create = require('./light/ic_aichannel_item_create.webp')
+const ic_aichannel_item_create = require('./dark/ic_aichannel_item_create.webp')
 const dark: ThemeImages = {
   icon_yigou,
   icon_settings,
