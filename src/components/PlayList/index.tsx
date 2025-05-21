@@ -1802,13 +1802,17 @@ const PlayList = () => {
         {!isPositionVisible && (
           <View style={styles.locateButtonContainer} pointerEvents="box-none">
             <TouchableOpacity
-              style={styles.locateButton}
+              style={[
+                styles.locateButton,
+                isScrolling && { opacity: 0.5 } // 滑动时降低透明度，提供视觉反馈
+              ]}
               onPress={() => {
                 const currentIndex = playListRef?.current?.findIndex(item => item.track_id === currentTrackIdRef.current) ?? -1;
                 console.log('【定位按钮】当前索引:', currentIndex);
                 forceScrollToIndex(currentIndex)
               }}
               activeOpacity={1}
+              disabled={isScrolling} // 滑动时禁用点击
             >
               <IconFont 
                 iconName={IconMap.aim}
