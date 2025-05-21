@@ -178,22 +178,23 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     (route.params?.cardId && route.params.cardId === cardId)))
   // 参数一致性校验
   if (
-    route.params &&
-    !(
-      (route.params.albumId && String(route.params.albumId) === String(albumId)) ||
-      (route.params.trackId && String(route.params.trackId) === String(trackId)) ||
-      (route.params.cardId && String(route.params.cardId) === String(cardId))
-    )
+    // route.params &&
+    // !(
+    //   (route.params.albumId && String(route.params.albumId) === String(albumId)) ||
+    //   (route.params.trackId && String(route.params.trackId) === String(trackId)) ||
+    //   (route.params.cardId && String(route.params.cardId) === String(cardId))
+    // )
+    true
   ) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <View style={{ flex: 1, backgroundColor: '#666574' }}>
         <HeaderRow
           onPressBack={handleBack}
           isLandscape={isLandscape}
           docfullscreen={docfullscreen}
           style={{ marginTop: originMargintop}}
         />
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center',backgroundColor: '#666574' }}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <Animated.Image
             source={require('../../images/player_loading.webp')}
             style={{
