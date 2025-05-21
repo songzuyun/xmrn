@@ -29,6 +29,8 @@ import TrackListContext from '../../context/AlbumListContext';
 import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
 import {PageType} from "../../types/pageType";
+import img_album_cover from '../../appImages/img_album_cover_shape'
+import GlobalText from "../../components/GlobalText";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -319,7 +321,7 @@ const AlbumDetailPage: React.FC = () => {
     const StatItem = ({label, value, extra}: { label: string; value: string | number; extra?: string }) => {
         return (
             <View style={styles.statItem}>
-                <Text style={[styles.statsText, {color: theme.textColor}, {marginBottom: 0}]}>{label}</Text>
+                <Text style={[styles.statsText, {color: theme.regularTextColor}, {marginBottom: 0}]}>{label}</Text>
                 <Text style={[styles.statsNumber, {color: theme.listColor}, {marginBottom: 0}]}>{value}{extra}</Text>
             </View>
         );
@@ -411,10 +413,17 @@ const AlbumDetailPage: React.FC = () => {
             <View style={styles.headerLandscape}><Header/></View>
             <View style={[styles.landscapeContainer, {backgroundColor: theme.album_detail_header_bg_color}]}>
                     <View style={styles.leftContent}>
-                        <CoverImage
-                            cover={albumDetail.cover?.middle?.url}
-                            tags={albumDetail.subscript_configs}
-                        />
+                        <View style={styles.imageStackContainer}>
+                            <Image
+                                style={styles.bottomImage}
+                                source={img_album_cover}
+                                resizeMode='contain'
+                            />
+                            <CoverImage
+                                cover={albumDetail.cover?.middle?.url}
+                                tags={albumDetail.subscript_configs}
+                            />
+                        </View>
                     </View>
                     <View style={styles.rightContent}>
                         <Text style={[styles.albumTitleLandscape, {color: theme.titleColor}]}
@@ -461,10 +470,17 @@ const AlbumDetailPage: React.FC = () => {
             <View style={styles.headerPortrait}><Header/></View>
             <View style={[styles.portraitContainer, {backgroundColor: theme.album_detail_header_bg_color}]}>
                     <View style={styles.centerContent}>
-                        <CoverImage
-                            cover={albumDetail.cover?.middle?.url}
-                            tags={albumDetail.subscript_configs}
-                        />
+                        <View style={styles.imageStackContainer}>
+                            <Image
+                                style={styles.bottomImage}
+                                source={img_album_cover}
+                                resizeMode='contain'
+                            />
+                            <CoverImage
+                                cover={albumDetail.cover?.middle?.url}
+                                tags={albumDetail.subscript_configs}
+                            />
+                        </View>
                     </View>
                     <View style={styles.infoContentPortrait}>
                         <Text style={[styles.albumTitlePortrait, {color: theme.titleColor}]}
@@ -514,7 +530,8 @@ const AlbumDetailPage: React.FC = () => {
     return (
         <View style={[styles.container, {backgroundColor: theme.album_detail_header_bg_color}]}>
             {isLandscape ? LandscapeHeader: PortraitHeader}
-            <View style={[styles.sortButtonsContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
+            <View
+                style={[isLandscape ? styles.sortButtonsLandscapeContainer : styles.sortButtonsPortraitContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
                 <TouchableOpacity
                     activeOpacity={1}
                     style={[styles.sortButton]}
@@ -541,6 +558,7 @@ const AlbumDetailPage: React.FC = () => {
                 <TrackList
                     data={trackList}
                     isCurrentPlaying={isCurrentAlbum}
+                    isLandscape={isLandscape}
                     playingTrackId={playStatus.mediaInfo?.track_id}
                     onRefresh={handleRefresh}
                     onLoadMore={handleLoadMore}
@@ -596,22 +614,26 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIEle(40),
         textAlignVertical: 'center',
         paddingRight: xmCarUIEle(10),
+        fontWeight: 'bold',
     },
     albumTitlePortrait: {
         fontSize: xmCarUIEle(40),
         textAlignVertical: 'center',
         width: '100%',
         textAlign: 'center',
+        fontWeight: 'bold',
     },
     authorName: {
         fontSize: xmCarUIEle(24),
         textAlignVertical: 'center',
+        lineHeight: xmCarUIShortFont(30),
     },
     statsText: {
         fontSize: xmCarUIEle(24),
         textAlignVertical: 'center',
         textAlign: 'center',
         marginEnd: xmCarUIEle(4),
+        lineHeight: xmCarUIShortFont(30),
     },
     playButton: {
         height: xmCarUIEle(64),
@@ -626,6 +648,7 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
         fontSize: xmCarUIEle(24),
         fontWeight: '600',
+        lineHeight: xmCarUIShortFont(30),
     },
     subscribeButton: {
         height: xmCarUIEle(64),
@@ -638,6 +661,7 @@ const styles = StyleSheet.create({
     subscribeButtonText: {
         fontSize: xmCarUIEle(24),
         fontWeight: '500',
+        lineHeight: xmCarUIShortFont(30),
     },
     authorContainerLandscape: {
         flexDirection: 'row',
@@ -671,6 +695,7 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIEle(24),
         textAlignVertical: 'center',
         textAlign: 'center',
+        lineHeight: xmCarUIShortFont(30),
     },
     playButtonContent: {
         flexDirection: 'row',
@@ -738,7 +763,8 @@ const styles = StyleSheet.create({
     subscribeIcon: {
         fontSize: xmCarUIShortFont(24),
         marginRight: xmCarUIEle(16),
-        color: '#131313'
+        color: '#131313',
+        lineHeight: xmCarUIShortFont(24),
     },
     subscribedButton: {
         backgroundColor: '#EAEDF0',
@@ -755,25 +781,32 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
+        lineHeight: xmCarUIShortFont(30),
     },
     similarIcon: {
         fontSize: xmCarUIShortFont(28),
-        color: '#131313'
+        color: '#131313',
+        lineHeight: xmCarUIShortFont(28),
     },
     playListContainer: {
         flex: 1,
         backgroundColor: 'white',
     },
-    sortButtonsContainer: {
+    sortButtonsPortraitContainer: {
+        flexDirection: 'row',
+        paddingStart: xmCarUIEle(72),
+        paddingVertical: xmCarUIEle(48),
+        backgroundColor: 'white',
+    },
+    sortButtonsLandscapeContainer: {
         flexDirection: 'row',
         paddingStart: xmCarUIEle(88),
-        paddingVertical: xmCarUIEle(16),
+        paddingVertical: xmCarUIEle(32),
         backgroundColor: 'white',
     },
     sortButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: xmCarUIEle(12),
     },
     sortButtonActive: {
         backgroundColor: 'transparent',
@@ -787,6 +820,7 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIEle(24),
         fontWeight: '600',
         color: '#333333',
+        lineHeight: xmCarUIShortFont(30),
     },
     sortButtonTextActive: {
         color: '#333333',
@@ -803,6 +837,20 @@ const styles = StyleSheet.create({
         height: xmCarUIEle(24),
         marginRight: xmCarUIEle(32),
         alignSelf: 'center',
+    },
+    imageStackContainer: {
+        position: 'relative',
+    },
+    bottomImage: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        width: xmCarUIEle(340),
+        height: xmCarUIEle(100),
+        marginStart: xmCarUIEle(-50),
+        marginBottom: xmCarUIEle(-40),
+        zIndex: 1,
     },
 });
 
