@@ -81,7 +81,6 @@ const styles = StyleSheet.create({
     borderRadius: xmCarUIShortSpace(16),
     backgroundColor: 'white',
     overflow: 'hidden',
-    elevation: 20,
   },
   header: {
     flexDirection: 'row',
