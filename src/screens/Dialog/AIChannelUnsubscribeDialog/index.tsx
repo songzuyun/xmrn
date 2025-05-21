@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
     paddingTop: xmCarUIShortSpace(68),
     paddingBottom: xmCarUIShortSpace(48),
     alignItems: 'center',
+    elevation: 20,
   },
   title: {
     fontSize: xmCarUIShortFont(32),
