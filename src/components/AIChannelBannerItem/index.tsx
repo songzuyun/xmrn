@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: xmCarUIEle(16),
+    paddingLeft: xmCarUIEle(28),
     paddingRight: xmCarUIEle(56),
   },
   channelImage: {

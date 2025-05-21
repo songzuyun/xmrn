@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: xmCarUIEle(36),
-    fontWeight: '600',
+    fontWeight: 'bold',
     flex: 1,
   },
 })

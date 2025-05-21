@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: xmCarUIFont(36),
-    fontWeight: '600',
+    fontWeight: 'bold',
     lineHeight: xmCarUIFont(44),
   },
   arrowIcon: {

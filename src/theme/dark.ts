@@ -77,7 +77,7 @@ const dark: ThemeStyle = {
   aichannel_player_leftseciton_bg_color: "rgba(24, 26, 27, 0.6)",
   aichannel_player_rightseciton_bg_color: "#000000",
   aichannel_player_banner_title_color: "#FFFFFF",
-  aichannel_player_banner_subtitle_color: "#FFFFFF",
+  aichannel_player_banner_subtitle_color: "rgba(255, 255, 255, 0.6)",
   aichannel_player_list_number_color: "#FFFFFF",
   aichannel_player_list_title_color: "#FFFFFF",
   aichannel_player_overlay_bg_color: 'rgba(0, 0, 0, 0.7)',
