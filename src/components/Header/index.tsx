@@ -67,10 +67,12 @@ const styles = StyleSheet.create({
     width: xmCarUIEle(48),
     height: xmCarUIEle(48),
     marginRight: xmCarUIHSpace(12),
+    lineHeight: xmCarUIEle(48),
   },
   title: {
     fontSize: xmCarUIEle(36),
     fontWeight: 'bold',
     flex: 1,
+    lineHeight: xmCarUIEle(46),
   },
 })
