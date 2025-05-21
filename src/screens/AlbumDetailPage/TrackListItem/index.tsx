@@ -3,7 +3,7 @@ import {View, StyleSheet, TouchableOpacity, Image, Text} from 'react-native'
 import GlobalText from '../../../components/GlobalText'
 import {
     xmCarUIEle, xmCarUIFont,
-    xmCarUIHSpace,
+    xmCarUIHSpace, xmCarUIShortFont,
     xmCarUIVSpace,
 } from '../../../utils/bigScreen'
 import {TrackItem} from '../../../context/AlbumListContext'
@@ -16,10 +16,11 @@ interface TrackListItemProps {
     item: TrackItem
     index: number
     isCurrentPlaying: boolean
+    isLandscape: boolean
     onPress?: () => void
 }
 
-const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlaying, onPress}) => {
+const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isLandscape, isCurrentPlaying, onPress}) => {
     const theme = useContext(ThemeContext)
 
     const TagImage: React.FC<{tagUrl: string, index: number}> = ({tagUrl, index}) => {
@@ -48,7 +49,7 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
     return (
         <TouchableOpacity
             activeOpacity={1}
-            style={styles.itemContainer}
+            style={isLandscape ? styles.itemLandscapeContainer : styles.itemPortraitContainer}
             onPress={onPress}
         >
             <View style={styles.leftIcon}>
@@ -59,7 +60,7 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
                 ) : <GlobalText style={[styles.indexText, {color: theme.textColor}]}>{item.playIndex}</GlobalText>}
             </View>
             <View style={styles.content}>
-                <GlobalText style={[styles.title, {color: theme.textColor}]}
+                <GlobalText style={[styles.title, {color: theme.titleColor}]}
                             numberOfLines={1}>{item.title}</GlobalText>
                 <View style={styles.infoRow}>
                     {item.tagUrlList && item.tagUrlList.length > 0 && (
@@ -101,12 +102,19 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
 }
 
 const styles = StyleSheet.create({
-    itemContainer: {
+    itemLandscapeContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         height:  xmCarUIVSpace(136),
         paddingStart: xmCarUIHSpace(35),
         paddingEnd: xmCarUIHSpace(24),
+    },
+    itemPortraitContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        height: xmCarUIVSpace(136),
+        paddingStart: xmCarUIHSpace(28),
+        paddingEnd: xmCarUIHSpace(48),
     },
     leftIcon: {
         alignItems: 'center',
@@ -129,6 +137,7 @@ const styles = StyleSheet.create({
         height: xmCarUIEle(64),
         textAlign: 'center',
         textAlignVertical: 'center',
+        lineHeight: xmCarUIShortFont(36),
     },
     waveIcon: {
         width: xmCarUIEle(24),
@@ -140,7 +149,7 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: xmCarUIEle(28),
-        lineHeight: xmCarUIEle(32),
+        lineHeight: xmCarUIShortFont(32),
     },
     infoRow: {
         marginTop: xmCarUIEle(16),
@@ -162,11 +171,13 @@ const styles = StyleSheet.create({
     durationIcon: {
         width: xmCarUIEle(24),
         height: xmCarUIEle(24),
+        lineHeight: xmCarUIShortFont(28),
     },
     durationContent: {
         fontSize: xmCarUIEle(24),
         marginRight: xmCarUIHSpace(16),
         marginStart: xmCarUIEle(8),
+        lineHeight: xmCarUIShortFont(30),
     },
     playInfoContainer: {
         flexDirection: 'row',
@@ -176,10 +187,12 @@ const styles = StyleSheet.create({
     playIcon: {
         width: xmCarUIEle(24),
         height: xmCarUIEle(24),
+        lineHeight: xmCarUIShortFont(28),
     },
     playCount: {
         fontSize: xmCarUIEle(24),
         marginStart: xmCarUIEle(8),
+        lineHeight: xmCarUIShortFont(30),
     },
     infoIcon: {
         width: xmCarUIEle(24),
@@ -188,6 +201,7 @@ const styles = StyleSheet.create({
     infoText: {
         fontSize: xmCarUIEle(24),
         marginStart: xmCarUIEle(48),
+        lineHeight: xmCarUIShortFont(32),
     },
     tagList: {
         flexDirection: 'row',
