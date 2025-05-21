@@ -14,6 +14,11 @@ import { xmCarUIEle } from '../../utils/bigScreen'
 
 const REFRESH_HEADER_HEIGHT = xmCarUIEle(60);
 const PULL_THRESHOLD = 0; // 无阈值，立即触发刷新
+// 设置刷新冷却时间（毫秒）
+const REFRESH_COOLDOWN = 1000;
+
+// 新增：跟踪最后一次刷新时间
+let lastRefreshTime = 0;
 
 type Props = {
   children?: ReactNode;
@@ -82,6 +87,39 @@ const PullToRefresh = (props: Props) => {
   // 阈值检测定时器
   const thresholdTimerRef = useRef<NodeJS.Timeout | null>(null);
   
+  // 安全重置函数 - 确保所有状态都回到初始状态
+  const safeReset = useCallback(() => {
+    console.log('【下拉刷新】安全重置所有状态');
+    
+    // 如果有定时器，清除它
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+    
+    if (thresholdTimerRef.current) {
+      clearTimeout(thresholdTimerRef.current);
+      thresholdTimerRef.current = null;
+    }
+    
+    // 只有在非刷新状态下才重置
+    if (!refreshing) {
+      isDragging.current = false;
+      touchStartY.current = 0;
+      
+      // 回弹动画
+      Animated.spring(contentOffset, {
+        toValue: 0,
+        useNativeDriver: true,
+        tension: 50,
+        friction: 7
+      }).start(() => {
+        setIsPulling(false);
+        setInternalShowRefreshHeader(false);
+      });
+    }
+  }, [refreshing, contentOffset]);
+  
   // 处理刷新
   const handleRefresh = useCallback(() => {
     if (!enablePullToRefresh || !onRefresh) {
@@ -93,6 +131,18 @@ const PullToRefresh = (props: Props) => {
       console.log('【下拉刷新】已在刷新中，忽略重复请求');
       return;
     }
+    
+    // 新增：防抖检查，避免短时间内多次触发刷新
+    const now = Date.now();
+    if (now - lastRefreshTime < REFRESH_COOLDOWN) {
+      console.log(`【下拉刷新】刷新操作太频繁，冷却时间内（${REFRESH_COOLDOWN}ms）忽略请求`);
+      // 重置状态但不触发刷新
+      safeReset();
+      return;
+    }
+    
+    // 更新最后刷新时间
+    lastRefreshTime = now;
     
     console.log('【下拉刷新】开始执行刷新操作');
     setInternalRefreshing(true);
@@ -128,40 +178,7 @@ const PullToRefresh = (props: Props) => {
           console.log('【下拉刷新】重置所有状态完成');
         });
       });
-  }, [refreshing, onRefresh, contentOffset, enablePullToRefresh]);
-
-  // 安全重置函数 - 确保所有状态都回到初始状态
-  const safeReset = useCallback(() => {
-    console.log('【下拉刷新】安全重置所有状态');
-    
-    // 如果有定时器，清除它
-    if (resetTimerRef.current) {
-      clearTimeout(resetTimerRef.current);
-      resetTimerRef.current = null;
-    }
-    
-    if (thresholdTimerRef.current) {
-      clearTimeout(thresholdTimerRef.current);
-      thresholdTimerRef.current = null;
-    }
-    
-    // 只有在非刷新状态下才重置
-    if (!refreshing) {
-      isDragging.current = false;
-      touchStartY.current = 0;
-      
-      // 回弹动画
-      Animated.spring(contentOffset, {
-        toValue: 0,
-        useNativeDriver: true,
-        tension: 50,
-        friction: 7
-      }).start(() => {
-        setIsPulling(false);
-        setInternalShowRefreshHeader(false);
-      });
-    }
-  }, [refreshing, contentOffset]);
+  }, [refreshing, onRefresh, contentOffset, enablePullToRefresh, safeReset]);
 
   // 处理滚动事件，更新scrollY
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -200,6 +217,7 @@ const PullToRefresh = (props: Props) => {
 
   // 处理触摸移动事件
   const handleTouchMove = useCallback((e: any) => {
+    console.log('【下拉刷新】触摸移动事件被触发');
     // 如果禁用了下拉刷新功能，直接返回
     if (!enablePullToRefresh) {
       return;
@@ -207,6 +225,13 @@ const PullToRefresh = (props: Props) => {
     
     // 如果不是在顶部或已经在刷新中，直接返回
     if (scrollY > 20 || refreshing) {
+      return;
+    }
+    
+    // 新增：防抖检查，避免短时间内多次触发
+    const now = Date.now();
+    if (now - lastRefreshTime < REFRESH_COOLDOWN) {
+      console.log(`【下拉刷新】冷却时间内（${REFRESH_COOLDOWN}ms）忽略下拉操作`);
       return;
     }
     
@@ -285,6 +310,14 @@ const PullToRefresh = (props: Props) => {
     // 防止重复处理
     if (refreshing) {
       console.log('【下拉刷新】已经在刷新中，忽略触摸结束事件');
+      return;
+    }
+    
+    // 新增：防抖检查
+    const now = Date.now();
+    if (now - lastRefreshTime < REFRESH_COOLDOWN) {
+      console.log(`【下拉刷新】冷却时间内（${REFRESH_COOLDOWN}ms）忽略触摸结束事件`);
+      safeReset();
       return;
     }
     
