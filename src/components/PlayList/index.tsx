@@ -143,9 +143,13 @@ const PlayList = () => {
   const [canRefresh, setCanRefresh] = useState(false);
   // const [isLastItemVisible, setIsLastItemVisible] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
+  // 添加一个专门用于控制按钮禁用的状态，增加延迟性
+  const [scrollingState, setScrollingState] = useState(false);
   const [showRefreshHeader, setShowRefreshHeader] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [canTriggerRefresh, setCanTriggerRefresh] = useState(false);
+  // 添加状态变更定时器引用
+  const scrollingStateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   // const [isViewRendered, setIsViewRendered] = useState(false);
   // 添加刷新锁定状态
   const [isRefreshLocked, setIsRefreshLocked] = useState(false);
@@ -447,12 +451,20 @@ const PlayList = () => {
       // 清理所有timeouts
       if (scrollTimeoutRef.current) {
         clearTimeout(scrollTimeoutRef.current);
+        scrollTimeoutRef.current = null;
       }
       if (positioningTimeoutRef.current) {
         clearTimeout(positioningTimeoutRef.current);
+        positioningTimeoutRef.current = null;
       }
       if (positioningResetTimeoutRef.current) {
         clearTimeout(positioningResetTimeoutRef.current);
+        positioningResetTimeoutRef.current = null;
+      }
+      // 清理scrollingState定时器
+      if (scrollingStateTimeoutRef.current) {
+        clearTimeout(scrollingStateTimeoutRef.current);
+        scrollingStateTimeoutRef.current = null;
       }
     };
   }, []);
@@ -1163,6 +1175,44 @@ const PlayList = () => {
       const contentHeight = event.nativeEvent.contentSize?.height || 0;
       const scrollViewHeight = event.nativeEvent.layoutMeasurement?.height || 0;
       
+      // 只要有滚动事件，立即设置为滚动状态
+      if (!isScrolling) {
+        setIsScrolling(true);
+        
+        // 同时设置UI滚动状态
+        setScrollingState(true);
+      }
+      
+      // 清除之前的定时器
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+        scrollTimeoutRef.current = null;
+      }
+      
+      // 延长滚动状态持续时间
+      scrollTimeoutRef.current = setTimeout(() => {
+        setIsScrolling(false);
+        scrollTimeoutRef.current = null;
+        
+        // 滚动停止在顶部时才处理刷新
+        if (currentY <= 0 && !isRefreshing && !loadingMore && !isRefreshLocked) {
+          // 确保可以刷新
+          setCanRefresh(true);
+          setCanTriggerRefresh(true);
+        }
+      }, 300); // 延长至300ms
+      
+      // 给UI状态更长的延迟，确保滚动完全停止
+      if (scrollingStateTimeoutRef.current) {
+        clearTimeout(scrollingStateTimeoutRef.current);
+        scrollingStateTimeoutRef.current = null;
+      }
+      
+      scrollingStateTimeoutRef.current = setTimeout(() => {
+        setScrollingState(false);
+        scrollingStateTimeoutRef.current = null;
+      }, 500); // 给UI状态设置更长的延迟(500ms)
+      
       // 保存必要的值到当前状态，避免在防抖函数中访问已回收的事件对象
       lastScrollY.current = currentY;
       
@@ -1179,7 +1229,7 @@ const PlayList = () => {
     } else {
       console.log('【滚动】警告: 收到无效的滚动事件');
     }
-  }, [debouncedScroll]);
+  }, [debouncedScroll, isScrolling, isRefreshing, loadingMore, isRefreshLocked]);
 
   // 上拉加载更多处理函数
   const handleLoadMore = useCallback(async () => {
@@ -1804,15 +1854,20 @@ const PlayList = () => {
             <TouchableOpacity
               style={[
                 styles.locateButton,
-                isScrolling && { opacity: 0.5 } // 滑动时降低透明度，提供视觉反馈
+                scrollingState && { opacity: 0.5 } // 使用scrollingState代替isScrolling，提供更长的禁用时间
               ]}
               onPress={() => {
+                // 添加额外的检查，确保滚动时不触发
+                if (scrollingState || isScrolling) {
+                  console.log('【定位按钮】滚动中，忽略点击');
+                  return;
+                }
                 const currentIndex = playListRef?.current?.findIndex(item => item.track_id === currentTrackIdRef.current) ?? -1;
                 console.log('【定位按钮】当前索引:', currentIndex);
                 forceScrollToIndex(currentIndex)
               }}
               activeOpacity={1}
-              disabled={isScrolling} // 滑动时禁用点击
+              disabled={scrollingState} // 使用scrollingState代替isScrolling
             >
               <IconFont 
                 iconName={IconMap.aim}
