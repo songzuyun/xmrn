@@ -640,7 +640,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       zIndex: 0,
     } as ImageStyle,
     titleContainer: {
-      paddingLeft: isLandscape ? xmCarUIEle(32) : xmCarUIShortSpace(32),
+      paddingLeft: isLandscape ? xmCarUIEle(40) : xmCarUIShortSpace(40),
       marginTop: isLandscape ? xmCarUIShortSpace(20) : xmCarUIEle(20),
       // 在全屏文档模式下，让标题容器占满宽度
       ...(docfullscreen && isLandscape ? { width: '100%' } : {}),

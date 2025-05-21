@@ -62,7 +62,7 @@ const UnsubscribeConfirmDialog: React.FC = () => {
       animationType="fade"
       onRequestClose={handleCancel}
     >
-      <View style={[styles.mask, { backgroundColor: theme.dialog_mask_color }]}> 
+      <View style={[styles.mask, { backgroundColor: theme.aichannel_subscribe_dialog_bg_color }]}> 
         <View style={[styles.container, { backgroundColor: theme.dialog_content_bg_color }]}> 
           <GlobalText style={[styles.title, { color: theme.titleColor }]}> 
             {dialogText}
@@ -100,12 +100,12 @@ const styles = StyleSheet.create({
     borderRadius: xmCarUIShortSpace(16),
     paddingHorizontal: xmCarUIShortSpace(68),
     paddingTop: xmCarUIShortSpace(68),
-    paddingBottom: xmCarUIShortSpace(48),
+    paddingBottom: xmCarUIShortSpace(32),
     alignItems: 'center',
   },
   title: {
     fontSize: xmCarUIShortFont(32),
-    fontWeight: '500',
+    fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: xmCarUIShortSpace(56),
   },
@@ -113,19 +113,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     justifyContent: 'space-between',
+    marginTop: xmCarUIShortSpace(10),
   },
   confirmButton: {
     flex: 1,
-    height: xmCarUIShortSpace(88),
-    borderRadius: xmCarUIShortSpace(16),
+    height: xmCarUIShortSpace(72),
+    borderRadius: xmCarUIShortSpace(8),
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: xmCarUIShortSpace(24),
   },
   cancelButton: {
     flex: 1,
-    height: xmCarUIShortSpace(88),
-    borderRadius: xmCarUIShortSpace(16),
+    height: xmCarUIShortSpace(72),
+    borderRadius: xmCarUIShortSpace(8),
     justifyContent: 'center',
     alignItems: 'center',
   },
