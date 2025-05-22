@@ -421,6 +421,7 @@ const AlbumDetailPage: React.FC = () => {
                             />
                             <CoverImage
                                 cover={albumDetail.cover?.middle?.url}
+                                isDarkMode={isDarkMode}
                                 tags={albumDetail.subscript_configs}
                             />
                         </View>
@@ -478,6 +479,7 @@ const AlbumDetailPage: React.FC = () => {
                             />
                             <CoverImage
                                 cover={albumDetail.cover?.middle?.url}
+                                isDarkMode={isDarkMode}
                                 tags={albumDetail.subscript_configs}
                             />
                         </View>

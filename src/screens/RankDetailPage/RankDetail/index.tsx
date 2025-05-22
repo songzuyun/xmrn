@@ -4,7 +4,7 @@ import {ThemeContext} from '../../../context/themeContext'
 import GlobalText from '../../../components/GlobalText'
 import {xmCarUIEle} from '../../../utils/bigScreen'
 import {RankDetailItem} from '../../../types/rankInfo'
-import icon_play from '../../../appImages/icon_play'
+import ic_play from '../../../appImages/ic_play'
 import CoverImage from '../CoverImage'
 import {useNavigation} from "@react-navigation/native";
 import {RootNavigationProps} from "../../../routes/type";
@@ -63,7 +63,7 @@ const RankDetail = ({rank, item}: Props) => {
                     <Text style={[styles.title, {color: theme.album_title_color}]}
                           numberOfLines={1}>{item.title}</Text>
                     <View style={styles.playInfoContainer}>
-                        <Image source={icon_play} style={[styles.playIcon, {tintColor: theme.album_subtitle_color}]}/>
+                        <Image source={ic_play} style={[styles.playIcon, {tintColor: theme.album_subtitle_color}]}/>
                         <GlobalText
                             style={[styles.playCount, {color: theme.album_subtitle_color}]}>{formatPlayCount(item.play_count)}</GlobalText>
                     </View>
@@ -105,6 +105,7 @@ const styles = StyleSheet.create({
     },
     playCount: {
         fontSize: xmCarUIEle(24),
+        lineHeight: xmCarUIEle(30),
     },
     playInfoContainer: {
         flexDirection: 'row',

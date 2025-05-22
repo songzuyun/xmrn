@@ -7,7 +7,7 @@ import {useAlbumLayout} from "../../../context/AlbumlayoutContext";
 import {ThemeContext} from "../../../context/themeContext";
 import {AlbumT} from "../../../types/tabContent";
 import CoverImage from "../../../components/CoverImage";
-import icon_play2 from "../../../appImages/icon_play2";
+import ic_play from "../../../appImages/ic_play";
 import {xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace} from "../../../utils/bigScreen";
 import GlobalText from "../../../components/GlobalText";
 import {useNavigation} from '@react-navigation/native'
@@ -48,7 +48,7 @@ const AlbumItem = ({album}: Props) => {
                         {album.title}
                     </GlobalText>
                     <View style={[styles.playButton, {display: 'none'}]}>
-                        <Image style={styles.playIcon} source={icon_play2}/>
+                        <Image style={styles.playIcon} source={ic_play}/>
                         <GlobalText
                             style={[styles.playCount, {color: theme.regularTextColor}]}
                             numberOfLines={1}>
