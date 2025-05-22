@@ -10,6 +10,7 @@ import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
 import { PageType } from '../../types/pageType';
 import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
+import LinearGradient from 'react-native-linear-gradient';
 interface AIChannelPlayerPageProps {
   route: {
     params: {
@@ -133,7 +134,14 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
             <AIChannelPartList />
           </View>
         </View>
-        <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} pointerEvents="none" />
+        {/* <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} pointerEvents="none" /> */}
+
+        <LinearGradient
+            colors={['transparent', theme.aichannel_player_overlay_bg_color]}
+            style={[styles.fadeOverlay, { height: xmCarUIShortSpace(250) }]}
+            start={{x: 0, y: 0}}
+            end={{x: 0, y: 1}}
+          />
 
       </View>
 
@@ -235,8 +243,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: xmCarUIShortSpace(180),
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
     alignItems: 'center',
   },
   loadingContainer: {
