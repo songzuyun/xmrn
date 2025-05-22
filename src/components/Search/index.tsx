@@ -826,7 +826,11 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         console.log('handlePress handleSearchItemClick = ' + JSON.stringify(item))
         switch (item.searchType) {
             default:
-                navigateToAlbumDetail(item);
+                if (isAnchorType(item.searchType)) {
+                    navigateToUserList(item);
+                } else {
+                    navigateToAlbumDetail(item);
+                }
                 break;
             case 'track':
                 if (item && item.album_id) {
@@ -834,16 +838,12 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     navigateToPlayPage(navigation, item.album_id)
                 }
                 break;
-            case 'user':
-                navigateToUserList(item);
-                break;
-
         }
     };
 
     // 处理搜索结果项点击
     const handleCommonSearchItemClick = async (item: UnifiedSearchItem, tab: SearchTab) => {
-        console.log('selectedTab handleCommonSearchItemClick:', tab)
+        console.log('handlePress handleCommonSearchItemClick:', tab)
         switch (tab) {
             default:
                 navigateToAlbumDetail(item);

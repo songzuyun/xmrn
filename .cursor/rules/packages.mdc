@@ -1,0 +1,49 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+ # 库安装规则 (Package Installation Rule)
+
+## 库安装优先级规则
+当需要安装新的第三方库或依赖时，必须遵循以下优先级：
+
+1. 首先使用 `yarn` 命令进行安装
+2. 仅当 `yarn` 命令失败时，才使用 `npm` 作为备选方案
+
+### 正确使用方式：
+
+```bash
+# 首选：使用yarn安装
+yarn add <package-name>
+
+# 如果上面命令失败，再使用npm安装
+npm install <package-name> --save
+```
+
+### 示例场景：
+
+```bash
+# 正确做法
+$ yarn add react-native-switch-pro
+# 如果出现错误如 "Error: Could not resolve dependency"，再尝试：
+$ npm install react-native-switch-pro --save
+
+# 错误做法
+$ npm install react-native-switch-pro --save  # 未先尝试yarn
+```
+
+### 全局库安装同样适用：
+
+```bash
+# 首选：
+$ yarn global add <package-name>
+
+# 备选（仅当yarn失败时）：
+$ npm install -g <package-name>
+```
+
+### 理由：
+- 保持项目依赖管理的一致性
+- 减少lock文件冲突
+- yarn通常有更好的性能和确定性 

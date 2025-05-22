@@ -186,14 +186,14 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     )
   ) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <View style={{ flex: 1, backgroundColor: '#666574' }}>
         <HeaderRow
           onPressBack={handleBack}
           isLandscape={isLandscape}
           docfullscreen={docfullscreen}
           style={{ marginTop: originMargintop}}
         />
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center',backgroundColor: '#666574' }}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <Animated.Image
             source={require('../../images/player_loading.webp')}
             style={{

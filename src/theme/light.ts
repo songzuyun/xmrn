@@ -91,7 +91,7 @@ const light: ThemeStyle = {
 
 
   select_tab_bg_color: '#EBEBEB',
-  select_tab_btn_color: '#EBEBEB',
+  select_tab_btn_color: '#62708414',
   select_tab_active_btn_color: '#FFFFFF',
   select_tab_title_color: '#262626',
   select_tab_active_title_color: '#262626',

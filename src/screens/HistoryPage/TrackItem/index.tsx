@@ -12,6 +12,7 @@ import useRNImage from '../../../hooks/useRNImage';
 import album_icon_pause from "../../../appImages/album_icon_pause";
 import album_icon_play from "../../../appImages/album_icon_play";
 import listen_history_tag from "../../../appImages/listen_history_tag";
+import {max} from "react-native-reanimated";
 
 type Props = {
     track?: TrackT | null;
@@ -34,7 +35,7 @@ const TrackItem: React.FC<Props> = ({
     const playerId = String(track?.id || '');
     const position = played_secs || 0;
     const progress = track?.duration ? Math.floor((position / track.duration) * 100) : 0;
-    const progressText = progress >= 100 ? '已播完' : `已播${progress}%`;
+    const progressText = progress >= 100 ? '已播完' : `已播${Math.max(progress, 1)}%`;
     const navigation = useNavigation()
     // 计算是否是当前播放的曲目
     const isCurrentMedia = playerId &&

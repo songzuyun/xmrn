@@ -15,6 +15,7 @@ import TrackListItem from "../TrackListItem";
 interface TrackListProps {
     data: TrackItem[] | null
     isCurrentPlaying: boolean
+    isLandscape: boolean
     playingTrackId: string | undefined
     onRefresh?: () => Promise<void>
     onLoadMore?: () => Promise<void>
@@ -25,6 +26,7 @@ interface TrackListProps {
 const TrackList: React.FC<TrackListProps> = ({
     data,
     isCurrentPlaying,
+    isLandscape,
     playingTrackId,
     onRefresh,
     onLoadMore,
@@ -128,6 +130,7 @@ const TrackList: React.FC<TrackListProps> = ({
         <TrackListItem
             item={item}
             index={index}
+            isLandscape={isLandscape}
             isCurrentPlaying={isCurrentPlaying && getTrackId(item.mediaId) === playingTrackId}
             onPress={() => onItemPress?.(item)}
         />
