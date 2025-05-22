@@ -1,6 +1,6 @@
 import React, { memo, useState, useCallback, useEffect, useRef, useContext } from 'react'
 import { View, StyleSheet, Modal, Switch, NativeModules, Image, DeviceEventEmitter, Text, ScrollView, TouchableWithoutFeedback, TouchableOpacity } from 'react-native'
-import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont, xmCarUIShortSpace } from '../../../utils/bigScreen'
 import MoreSettingsManager from './MoreSettingsManager'
 import SkipSettingsManager from '../SkipSetting/SkipSettingsManager'
 import { SkipSettings } from '../SkipSetting/types'
@@ -11,6 +11,7 @@ import ImageLoader from '../../../utils/imageLoader'
 import GlobalText from '../../../components/GlobalText'
 import { useAISubtitle } from '../../../context/AISubtitleContext'
 import { useMediaMetadata } from '../../../context/MediaMetadataContext'
+import SwitchPro from 'react-native-switch-pro'
 
 const MoreSettingsDialog = () => {
   const [visible, setVisible] = useState(false)
@@ -179,11 +180,15 @@ const MoreSettingsDialog = () => {
   console.log('🎨🎨🎨 布局方向', layoutOrientation)
 
   const themeContext = useContext(ThemeContext)
-  console.log('🎨🎨🎨 主题', themeContext)
-
-  const isDarkMode = useContext(DarkModeContext)
-  console.log('🎨🎨🎨 深浅色', isDarkMode)
-
+  
+  const itemHeight = isPortrait ? xmCarUIEle(112) : xmCarUIShortSpace(112)
+  // 动态设置项样式
+  const dynamicSettingItemStyle = {
+    paddingVertical: isPortrait ? xmCarUIShortSpace(36) : xmCarUIEle(36),
+    borderRadius: isPortrait ? xmCarUIShortSpace(8) : xmCarUIEle(8),
+    paddingHorizontal: isPortrait ? xmCarUIShortSpace(40) : xmCarUIEle(40),
+    marginBottom: isPortrait ? xmCarUIShortSpace(16) : xmCarUIEle(16)
+  }
   return (
     <Modal
       visible={visible}
@@ -192,35 +197,48 @@ const MoreSettingsDialog = () => {
       <TouchableWithoutFeedback onPress={handleClose}>
         <View style={[styles.container, { backgroundColor: themeContext.dialog_mask_color }]}>
           <TouchableWithoutFeedback>
-            <View style={[styles.content, isPortrait ? { width: '80%', height: '50%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}>
+            <View style={[styles.content, isPortrait ? { width: xmCarUIShortSpace(856), height: xmCarUIEle(800) } : { width: xmCarUIEle(1200), height: xmCarUIShortSpace(800) ,backgroundColor: themeContext.dialog_content_bg_color,borderRadius:  xmCarUIShortSpace(16),
+    paddingHorizontal: isPortrait ? xmCarUIShortSpace(20) : xmCarUIEle(20), paddingTop: isPortrait ? xmCarUIEle(20) : xmCarUIShortSpace(20) }]}>
               <View style={styles.header}>
                 <TouchableWithoutFeedback onPress={handleClose}>
-                  <View style={styles.closeButton}>
-                    <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={ImageLoader.loadImage('icon_dialog_close')} />
+                  <View style={{  paddingLeft: isPortrait ? xmCarUIShortSpace(8) :xmCarUIEle(8), paddingTop: isPortrait ? xmCarUIEle(12) : xmCarUIShortSpace(12)}}>
+                    <Image style={{ width: xmCarUIShortSpace(48), height: xmCarUIShortSpace(48) }} source={ImageLoader.loadImage('icon_dialog_close')} />
                   </View>
                 </TouchableWithoutFeedback>
-                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: isPortrait ? xmCarUIEle(12) : xmCarUIShortSpace(12) }}>
                   <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>更多功能</GlobalText>
                 </View>
-                <View style={{ width: xmCarUIEle(40) }} />
+                <View style={{ width: xmCarUIEle(40)}} />
               </View>
               <ScrollView
-                style={[styles.settingsList, { marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240) }]}
+                style={[{ marginHorizontal: isPortrait ? xmCarUIShortSpace(68) : xmCarUIEle(240),marginTop: isPortrait ? xmCarUIEle(11) : xmCarUIShortSpace(1)}]}
                 onStartShouldSetResponder={() => false}
                 onMoveShouldSetResponder={() => false}
                 showsVerticalScrollIndicator={false}
               >
                 {/* 跳过片尾和跳过方式 */}
-                <View style={[styles.settingItem, { flexDirection: 'column', paddingVertical: xmCarUIEle(0) }, { backgroundColor: themeContext.dialog_setting_item_color }]}>
+                <View style={[styles.settingItem, dynamicSettingItemStyle, { paddingVertical: 0, flexDirection: 'column', backgroundColor: themeContext.dialog_setting_item_color, }]}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
                     <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过头尾</GlobalText>
-                    <Switch
-                      value={skipTailEnabled}
-                      onValueChange={handleSkipTailSwitchChange}
-                      trackColor={{ false: '#EEEEEE', true: '#FF5100' }}
-                      thumbColor={'#FFFFFF'}
-                      accessibilityLabel="跳过片尾"
-                    />
+                    <TouchableOpacity 
+                      activeOpacity={1} 
+                      onPress={() => handleSkipTailSwitchChange(!skipTailEnabled)}
+                      style={{ padding: 10 }}
+                    >
+                      <SwitchPro
+                        value={skipTailEnabled}
+                        onSyncPress={handleSkipTailSwitchChange}
+                        circleSize={isPortrait? xmCarUIEle(40) : xmCarUIShortSpace(40)}
+                        width={isPortrait? xmCarUIShortSpace(68) : xmCarUIEle(68)}
+                        height={isPortrait? xmCarUIEle(40) : xmCarUIShortSpace(40)}
+                        backgroundActive="#FF5100"
+                        backgroundInactive="#EEEEEE"
+                        circleColorActive="#FFFFFF"
+                        circleColorInactive="#FFFFFF"
+                        accessibilityLabel="跳过片尾"
+                        accessibilityRole="switch"
+                      />
+                    </TouchableOpacity>
                   </View>
 
                   {skipTailEnabled && (
@@ -228,7 +246,7 @@ const MoreSettingsDialog = () => {
                       onPress={handleSkipMethodPress}
                       activeOpacity={0.7}
                     >
-                      <View style={{ flexDirection: 'row', justifyContent: "space-between", alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36) }}>
+                      <View style={{ flexDirection: 'row', justifyContent: "space-between", alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36)}}>
                         <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过方式</GlobalText>
                         <View style={styles.settingRight}>
                           <GlobalText style={styles.settingValue}>{skipMethod}</GlobalText>
@@ -241,7 +259,7 @@ const MoreSettingsDialog = () => {
 
                 {/* AI文稿 */}
                 <TouchableOpacity>
-                  <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
+                  <View style={[styles.settingItem, dynamicSettingItemStyle, { backgroundColor: themeContext.dialog_setting_item_color,height: itemHeight }]}>
                     <View style={{ width: '50%' }}>
                       <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>AI文稿</GlobalText>
                       {!metadata.album_bundle?.has_doc && (
@@ -253,15 +271,28 @@ const MoreSettingsDialog = () => {
                         }}>当前声音无AI文稿</GlobalText>
                       )}
                     </View>
-                    <Switch
+                    <TouchableOpacity 
+                      activeOpacity={1}
+                      onPress={() => metadata.album_bundle?.has_doc && handleAiSubtitleSwitchChange(!aiSubtitleEnabled)}
+                      style={{ padding: 10 }}
                       disabled={!metadata.album_bundle?.has_doc}
-                      value={aiSubtitleEnabled}
-                      onValueChange={handleAiSubtitleSwitchChange}
-                      trackColor={{ false: '#EBEDF0', true: '#FF5100' }}
-                      thumbColor={'#FFFFFF'}
-                      accessibilityLabel="AI文稿"
-                      style={{ opacity: !metadata.album_bundle?.has_doc ? 0.3 : 1 }}
-                    />
+                    >
+                      <SwitchPro
+                        disabled={!metadata.album_bundle?.has_doc}
+                        value={aiSubtitleEnabled}
+                        onSyncPress={handleAiSubtitleSwitchChange}
+                        circleSize={isPortrait? xmCarUIEle(40) : xmCarUIShortSpace(40)}
+                        width={isPortrait? xmCarUIShortSpace(68) : xmCarUIEle(68)}
+                        height={isPortrait? xmCarUIEle(40) : xmCarUIShortSpace(40)}
+                        backgroundActive="#FF5100"
+                        backgroundInactive="#EBEDF0"
+                        circleColorActive="#FFFFFF"
+                        circleColorInactive="#FFFFFF"
+                        style={{ opacity: !metadata.album_bundle?.has_doc ? 0.3 : 1 }}
+                        accessibilityLabel="AI文稿"
+                        accessibilityRole="switch"
+                      />
+                    </TouchableOpacity>
                   </View>
                 </TouchableOpacity>
 
@@ -270,7 +301,7 @@ const MoreSettingsDialog = () => {
                   onPress={handleAlbumPagePress}
                   activeOpacity={0.7}
                 >
-                  <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
+                  <View style={[styles.settingItem, dynamicSettingItemStyle, { backgroundColor: themeContext.dialog_setting_item_color,height: itemHeight }]}>
                     <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">专辑：{metadata.album_bundle?.album_name}</GlobalText>
                     <GlobalText style={styles.arrow}>›</GlobalText>
                   </View>
@@ -281,7 +312,7 @@ const MoreSettingsDialog = () => {
                   onPress={handleAnnouncerPagePress}
                   activeOpacity={0.7}
                 >
-                  <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color }]}>
+                  <View style={[styles.settingItem, dynamicSettingItemStyle, { backgroundColor: themeContext.dialog_setting_item_color ,height: itemHeight}]}>
                     <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">主播：{metadata.artist}</GlobalText>
                     <GlobalText style={styles.arrow}>›</GlobalText>
                   </View>
@@ -304,8 +335,6 @@ const styles = StyleSheet.create({
   },
   content: {
     backgroundColor: '#F7F9FC',
-    borderRadius: xmCarUIEle(16),
-    padding: xmCarUIEle(20),
     shadowColor: '#1a000000',
     shadowOffset: {
       width: 0,
@@ -325,28 +354,20 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#131313',
     textAlign: 'center',
-    fontFamily: 'PingFangSC-Medium',
   },
-  closeButton: {
-    padding: xmCarUIEle(8),
-    left: 0,
-  },
+
   closeIcon: {
     fontSize: xmCarUIFont(32),
     color: '#999999',
   },
-  settingsList: {
-    marginBottom: xmCarUIEle(64),
-    marginTop: xmCarUIEle(51),
-  },
+  // settingsList: {
+  //   marginBottom: xmCarUIEle(64),
+    
+  // },
   settingItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: xmCarUIEle(36),
-    borderRadius: xmCarUIEle(8),
-    paddingHorizontal: xmCarUIEle(40),
-    marginBottom: xmCarUIEle(16)
   },
   settingLabel: {
     fontSize: xmCarUIFont(28),
