@@ -93,7 +93,7 @@ const HomePage = () => {
   }
 
   const handleJumpSearch = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=search')
+    navigation.navigate('SearchPage', {})
     eventReport.searchEntryClick()
   }
 
@@ -106,7 +106,6 @@ const HomePage = () => {
             onTabBarItemPress={handleTabItemPress}
           />
 
-          {/* 搜索按钮暂时注释掉
           <Touch
             activeOpacity={1}
             hitSlop={hitSlop(5)}
@@ -118,7 +117,6 @@ const HomePage = () => {
               />
             </View>
           </Touch>
-          */}
 
         </View>
         <ScrollableTabView
@@ -161,15 +159,15 @@ const styles = StyleSheet.create({
     paddingBottom: xmCarUIVSpace(45),
     marginBottom: xmCarUIVSpace(30),
   },
-  // searchWrapper: {
-  //   width: xmUIEle(SearchEntryWidth),
-  //   marginLeft: xmUIHSpace(SearchEntryMarginL),
-  //   marginRight: xmUIHSpace(SearchEntryMarginR),
-  // },
-  // searchIcon: {
-  //   width: xmUIEle(33),
-  //   height: xmUIEle(33),
-  // },
+  searchWrapper: {
+    width: xmCarUIVSpace(SearchEntryWidth),
+    marginLeft: xmCarUIVSpace(SearchEntryMarginL),
+    marginRight: xmCarUIVSpace(SearchEntryMarginR),
+  },
+  searchIcon: {
+    width: xmCarUIVSpace(33),
+    height: xmCarUIVSpace(33),
+  },
 })
 
 export default React.memo(HomePage, isEqual)
