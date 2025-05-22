@@ -173,7 +173,7 @@ const ListenItem = memo(
                 />
                 
                 <GlobalText
-                  style={[styles.title, { color: theme.listColor }]}
+                  style={[styles.title, { color: theme.titleColor }]}
                   numberOfLines={2}>
                   {item.title || ''}
                 </GlobalText>

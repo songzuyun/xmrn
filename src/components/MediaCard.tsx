@@ -108,7 +108,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
         <GlobalText
           style={[
             styles.title,
-            { color: theme.listColor }
+            { color: theme.titleColor }
           ]}
           numberOfLines={2}
         >

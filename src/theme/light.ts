@@ -6,7 +6,7 @@ const light: ThemeStyle = {
   tab_title_color: 'rgba(68, 68, 68, 0.8)',
   tab_icon_color: '#000000',
   module_title_color: '#131313',
-  item_title_color: '#444444',
+  item_title_color: '#131313',
   cover_mask_color: 'rgba(141, 141, 145, 0.15)',
   my_tab_tool_bg_color: '#EDF0F1',
   my_tab_info_bg_color: '#FFFFFF',

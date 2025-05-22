@@ -86,8 +86,9 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: xmCarUIEle(36),
-    fontWeight: '500',
+    fontWeight: 'bold',
     lineHeight: xmCarUIEle(42),
+    fontFamily: 'PingFangSC-Medium',
   },
   inactiveLabel: {
     fontSize: xmCarUIEle(32),
