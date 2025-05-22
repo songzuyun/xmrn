@@ -24,7 +24,7 @@ import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIVSpace
 import { ThemeContext } from '../../context/themeContext';
 import CreateRadioComponent from './components/CreateRadioComponent';
 import { RootNavigationProps } from '../../routes/type';
-import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket, useCurrentRadioID, useAiChannelInfoStatus, useIsConnected } from '../../context/webSocketService';
+import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket, useCreateRadioID, useAiChannelInfoStatus, useIsConnected } from '../../context/webSocketService';
 
 export interface Item {
   itemType: string;
@@ -81,7 +81,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
   const [showCreateRadioComponent, setShowCreateRadioComponent] = useState<boolean>(false);
   const { createAiChannel, connect, updateAIChannelStatus } = useWebSocket()
-  const createRadioID = useCurrentRadioID();
+  const createRadioID = useCreateRadioID();
   const aiChannelInfoStatus = useAiChannelInfoStatus();
   const isConnected = useIsConnected();
   const messageTypeMap = useRef<Map<string, string>>(new Map());

@@ -100,7 +100,7 @@ const WebSocketContext = createContext<WebSocketContextType>({} as WebSocketCont
 
 const AiChannelInfoStatusContext = createContext<State["aiChannelInfoStatus"]>({} as State["aiChannelInfoStatus"]);
 const ConnectedContext = createContext<State["isConnected"]>({} as State["isConnected"]);
-const CurrentRadioIDContext = createContext<State["createRadioID"]>({} as State["createRadioID"]);
+const CreateRadioIDContext = createContext<State["createRadioID"]>({} as State["createRadioID"]);
 const CurrentRadioTypeContext = createContext<State["currentRadioType"]>({} as State["currentRadioType"]);
 
 let aiChannelState: typeof FRAMEWORK_STATUS[keyof typeof FRAMEWORK_STATUS] = FRAMEWORK_STATUS.AICHANNEL_IDEL;
@@ -625,7 +625,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   return (
     <AiChannelInfoStatusContext.Provider value={state.aiChannelInfoStatus}>
       <ConnectedContext.Provider value={state.isConnected}>
-        <CurrentRadioIDContext.Provider value={state.createRadioID}>
+        <CreateRadioIDContext.Provider value={state.createRadioID}>
           <CurrentRadioTypeContext.Provider value={state.currentRadioType}>
             <WebSocketContext.Provider value={{ 
               connect,
@@ -641,14 +641,14 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               {children}
             </WebSocketContext.Provider>
           </CurrentRadioTypeContext.Provider>
-        </CurrentRadioIDContext.Provider>
+        </CreateRadioIDContext.Provider>
       </ConnectedContext.Provider>
     </AiChannelInfoStatusContext.Provider>
   );
 };
 
-export const useCurrentRadioID = (): string => {
-  const context = useContext(CurrentRadioIDContext);
+export const useCreateRadioID = (): string => {
+  const context = useContext(CreateRadioIDContext);
   if (context === undefined) {
     throw new Error('useCurrentRadioID must be used within a WebSocketProvider');
   }

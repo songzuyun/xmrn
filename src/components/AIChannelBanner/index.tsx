@@ -12,7 +12,7 @@ import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
 import ChannelItem from '../AIChannelBannerItem';
 import requestAIChannelUnsubscribe from '../../services/requestAIChannelUnsubscribe';
 import requestAIChannelSubscribe from '../../services/requestAIChannelSubscribe';
-import { PLAYER_SOURCE, useWebSocket, useCurrentRadioID, useCurrentRadioType } from '../../context/webSocketService';
+import { PLAYER_SOURCE, useWebSocket, useCreateRadioID, useCurrentRadioType } from '../../context/webSocketService';
 import useRNImage from '../../hooks/useRNImage';
 import { ThemeContext } from '../../context/themeContext';
 import PlayStatusContext from '../../context/playStatusContext';
@@ -31,7 +31,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
   const [currentIndex, setCurrentIndex] = useState(0);
   const { myList, recommendList, fetchMyChannels, fetchRecommendChannels } = useAIChannel();
   const { handleLoadMore, loadEpisodeListInfo } = useWebSocket();
-  const createRadioID = useCurrentRadioID();
+  const createRadioID = useCreateRadioID();
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
   const playStatus = useContext(PlayStatusContext)
