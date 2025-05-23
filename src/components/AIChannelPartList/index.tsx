@@ -53,10 +53,6 @@ const AIChannelPartList: React.FC = () => {
     );
   }
 
-  if (playList == null || playList.length == 0) {
-    return null
-  }
-
   return (
     <View style={[styles.container]}>
       <FlatList
