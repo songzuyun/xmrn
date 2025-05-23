@@ -16,9 +16,10 @@ import CryptoJS from 'crypto-js';
 import { useAISubtitle } from '../../../context/AISubtitleContext';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
+import { useMediaPlaybackStatus } from '../../../context/MediaPlaybackStatusContext';
 
 // AI文档返回结果接口
-interface AIDocResult {
+export interface AIDocResult {
   track_id: number;
   has_document: boolean;
   has_caption: boolean;
@@ -44,7 +45,7 @@ interface LyricSegment {
 }
 
 // 定义整体歌词数据结构
-type LyricsData = LyricSegment[];
+export type LyricsData = LyricSegment[];
 
 /**
  * 获取文档内容的函数
@@ -321,6 +322,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   const { width, height } = useWindowDimensions();
   const theme = useContext(ThemeContext);
   const { default_album_cover: defaultSource } = useRNImage();
+  const { status } = useMediaPlaybackStatus();
   // 添加歌词数据状态
   const [lyricsData, setLyricsData] = useState<LyricsData>([]);
   const isMounted = useRef(true);
@@ -828,7 +830,8 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               </View>
               {isAISubtitleEnabled && hasDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
-                  <DocLyricPlayer 
+                  <DocLyricPlayer
+                    currentTime={status.position}
                     style={{ flex: 1, width: '100%', paddingTop: xmCarUIShortSpace(48) }} 
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
@@ -900,6 +903,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   {isAISubtitleEnabled && hasDocument && (
                     <View style={dynamicStyles.lyricsContainer}>
                       <DocLyricPlayer 
+                        currentTime={status.position}
                         style={{ width: '100%', height: '100%' }} 
                         lyricsData={currentLyricsData}
                         docfullscreen={docfullscreen}
@@ -959,6 +963,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               {isAISubtitleEnabled && hasDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
                   <DocLyricPlayer 
+                    currentTime={status.position}
                     style={{ flex: 1, width: '100%' }} 
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
@@ -1045,6 +1050,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                       height: '100%', 
                       width: '100%'
                     }}
+                    currentTime={status.position}
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
                     onDocFullscreenToggle={onDocFullscreenToggle}
