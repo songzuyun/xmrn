@@ -1,25 +1,26 @@
-import React, {memo, useContext, useEffect, useRef, useState} from 'react'
-import {findNodeHandle, Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native'
+import React, {memo, useContext, useRef} from 'react'
+import {StyleSheet, View} from 'react-native'
 import {FastImage, BetterImage} from '@xmly/rn-components'
-import useApp from "../../../hooks/useApp";
 import {ThemeContext} from "../../../context/themeContext";
 import icon_cover_light from "../../../appImages/icon_cover_light";
 import {xmCarUIEle} from "../../../utils/bigScreen";
 import {Tag} from "../../../types/tabContent";
 import useRNImage from '../../../hooks/useRNImage';
+import icon_cover_dark from "../../../appImages/icon_cover_dark";
 
 type Props = {
     cover?: string
+    isDarkMode?: boolean
     tags?: Tag[] | null | undefined
 }
 
 const CoverImage = ({
                         cover,
+                        isDarkMode,
                         tags,
                     }: Props) => {
     const imageRef = useRef<any>(null)
     const theme = useContext(ThemeContext)
-    const {isDarkMode} = useApp()
     const { default_album_cover: defaultSource } = useRNImage()
 
     const picSize = xmCarUIEle(256)
@@ -85,7 +86,7 @@ const CoverImage = ({
                     }
                 ]}
                 resizeMode='cover'
-                source={icon_cover_light}
+                source={isDarkMode ? icon_cover_dark : icon_cover_light}
             />
             {renderTag()}
         </View>
@@ -124,7 +125,8 @@ const styles = StyleSheet.create({
 const arePropsEqual = (prevProps: Props, nextProps: Props) => {
     // 必须比较的关键属性
     return (
-        prevProps.cover === nextProps.cover
+        prevProps.cover === nextProps.cover,
+        prevProps.isDarkMode == nextProps.isDarkMode
     );
 };
 

@@ -3,7 +3,7 @@ import {StyleSheet, Text, TouchableOpacity, View, Image} from 'react-native';
 import {xmCarUIEle} from '../../utils/bigScreen';
 import {AlbumT} from "../../types/tabContent";
 import CoverImage from "./CoverImage";
-import icon_play from '../../appImages/icon_play'
+import ic_play from '../../appImages/ic_play'
 import GlobalText from "../GlobalText";
 import {ThemeContext} from "../../context/themeContext";
 
@@ -35,7 +35,7 @@ const RankItem: React.FC<RankItemProps> = ({
                     <Text style={[styles.title, {color: theme.album_title_color}]}
                           numberOfLines={2}>{album.title}</Text>
                     <View style={styles.playInfoContainer}>
-                        <Image source={icon_play} style={[styles.playIcon, {tintColor: theme.album_subtitle_color}]}/>
+                        <Image source={ic_play} style={[styles.playIcon, {tintColor: theme.album_subtitle_color}]}/>
                         <GlobalText
                             style={[styles.playCount, {color: theme.album_subtitle_color}]}>{formatPlayCount(album.play_count)}</GlobalText>
                     </View>
@@ -84,6 +84,7 @@ const styles = StyleSheet.create({
     },
     playCount: {
         fontSize: xmCarUIEle(24),
+        lineHeight: xmCarUIEle(30),
     },
     playInfoContainer: {
         flexDirection: 'row',

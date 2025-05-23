@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { View, StyleSheet, FlatList, Text } from 'react-native'
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'
-import { StackNavigationProp } from '@react-navigation/stack'
 import { RootStackParamList } from '../../routes/type'
 import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'

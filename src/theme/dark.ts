@@ -80,7 +80,7 @@ const dark: ThemeStyle = {
   aichannel_player_banner_subtitle_color: "rgba(255, 255, 255, 0.6)",
   aichannel_player_list_number_color: "#FFFFFF",
   aichannel_player_list_title_color: "#FFFFFF",
-  aichannel_player_overlay_bg_color: 'rgba(40, 41, 43, 0.7)',
+  aichannel_player_overlay_bg_color: 'rgba(40, 41, 43, 1)',
   aichannel_player_channel_list_text_color: "rgba(255, 255, 255, 0.6)",
   aichannel_subscribe_dialog_bg_color: 'rgba(0, 0, 0, 0.8)',
   //agent弹窗相关
