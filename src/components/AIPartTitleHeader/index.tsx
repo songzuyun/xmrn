@@ -7,13 +7,14 @@ import PlayStatusContext, { PlaybackState } from '../../context/playStatusContex
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import MediaTypes from '../../constants/mediaTypes';
 import { useNavigation } from '@react-navigation/native';
-
+import { useCurrentRadioID } from '../../context/webSocketService';
 interface TitleHeaderProps {}
 
 const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext)
   const pageInfo = useContext(PlayerPageInfoContext)
+  const currentRadioID = useCurrentRadioID()
   const navigation = useNavigation();
   const isFirstRender = useRef(true);
 
@@ -43,11 +44,16 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
     }
   }, [playStatus.mediaInfo?.kind, navigation]);
 
-  if (ai_title == null || cover == null || albumTitle == null || playStatus.mediaInfo?.kind != MediaTypes.TYPE_AI) {
+  if (ai_title == null || cover == null || albumTitle == null || playStatus.mediaInfo?.kind != MediaTypes.TYPE_AI || currentRadioID != playStatus.mediaInfo?.radio_id) {
       return null
   }
 
-  NativeModules.Log.d("AiPartTitleHeader-albumTitle, albumTitle: ", pageInfo.pageInfo.albumTitle + ", kind: " + playStatus.mediaInfo?.kind)
+  NativeModules.Log.d("AiPartTitleHeader-albumTitle, albumTitle: ", 
+    pageInfo.pageInfo.albumTitle 
+    + ", kind: " + playStatus.mediaInfo?.kind
+    + ", currentRadioID: " + currentRadioID
+    + ", playstatus radioid: " + playStatus.mediaInfo?.radio_id
+  )
   
   return (
     <View style={styles.container}>
