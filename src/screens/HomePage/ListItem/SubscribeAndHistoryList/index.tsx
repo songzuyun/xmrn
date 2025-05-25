@@ -15,6 +15,7 @@ import { MediaPreviewCard } from '../../../../components/MediaPreviewCard'
 import GlobalText from '../../../../components/GlobalText'
 import { useNavigation } from '@react-navigation/native'
 import useRNImage from '../../../../hooks/useRNImage'
+import useApp from '../../../../hooks/useApp'
 
 type Props = {
   data: TabContentListItem<any>
@@ -56,6 +57,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const navigation = useNavigation()
   const [itemsToShow, setItemsToShow] = useState(3) // 默认显示3个
   const themeImages = useRNImage()
+  const { userInfo } = useApp()
   // 处理容器布局变化，获取实际宽度
   const handleContainerLayout = (event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout
@@ -67,13 +69,26 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   const handleJumpSubscribePage = () => {
-    navigation.navigate('SubscribePage', {title: '我的订阅'})
     eventReport.myPageSubscriptionAllClick()
+    if (!userInfo.detailInfo?.isLogin) {
+      NativeModules.Page.start(
+        `tingcar://open?msg_type=login`,
+      )
+      return
+    }
+    navigation.navigate('SubscribePage', {title: '我的订阅'})
   }
 
   const handleJumpHistoryPage = () => {
-    navigation.navigate('PlayHistoryPage', {title: '播放历史'})
     eventReport.myPageHistoryAllClick()
+    if (!userInfo.detailInfo?.isLogin) {
+      NativeModules.Page.start(
+        `tingcar://open?msg_type=login`,
+      )
+      return
+    }
+    navigation.navigate('PlayHistoryPage', {title: '播放历史'})
+    
   }
 
   const handleSubscribeExpo = () => {

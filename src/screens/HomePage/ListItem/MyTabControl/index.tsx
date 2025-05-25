@@ -25,8 +25,14 @@ const MyTabControl = (props: Props) => {
   const { isDarkMode } = useApp()
   const navigation = useNavigation()
   const themeImages = useRNImage()
-
+  const { userInfo } = useApp()
   const handlePressPaid = () => {
+    if (!userInfo.detailInfo?.isLogin) {
+      NativeModules.Page.start(
+        `tingcar://open?msg_type=login`,
+      )
+      return
+    }
     navigation.navigate('PurchasePage', {title: '我的已购'})
   }
   
