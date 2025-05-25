@@ -354,6 +354,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     return albumTitle || '';
   }, [albumTitle]);
   
+  console.log('isSubscribe', isSubscribe)
   // 添加专辑点击事件处理函数
   const handleAlbumTitlePress = useCallback(() => {
     // 获取pageInfo中的albumMediaId
@@ -694,7 +695,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       alignSelf: 'center',
     } as ImageStyle,
     subscribeText: {
-      marginLeft: isLandscape ? xmCarUIEle(8) : xmCarUIShortSpace(8),
+      marginLeft: isSubscribe ? 0 : (isLandscape ? xmCarUIEle(8) : xmCarUIShortSpace(8)),
       fontSize: isLandscape ? xmCarUIShortFont(24) : xmCarUIEle(24),
       lineHeight: isLandscape ? xmCarUIShortFont(30) : xmCarUIEle(30),
       textAlignVertical: 'center',
@@ -1152,6 +1153,9 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   subscribeText: {
+    // marginLeft: isSubscribe ? 0 : (isLandscape ? xmCarUIEle(8) : xmCarUIShortSpace(8)),
+    // fontSize: isLandscape ? xmCarUIShortFont(24) : xmCarUIEle(24),
+    // lineHeight: isLandscape ? xmCarUIShortFont(30) : xmCarUIEle(30),
     color: 'rgba(255, 255, 255, 0.8)',
     textAlignVertical: 'center',
     includeFontPadding: false,
