@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
         marginTop: xmCarUIVSpace(16),
     },
     title: {
-        fontSize: xmCarUIFont(24),
+        fontSize: xmCarUIFont(28),
         lineHeight: xmCarUIFont(34),
         fontWeight: '500',
     },
