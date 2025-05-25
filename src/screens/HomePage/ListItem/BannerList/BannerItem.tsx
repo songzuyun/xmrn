@@ -262,6 +262,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         } else {
           radioType = "official"
         }
+        updateCurrentRadioType(item.ai_radio_info.type)
         navigation.navigate('AIChannelPlayerPage', {
           source: PLAYER_SOURCE.RECOMMAND_BANNER,
           sourceRadioId: item.ai_radio_info?.radio_id,
