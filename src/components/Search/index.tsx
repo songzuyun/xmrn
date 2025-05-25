@@ -1640,7 +1640,7 @@ const styles = StyleSheet.create({
     playCountIcon: {
         width: xmCarUIEle(24),
         height: xmCarUIEle(24),
-        marginRight: xmCarUIEle(3),
+        marginRight: xmCarUIEle(6),
     },
     playCount: {
         marginTop: xmCarUIEle(8),
