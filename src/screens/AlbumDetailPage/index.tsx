@@ -1,4 +1,4 @@
-import React, {useCallback, useContext, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {
     View,
     Text,
@@ -6,6 +6,11 @@ import {
     TouchableOpacity,
     Image,
     useWindowDimensions,
+    Animated,
+    NativeSyntheticEvent,
+    NativeScrollEvent,
+    ScrollView,
+    ActivityIndicator, RefreshControl,
 } from 'react-native';
 import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
 import {RootStackParamList} from '../../routes/type';
@@ -30,7 +35,7 @@ import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
 import {PageType} from "../../types/pageType";
 import img_album_cover from '../../appImages/img_album_cover_shape'
-import GlobalText from "../../components/GlobalText";
+import StickyHeader from "react-native-stickyheader";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -59,8 +64,22 @@ const AlbumDetailPage: React.FC = () => {
     const {width, height} = useWindowDimensions();
     const isLandscape = useMemo(() => width > height, [width, height]);
     const [isInOrder, setIsInOrder] = useState(true)
+    const scrollY = useRef(new Animated.Value(0));
+    const headerRef = useRef<View>(null);
+    const [headerHeight, setHeaderHeight] = useState(0);
+    const [isSticky, setIsSticky] = useState(false);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const [hasMore, setHasMore] = useState(true);
+    const scrollViewRef = useRef<ScrollView>(null);
+    const [refreshing, setRefreshing] = React.useState(false);
 
-
+    const onHeaderLayout = useCallback(() => {
+        if (headerRef.current) {
+            headerRef.current.measure((x, y, width, height) => {
+                setHeaderHeight(height)
+            });
+        }
+    }, []);
 
     useEffect(() => {
         fetchAlbumDetail();
@@ -120,6 +139,8 @@ const AlbumDetailPage: React.FC = () => {
     }, [albumDetail]);
 
     const handleTrackListChange = (list: any): void => {
+        setRefreshing(false);
+        setIsLoadingMore(false);
         if (list.albumList) {
             console.log('🎵🎵🎵 trackList 长度:', list.albumList.length)
             console.log('🎵🎵🎵 trackList 第一条数据:', list.albumList[0])
@@ -164,13 +185,28 @@ const AlbumDetailPage: React.FC = () => {
     };
 
     const handleRefresh = async () => {
-        console.log('🎵🎵🎵 handleRefresh');
-        NativeModules.RNAlbumDetail.refreshList(false)
+        setRefreshing(true);
+        try {
+            console.log('🎵🎵🎵 handleRefresh');
+            await NativeModules.RNAlbumDetail.refreshList(false);
+        } finally {
+            setRefreshing(false);
+        }
     };
 
     const handleLoadMore = async () => {
-        console.log('🎵🎵🎵 handleLoadMore');
-        NativeModules.RNAlbumDetail.refreshList(true)
+        if (isLoadingMore || !hasMore) return;
+
+        setIsLoadingMore(true);
+        try {
+            await NativeModules.RNAlbumDetail.refreshList(true);
+            // 这里可以根据实际需求设置 hasMore 的状态
+            // 例如：setHasMore(response.hasMore);
+        } catch (error) {
+            console.error('加载更多失败:', error);
+        } finally {
+
+        }
     };
 
     const handleTrackPress = (track: TrackItem) => {
@@ -372,6 +408,52 @@ const AlbumDetailPage: React.FC = () => {
         })
     };
 
+    const handleStickyStateChange = (sticky: boolean) => {
+        setIsSticky(sticky);
+    };
+
+    const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const offsetY = event.nativeEvent.contentOffset.y;
+        const contentHeight = event.nativeEvent.contentSize.height;
+        const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
+        const scrollOffset = event.nativeEvent.contentOffset.y;
+
+        // 是否滑动到底部
+        const isEndReached = scrollOffset + scrollViewHeight >= contentHeight;
+        // 内容高度是否大于列表高度
+        const isContentFillPage = contentHeight >= scrollViewHeight;
+
+        if (isContentFillPage && isEndReached) {
+            // 已滑动scrollview底部，触发加载分页请求
+            handleLoadMore()
+        }
+        // 处理 sticky header
+        // 处理 sticky header
+        const sticky = offsetY >= headerHeight;
+        handleStickyStateChange(sticky);
+    };
+
+    const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const offsetY = event.nativeEvent.contentOffset.y;
+        const contentHeight = event.nativeEvent.contentSize.height;
+        const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
+        const scrollOffset = event.nativeEvent.contentOffset.y;
+
+        // 是否滑动到底部
+        const isEndReached = scrollOffset + scrollViewHeight >= contentHeight;
+        // 内容高度是否大于列表高度
+        const isContentFillPage = contentHeight >= scrollViewHeight;
+
+        if (isContentFillPage && isEndReached) {
+            // 已滑动scrollview底部，触发加载分页请求
+            handleLoadMore()
+        }
+        // 处理 sticky header
+        // 处理 sticky header
+        const sticky = offsetY >= headerHeight;
+        handleStickyStateChange(sticky);
+    };
+
     if (fetchStatus === FetchStatus.loading) {
         return (
             <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
@@ -526,48 +608,99 @@ const AlbumDetailPage: React.FC = () => {
                 </View>
         </>)
 
-    // const lastIndex = trackList?.at(trackList?.length - 1)?.playIndex;
-    console.log('🎵🎵🎵 trackList 最后一条数据', trackList?.length)
+    const TrackListControl = (
+        <View
+            style={[isLandscape ? styles.sortButtonsLandscapeContainer : styles.sortButtonsPortraitContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
+            <TouchableOpacity
+                activeOpacity={1}
+                style={[styles.sortButton]}
+                onPress={() => handleAnthologyClick()}>
+                <IconFont iconName={IconMap.icon_selections}
+                          style={[styles.sortButtonIcon, {color: theme.textColor}]}/>
+                <Text style={[styles.sortButtonText, {color: theme.textColor}]}>选集</Text>
+            </TouchableOpacity>
+            <View style={styles.divider}/>
+            <TouchableOpacity
+                activeOpacity={1}
+                style={[styles.sortButton]}
+                onPress={() => handleOrderClick()}>
+                <IconFont
+                    iconName={isInOrder ? IconMap.new_to_old : IconMap.old_to_new}
+                    style={[styles.sortButtonIcon, {color: theme.textColor}]}
+                />
+                <Text style={[styles.sortButtonText, {color: theme.textColor}]}>
+                    {isInOrder ? '从新到旧' : '从旧到新'}
+                </Text>
+            </TouchableOpacity>
+        </View>
+    )
 
-    return (
-        <View style={[styles.container, {backgroundColor: theme.album_detail_header_bg_color}]}>
-            {isLandscape ? LandscapeHeader: PortraitHeader}
-            <View
-                style={[isLandscape ? styles.sortButtonsLandscapeContainer : styles.sortButtonsPortraitContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
-                <TouchableOpacity
-                    activeOpacity={1}
-                    style={[styles.sortButton]}
-                    onPress={() => handleAnthologyClick()}>
-                    <IconFont iconName={IconMap.icon_selections}
-                              style={[styles.sortButtonIcon, {color: theme.textColor}]}/>
-                    <Text style={[styles.sortButtonText, {color: theme.textColor}]}>选集</Text>
-                </TouchableOpacity>
-                <View style={styles.divider} />
-                <TouchableOpacity
-                    activeOpacity={1}
-                    style={[styles.sortButton]}
-                    onPress={() => handleOrderClick()}>
-                    <IconFont
-                        iconName={isInOrder ? IconMap.new_to_old : IconMap.old_to_new}
-                        style={[styles.sortButtonIcon, {color: theme.textColor}]}
-                    />
-                    <Text style={[styles.sortButtonText, {color: theme.textColor}]}>
-                        {isInOrder ? '从新到旧' : '从旧到新'}
-                    </Text>
-                </TouchableOpacity>
-            </View>
+    const TrackListContainer = (
+        <>
             <View style={[styles.playListContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
                 <TrackList
                     data={trackList}
                     isCurrentPlaying={isCurrentAlbum}
                     isLandscape={isLandscape}
                     playingTrackId={playStatus.mediaInfo?.track_id}
-                    onRefresh={handleRefresh}
-                    onLoadMore={handleLoadMore}
                     onItemPress={handleTrackPress}
                     targetPosition={targetPosition}
                 />
             </View>
+        </>
+    )
+
+    return (
+        <View style={[styles.container, {backgroundColor: theme.album_detail_header_bg_color}]}>
+            <Animated.ScrollView
+                ref={scrollViewRef}
+                onScroll={Animated.event(
+                    [
+                        {
+                            nativeEvent: {contentOffset: {y: scrollY.current}},
+                        },
+                    ],
+                    {
+                        useNativeDriver: true,
+                        listener: handleScroll,
+                    },
+                )}
+                onMomentumScrollEnd={handleScrollEnd}
+                onScrollEndDrag={handleScrollEnd}
+                scrollEventThrottle={16}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={handleRefresh}
+                        colors={['#999999']}
+                        tintColor="#999999"
+                    />
+                }>
+                <Animated.View
+                    ref={headerRef}
+                    onLayout={onHeaderLayout}>
+                    {isLandscape ? LandscapeHeader : PortraitHeader}
+                </Animated.View>
+                <StickyHeader
+                    stickyHeaderY={headerHeight}
+                    stickyScrollY={scrollY.current}>
+                    <View
+                        style={[styles.headerPortrait, {
+                            backgroundColor: theme.album_detail_header_bg_color,
+                            display: isSticky ? 'flex' : 'none'
+                        }]}>
+                        <Header title={title}/>
+                    </View>
+                    {TrackListControl}
+                </StickyHeader>
+                {TrackListContainer}
+                {isLoadingMore && (
+                    <View style={styles.loadingMoreContainer}>
+                        <ActivityIndicator size="small" color="#999999"/>
+                        <Text style={styles.loadingMoreText}>加载中...</Text>
+                    </View>
+                )}
+            </Animated.ScrollView>
         </View>
     );
 };
@@ -853,6 +986,17 @@ const styles = StyleSheet.create({
         marginStart: xmCarUIEle(-50),
         marginBottom: xmCarUIEle(-40),
         zIndex: 1,
+    },
+    loadingMoreContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: xmCarUIEle(16),
+    },
+    loadingMoreText: {
+        fontSize: xmCarUIEle(24),
+        color: '#999999',
+        marginLeft: xmCarUIEle(8),
     },
 });
 
