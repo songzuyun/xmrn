@@ -88,6 +88,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
 
   useEffect(() => {
     NativeModules.Log.d('airadio_create', "currentRadioId:" + sourceRadioId + " createRadioID:" + createRadioID + " madioinfo.raidioid:" + playStatus.mediaInfo?.radio_id)
+    NativeModules.Log.d("airadio_create", "source： " + source )
     if (source == PLAYER_SOURCE.PLAYING) {
         // setRadioId(playStatus.mediaInfo?.radio_id ?? '')
         updateCurrentRadioID(playStatus.mediaInfo?.radio_id ?? '')

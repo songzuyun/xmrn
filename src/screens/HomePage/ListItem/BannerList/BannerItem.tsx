@@ -35,7 +35,7 @@ import banner_icon_play from '../../../../appImages/banner_icon_play'
 import banner_icon_pause from '../../../../appImages/banner_icon_pause'
 import { getItemBackgroundColor } from '../../../../utils'
 import GlobalText from '../../../../components/GlobalText'
-import { useWebSocket } from '../../../../context/webSocketService'
+import { PLAYER_SOURCE, useWebSocket } from '../../../../context/webSocketService'
 
 type Props = {
   item: BannerItemData
@@ -263,7 +263,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
           radioType = "official"
         }
         navigation.navigate('AIChannelPlayerPage', {
-          source: "ai_channel_list",
+          source: PLAYER_SOURCE.RECOMMAND_BANNER,
           sourceRadioId: item.ai_radio_info?.radio_id,
           radioType: radioType
         })

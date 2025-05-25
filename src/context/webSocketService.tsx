@@ -23,6 +23,7 @@ export const GET_AICHANNEL_PAGE_SOURCE = {
 export const PLAYER_SOURCE = {
   CREATE_RADIO: 'create_radio',
   AI_CHANNEL_LIST: 'ai_channel_list',
+  RECOMMAND_BANNER: 'recommand_banner',
   PLAYING: 'playing',
 } as const;
 
@@ -518,6 +519,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         null
       )
 
+      NativeModules.Log.d("airadio_create", "episodeInfo List完整数据： " + JSON.stringify(episodeInfo))
+
       promise.then((res: any) => {
         console.log("airadio_create sdk 播放成功: " + res)
       }).catch((err: any) => {
@@ -537,9 +540,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           );
 
           promise.then((res: any) => {
-            console.log("airadio_create sdk 添加part成功: " + res)
+            console.log("airadio_create sdk 添加part成功: ")
           }).catch((err: any) => {
-            console.log("airadio_create sdk 添加part失败: " + err)
+            console.log("airadio_create sdk 添加part失败: ")
           })
 
         } catch (error) {
