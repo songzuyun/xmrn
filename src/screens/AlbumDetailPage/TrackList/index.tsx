@@ -1,12 +1,8 @@
-import React, {useState, useCallback, useRef, useEffect} from 'react'
+import React, {useRef, useEffect, useMemo} from 'react'
 import {
     View,
     StyleSheet,
-    FlatList,
-    Text,
-    RefreshControl,
-    ActivityIndicator,
-    TouchableOpacity,
+    VirtualizedList,
 } from 'react-native'
 import {xmCarUIEle} from '../../../utils/bigScreen'
 import {TrackItem} from '../../../context/AlbumListContext'
@@ -17,8 +13,6 @@ interface TrackListProps {
     isCurrentPlaying: boolean
     isLandscape: boolean
     playingTrackId: string | undefined
-    onRefresh?: () => Promise<void>
-    onLoadMore?: () => Promise<void>
     onItemPress?: (item: TrackItem) => void
     targetPosition?: number | null
 }
@@ -28,19 +22,20 @@ const TrackList: React.FC<TrackListProps> = ({
     isCurrentPlaying,
     isLandscape,
     playingTrackId,
-    onRefresh,
-    onLoadMore,
     onItemPress,
     targetPosition,
 }) => {
-    const [refreshing, setRefreshing] = useState(false)
-    const [loading, setLoading] = useState(false)
-    const loadingRef = useRef(false)
-    const flatListRef = useRef<FlatList>(null)
+    const listRef = useRef<VirtualizedList<TrackItem>>(null)
 
-    console.log('🎵🎵🎵 TrackList 数据长度:', data?.length)
+    // 追踪数据变化
+    useEffect(() => {
+        if (data && data.length > 0) {
+            console.log('🎵🎵🎵 TrackList 数据长度:', data?.length, data[0].playIndex)
+        }
+    }, [data?.length])
 
     useEffect(() => {
+
         if (targetPosition !== null && targetPosition !== undefined && targetPosition >= 0 && data && data.length > 0) {
             console.log('🎵🎵🎵 准备滚动到位置:', targetPosition, '数据长度:', data.length)
             // 确保目标位置在有效范围内
@@ -50,7 +45,7 @@ const TrackList: React.FC<TrackListProps> = ({
             // 添加一个小延迟，确保列表已经渲染
             setTimeout(() => {
                 try {
-                    flatListRef.current?.scrollToIndex({
+                    listRef.current?.scrollToIndex({
                         index: validPosition,
                         animated: true,
                         viewPosition: 0.5
@@ -83,7 +78,7 @@ const TrackList: React.FC<TrackListProps> = ({
         const wait = new Promise(resolve => setTimeout(resolve, 500))
         wait.then(() => {
             try {
-                flatListRef.current?.scrollToIndex({
+                listRef.current?.scrollToIndex({
                     index: info.index,
                     animated: true,
                     viewPosition: 0.5
@@ -102,30 +97,6 @@ const TrackList: React.FC<TrackListProps> = ({
         return match ? match[1] : null;
     };
 
-    // 下拉刷新
-    const handleRefresh = useCallback(async () => {
-        if (!onRefresh) return
-        setRefreshing(true)
-        try {
-            await onRefresh()
-        } finally {
-            setRefreshing(false)
-        }
-    }, [onRefresh])
-
-    // 上拉加载更多
-    const handleLoadMore = useCallback(async () => {
-        if (!onLoadMore || loadingRef.current) return
-        loadingRef.current = true
-        setLoading(true)
-        try {
-            await onLoadMore()
-        } finally {
-            setLoading(false)
-            loadingRef.current = false
-        }
-    }, [onLoadMore])
-
     const renderItem = ({item, index}: { item: TrackItem, index: number }) => (
         <TrackListItem
             item={item}
@@ -136,40 +107,25 @@ const TrackList: React.FC<TrackListProps> = ({
         />
     )
 
-    const renderFooter = () => {
-        if (!loading) return null
-        return (
-            <View style={styles.footer}>
-                <ActivityIndicator size='small' color='#999999'/>
-            </View>
-        )
-    }
-
     if (!data) {
         return null
     }
 
     return (
         <View style={[styles.container]}>
-            <FlatList
-                ref={flatListRef}
+            <VirtualizedList
+                ref={listRef}
                 data={data}
                 renderItem={renderItem}
                 keyExtractor={(item) => item.mediaId}
                 showsVerticalScrollIndicator={false}
                 getItemLayout={getItemLayout}
                 onScrollToIndexFailed={handleScrollToIndexFailed}
-                refreshControl={
-                    <RefreshControl
-                        refreshing={refreshing}
-                        onRefresh={handleRefresh}
-                        colors={['#FF4444']}
-                        tintColor='#FF4444'
-                    />
-                }
-                onEndReached={handleLoadMore}
-                onEndReachedThreshold={0.5}
-                ListFooterComponent={renderFooter}
+                getItemCount={(data) => data.length}
+                getItem={(data, index) => data[index]}
+                initialNumToRender={10}
+                maxToRenderPerBatch={10}
+                windowSize={5}
             />
         </View>
     )
@@ -184,17 +140,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: xmCarUIEle(32),
         paddingVertical: xmCarUIEle(16),
-    },
-    footer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingVertical: xmCarUIEle(16),
-    },
-    footerText: {
-        fontSize: xmCarUIEle(24),
-        color: '#999999',
-        marginLeft: xmCarUIEle(8),
     },
 })
 
