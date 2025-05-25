@@ -331,7 +331,7 @@ const MoreSettingsDialog = () => {
                     {/* <GlobalText style={styles.arrow}>›</GlobalText> */}
                     <IconFont 
                       iconName={IconMap.icon_right} 
-                      style={styles.arrow}
+                      style={[styles.arrow,{color: isDarkMode ? '#ACACAF' : '#AAAAAA'}]}
                       />
                   </View>
                 </TouchableOpacity>
@@ -346,7 +346,7 @@ const MoreSettingsDialog = () => {
                     {/* <GlobalText style={styles.arrow}>›</GlobalText> */}
                     <IconFont 
                       iconName={IconMap.icon_right} 
-                      style={styles.arrow}
+                      style={[styles.arrow,{color: isDarkMode ? '#ACACAF' : '#AAAAAA'}]}
                       />
                   </View>
                 </TouchableOpacity>
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
     marginRight: xmCarUIEle(8),
   },
   arrow: {
-    fontSize: xmCarUIFont(24),
+    fontSize: xmCarUIFont(34),
     color: '#999999',
   },
 })
