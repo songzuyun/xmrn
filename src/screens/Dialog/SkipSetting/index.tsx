@@ -90,7 +90,7 @@ const SkipSettingsDialog = () => {
 
   const isDarkMode = useContext(DarkModeContext)
   console.log('🎨🎨🎨 深浅色', isDarkMode)
-
+  const buttonTextColor = isDarkMode ? '#DCDCDC' : '444444'
   return (
     <Modal
       visible={visible}
@@ -150,7 +150,7 @@ const SkipSettingsDialog = () => {
                       fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
                       borderRadius: isPortrait ? xmCarUIShortSpace(8) : xmCarUIEle(8),
                       lineHeight: isPortrait ? xmCarUIShortSpace(70) : xmCarUIEle(70),
-                      color: themeContext.textColor,
+                      color: buttonTextColor,
                       backgroundColor: themeContext.dialog_button_color
                     }
                   ]}>定位到建议位置</GlobalText>
@@ -175,7 +175,7 @@ const SkipSettingsDialog = () => {
                     {
                       fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
                       marginStart: isPortrait ? xmCarUIShortSpace(100) : xmCarUIEle(100),
-                      color: themeContext.titleColor
+                      color: buttonTextColor
                     }
                   ]}>跳过片头 ({formatTime(Math.floor(settings.initIntro / 1000 || 0))})</GlobalText>
                   <View style={{ width: '100%', flexDirection: 'row' }}>
@@ -184,7 +184,7 @@ const SkipSettingsDialog = () => {
                       {
                         width: isPortrait ? xmCarUIShortSpace(80) : xmCarUIEle(80),
                         fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                        color: themeContext.titleColor
+                        color: buttonTextColor
                       }
                     ]}>0s</GlobalText>
                     <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
@@ -242,7 +242,7 @@ const SkipSettingsDialog = () => {
                                 fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
                                 borderRadius: isPortrait ? xmCarUIShortSpace(8) : xmCarUIEle(8),
                                 backgroundColor: themeContext.dialog_button_color,
-                                color: themeContext.titleColor
+                                color: buttonTextColor
                               }
                             ]}>建议位置</GlobalText>
                           </View>
@@ -259,7 +259,7 @@ const SkipSettingsDialog = () => {
                       {
                         width: isPortrait ? xmCarUIShortSpace(80) : xmCarUIEle(80),
                         fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                        color: themeContext.titleColor
+                        color: buttonTextColor
                       }
                     ]}>{formatTime(120)}</GlobalText>
                   </View>
@@ -275,7 +275,7 @@ const SkipSettingsDialog = () => {
                     {
                       fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
                       marginStart: isPortrait ? xmCarUIShortSpace(100) : xmCarUIEle(100),
-                      color: themeContext.titleColor
+                      color: buttonTextColor
                     }
                   ]}>跳过片尾 ({formatTime(Math.floor(settings.initOutro / 1000 || 0))})</GlobalText>
                   <View style={{ width: '100%', flexDirection: 'row' }}>
@@ -284,7 +284,7 @@ const SkipSettingsDialog = () => {
                       {
                         width: isPortrait ? xmCarUIShortSpace(80) : xmCarUIEle(80),
                         fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                        color: themeContext.titleColor
+                        color: buttonTextColor
                       }
                     ]}>0s</GlobalText>
                     <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
@@ -344,7 +344,7 @@ const SkipSettingsDialog = () => {
                                 fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
                                 borderRadius: isPortrait ? xmCarUIShortSpace(8) : xmCarUIEle(8),
                                 backgroundColor: themeContext.dialog_button_color,
-                                color: themeContext.titleColor
+                                color: buttonTextColor
                               }
                             ]}>建议位置</GlobalText>
                           </View>
@@ -356,7 +356,7 @@ const SkipSettingsDialog = () => {
                       {
                         width: isPortrait ? xmCarUIShortSpace(80) : xmCarUIEle(80),
                         fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                        color: themeContext.titleColor
+                        color: buttonTextColor
                       }
                     ]}>{formatTime(120)}</GlobalText>
                   </View>
@@ -400,7 +400,7 @@ const SkipSettingsDialog = () => {
                     styles.cancelText,
                     {
                       fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                      color: themeContext.titleColor
+                      color: buttonTextColor
                     }
                   ]}>取消</GlobalText>
                 </Touch>
