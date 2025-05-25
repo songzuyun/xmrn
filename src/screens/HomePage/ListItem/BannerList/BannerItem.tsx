@@ -6,7 +6,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native'
-import React, { memo, useCallback, useContext, useEffect, useState } from 'react'
+import React, { memo, useCallback, useContext, useEffect, useState, useRef } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
@@ -35,7 +35,7 @@ import banner_icon_play from '../../../../appImages/banner_icon_play'
 import banner_icon_pause from '../../../../appImages/banner_icon_pause'
 import { getItemBackgroundColor } from '../../../../utils'
 import GlobalText from '../../../../components/GlobalText'
-import { useWebSocket } from '../../../../context/webSocketService'
+import { PLAYER_SOURCE, useWebSocket } from '../../../../context/webSocketService'
 
 type Props = {
   item: BannerItemData
@@ -83,15 +83,28 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   // 添加trackId状态变量，用于记录当前播放的track_id
   const [trackId, setTrackId] = useState('')
   const [albumCover, setAlbumCover] = useState('')
+
+  // 添加一个标记来跟踪组件是否已卸载
+  const isMounted = useRef(true);
+
+  // 在组件卸载时更新标记
+  useEffect(() => {
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
   // 监听cardId的变化，更新playerId状态
   useEffect(() => {
-    if (cardId) {
+    if (cardId && isMounted.current) {
       setPlayerId(cardId)
     }
   }, [cardId])
 
   // 监听播放状态和媒体信息变化，更新isPlaying状态
   useEffect(() => {
+    if (!isMounted.current) return;
+
     if (item.type === BannerCardType.CARD) {
       if (playStatus.mediaInfo?.card_id !== playerId) {
         // 当card_id不匹配时，设置为非播放状态
@@ -113,10 +126,12 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         setIsPlaying(false)
       }
     }
-  }, [playStatus.state, playStatus.mediaInfo, playerId, isPlaying])
+  }, [playStatus.state, playStatus.mediaInfo, playerId, isPlaying, item.type, item.ai_radio_info?.radio_id])
 
   // 更新副标题
   useEffect(() => {
+    if (!isMounted.current) return;
+
     if (item.type === BannerCardType.CARD) {
       if (playStatus.mediaInfo?.title && playStatus.mediaInfo?.card_id === item.card?.id.toString()) {
         // 检查track_id是否有变化
@@ -144,22 +159,20 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         }
         setAlbumCover(item.ai_radio_info.cover)
       }
-    } else {
-      console.log('item.type = ', item.type)
     }
-
   }, [item, playStatus.mediaInfo, trackId, cardSubTitle])
 
-  console.log('cardSubTitle = ', cardSubTitle)
   useEffect(() => {
-    if (albumCover) {
-      getItemBackgroundColor(albumCover).then((res) => {
+    if (!isMounted.current || !albumCover) return;
+
+    getItemBackgroundColor(albumCover).then((res) => {
+      if (isMounted.current) {
         setGradientColors({
           topLeft: res.topLeft,
           bottomRight: res.bottomRight
         })
-      })
-    }
+      }
+    })
   }, [albumCover])
 
 
@@ -262,8 +275,9 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         } else {
           radioType = "official"
         }
+        updateCurrentRadioType(item.ai_radio_info.type)
         navigation.navigate('AIChannelPlayerPage', {
-          source: "ai_channel_list",
+          source: PLAYER_SOURCE.RECOMMAND_BANNER,
           sourceRadioId: item.ai_radio_info?.radio_id,
           radioType: radioType
         })

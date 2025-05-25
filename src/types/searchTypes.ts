@@ -1,3 +1,5 @@
+import { Tag } from "./tabContent"
+
 // 基础类型定义
 export enum SearchTab {
     FEATURED = '精选',
@@ -94,7 +96,7 @@ export interface UnifiedSearchItem {
     tags?: string | null
     created_at?: number
     updated_at?: number
-    subscript_configs?: SubscriptConfig | null
+    subscript_configs?: Tag[] | null
 }
 
 export interface UnifiedSearchResponse extends PaginatedResponse<UnifiedSearchItem> { }
@@ -185,13 +187,6 @@ export interface AlbumAnchorModuleItem extends UnifiedSearchItem {
     smallPic?: string
 }
 
-export interface SubscriptConfig {
-    type: string,
-    height: number,
-    width: number,
-    url: string
-}
-
 export interface AnnouncerInfo {
     id: number
     nickname: string
@@ -254,7 +249,7 @@ export interface BestMatchItemType extends BaseSearchResult {
     playCount: string
     album_id?: number
     play_source?: string
-    subscript_configs?: SubscriptConfig[] | null
+    subscript_configs?: Tag[] | null
 }
 
 export interface CommonItem extends BaseSearchResult {
@@ -265,7 +260,7 @@ export interface CommonItem extends BaseSearchResult {
     album_id?: number
     play_source?: string
     isUser?: boolean
-    subscript_configs?: SubscriptConfig | null
+    subscript_configs?: Tag[] | null | undefined
 }
 
 export type FlatListItem = SectionHeader | BestMatchItemType | CommonItem

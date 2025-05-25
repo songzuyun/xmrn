@@ -13,9 +13,9 @@ import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import { ThemeContext } from '../../../../context/themeContext'
 import { MediaPreviewCard } from '../../../../components/MediaPreviewCard'
 import GlobalText from '../../../../components/GlobalText'
-import default_none_content from '../../../../appImages/default_none_content'
 import { useNavigation } from '@react-navigation/native'
-import { RootNavigationProps } from '../../../../routes/type'
+import useRNImage from '../../../../hooks/useRNImage'
+import useApp from '../../../../hooks/useApp'
 
 type Props = {
   data: TabContentListItem<any>
@@ -56,7 +56,8 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const theme = useContext(ThemeContext)
   const navigation = useNavigation()
   const [itemsToShow, setItemsToShow] = useState(3) // 默认显示3个
-
+  const themeImages = useRNImage()
+  const { userInfo } = useApp()
   // 处理容器布局变化，获取实际宽度
   const handleContainerLayout = (event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout
@@ -68,13 +69,26 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   const handleJumpSubscribePage = () => {
-    navigation.navigate('SubscribePage', {title: '我的订阅'})
     eventReport.myPageSubscriptionAllClick()
+    if (!userInfo.detailInfo?.isLogin) {
+      NativeModules.Page.start(
+        `tingcar://open?msg_type=login`,
+      )
+      return
+    }
+    navigation.navigate('SubscribePage', {title: '我的订阅'})
   }
 
   const handleJumpHistoryPage = () => {
-    navigation.navigate('PlayHistoryPage', {title: '播放历史'})
     eventReport.myPageHistoryAllClick()
+    if (!userInfo.detailInfo?.isLogin) {
+      NativeModules.Page.start(
+        `tingcar://open?msg_type=login`,
+      )
+      return
+    }
+    navigation.navigate('PlayHistoryPage', {title: '播放历史'})
+    
   }
 
   const handleSubscribeExpo = () => {
@@ -162,7 +176,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
                           width: xmCarUIEle(180),
                           height: xmCarUIEle(180),
                         }}
-                          source={default_none_content}
+                          source={themeImages.default_none_content}
                         />
                       )
                     }}
@@ -206,7 +220,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
                             width: xmCarUIEle(180),
                             height: xmCarUIEle(180),
                           }}
-                          source={default_none_content}
+                          source={themeImages.default_none_content}
                         />
                       )
                     }}

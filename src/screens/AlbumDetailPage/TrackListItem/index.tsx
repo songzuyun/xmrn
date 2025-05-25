@@ -60,7 +60,7 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isLandscape, 
                 ) : <GlobalText style={[styles.indexText, {color: theme.textColor}]}>{item.playIndex}</GlobalText>}
             </View>
             <View style={styles.content}>
-                <GlobalText style={[styles.title, {color: theme.titleColor}]}
+                <GlobalText style={[styles.title, {color: theme.listColor}]}
                             numberOfLines={1}>{item.title}</GlobalText>
                 <View style={styles.infoRow}>
                     {item.tagUrlList && item.tagUrlList.length > 0 && (
@@ -192,11 +192,12 @@ const styles = StyleSheet.create({
     playCount: {
         fontSize: xmCarUIEle(24),
         marginStart: xmCarUIEle(8),
-        lineHeight: xmCarUIShortFont(30),
+        lineHeight: xmCarUIShortFont(32),
     },
     infoIcon: {
         width: xmCarUIEle(24),
         height: xmCarUIEle(20),
+        lineHeight: xmCarUIShortFont(32),
     },
     infoText: {
         fontSize: xmCarUIEle(24),

@@ -33,12 +33,17 @@ import {
     BestMatchItemType,
     SearchTab
 } from '../../types/searchTypes'
-import CoverImage from './CoverImage'
+import CoverImage from '../CoverImage'
 import { formatPlayCount } from '../../utils'
 import { playTrack, navigateToPlayPage } from '../../utils/player'
 import GlobalText from '../../components/GlobalText'
 import useRNImage from '../../hooks/useRNImage'
 import { PageType } from '../../types/pageType'
+import { FastImage } from '@xmly/rn-components'
+
+import album_icon_play from '../../appImages/album_icon_play'
+import album_icon_pause from '../../appImages/album_icon_pause'
+import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -178,14 +183,14 @@ const getImageUrlByType = (item: SearchTypeItem, lastItem: UnifiedSearchItem): S
         case 'recommendAlbum':
             let albumItems = lastItem as AlbumV2
             if (albumItems) {
-                imageUrl = albumItems.cover?.middle.url;
+                imageUrl = albumItems.cover?.large.url;
             }
             break;
         case 'liveroom':
         case 'hotLiveRoom':
             let liveItems = lastItem as LiveModel
             if (liveItems) {
-                imageUrl = liveItems?.cover_middle;
+                imageUrl = liveItems?.cover_large;
             }
             break;
         case 'track':
@@ -222,6 +227,11 @@ interface SearchPageProps {
     defaultKeyword?: string;   // 默认搜索文
 }
 
+// 判断是否为专辑相关类型
+const isAlumnType = (type: string): boolean => {
+    return type == 'album' || type == 'categoryAlbum' || type == 'serialAlbum' || type == 'recommendAlbum';
+};
+
 // 判断是否为主播相关类型
 const isAnchorType = (type: string): boolean => {
     return type === 'user' || type === 'hotAnchor' || type === 'categoryAnchor';
@@ -241,7 +251,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         icon_delete: deleteIcon,
         default_none_content: emptyImage,
         default_none_wifi: wifiImage,
-        icon_player: playerIcon
+        default_album_cover: defaultSource
     } = useRNImage()
 
     const [isLandscape, setIsLandscape] = useState(false);
@@ -350,6 +360,13 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         ? SCREEN_WIDTH - xmCarUIEle(56) * 2  // 两列布局：屏幕宽度减去两边边距
         : xmCarUIEle(640);  // 一列布局：固定640
 
+    const playStatus = useContext(PlayStatusContext)
+
+    // 计算是否是当前播放的曲目或专辑
+    const isCurrentMedia = (playerId: string) => {
+        return playStatus.mediaInfo?.album_id === playerId.toString() ||
+            playStatus.mediaInfo?.track_id === playerId.toString()
+    }
     // 加载历史搜索数据
     useEffect(() => {
         const loadHistoryData = async () => {
@@ -719,7 +736,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     let sectionType = module.data[0].type
                     let sectionTitle = getLabelByType(module.data[0].type, module.data[0].title);
                     const filteredData = module.data.filter((item) => {
-                        if (isAnchorType(item.type) || item.type == 'track' || item.type == 'album' || item.type == 'categoryAlbum' || item.type == 'serialAlbum' || item.type == 'recommendAlbum') {
+                        if (isAnchorType(item.type) || item.type == 'track' || isAlumnType(item.type)) {
                             return true
                         }
                         return false
@@ -1146,7 +1163,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
 
     // 渲染分组标题（加粗）
     const renderSectionHeader = ({ item }: { item: SectionHeader }) => (
-        <View style={{ paddingVertical: xmCarUIEle(16), backgroundColor: 'transparent' }}>
+        <View style={{ paddingTop: xmCarUIEle(16), backgroundColor: 'transparent' }}>
             <Text style={{ fontWeight: 'bold', fontSize: xmCarUIEle(36), color: theme.search_header_text_color }}>{item.title}</Text>
         </View>
     );
@@ -1267,16 +1284,16 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         );
     };
 
+    const imageSize = xmCarUIEle(120);
+    const w = SCREEN_WIDTH > SCREEN_HEIGHT ? SCREEN_WIDTH : SCREEN_HEIGHT
+    const albumItemWidth = selectedTab === SearchTab.FEATURED
+        ? w - xmCarUIEle(520) - xmCarUIEle(56) * 2
+        : finalShowTwoColumns
+            ? (w - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
+            : w - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
+
     // 渲染通用的项（非精选tab下的专辑、声音、广播、主播等）
     const renderCommonItem = (item: UnifiedSearchItem) => {
-        const imageSize = xmCarUIEle(120);
-        const w = SCREEN_WIDTH > SCREEN_HEIGHT ? SCREEN_WIDTH : SCREEN_HEIGHT
-        const albumItemWidth = selectedTab === SearchTab.FEATURED
-            ? w - xmCarUIEle(520) - xmCarUIEle(56) * 2
-            : finalShowTwoColumns
-                ? (w - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
-                :w - xmCarUIEle(520) - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
-
         return (
             <TouchableOpacity
                 style={[
@@ -1299,53 +1316,41 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                         }
                     ]}
                 >
-                    {/* VIP图标（数据驱动） */}
-                    {(() => {
-                        if (Array.isArray(item.subscript_configs)) {
-                            const vipConfig = item.subscript_configs.find((c: any) => c.url);
-                            if (vipConfig && vipConfig.url) {
-                                return (
-                                    <Image
-                                        source={{ uri: vipConfig.url }}
-                                        style={styles.vipIcon}
-                                    />
-                                );
-                            }
-                        }
-                        return null;
-                    })()}
-                    {/* 原有图片内容 */}
                     {selectedTab === SearchTab.ALBUM ? (
                         <CoverImage
                             cover={item.image?.url || ''}
-                            picSize={xmCarUIEle(120)}
-                            coverSize={xmCarUIEle(134)}
+                            playCount={item.play_count}
+                            tags={item.subscript_configs}
+                            playerId={item.id.toString()}
+                            style={{
+                                width: xmCarUIEle(134),
+                                height: xmCarUIEle(120),
+                            }}
                         />
                     ) : (
-                        <Image
-                            source={{ uri: item?.image?.url || '' }}
-                            style={[
-                                styles.itemImage,
-                                { width: imageSize, height: imageSize },
-                                selectedTab === SearchTab.ANCHOR && { borderRadius: imageSize / 2 }
-                            ]}
-                            resizeMode="cover"
-                            defaultSource={emptyImage as any}
-                        />
+                        <View style={{ width: xmCarUIEle(120), height: xmCarUIEle(120) }} >
+                            <FastImage
+                                source={{ uri: item?.image?.url || '' }}
+                                style={[
+                                    styles.bestMatchImage,
+                                ]}
+                            />
+                            <View style={[styles.playerIconWrapper, selectedTab === SearchTab.ANCHOR && {
+                                left: xmCarUIEle(25),
+                                bottom: xmCarUIEle(25),
+                            }]}>
+                                <FastImage
+                                    source={
+                                        playStatus.state === PlaybackState.STATE_PLAYING && isCurrentMedia(item.id.toString())
+                                            ? album_icon_pause
+                                            : album_icon_play
+                                    }
+                                    style={[styles.playerIcon]}
+                                    resizeMode="cover"
+                                />
+                            </View>
+                        </View>
                     )}
-                    <Image
-                        source={playerIcon}
-                        style={[
-                            styles.playerIcon,
-                            selectedTab === SearchTab.ANCHOR && {
-                                left: '50%',
-                                top: '50%',
-                                bottom: 'auto',
-                                marginLeft: -xmCarUIEle(20),
-                                marginTop: -xmCarUIEle(20)
-                            }
-                        ]}
-                    />
                 </View>
                 <View style={[
                     styles.itemContent,
@@ -1391,12 +1396,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
 
     // 渲染专辑/普通item项
     const renderAlbumItem = ({ item }: { item: CommonItem }) => {
-        const w = SCREEN_WIDTH > SCREEN_HEIGHT ? SCREEN_WIDTH : SCREEN_HEIGHT
-        const albumItemWidth = selectedTab === SearchTab.FEATURED
-            ? w - xmCarUIEle(520) - xmCarUIEle(56) * 2
-            : finalShowTwoColumns
-                ? (w - xmCarUIEle(520) - xmCarUIEle(56) * 2 - xmCarUIEle(56)) / 2
-                : w - xmCarUIEle(56) * 2;  // 竖屏时撑满屏幕
+
         return (
             <TouchableOpacity
                 style={[
@@ -1413,39 +1413,54 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                         marginRight: xmCarUIEle(16)
                     }
                 ]}>
-                    {/* VIP图标（数据驱动） */}
-                    {(() => {
-                        if (Array.isArray(item.subscript_configs)) {
-                            const vipConfig = item.subscript_configs.find((c: any) => c.url);
-                            if (vipConfig && vipConfig.url) {
-                                return (
-                                    <Image
-                                        source={{ uri: vipConfig.url }}
-                                        style={styles.vipIcon}
-                                    />
-                                );
-                            }
-                        }
-                        return null;
-                    })()}
-                    <CoverImage
-                        cover={item.imageUrl}
-                        picSize={xmCarUIEle(120)}
-                        coverSize={xmCarUIEle(134)}
-                    />
-                    <Image
-                        source={playerIcon}
+                    <View
                         style={[
-                            styles.playerIcon,
-                            selectedTab === SearchTab.ANCHOR && {
-                                left: '50%',
-                                top: '50%',
-                                bottom: 'auto',
-                                marginLeft: -xmCarUIEle(20),
-                                marginTop: -xmCarUIEle(20)
+                            styles.imageContainer,
+                            { marginRight: xmCarUIEle(16) },
+                            isAnchorType(item.searchType) && {
+                                borderRadius: imageSize / 2,
+                                width: imageSize,
+                                height: imageSize,
+                                overflow: 'hidden',
                             }
                         ]}
-                    />
+                    >
+                        {isAlumnType(item.searchType) ? (
+                            <CoverImage
+                                cover={item.imageUrl}
+                                playCount={item.play_count}
+                                tags={item.subscript_configs}
+                                playerId={item.id.toString()}
+                                style={{
+                                    width: xmCarUIEle(134),
+                                    height: xmCarUIEle(120),
+                                }}
+                            />
+                        ) : (
+                            <View style={{ width: xmCarUIEle(120), height: xmCarUIEle(120) }} >
+                                <FastImage
+                                    source={{ uri: item.imageUrl }}
+                                    style={[
+                                        styles.bestMatchImage,
+                                    ]}
+                                />
+                                <View style={[styles.playerIconWrapper, isAnchorType(item.searchType) && {
+                                    left: xmCarUIEle(25),
+                                    bottom: xmCarUIEle(25),
+                                }]}>
+                                    <FastImage
+                                        source={
+                                            playStatus.state === PlaybackState.STATE_PLAYING && isCurrentMedia(item.id.toString())
+                                                ? album_icon_pause
+                                                : album_icon_play
+                                        }
+                                        style={[styles.playerIcon]}
+                                        resizeMode="cover"
+                                    />
+                                </View>
+                            </View>
+                        )}
+                    </View>
                 </View>
                 <View style={[
                     styles.itemContent,
@@ -1541,7 +1556,7 @@ const styles = StyleSheet.create({
     },
     suggestionsContainer: {
         position: 'absolute',
-        top: xmCarUIEle(72),
+        top: xmCarUIEle(100),
         left: xmCarUIEle(56) + xmCarUIEle(56) + xmCarUIEle(16),  // header的padding + backButton的marginRight + searchBar的paddingHorizontal
         height: xmCarUIEle(550),
         backgroundColor: 'rgba(84, 47, 47, 0.5)',
@@ -1616,7 +1631,6 @@ const styles = StyleSheet.create({
     },
     itemTitle: {
         fontSize: xmCarUIEle(28),
-        fontWeight: 'bold',
         marginBottom: xmCarUIEle(8),
     },
     playCountContainer: {
@@ -1626,7 +1640,7 @@ const styles = StyleSheet.create({
     playCountIcon: {
         width: xmCarUIEle(24),
         height: xmCarUIEle(24),
-        marginRight: xmCarUIEle(3),
+        marginRight: xmCarUIEle(6),
     },
     playCount: {
         marginTop: xmCarUIEle(8),
@@ -1641,7 +1655,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: xmCarUIEle(24),
     },
     sectionTitle: {
         fontSize: xmCarUIEle(36),
@@ -1654,7 +1667,6 @@ const styles = StyleSheet.create({
     tagContainer: {
         flexDirection: 'row',
         flexWrap: 'wrap',
-        marginHorizontal: -xmCarUIEle(8),
         marginTop: xmCarUIEle(32),
     },
     tag: {
@@ -1672,6 +1684,7 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIEle(28),
         textAlign: 'center',
         includeFontPadding: true,
+        borderRadius: xmCarUIEle(4),
     },
     tabContainer: {
         flexDirection: 'row',
@@ -1727,7 +1740,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: xmCarUIEle(16),
     },
     historyTitleContainer: {
         flexDirection: 'row',
@@ -1751,24 +1763,12 @@ const styles = StyleSheet.create({
         marginRight: 0,
         marginTop: xmCarUIEle(32),
     },
-    playerIcon: {
-        position: 'absolute',
-        left: xmCarUIEle(0),
-        bottom: xmCarUIEle(0),
-        width: xmCarUIEle(40),
-        height: xmCarUIEle(40),
-        zIndex: 1
-    },
     bestMatchContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         marginBottom: xmCarUIEle(32),
     },
-    bestMatchItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: xmCarUIEle(16),
-    },
+
     bestMatchImageContainer: {
         borderRadius: xmCarUIEle(12),
         overflow: 'hidden',
@@ -1840,6 +1840,17 @@ const styles = StyleSheet.create({
         width: xmCarUIEle(68),
         height: xmCarUIEle(30),
         zIndex: 2
+    },
+    playerIconWrapper: {
+        position: 'absolute',
+        left: xmCarUIEle(0),
+        bottom: xmCarUIEle(0),
+        zIndex: 2,
+    },
+    playerIcon: {
+        width: xmCarUIEle(64),
+        height: xmCarUIEle(64),
+        resizeMode: 'cover',
     },
 })
 

@@ -1882,6 +1882,7 @@ const PlayList = () => {
             style={[styles.gradient, { height: xmCarUIShortSpace(100) }]}
             start={{x: 0, y: 0}}
             end={{x: 0, y: 1}}
+            pointerEvents="none"
           />
       </View>
     </View>

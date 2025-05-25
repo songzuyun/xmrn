@@ -46,7 +46,7 @@ const light: ThemeStyle = {
   search_play_count_color: '#ACACAF',
   search_play_count_icon_color: '#999999',
   search_empty_text_color: '#8D8D91',
-  search_item_title_color: '#393942',
+  search_item_title_color: '#131313',
   search_item_subtitle_color: '#ACACAF',
   search_tab_selected_color: '#131313',
   search_tab_unselected_color: '#444444',
@@ -87,7 +87,7 @@ const light: ThemeStyle = {
   agent_dialog_btn_color: '#FFFFFF',
   agent_dialog_superscript_bg_color: '#f7f9fc',
   agent_dialog_card_bg_color: '#000',
-  agent_dialog_recommendText_bg_color: '#f7f9fc',
+  agent_dialog_recommendText_bg_color: '#EBEDF0',
 
 
   select_tab_bg_color: '#EBEBEB',
