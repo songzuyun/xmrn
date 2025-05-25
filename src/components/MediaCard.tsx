@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     flex: 1,
     marginLeft: xmCarUIHSpace(12),
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
   },
   title: {
     fontSize: xmCarUIFont(24),
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     height: xmCarUIFont(28),
   },
   albumTitle: {
-    fontSize: xmCarUIFont(22),
+    fontSize: xmCarUIFont(24),
     marginRight: xmCarUIHSpace(16),
     flexShrink: 1,
     lineHeight: xmCarUIFont(28),
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     height: xmCarUIEle(24),
   },
   duration: {
-    fontSize: xmCarUIFont(22),
+    fontSize: xmCarUIFont(24),
     lineHeight: xmCarUIFont(28),
   }
 });

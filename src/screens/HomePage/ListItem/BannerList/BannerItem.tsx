@@ -354,8 +354,8 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   }
 
   // 渲染AI电台卡片
-  const renderBannerAIRadioItem = () => {
-    console.log('renderBannerAIRadioItem isPlaying = ', isPlaying)
+  const renderAIRadioItem = () => {
+    console.log('renderAIRadioItem isPlaying = ', isPlaying)
     return (
       <Touch activeOpacity={1} onPress={handlePressCardJump}>
         <View
@@ -384,6 +384,80 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                   style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]}
                   numberOfLines={1} ellipsizeMode='tail'>
                   {cardSubTitle}
+                </GlobalText>
+
+              </View>
+
+              <Touch
+                style={styles.playButtonContainer}
+                activeOpacity={1}
+                onPress={(e: any) => {
+                  // 阻止事件冒泡到父组件
+                  e.stopPropagation();
+                  handlePressPlayIcon();
+                }}>
+                <Image
+                  style={styles.playPauseIcon}
+                  source={isPlaying ? banner_icon_pause : banner_icon_play}
+                />
+              </Touch>
+
+              {/* 右下角封面遮罩 */}
+              <Image
+                style={styles.coverMask}
+                source={banner_cover_mask}
+                resizeMode="cover"
+              />
+
+              {/* 右下角封面图片 */}
+              <View style={styles.coverContainer}>
+                <Image
+                  style={styles.coverImage}
+                  source={{ uri: item.ai_radio_info?.cover }}
+                  resizeMode="cover"
+                />
+              </View>
+            </View>
+          </LinearGradient>
+        </View>
+      </Touch>
+    )
+    // } else {
+    //   return null
+    // }
+  }
+
+
+  // 渲染AI电台列表卡片
+  const renderAIRadioListItem = () => {
+    return (
+      <Touch activeOpacity={1} onPress={handlePressCardJump}>
+        <View
+          style={[
+            styles.container,
+            width ? { width } : null,
+            style
+          ]}>
+          {/* 使用LinearGradient替换背景色 */}
+          <LinearGradient
+            colors={[gradientColors.topLeft, gradientColors.bottomRight]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.gradientBackground}
+          >
+            <View style={styles.cardContent}>
+              {/* 左上标题 */}
+              <View style={styles.titleContainer}>
+                <GlobalText
+                  style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]}
+                  numberOfLines={1} ellipsizeMode='tail'>
+                  {item.ai_radio_entry?.title}
+                </GlobalText>
+
+                <GlobalText
+                  style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]}
+                  numberOfLines={1} ellipsizeMode='tail'>
+                 {item.ai_radio_entry?.sub_title}
                 </GlobalText>
 
               </View>
@@ -683,7 +757,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   } else if (item.type === BannerCardType.CHILD_VIP) {
     return renderBannerChildVipItem()
   } else if (item.type === BannerCardType.AI_RADIO) {
-    return renderBannerAIRadioItem()
+    return renderAIRadioItem()
   } else if (item.type === BannerCardType.AI_RADIO_LIST) {
     return renderBannerImageItem()
   } else {
