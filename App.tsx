@@ -107,10 +107,10 @@ const App = (props: NativeInfo) => {
     <GlobalStyleProvider>
       <ContainerSizeProvider>
         <ChannelProvider>
-          <RNImageProvider>
+          {/* <RNImageProvider> */}
             <ChannelInitializer />
             <InnerApp {...props} />
-          </RNImageProvider>
+          {/* </RNImageProvider> */}
         </ChannelProvider>
       </ContainerSizeProvider>
     </GlobalStyleProvider>
