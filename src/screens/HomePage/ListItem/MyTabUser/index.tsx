@@ -98,15 +98,12 @@ const getVipType = (detailInfo: any): number => {
   if (detailInfo.isMasterClassVip) {
     return 3;
   }
-  // 其次判断少儿会员
-  else if (detailInfo.isChildVip) {
-    return 2;
-  }
-  // 最后判断普通会员
   else if (detailInfo.isVip) {
     return 1;
   }
-
+  else if (detailInfo.isChildVip) {
+    return 2;
+  }
   // 非会员
   return 0;
 }
