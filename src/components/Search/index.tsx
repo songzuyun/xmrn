@@ -183,14 +183,14 @@ const getImageUrlByType = (item: SearchTypeItem, lastItem: UnifiedSearchItem): S
         case 'recommendAlbum':
             let albumItems = lastItem as AlbumV2
             if (albumItems) {
-                imageUrl = albumItems.cover?.middle.url;
+                imageUrl = albumItems.cover?.large.url;
             }
             break;
         case 'liveroom':
         case 'hotLiveRoom':
             let liveItems = lastItem as LiveModel
             if (liveItems) {
-                imageUrl = liveItems?.cover_middle;
+                imageUrl = liveItems?.cover_large;
             }
             break;
         case 'track':
