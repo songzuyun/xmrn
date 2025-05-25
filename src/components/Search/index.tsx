@@ -1146,7 +1146,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
 
     // 渲染分组标题（加粗）
     const renderSectionHeader = ({ item }: { item: SectionHeader }) => (
-        <View style={{ paddingVertical: xmCarUIEle(16), backgroundColor: 'transparent' }}>
+        <View style={{ paddingTop: xmCarUIEle(16), backgroundColor: 'transparent' }}>
             <Text style={{ fontWeight: 'bold', fontSize: xmCarUIEle(36), color: theme.search_header_text_color }}>{item.title}</Text>
         </View>
     );
@@ -1541,7 +1541,7 @@ const styles = StyleSheet.create({
     },
     suggestionsContainer: {
         position: 'absolute',
-        top: xmCarUIEle(72),
+        top: xmCarUIEle(100),
         left: xmCarUIEle(56) + xmCarUIEle(56) + xmCarUIEle(16),  // header的padding + backButton的marginRight + searchBar的paddingHorizontal
         height: xmCarUIEle(550),
         backgroundColor: 'rgba(84, 47, 47, 0.5)',
@@ -1616,7 +1616,6 @@ const styles = StyleSheet.create({
     },
     itemTitle: {
         fontSize: xmCarUIEle(28),
-        fontWeight: 'bold',
         marginBottom: xmCarUIEle(8),
     },
     playCountContainer: {
@@ -1641,7 +1640,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: xmCarUIEle(24),
     },
     sectionTitle: {
         fontSize: xmCarUIEle(36),
@@ -1654,7 +1652,6 @@ const styles = StyleSheet.create({
     tagContainer: {
         flexDirection: 'row',
         flexWrap: 'wrap',
-        marginHorizontal: -xmCarUIEle(8),
         marginTop: xmCarUIEle(32),
     },
     tag: {
@@ -1672,6 +1669,7 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIEle(28),
         textAlign: 'center',
         includeFontPadding: true,
+        borderRadius: xmCarUIEle(4),
     },
     tabContainer: {
         flexDirection: 'row',
@@ -1727,7 +1725,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: xmCarUIEle(16),
     },
     historyTitleContainer: {
         flexDirection: 'row',
@@ -1764,11 +1761,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: xmCarUIEle(32),
     },
-    bestMatchItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: xmCarUIEle(16),
-    },
+   
     bestMatchImageContainer: {
         borderRadius: xmCarUIEle(12),
         overflow: 'hidden',

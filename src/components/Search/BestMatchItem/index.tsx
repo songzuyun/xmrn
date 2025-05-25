@@ -135,7 +135,6 @@ const styles = StyleSheet.create({
     bestMatchItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        padding: xmCarUIEle(16),
     },
     bestMatchImageContainer: {
         overflow: 'hidden',
@@ -161,7 +160,6 @@ const styles = StyleSheet.create({
     },
     bestMatchTitle: {
         fontSize: xmCarUIFont(28),
-        fontWeight: 'bold',
         marginBottom: xmCarUIVSpace(8),
     },
     bestMatchSubtitle: {
