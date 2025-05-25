@@ -42,8 +42,8 @@ export interface OneKeyListenCompontProps {
 const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, items, onItemPress }) => {
   const theme = useContext(ThemeContext);
   const { height: windowHeight } = useWindowDimensions();
-  const POPUP_WIDTH = 1000;
- const POPUP_HEIGHT = xmCarUIFix(126 +32)*4;
+  // const POPUP_WIDTH = 1000;
+  const POPUP_HEIGHT = xmCarUIFix(126 + 32) * 4;
 
   // 播放逻辑：点击 item 时触发
   const handleItemPress = useCallback(
@@ -97,16 +97,13 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
   ), [handleItemPress]);
 
   return (
-    <View style={[{ width: POPUP_WIDTH, height: POPUP_HEIGHT }]}>
+    // POPUP_HEIGHT
+    <View style={[{ width: '95%', height: POPUP_HEIGHT, minWidth: xmCarUIFix(500) }]}>
       <FlatList
         data={items}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
         removeClippedSubviews={true}
-        maxToRenderPerBatch={5}
-        windowSize={5}
-        initialNumToRender={5}
-        updateCellsBatchingPeriod={50}
       />
     </View>
   );
@@ -120,7 +117,7 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     paddingRight: xmCarUIHSpace(40),
     height: xmCarUIFix(126), // 固定高度以匹配getItemLayout
-    marginBottom:xmCarUIHSpace(32)
+    marginBottom: xmCarUIHSpace(32)
   },
   indexBox: {
     width: xmCarUIFix(48),
@@ -145,7 +142,7 @@ const styles = StyleSheet.create({
     height: xmCarUIPic(126),
     borderRadius: xmCarUIFix(6),
     backgroundColor: '#EEE',
-   
+
   },
   vipCorner: {
     position: 'absolute',

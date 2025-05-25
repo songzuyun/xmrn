@@ -447,8 +447,8 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         { backgroundColor: theme.agent_dialog_bg_color }
         ]} >
           {/* 上半部分：聊天组件 */}
-
-          {showChatComponent && (<View style={[styles.chatSection, isShow ? { width: xmCarUIFix(800) } : null]}>
+          {/*  isShow ? { width: xmCarUIFix(800) } : null */}
+          {showChatComponent && (<View style={[styles.chatSection]}>
             <ChatComponent
               icon={ai_icon}
               type={
@@ -476,7 +476,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           </View>)}
 
           {/* 下半部分：内容反馈组件，根据state动态切换 */}
-          {showContentComponent && (<View style={styles.contentSection}>
+          {showContentComponent && (<View style={[styles.contentSection]}>
             <ContentComponent
               contentType={contentType}
               icon={ai_icon}
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
     maxWidth: xmCarUIFix(800)
   },
   contentSection: {
-    maxHeight: xmCarUIFix(1000),
+    maxHeight: xmCarUIFix(1100),
     paddingLeft: xmCarUIVSpace(70),
     paddingRight: xmCarUIVSpace(70),
   },

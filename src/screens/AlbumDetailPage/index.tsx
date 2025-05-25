@@ -36,6 +36,8 @@ import { IconMap } from '../../constants/iconMap';
 import {PageType} from "../../types/pageType";
 import img_album_cover from '../../appImages/img_album_cover_shape'
 import StickyHeader from "react-native-stickyheader";
+import TitleHeader from "./TitleHeader";
+import ListFooter from "../CategoryListPage/ListFooter";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -689,15 +691,15 @@ const AlbumDetailPage: React.FC = () => {
                             backgroundColor: theme.album_detail_header_bg_color,
                             display: isSticky ? 'flex' : 'none'
                         }]}>
-                        <Header title={title}/>
+                        <TitleHeader title={title} isSubscribed={isSubscribed} onSubscribeClick={handleSubscribe}/>
                     </View>
                     {TrackListControl}
                 </StickyHeader>
                 {TrackListContainer}
                 {isLoadingMore && (
-                    <View style={styles.loadingMoreContainer}>
-                        <ActivityIndicator size="small" color="#999999"/>
-                        <Text style={styles.loadingMoreText}>加载中...</Text>
+                    <View style={[styles.loadingMoreContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
+                        <Text
+                            style={[styles.loadingMoreText, {color: theme.album_page_sub_title_color}]}>加载中...</Text>
                     </View>
                 )}
             </Animated.ScrollView>
@@ -882,12 +884,14 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-start',
         alignItems: 'flex-start',
         backgroundColor: 'transparent',
+        marginBottom: xmCarUIEle(-1),
         paddingLeft: xmCarUIEle(32),
     },
     headerPortrait: {
         justifyContent: 'flex-start',
         alignItems: 'flex-start',
         backgroundColor: 'transparent',
+        marginBottom: xmCarUIEle(-1),
         paddingLeft: xmCarUIEle(32),
     },
     subscribeButtonContent: {

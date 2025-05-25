@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import SearchAlbumComponent, { ActionButton } from './SearchAlbumComponent';
 import OneKeyListenComponent, { ItemActionButton } from './OneKeyListenCompont';
 import AiSearchComponent from './AiSearchComponent';
@@ -29,7 +29,8 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
   onItemPress
 }) => {
   const theme = useContext(ThemeContext);
-
+  const { height, width } = useWindowDimensions();
+  const infoBoxWidth = width > height ? '100%' : '90%'
   // 根据contentType动态设置numberOfLines
   const getNumberOfLines = (type: string): number => {
     switch (type) {
@@ -48,8 +49,8 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
 
     <View>
       {/* 文本区域 */}
-      < View style={[styles.infoBox, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]} >
-        <Text style={[styles.infoText,{color:theme.textColor}]} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
+      < View style={[styles.infoBox, { width: infoBoxWidth }, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]} >
+        <Text style={[styles.infoText, { color: theme.textColor }]} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
       </View >
       <View style={[styles.content]}>
         {/* 内容 */}
@@ -80,7 +81,7 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
         )}
       </View>
       {/* 操作 */}
-      <View style={[styles.operatingButton,{ backgroundColor: theme.agent_dialog_bg_color } ]} >
+      <View style={[styles.operatingButton, { backgroundColor: theme.agent_dialog_bg_color }]} >
         {
           actionButtons && actionButtons.length > 0 && (
             <View style={styles.actionsRow}>
@@ -107,6 +108,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: xmCarUIFix(8),
     marginBottom: xmCarUIVSpace(54),
+    justifyContent: 'center',
     alignSelf: 'center',
     paddingVertical: xmCarUIFix(20),
     paddingHorizontal: xmCarUIFix(40),
@@ -116,12 +118,10 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIFont(34),
   },
   content: {
-    // 这里可以改成动态设置
-    paddingBottom: xmCarUIFix(140)
   },
   operatingButton: {
     width: '100%',
-    position: 'absolute',
+    position: 'relative',
     bottom: xmCarUIVSpace(0),
     paddingVertical: xmCarUIFix(40),
     flexDirection: 'row',
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   actionsRow: {
-    height:xmCarUIFix(60),
+    height: xmCarUIFix(60),
     flexDirection: 'row',
     justifyContent: 'flex-start',
   },
