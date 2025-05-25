@@ -41,7 +41,6 @@ import { PlayListRefreshProvider } from '../../context/playListRefreshContext'
 import Agent, { AgentParams } from '../../screens/Agent'
 import { WebSocketProvider } from '../../context/webSocketService'
 import { AISubtitleProvider } from '../../context/AISubtitleContext'
-import { TrackListProvider } from '../../context/AlbumListContext'
 import AudioRecordPermissionDialog from '../AudioRecordPermissionDialog'
 import { useAudioPermission } from '../../hooks/useAudioPermission'
 import { MediaMetadataProvider } from '../../context/MediaMetadataContext'
@@ -320,7 +319,6 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                   <PlayListProvider>
                     <PlayStatusManager>
                       <PlayListManager>
-                        <TrackListProvider>
                           <PlayProgressProvider>
                             <PlayerPageInfoProvider>
                               <PlayListRefreshProvider>
@@ -363,7 +361,6 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                               </PlayListRefreshProvider>
                             </PlayerPageInfoProvider>
                           </PlayProgressProvider>
-                        </TrackListProvider>
                       </PlayListManager>
                     </PlayStatusManager>
                   </PlayListProvider>

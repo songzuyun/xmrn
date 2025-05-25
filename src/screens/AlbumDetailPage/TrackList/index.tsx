@@ -5,11 +5,11 @@ import {
     VirtualizedList,
 } from 'react-native'
 import {xmCarUIEle} from '../../../utils/bigScreen'
-import {TrackItem} from '../../../context/AlbumListContext'
 import TrackListItem from "../TrackListItem";
+import {TrackItem} from "../index";
 
 interface TrackListProps {
-    data: TrackItem[] | null
+    data: TrackItem[] | null | undefined
     isCurrentPlaying: boolean
     isLandscape: boolean
     playingTrackId: string | undefined

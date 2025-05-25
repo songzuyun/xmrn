@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   itemWrapper: {
     borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
-    height: xmCarUIEle(300),
+    height: xmCarUIEle(310),
   },
   gradientBackground: {
     width: '100%',
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   title: {
-    fontSize: xmCarUIFont(24),
+    fontSize: xmCarUIFont(28),
     marginTop: xmCarUIEle(12),
     paddingRight: xmCarUIEle(20),
     height: xmCarUIEle(80),
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    height: xmCarUIEle(46),
+    height: xmCarUIEle(50),
     borderRadius: xmCarUIEle(100),
     marginTop: xmCarUIEle(8),
     paddingHorizontal: xmCarUIEle(16), // 整体左右内边距
@@ -513,8 +513,7 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIFont(24),
   },
   lastListenText: {
-    fontSize: xmCarUIFont(20),
-    lineHeight: xmCarUIFont(24),
+    fontSize: xmCarUIFont(24),
     alignSelf: 'center',
   },
   playButtonWrapper: {

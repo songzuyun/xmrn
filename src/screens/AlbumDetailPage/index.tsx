@@ -10,7 +10,7 @@ import {
     NativeSyntheticEvent,
     NativeScrollEvent,
     ScrollView,
-    ActivityIndicator, RefreshControl,
+    RefreshControl,
 } from 'react-native';
 import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
 import {RootStackParamList} from '../../routes/type';
@@ -29,15 +29,12 @@ import useApp from "../../hooks/useApp";
 import {safetyToString} from "@xmly/rn-utils";
 import TrackList from "./TrackList";
 import {GlobalEventEmitter} from '@xmly/rn-sdk';
-import {TrackItem} from '../../context/AlbumListContext';
-import TrackListContext from '../../context/AlbumListContext';
 import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
 import {PageType} from "../../types/pageType";
 import img_album_cover from '../../appImages/img_album_cover_shape'
 import StickyHeader from "react-native-stickyheader";
 import TitleHeader from "./TitleHeader";
-import ListFooter from "../CategoryListPage/ListFooter";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -46,10 +43,29 @@ interface PageInfo {
     targetPosition: number;
 }
 
+export interface TrackItem {
+    mediaId: string
+    playIndex: string
+    title: string
+    orderNum: string
+    duration: string
+    updateTime: string
+    createTime: string
+    playCount: string
+    tagUrlList: string[]
+}
+
+export interface PageData<TrackItem> {
+    items: TrackItem[]
+    hasPrevious: boolean
+    hasNext: boolean
+    totalPage: number
+    totalCount: number
+}
+
 const AlbumDetailPage: React.FC = () => {
     const theme = useContext(ThemeContext);
     const playStatus = useContext(PlayStatusContext);
-    const trackListContext = useContext(TrackListContext);
     const route = useRoute<AlbumDetailPageRouteProp>();
     const navigation = useNavigation()
     const {title, albumId} = route.params;
@@ -60,7 +76,7 @@ const AlbumDetailPage: React.FC = () => {
     const [isPlaying, setIsPlaying] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
     const [isSubscribed, setIsSubscribed] = useState(false);
-    const [trackList, setTrackList] = useState<TrackItem[] | null>(null);
+    const [trackData, setTrackData] = useState<PageData<TrackItem> | null>(null);
     const [historyMediaId, setHistoryMediaId] = useState<string | null>(null);
     const [targetPosition, setTargetPosition] = useState<number | null>(null);
     const {width, height} = useWindowDimensions();
@@ -71,6 +87,7 @@ const AlbumDetailPage: React.FC = () => {
     const [headerHeight, setHeaderHeight] = useState(0);
     const [isSticky, setIsSticky] = useState(false);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const [hasPrevious, setHasPrevious] = useState(false);
     const [hasMore, setHasMore] = useState(true);
     const scrollViewRef = useRef<ScrollView>(null);
     const [refreshing, setRefreshing] = React.useState(false);
@@ -92,9 +109,11 @@ const AlbumDetailPage: React.FC = () => {
         NativeModules.RNAlbumDetail.init(safetyToString(albumId), true);
         NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
 
-        const trackListChangeListener = GlobalEventEmitter.addListener(
-            'onAlbumListChanged',
-            handleTrackListChange,
+        const trackDataChangeListener = GlobalEventEmitter.addListener(
+            'onAlbumDataChanged',
+            (data: PageData<TrackItem>) => {
+                handleTrackDataChange(data)
+            }
         )
 
         const pageInfoChangeListener = GlobalEventEmitter.addListener(
@@ -116,7 +135,7 @@ const AlbumDetailPage: React.FC = () => {
         return () => {
             console.log('🎵🎵🎵 移除事件监听器');
             pageInfoChangeListener.remove()
-            trackListChangeListener.remove();
+            trackDataChangeListener.remove();
             trackListOrderChangedListener.remove();
             NativeModules.RNAlbumDetail.release();
             unsubscribeFocus()
@@ -140,16 +159,14 @@ const AlbumDetailPage: React.FC = () => {
         }
     }, [albumDetail]);
 
-    const handleTrackListChange = (list: any): void => {
-        setRefreshing(false);
-        setIsLoadingMore(false);
-        if (list.albumList) {
-            console.log('🎵🎵🎵 trackList 长度:', list.albumList.length)
-            console.log('🎵🎵🎵 trackList 第一条数据:', list.albumList[0])
-            setTrackList(list.albumList)
-            if (trackListContext.setTrackList) {
-                trackListContext.setTrackList(list.albumList)
-            }
+    const handleTrackDataChange = (data: PageData<TrackItem>): void => {
+        setRefreshing(false)
+        setIsLoadingMore(false)
+        if (data && data.items) {
+            console.log('🎵🎵🎵 handleTrackDataChange 长度:', data.items.length, 'hasMore', data.hasNext)
+            setTrackData(data)
+            setHasPrevious(data.hasPrevious)
+            setHasMore(data.hasNext)
         }
     }
 
@@ -187,21 +204,27 @@ const AlbumDetailPage: React.FC = () => {
     };
 
     const handleRefresh = async () => {
+        console.log('🎵🎵🎵 handleRefresh');
+        if (refreshing || !hasPrevious) return;
+
         setRefreshing(true);
+
         try {
-            console.log('🎵🎵🎵 handleRefresh');
-            await NativeModules.RNAlbumDetail.refreshList(false);
+            console.log('🎵🎵🎵 loadPrevious');
+            await NativeModules.RNAlbumDetail.loadPrevious();
         } finally {
             setRefreshing(false);
         }
     };
 
     const handleLoadMore = async () => {
+        console.log('🎵🎵🎵 handleLoadMore');
         if (isLoadingMore || !hasMore) return;
 
         setIsLoadingMore(true);
         try {
-            await NativeModules.RNAlbumDetail.refreshList(true);
+            console.log('🎵🎵🎵 loadMore');
+            await NativeModules.RNAlbumDetail.loadMore();
             // 这里可以根据实际需求设置 hasMore 的状态
             // 例如：setHasMore(response.hasMore);
         } catch (error) {
@@ -372,9 +395,12 @@ const AlbumDetailPage: React.FC = () => {
             <View
                 style={[styles.statsLandscapeView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
                 {getCommentTag()}
-                <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)}/>
-                <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)}/>
-                <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'}/>
+                {(albumDetail.play_count > 0) &&
+                    <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)}/>}
+                {(albumDetail.extra_info.subscribe_count > 0) &&
+                    <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)}/>}
+                {(albumDetail.include_track_count > 0) &&
+                    <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'}/>}
             </View>
         );
     }
@@ -386,9 +412,12 @@ const AlbumDetailPage: React.FC = () => {
             <View
                 style={[styles.statsPortraitView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
                 {getCommentTag()}
-                <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)}/>
-                <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)}/>
-                <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'}/>
+                {(albumDetail.play_count > 0) &&
+                    <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)}/>}
+                {(albumDetail.extra_info.subscribe_count > 0) &&
+                    <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)}/>}
+                {(albumDetail.include_track_count > 0) &&
+                    <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'}/>}
             </View>
         );
     }
@@ -641,7 +670,7 @@ const AlbumDetailPage: React.FC = () => {
         <>
             <View style={[styles.playListContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
                 <TrackList
-                    data={trackList}
+                    data={trackData?.items}
                     isCurrentPlaying={isCurrentAlbum}
                     isLandscape={isLandscape}
                     playingTrackId={playStatus.mediaInfo?.track_id}
@@ -696,7 +725,7 @@ const AlbumDetailPage: React.FC = () => {
                     {TrackListControl}
                 </StickyHeader>
                 {TrackListContainer}
-                {isLoadingMore && (
+                {hasMore && isLoadingMore && (
                     <View style={[styles.loadingMoreContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
                         <Text
                             style={[styles.loadingMoreText, {color: theme.album_page_sub_title_color}]}>加载中...</Text>
