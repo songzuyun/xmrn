@@ -187,13 +187,6 @@ export interface AlbumAnchorModuleItem extends UnifiedSearchItem {
     smallPic?: string
 }
 
-export interface SubscriptConfig {
-    type: string,
-    height: number,
-    width: number,
-    url: string
-}
-
 export interface AnnouncerInfo {
     id: number
     nickname: string
@@ -256,7 +249,7 @@ export interface BestMatchItemType extends BaseSearchResult {
     playCount: string
     album_id?: number
     play_source?: string
-    subscript_configs?: SubscriptConfig[] | null
+    subscript_configs?: Tag[] | null
 }
 
 export interface CommonItem extends BaseSearchResult {

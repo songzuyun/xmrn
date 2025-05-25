@@ -46,12 +46,6 @@ const BestMatchItem = ({ item, onPress, searchText, subscript_configs }: Props) 
         }
     }
 
-    // VIP角标逻辑
-    let vipConfig: any = null
-    if (Array.isArray(subscript_configs)) {
-        vipConfig = subscript_configs.find((c: any) => c.url)
-    }
-
     return (
         <View style={styles.bestMatchContainer}>
             <TouchableOpacity
