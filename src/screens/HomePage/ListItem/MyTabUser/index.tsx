@@ -271,6 +271,9 @@ const MyTabUser = (props: Props) => {
   }
 
   const handleLogin = () => {
+    if (userInfo.detailInfo?.isLogin) {
+      return
+    }
     NativeModules.Page.start(
       `tingcar://open?msg_type=login`,
     )
