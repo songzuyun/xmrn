@@ -1,7 +1,7 @@
 import React, { memo, useState, useCallback, useEffect, useMemo, useContext, useRef } from 'react'
 import { View, StyleSheet, Modal, Switch, TouchableOpacity, Animated, NativeModules, ToastAndroid, PanResponder, LayoutChangeEvent, Image, TouchableWithoutFeedback } from 'react-native'
 import { Touch } from '@xmly/rn-components'
-import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont, xmCarUIShortSpace } from '../../../utils/bigScreen'
 import SpeedManager from './SpeedManager'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
 import { ThemeContext } from '../../../context/themeContext'
@@ -32,17 +32,13 @@ const SpeedDialog = () => {
   const updateSlidePosition = useCallback((speed: number) => {
     if (trackWidth === 0) return
 
-    // const sliderWidth = xmCarUIEle(48)
     const maxMove = trackWidth - sliderWidth
     const percentage = ((speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * 100
 
-    Animated.timing(slideAnim, {
-      toValue: percentage,
-      duration: 200,
-      useNativeDriver: false
-    }).start()
+    // 直接设置值，不使用动画
+    slideAnim.setValue(percentage)
     lastOffset.current = percentage
-  }, [slideAnim, trackWidth, currentSpeed])
+  }, [slideAnim, trackWidth, sliderWidth])
 
   // 初始化时获取速度配置
   useEffect(() => {
@@ -52,10 +48,16 @@ const SpeedDialog = () => {
       setOnlyForAlbum(albumPlaySpeedInfo.applyCurrentAlbum)
       setCurrentSpeed(albumPlaySpeedInfo.speed)
       cacheSpeed.current = albumPlaySpeedInfo.speed
-      updateSlidePosition(albumPlaySpeedInfo.speed)
     }
     initializeSpeedConfig()
   }, [visible])
+
+  // 监听 trackWidth 变化，在获取到宽度后更新滑块位置
+  useEffect(() => {
+    if (trackWidth > 0 && currentSpeed) {
+      updateSlidePosition(currentSpeed)
+    }
+  }, [trackWidth, currentSpeed, updateSlidePosition])
 
   useEffect(() => {
     const handleChange = ({ visible }: { visible: boolean }) => {
@@ -121,7 +123,6 @@ const SpeedDialog = () => {
     const scaleCount = 4; // 两个数字之间的刻度线数量
     const scales = [];
     const step = (endSpeed - startSpeed) / (scaleCount + 1);
-
     for (let i = 1; i <= scaleCount; i++) {
       const scaleValue = startSpeed + (step * i);
       scales.push(
@@ -224,14 +225,37 @@ const SpeedDialog = () => {
       >
         <View style={[styles.container, { backgroundColor: themeContext.dialog_mask_color }]}>
           <TouchableWithoutFeedback>
-            <View style={[styles.content, isPortrait ? { width: '80%', height: '48%' } : { width: '60%', height: '70%' }, { backgroundColor: themeContext.dialog_content_bg_color }]}>
-              {/* 标题和关闭按钮 */}
+            <View style={[
+              styles.content,
+              {
+                width: isPortrait ? xmCarUIShortSpace(856) : xmCarUIEle(1200),
+                height: isPortrait ? xmCarUIEle(800) : xmCarUIShortSpace(800),
+                backgroundColor: themeContext.dialog_content_bg_color,
+                borderRadius: xmCarUIShortSpace(16),
+                paddingHorizontal: isPortrait ? xmCarUIShortSpace(20) : xmCarUIEle(20),
+                paddingTop: isPortrait ? xmCarUIEle(20) : xmCarUIShortSpace(20),
+                shadowColor: '#000000',
+                shadowOffset: {
+                  width: 0,
+                  height: 4
+                },
+                shadowOpacity: 0.18,
+                shadowRadius: 40,
+                elevation: 8,
+              }
+            ]}>
               <View style={styles.header}>
-                <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-                  <Image style={{ width: xmCarUIEle(40), height: xmCarUIEle(40) }} source={ImageLoader.loadImage('icon_dialog_close')} />
-                </TouchableOpacity>
-                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                  <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>当前倍速</GlobalText>
+                <TouchableWithoutFeedback onPress={handleClose} hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+                  <View style={{  paddingLeft: isPortrait ? xmCarUIShortSpace(8) :xmCarUIEle(8), paddingTop: isPortrait ? xmCarUIEle(12) : xmCarUIShortSpace(12)}}>
+                    <Image style={{ width: xmCarUIShortSpace(48), height: xmCarUIShortSpace(48) }} source={ImageLoader.loadImage('icon_dialog_close')} />
+                  </View>
+                </TouchableWithoutFeedback>
+                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: isPortrait ? xmCarUIEle(12) : xmCarUIShortSpace(12) }}>
+                  <GlobalText style={[styles.title, { 
+                    fontSize: isPortrait ? xmCarUIShortSpace(32) : xmCarUIFont(32),
+                    color: themeContext.titleColor,
+                    fontWeight: 'bold'
+                  }]}>当前倍速</GlobalText>
                 </View>
                 <View style={{ width: xmCarUIEle(40) }} />
               </View>
@@ -242,14 +266,14 @@ const SpeedDialog = () => {
                   style={[styles.speedButton, { backgroundColor: isDarkMode ? "#FFFFFF" : "#131313" }]}
                   onPress={() => handleSpeedAdjust(false)}
                 >
-                  <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>-</GlobalText>
+                  <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>➖</GlobalText>
                 </TouchableOpacity>
                 <GlobalText style={[styles.currentSpeed, { color: themeContext.titleColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
                 <TouchableOpacity
                   style={[styles.speedButton, { backgroundColor: isDarkMode ? "#FFFFFF" : "#131313" }]}
                   onPress={() => handleSpeedAdjust(true)}
                 >
-                  <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>+</GlobalText>
+                  <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>➕</GlobalText>
                 </TouchableOpacity>
               </View>
 
