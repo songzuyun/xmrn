@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, NativeModules } from 'react-native';
 import { xmCarUIEle, xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
@@ -32,8 +32,8 @@ interface SearchAlbumComponentProps {
 
 const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title, items, actions, onItemPress }) => {
   const theme = useContext(ThemeContext);
-  const { height: windowHeight } = useWindowDimensions();
-  const NUM_COLUMNS = 4;
+  const { height, width } = useWindowDimensions();
+  const NUM_COLUMNS = width > height ? 4 : 3;
   const CARD_GAP = 50;         // 卡片之间的间距
   const CONTAINER_PADDING = 20; // 容器内边距
   const CARD_SIZE = 208;       // 固定卡片宽度
@@ -46,9 +46,9 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
   // 根据卡片实际占用宽度计算弹窗宽度
   const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)) + (CONTAINER_PADDING * 2);
   // 计算弹窗高度（确保包含两行卡片+行间距+内边距）
+
   const CARD_ACTUAL_HEIGHT = CARD_SIZE + SEQ_OVERFLOW + 16 + 74; // 卡片实际高度（包含底部文字间距）
   const POPUP_HEIGHT = xmCarUIFix(CARD_ACTUAL_HEIGHT * 2 + ROW_GAP + CONTAINER_PADDING);
-
 
   // 专辑卡片点击逻辑
   const handleAlbumPress = (item: Item, index: number) => {
@@ -95,18 +95,21 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
   };
 
   return (
+    // POPUP_HEIGHT
     <View
-      style={[{ width: xmCarUIFix(POPUP_WIDTH), height: xmCarUIFix(POPUP_HEIGHT)}]
+      style={[
+        { width: xmCarUIFix(POPUP_WIDTH), height: xmCarUIFix(704) }
+      ]
       }>
       <FlatList
         data={items}
         renderItem={renderAlbum}
         keyExtractor={item => String(item.id)}
-        numColumns={4}
         scrollEnabled={true}
         contentContainerStyle={[
+          styles.flatList,
           { paddingTop: CONTAINER_PADDING }, // 添加垂直内边距
-          { minHeight: POPUP_HEIGHT }
+          // { minHeight: POPUP_HEIGHT },
         ]}
       />
     </View>
@@ -114,6 +117,11 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
 };
 
 const styles = StyleSheet.create({
+  flatList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-start'
+  },
   albumCard: {
     alignItems: 'center',
     borderRadius: xmCarUIFix(18),
@@ -191,7 +199,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', // iOS 垂直居中（需配合父容器）
   },
   albumTitle: {
-    height:xmCarUIFix(74),
+    height: xmCarUIFix(74),
     fontSize: xmCarUIShortFont(24),
     fontWeight: '600',
   },
@@ -204,4 +212,5 @@ const styles = StyleSheet.create({
 });
 
 // “找专辑”意图的反馈结果列表组件
-export default React.memo(SearchAlbumComponent); 
+export default React.memo(SearchAlbumComponent);
+
