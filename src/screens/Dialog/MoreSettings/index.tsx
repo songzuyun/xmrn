@@ -205,8 +205,17 @@ const MoreSettingsDialog = () => {
           }
         ]}>
           <TouchableWithoutFeedback>
-            <View style={[styles.content, isPortrait ? { width: xmCarUIShortSpace(856), height: xmCarUIEle(800) } : { width: xmCarUIEle(1200), height: xmCarUIShortSpace(800) ,backgroundColor: themeContext.dialog_content_bg_color,borderRadius:  xmCarUIShortSpace(16),
-    paddingHorizontal: isPortrait ? xmCarUIShortSpace(20) : xmCarUIEle(20), paddingTop: isPortrait ? xmCarUIEle(20) : xmCarUIShortSpace(20) }]}>
+            <View style={[
+              styles.content, 
+              {
+                width: isPortrait ? xmCarUIShortSpace(856) : xmCarUIEle(1200),
+                height: isPortrait ? xmCarUIEle(800) : xmCarUIShortSpace(800),
+                backgroundColor: themeContext.dialog_content_bg_color,
+                borderRadius: xmCarUIShortSpace(16),
+                paddingHorizontal: isPortrait ? xmCarUIShortSpace(20) : xmCarUIEle(20),
+                paddingTop: isPortrait ? xmCarUIEle(20) : xmCarUIShortSpace(20)
+              }
+            ]}>
               <View style={styles.header}>
                 <TouchableWithoutFeedback onPress={handleClose} hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
                   <View style={{  paddingLeft: isPortrait ? xmCarUIShortSpace(8) :xmCarUIEle(8), paddingTop: isPortrait ? xmCarUIEle(12) : xmCarUIShortSpace(12)}}>
@@ -358,7 +367,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   content: {
-    backgroundColor: '#F7F9FC',
     shadowColor: '#000000',
     shadowOffset: {
       width: 0,

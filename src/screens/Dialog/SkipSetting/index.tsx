@@ -174,7 +174,7 @@ const SkipSettingsDialog = () => {
                     styles.sliderLabel,
                     {
                       fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                      marginStart: isPortrait ? xmCarUIShortSpace(100) : xmCarUIEle(100),
+                      marginStart: isPortrait ? 0 : xmCarUIEle(100),
                       color: buttonTextColor
                     }
                   ]}>跳过片头 ({formatTime(Math.floor(settings.initIntro / 1000 || 0))})</GlobalText>
@@ -182,12 +182,13 @@ const SkipSettingsDialog = () => {
                     <GlobalText style={[
                       styles.timeText,
                       {
-                        width: isPortrait ? xmCarUIShortSpace(80) : xmCarUIEle(80),
+                        width: isPortrait ? undefined : xmCarUIEle(80),
                         fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                        color: buttonTextColor
+                        color: buttonTextColor,
+                        textAlign: isPortrait ? 'left' : 'center'
                       }
                     ]}>0s</GlobalText>
-                    <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
+                    <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start', marginLeft: isPortrait ? xmCarUIShortSpace(8) : 0, marginRight: isPortrait ? xmCarUIShortSpace(17) : 0 }}>
                       <View style={{ width: '100%', position: 'relative', top: '0%' }}>
                         <CustomSlider
                           style={{ 
@@ -257,9 +258,10 @@ const SkipSettingsDialog = () => {
                     <GlobalText style={[
                       styles.timeText,
                       {
-                        width: isPortrait ? xmCarUIShortSpace(80) : xmCarUIEle(80),
+                        width: isPortrait ? undefined : xmCarUIEle(80),
                         fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                        color: buttonTextColor
+                        color: buttonTextColor,
+                        textAlign: isPortrait ? 'left' : 'center'
                       }
                     ]}>{formatTime(120)}</GlobalText>
                   </View>
@@ -274,7 +276,7 @@ const SkipSettingsDialog = () => {
                     styles.sliderLabel,
                     {
                       fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                      marginStart: isPortrait ? xmCarUIShortSpace(100) : xmCarUIEle(100),
+                      marginStart: isPortrait ? 0 : xmCarUIEle(100),
                       color: buttonTextColor
                     }
                   ]}>跳过片尾 ({formatTime(Math.floor(settings.initOutro / 1000 || 0))})</GlobalText>
@@ -282,12 +284,13 @@ const SkipSettingsDialog = () => {
                     <GlobalText style={[
                       styles.timeText,
                       {
-                        width: isPortrait ? xmCarUIShortSpace(80) : xmCarUIEle(80),
+                        width: isPortrait ? undefined : xmCarUIEle(80),
                         fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                        color: buttonTextColor
+                        color: buttonTextColor,
+                        textAlign: isPortrait ? 'left' : 'center'
                       }
                     ]}>0s</GlobalText>
-                    <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start' }}>
+                    <View style={{ flexDirection: 'column', flex: 1, alignItems: 'flex-start', marginLeft: isPortrait ? xmCarUIShortSpace(8) : 0, marginRight: isPortrait ? xmCarUIShortSpace(17) : 0 }}>
                       <View style={{ width: '100%', position: 'relative', top: '0%' }}>
                         <CustomSlider
                           style={{ 
@@ -354,9 +357,10 @@ const SkipSettingsDialog = () => {
                     <GlobalText style={[
                       styles.timeText,
                       {
-                        width: isPortrait ? xmCarUIShortSpace(80) : xmCarUIEle(80),
+                        width: isPortrait ? undefined : xmCarUIEle(80),
                         fontSize: isPortrait ? xmCarUIShortSpace(28) : xmCarUIFont(28),
-                        color: buttonTextColor
+                        color: buttonTextColor,
+                        textAlign: isPortrait ? 'left' : 'center'
                       }
                     ]}>{formatTime(120)}</GlobalText>
                   </View>
