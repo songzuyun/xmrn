@@ -421,14 +421,6 @@ const styles = StyleSheet.create({
   },
   content: {
     backgroundColor: '#F7F9FC',
-    shadowColor: '#000000',
-    shadowOffset: {
-      width: 0,
-      height: 4
-    },
-    shadowOpacity: 0.18,
-    shadowRadius: 40,
-    elevation: 8,
   },
   header: {
     flexDirection: 'row',
