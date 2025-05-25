@@ -3,16 +3,17 @@ import { View, StyleSheet, Image, Text, TouchableOpacity } from 'react-native'
 import { xmCarUIEle, xmCarUIFont, xmCarUIVSpace } from '../../../utils/bigScreen'
 import { ThemeContext } from '../../../context/themeContext'
 import { useContext } from 'react'
-import CoverImage from '../CoverImage'
+import CoverImage from '../../../components/CoverImage'
 import { formatPlayCount } from '../../../utils'
-import { BestMatchItemType, SubscriptConfig } from '../../../types/searchTypes'
+import { BestMatchItemType } from '../../../types/searchTypes'
 import GlobalText from '../../../components/GlobalText'
-import useRNImage from '../../../hooks/useRNImage';
+import useRNImage from '../../../hooks/useRNImage'
+import { Tag } from '../../../types/tabContent'
 
 
 interface Props {
     item: BestMatchItemType
-    subscript_configs?: SubscriptConfig[] | null
+    subscript_configs?: Tag[] | null
     onPress: () => void
     searchText: string
 }
@@ -61,25 +62,15 @@ const BestMatchItem = ({ item, onPress, searchText, subscript_configs }: Props) 
                 onPress={onPress}
             >
                 <View style={{ position: 'relative', display: 'flex' }}>
-                    {/* VIP图标（数据驱动） */}
-                    {vipConfig && (
-                        <Image
-                            source={{ uri: vipConfig.url }}
-                            style={styles.vipIcon}
-                        />
-                    )}
                     <CoverImage
                         cover={item.imageUrl}
-                        picSize={xmCarUIEle(140)}
-                        coverSize={xmCarUIEle(156)}
-                    />
-                </View>
-                <View style={[
-                    styles.bestMatchImageContainer,
-                ]}>
-                    <Image
-                        source={playerIcon}
-                        style={styles.bestMatchPlayerIcon}
+                        playCount={item.play_count}
+                        tags={item.subscript_configs}
+                        playerId={item.id.toString()}
+                        style={{
+                            width: xmCarUIEle(156),
+                            height: xmCarUIEle(140),
+                        }}
                     />
                 </View>
                 <View style={styles.bestMatchContent}>
