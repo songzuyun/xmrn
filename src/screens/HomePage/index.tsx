@@ -29,10 +29,10 @@ const contentProps: any = {
 const HomePage = () => {
   const theme = useContext(ThemeContext)
   const mainTabRef = useRef<any>(null)
-  const { tabs, tabDetails } = useTabs()
-  const [currentPage, setCurrentPage] = useState(0)
+  const { tabs, tabDetails, initialIndex } = useTabs()
+  const [currentPage, setCurrentPage] = useState<number | undefined>(undefined)
   const mainTabScrollValue = useValue(0)
-  const navigation = useNavigation<RootNavigationProps>()
+  console.log('HomePage initialIndex = ', initialIndex)
 
   useEffect(() => {
     eventReport.pageViewExpo({
@@ -40,6 +40,19 @@ const HomePage = () => {
     })
     NativeModules.LoadTime.trace('HomePage init')
   }, [])
+
+  useEffect(() => {
+    if (currentPage === undefined && initialIndex >= 0) {
+      console.log('【HomePage】首次设置currentPage:', { initialIndex })
+      setCurrentPage(initialIndex)
+      return
+    }
+    
+    // if (currentPage !== initialIndex) {
+    //   console.log('【HomePage】currentPage将要更新:', { currentPage, initialIndex })
+    //   setCurrentPage(initialIndex)
+    // }
+  }, [initialIndex, currentPage])
 
   const handleTabContentExpo = (tab: TabItem) => {
     if (tab.tab_type === TabType.Recommend) {
@@ -58,6 +71,7 @@ const HomePage = () => {
   }
 
   const handleChangeTab = ({ i, from }: { i: number; from: number }) => {
+    console.log('【HomePage】handleChangeTab:', { to: i, from, currentPage })
     setCurrentPage(i)
     // 第二个滑第一个是1，第一个滑第二个是2
     eventReport.contentTabScroll({
@@ -96,7 +110,9 @@ const HomePage = () => {
     NativeModules.Page.start('tingcar://open?msg_type=search')
     eventReport.searchEntryClick()
   }
-
+  if (currentPage === undefined) {
+    return null
+  }
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
@@ -126,10 +142,11 @@ const HomePage = () => {
           contentProps={contentProps}
           page={currentPage}
           prerenderingSiblingsNumber={Infinity}
-          initialPage={0}
+          initialPage={currentPage}
           onChangeTab={handleChangeTab}
           withoutTabBar
           parentAnimationValue={mainTabScrollValue}>
+          {console.log('【HomePage】ScrollableTabView渲染:', { currentPage, tabs: tabs.length })}
           {tabs.map((tab, index) => {
             const tabDetail = tabDetails[tab.id]
             return (

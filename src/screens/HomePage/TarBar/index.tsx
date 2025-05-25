@@ -30,7 +30,6 @@ const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
   const { mainTabScrollValue } = useContext(ContentTabContextNoEffect)
   const { tabs } = useTabs()
   const { containerWidth } = useContainerSize()
-  
   const handleTabBarItemShow = useCallback((item: TabItem, index: number) => {
     // 控件曝光
   }, [])
