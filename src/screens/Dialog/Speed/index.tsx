@@ -8,6 +8,7 @@ import { ThemeContext } from '../../../context/themeContext'
 import GlobalText from '../../../components/GlobalText'
 import DarkModeContext from '../../../context/darkModeContext'
 import ImageLoader from '../../../utils/imageLoader'
+import useRNImage from '../../../hooks/useRNImage'
 /**
  * 倍速播放弹窗组件
  */
@@ -22,6 +23,7 @@ const SpeedDialog = () => {
   const [trackWidth, setTrackWidth] = useState(0)
   const lastOffset = useRef(0)
   const latestSavePromise = useRef<Promise<void> | null>(null)
+  const { ic_speed_plus, ic_speed_minus } = useRNImage()
 
   const speeds = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
   const MIN_SPEED = 0.5
@@ -244,7 +246,7 @@ const SpeedDialog = () => {
                 elevation: 8,
               }
             ]}>
-              <View style={styles.header}>
+              <View style={[styles.header]}>
                 <TouchableWithoutFeedback onPress={handleClose} hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
                   <View style={{  paddingLeft: isPortrait ? xmCarUIShortSpace(8) :xmCarUIEle(8), paddingTop: isPortrait ? xmCarUIEle(12) : xmCarUIShortSpace(12)}}>
                     <Image style={{ width: xmCarUIShortSpace(48), height: xmCarUIShortSpace(48) }} source={ImageLoader.loadImage('icon_dialog_close')} />
@@ -260,44 +262,91 @@ const SpeedDialog = () => {
                 <View style={{ width: xmCarUIEle(40) }} />
               </View>
 
-              {/* 当前倍速显示 */}
-              <View style={styles.currentSpeedContainer}>
+              <View style={[styles.currentSpeedContainer, {
+                marginTop: isPortrait ? xmCarUIEle(116) : xmCarUIShortSpace(116),
+                height: isPortrait ? xmCarUIEle(100) : xmCarUIShortSpace(100),
+                marginBottom: isPortrait ? xmCarUIEle(24) : xmCarUIShortSpace(24),
+              }]}>
                 <TouchableOpacity
-                  style={[styles.speedButton, { backgroundColor: isDarkMode ? "#FFFFFF" : "#131313" }]}
+                  style={[styles.speedButton, { 
+                    justifyContent: 'center',
+                    alignItems: 'center'
+                  }]}
                   onPress={() => handleSpeedAdjust(false)}
                 >
-                  <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>➖</GlobalText>
+                  <Image 
+                    source={ic_speed_minus}
+                    style={{
+                      width: xmCarUIShortSpace(68),
+                      height: xmCarUIShortSpace(68),
+                    }}
+                  />
                 </TouchableOpacity>
-                <GlobalText style={[styles.currentSpeed, { color: themeContext.titleColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
+                <GlobalText style={[styles.currentSpeed, { 
+                  color: themeContext.titleColor,
+                  width: isPortrait ? xmCarUIShortSpace(180) : xmCarUIEle(180),
+                  fontSize: isPortrait ? xmCarUIShortSpace(80) : xmCarUIFont(80),
+                  marginHorizontal: isPortrait ? xmCarUIShortSpace(40) : xmCarUIEle(40)
+                }]}>{currentSpeed.toFixed(1)}x</GlobalText>
                 <TouchableOpacity
-                  style={[styles.speedButton, { backgroundColor: isDarkMode ? "#FFFFFF" : "#131313" }]}
+                  style={[styles.speedButton, { 
+                    justifyContent: 'center',
+                    alignItems: 'center'
+                  }]}
                   onPress={() => handleSpeedAdjust(true)}
                 >
-                  <GlobalText style={[styles.buttonText, { color: isDarkMode ? "#131313" : "#FFFFFF" }]}>➕</GlobalText>
+                  <Image 
+                    source={ic_speed_plus}
+                    style={{
+                      width: xmCarUIShortSpace(68),
+                      height: xmCarUIShortSpace(68),
+                    }}
+                  />
                 </TouchableOpacity>
               </View>
 
-              {/* 倍速选择器 */}
-              <View style={[styles.speedSelector, { marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(163) }]}>
-                <View style={[styles.speedOptionsContainer, { backgroundColor: themeContext.dialog_speed_track_color }]}>
+              <View style={[styles.speedSelector, { 
+                height: xmCarUIEle(124),
+                marginHorizontal: isPortrait ? xmCarUIEle(36) : xmCarUIShortSpace(163)
+              }]}>
+                <View style={[styles.speedOptionsContainer, { 
+                  backgroundColor: themeContext.dialog_speed_track_color,
+                  borderRadius: xmCarUIEle(124),
+                  minHeight: xmCarUIEle(64)
+                }]}>
                   <View
-                    style={[styles.speedOptions, { backgroundColor: themeContext.dialog_speed_track_color }]}
+                    style={[styles.speedOptions, { 
+                      backgroundColor: themeContext.dialog_speed_track_color,
+                      borderRadius: xmCarUIEle(124),
+                      paddingHorizontal: xmCarUIEle(24),
+                      minHeight: xmCarUIEle(64)
+                    }]}
                     onLayout={handleTrackLayout}
                   >
                     {speeds.map((speed, index) => (
                       <React.Fragment key={speed}>
                         <TouchableOpacity
-                          style={styles.speedOption}
+                          style={[styles.speedOption, {
+                            paddingVertical: xmCarUIEle(8),
+                            paddingHorizontal: xmCarUIEle(2),
+                            minWidth: xmCarUIEle(50),
+                            height: xmCarUIEle(64)
+                          }]}
                           onPress={() => handleSpeedSelect(speed)}
                         >
                           <GlobalText style={[
                             styles.speedText,
-                            { color: themeContext.listColor },
+                            { 
+                              color: themeContext.listColor,
+                              fontSize: xmCarUIFont(32)
+                            },
                             Math.abs(currentSpeed - speed) < 0.05 && styles.speedTextActive
                           ]}>{speed.toFixed(1)}x</GlobalText>
                         </TouchableOpacity>
                         {index < speeds.length - 1 && (
-                          <View style={styles.scaleContainer}>
+                          <View style={[styles.scaleContainer, {
+                            height: xmCarUIEle(64)
+                          }]}>
                             {renderScales(speed, speeds[index + 1])}
                           </View>
                         )}
@@ -309,6 +358,9 @@ const SpeedDialog = () => {
                         styles.slider,
                         {
                           backgroundColor: themeContext.slider_thumb_color,
+                          width: xmCarUIEle(100),
+                          height: xmCarUIEle(100),
+                          borderRadius: xmCarUIEle(100),
                           left: slideAnim.interpolate({
                             inputRange: [-2, 110],
                             outputRange: ['0%', '100%']
@@ -316,15 +368,27 @@ const SpeedDialog = () => {
                         }
                       ]}
                     >
-                      <GlobalText style={[styles.sliderText, { color: themeContext.listColor }]}>{currentSpeed.toFixed(1)}x</GlobalText>
+                      <GlobalText style={[styles.sliderText, { 
+                        color: themeContext.listColor,
+                        fontSize: xmCarUIFont(32)
+                      }]}>{currentSpeed.toFixed(1)}x</GlobalText>
                     </Animated.View>
                   </View>
                 </View>
               </View>
 
-              {/* 仅应用于当前专辑开关 */}
-              <View style={[styles.settingItem, { backgroundColor: themeContext.dialog_setting_item_color, marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240) }]}>
-                <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>只应用到本专辑</GlobalText>
+              <View style={[styles.settingItem, { 
+                backgroundColor: themeContext.dialog_setting_item_color, 
+                marginHorizontal: isPortrait ? xmCarUIEle(68) : xmCarUIEle(240),
+                paddingVertical: xmCarUIEle(36),
+                borderRadius: xmCarUIEle(8),
+                paddingHorizontal: xmCarUIEle(40),
+                bottom: xmCarUIEle(64)
+              }]}>
+                <GlobalText style={[styles.settingLabel, { 
+                  color: themeContext.listColor,
+                  fontSize: xmCarUIFont(28)
+                }]}>只应用到本专辑</GlobalText>
                 <Switch
                   value={onlyForAlbum}
                   onValueChange={handleOnlyForAlbumChange}
@@ -348,27 +412,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   content: {
-    borderRadius: xmCarUIEle(16),
-    padding: xmCarUIEle(24),
+    // borderRadius: 16,
+    // padding: 24,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
-    marginBottom: xmCarUIEle(24),
   },
   closeButton: {
     position: 'absolute',
     left: 0,
-    padding: xmCarUIEle(8),
+    padding: 8,
   },
   closeText: {
-    fontSize: xmCarUIFont(32),
     color: '#999999',
   },
   title: {
-    fontSize: xmCarUIFont(32),
     fontWeight: 'bold',
     color: '#131313',
     textAlign: 'center',
@@ -378,83 +439,76 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: xmCarUIEle(136),
-    marginBottom: xmCarUIEle(24),
   },
   currentSpeed: {
-    width: xmCarUIEle(180),
-    fontSize: xmCarUIFont(80),
+    width: 180,
     color: '#131313',
     textAlign: 'center',
     fontWeight: 'bold',
     fontFamily: 'PingFangSC-Medium',
-    marginHorizontal: xmCarUIEle(40),
+    marginHorizontal: 40,
   },
   speedButton: {
-    width: xmCarUIEle(68),
-    height: xmCarUIEle(68),
+    width: 68,
+    height: 68,
     backgroundColor: '#393942',
-    borderRadius: xmCarUIEle(34),
+    borderRadius: 34,
     justifyContent: 'center',
     alignItems: 'center',
   },
   buttonText: {
-    fontSize: xmCarUIFont(42),
     color: '#FFFFFF',
     fontWeight: 'bold',
     textAlign: 'center',
     alignSelf: 'center',
   },
   speedSelector: {
-    height: xmCarUIEle(124),
-    marginHorizontal: xmCarUIEle(163),
+    height: 124,
     position: 'relative',
   },
   speedOptionsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: xmCarUIEle(124),
+    borderRadius: 124,
     flex: 1,
-    minHeight: xmCarUIEle(64),
+    minHeight: 64,
     position: 'relative',
   },
   speedOptions: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F5F5F5',
-    borderRadius: xmCarUIEle(124),
-    paddingHorizontal: xmCarUIEle(24),
-    minHeight: xmCarUIEle(64),
+    borderRadius: 124,
+    paddingHorizontal: 24,
+    minHeight: 64,
     position: 'relative',
   },
   speedOption: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: xmCarUIEle(8),
-    paddingHorizontal: xmCarUIEle(2),
-    minWidth: xmCarUIEle(50),
-    height: xmCarUIEle(64),
+    paddingVertical: 8,
+    paddingHorizontal: 2,
+    minWidth: 50,
+    height: 64,
   },
   scaleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-evenly',
     flex: 0.6,
-    height: xmCarUIEle(64),
+    height: 64,
   },
   scaleOption: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: xmCarUIEle(2),
+    width: 2,
   },
   scaleText: {
-    fontSize: xmCarUIFont(16),
     color: '#999999',
     fontWeight: '400',
     fontFamily: 'PingFangSC-Medium',
   },
   speedText: {
-    fontSize: xmCarUIFont(32),
     color: '#666666',
     fontWeight: '500',
     fontFamily: 'PingFangSC-Medium',
@@ -465,7 +519,6 @@ const styles = StyleSheet.create({
     fontFamily: 'PingFangSC-Medium',
   },
   sliderText: {
-    fontSize: xmCarUIFont(32),
     color: '#333333',
     fontWeight: '500',
     fontFamily: 'PingFangSC-Medium',
@@ -474,10 +527,7 @@ const styles = StyleSheet.create({
   },
   slider: {
     position: 'absolute',
-    width: xmCarUIEle(100),
-    height: xmCarUIEle(100),
     backgroundColor: '#FFFFFF',
-    borderRadius: xmCarUIEle(100),
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
@@ -489,24 +539,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-
   settingItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    paddingVertical: xmCarUIEle(36),
-    borderRadius: xmCarUIEle(8),
-    paddingHorizontal: xmCarUIEle(40),
-    marginHorizontal: xmCarUIEle(240),
-    position: 'absolute', // 使用绝对定位
-    bottom: xmCarUIEle(64), // 距离底部64
+    borderRadius: 8,
+    position: 'absolute',
     left: 0,
     right: 0,
   },
-
   settingLabel: {
-    fontSize: xmCarUIFont(28),
     color: '#333333',
     fontWeight: '500',
     alignSelf: 'center',
