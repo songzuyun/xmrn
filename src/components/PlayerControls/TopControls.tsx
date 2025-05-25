@@ -67,7 +67,7 @@ const TopControls: React.FC = () => {
         <IconFont 
           iconName={hasSoundEffect ? IconMap.sound_effect_on : IconMap.sound_effect_off} 
           style={[styles.iconFontStyle, { 
-            fontSize: xmCarUIShortFont(48),
+            fontSize: xmCarUIShortFont(50),
             marginBottom: xmCarUIShortSpace(4)
           }]} 
         />
