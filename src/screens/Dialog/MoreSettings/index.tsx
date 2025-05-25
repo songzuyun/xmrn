@@ -1,6 +1,6 @@
 import React, { memo, useState, useCallback, useEffect, useRef, useContext } from 'react'
 import { View, StyleSheet, Modal, Switch, NativeModules, Image, DeviceEventEmitter, Text, ScrollView, TouchableWithoutFeedback, TouchableOpacity } from 'react-native'
-import { xmCarUIEle, xmCarUIFont, xmCarUIShortSpace } from '../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont, xmCarUIShortFont, xmCarUIShortSpace } from '../../../utils/bigScreen'
 import MoreSettingsManager from './MoreSettingsManager'
 import SkipSettingsManager from '../SkipSetting/SkipSettingsManager'
 import { SkipSettings } from '../SkipSetting/types'
@@ -12,6 +12,8 @@ import GlobalText from '../../../components/GlobalText'
 import { useAISubtitle } from '../../../context/AISubtitleContext'
 import { useMediaMetadata } from '../../../context/MediaMetadataContext'
 import SwitchPro from 'react-native-switch-pro'
+import IconFont from '../../../components/IconFont'
+import { IconMap } from '../../../constants/iconMap'
 
 const MoreSettingsDialog = () => {
   const [visible, setVisible] = useState(false)
@@ -232,7 +234,7 @@ const MoreSettingsDialog = () => {
                         width={isPortrait? xmCarUIShortSpace(68) : xmCarUIEle(68)}
                         height={isPortrait? xmCarUIEle(40) : xmCarUIShortSpace(40)}
                         backgroundActive="#FF5100"
-                        backgroundInactive="#EEEEEE"
+                        backgroundInactive= {themeContext.agent_dialog_recommendText_bg_color}
                         circleColorActive="#FFFFFF"
                         circleColorInactive="#FFFFFF"
                         accessibilityLabel="跳过片尾"
@@ -249,8 +251,12 @@ const MoreSettingsDialog = () => {
                       <View style={{ flexDirection: 'row', justifyContent: "space-between", alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36)}}>
                         <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过方式</GlobalText>
                         <View style={styles.settingRight}>
-                          <GlobalText style={styles.settingValue}>{skipMethod}</GlobalText>
-                          <GlobalText style={styles.arrow}>›</GlobalText>
+                          <GlobalText style={[styles.settingValue,{fontSize: isPortrait ? xmCarUIFont(28) : xmCarUIShortFont(28), color: '#ACACAF', textAlignVertical: 'center'}]}>{skipMethod}</GlobalText>
+                          {/* <GlobalText style={styles.arrow}>›</GlobalText> */}
+                          <IconFont 
+                            iconName={IconMap.icon_right} 
+                            style={[styles.arrow,{color: '#ACACAF'}]}
+                            />
                         </View>
                       </View>
                     </TouchableOpacity>
@@ -285,7 +291,7 @@ const MoreSettingsDialog = () => {
                         width={isPortrait? xmCarUIShortSpace(68) : xmCarUIEle(68)}
                         height={isPortrait? xmCarUIEle(40) : xmCarUIShortSpace(40)}
                         backgroundActive="#FF5100"
-                        backgroundInactive="#EBEDF0"
+                        backgroundInactive={themeContext.agent_dialog_recommendText_bg_color}
                         circleColorActive="#FFFFFF"
                         circleColorInactive="#FFFFFF"
                         style={{ opacity: !metadata.album_bundle?.has_doc ? 0.3 : 1 }}
@@ -303,7 +309,11 @@ const MoreSettingsDialog = () => {
                 >
                   <View style={[styles.settingItem, dynamicSettingItemStyle, { backgroundColor: themeContext.dialog_setting_item_color,height: itemHeight }]}>
                     <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">专辑：{metadata.album_bundle?.album_name}</GlobalText>
-                    <GlobalText style={styles.arrow}>›</GlobalText>
+                    {/* <GlobalText style={styles.arrow}>›</GlobalText> */}
+                    <IconFont 
+                      iconName={IconMap.icon_right} 
+                      style={styles.arrow}
+                      />
                   </View>
                 </TouchableOpacity>
 
@@ -314,7 +324,11 @@ const MoreSettingsDialog = () => {
                 >
                   <View style={[styles.settingItem, dynamicSettingItemStyle, { backgroundColor: themeContext.dialog_setting_item_color ,height: itemHeight}]}>
                     <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">主播：{metadata.artist}</GlobalText>
-                    <GlobalText style={styles.arrow}>›</GlobalText>
+                    {/* <GlobalText style={styles.arrow}>›</GlobalText> */}
+                    <IconFont 
+                      iconName={IconMap.icon_right} 
+                      style={styles.arrow}
+                      />
                   </View>
                 </TouchableOpacity>
 
@@ -351,7 +365,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: xmCarUIFont(32),
-    fontWeight: 'bold',
+    fontWeight: '600',
     color: '#131313',
     textAlign: 'center',
   },
@@ -372,7 +386,7 @@ const styles = StyleSheet.create({
   settingLabel: {
     fontSize: xmCarUIFont(28),
     color: '#444444',
-    fontWeight: '500',
+    fontWeight: 'bold',
     marginRight: xmCarUIEle(16),
     flex: 1,
     flexShrink: 1,
@@ -382,7 +396,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   settingValue: {
-    fontSize: xmCarUIFont(24),
     color: '#999999',
     marginRight: xmCarUIEle(8),
   },

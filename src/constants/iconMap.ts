@@ -23,4 +23,6 @@ export enum IconMap {
   icon_media_pause = '\ue6ba',
   icon_playbar_subscribe = '\ue6bc',
   icon_file_search = '\ue66b',
+  icon_right = '\ue669',
+
 }
