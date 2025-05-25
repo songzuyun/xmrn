@@ -367,14 +367,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   content: {
-    shadowColor: '#000000',
-    shadowOffset: {
-      width: 0,
-      height: 4
-    },
-    shadowOpacity: 0.18,
-    shadowRadius: 40,
-    elevation: 8,
+    // elevation: 4,
   },
   header: {
     flexDirection: 'row',

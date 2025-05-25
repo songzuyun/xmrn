@@ -236,14 +236,14 @@ const SpeedDialog = () => {
                 borderRadius: xmCarUIShortSpace(16),
                 paddingHorizontal: isPortrait ? xmCarUIShortSpace(20) : xmCarUIEle(20),
                 paddingTop: isPortrait ? xmCarUIEle(20) : xmCarUIShortSpace(20),
-                shadowColor: '#000000',
-                shadowOffset: {
-                  width: 0,
-                  height: 4
-                },
-                shadowOpacity: 0.18,
-                shadowRadius: 40,
-                elevation: 8,
+                // shadowColor: '#000000',
+                // shadowOffset: {
+                //   width: 0,
+                //   height: 4
+                // },
+                // shadowOpacity: 0.18,
+                // shadowRadius: 40,
+                // elevation: 8,
               }
             ]}>
               <View style={[styles.header]}>
