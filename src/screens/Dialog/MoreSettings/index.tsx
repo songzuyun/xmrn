@@ -23,6 +23,7 @@ const MoreSettingsDialog = () => {
   const skipSettingsRef = useRef<SkipSettings | null>(null)
   const { metadata } = useMediaMetadata()
   const { layoutOrientation } = useContainerSize()
+  const isDarkMode = useContext(DarkModeContext)
 
 
   useEffect(() => {
@@ -197,18 +198,27 @@ const MoreSettingsDialog = () => {
       transparent
       animationType="fade">
       <TouchableWithoutFeedback onPress={handleClose}>
-        <View style={[styles.container, { backgroundColor: themeContext.dialog_mask_color }]}>
+        <View style={[
+          styles.container,
+          {
+            backgroundColor: isDarkMode ? 'rgba(19, 19, 19, 0.8)' : 'rgba(231, 234, 240, 0.8)'
+          }
+        ]}>
           <TouchableWithoutFeedback>
             <View style={[styles.content, isPortrait ? { width: xmCarUIShortSpace(856), height: xmCarUIEle(800) } : { width: xmCarUIEle(1200), height: xmCarUIShortSpace(800) ,backgroundColor: themeContext.dialog_content_bg_color,borderRadius:  xmCarUIShortSpace(16),
     paddingHorizontal: isPortrait ? xmCarUIShortSpace(20) : xmCarUIEle(20), paddingTop: isPortrait ? xmCarUIEle(20) : xmCarUIShortSpace(20) }]}>
               <View style={styles.header}>
-                <TouchableWithoutFeedback onPress={handleClose}>
+                <TouchableWithoutFeedback onPress={handleClose} hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
                   <View style={{  paddingLeft: isPortrait ? xmCarUIShortSpace(8) :xmCarUIEle(8), paddingTop: isPortrait ? xmCarUIEle(12) : xmCarUIShortSpace(12)}}>
                     <Image style={{ width: xmCarUIShortSpace(48), height: xmCarUIShortSpace(48) }} source={ImageLoader.loadImage('icon_dialog_close')} />
                   </View>
                 </TouchableWithoutFeedback>
                 <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: isPortrait ? xmCarUIEle(12) : xmCarUIShortSpace(12) }}>
-                  <GlobalText style={[styles.title, { color: themeContext.titleColor }]}>更多功能</GlobalText>
+                  <GlobalText style={[styles.title, { 
+                    fontSize: isPortrait ? xmCarUIShortSpace(32) : xmCarUIFont(32),
+                    color: themeContext.titleColor,
+                    fontWeight: 'bold'
+                  }]}>更多功能</GlobalText>
                 </View>
                 <View style={{ width: xmCarUIEle(40)}} />
               </View>
@@ -349,14 +359,14 @@ const styles = StyleSheet.create({
   },
   content: {
     backgroundColor: '#F7F9FC',
-    shadowColor: '#1a000000',
+    shadowColor: '#000000',
     shadowOffset: {
       width: 0,
-      height: 2
+      height: 4
     },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 1,
+    shadowOpacity: 0.18,
+    shadowRadius: 40,
+    elevation: 8,
   },
   header: {
     flexDirection: 'row',
@@ -364,9 +374,6 @@ const styles = StyleSheet.create({
     marginBottom: xmCarUIEle(20),
   },
   title: {
-    fontSize: xmCarUIFont(32),
-    fontWeight: '600',
-    color: '#131313',
     textAlign: 'center',
   },
 
