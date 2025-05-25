@@ -91,7 +91,8 @@ const AIChannelListPage: React.FC = () => {
       const link = 'tingcar://open?msg_type=login'
       NativeModules.Page.start(link)
     } else {
-      AgentDialogManager.show({ scene: '1', navigation: navigation })
+      // AgentDialogManager.show({ scene: '1', navigation: navigation })
+      NativeModules.Agent.showCreateAIChanelAgent();
     }
   }, [userInfo.detailInfo?.isLogin]);
 

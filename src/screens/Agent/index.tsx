@@ -25,6 +25,7 @@ import { ThemeContext } from '../../context/themeContext';
 import CreateRadioComponent from './components/CreateRadioComponent';
 import { RootNavigationProps } from '../../routes/type';
 import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket, useCreateRadioID, useAiChannelInfoStatus, useIsConnected } from '../../context/webSocketService';
+import { navigationRef } from '../../utils/navigationService';
 
 export interface Item {
   itemType: string;
@@ -157,7 +158,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       AgentDialogManager.hide()
       NativeModules.Log.d("airadio_create", "Agent弹窗关闭，跳转播放页 createRadioID: " + createRadioID)
       if (createRadioID) {
-        params?.navigation?.navigate('AIChannelPlayerPage', { "source": "create_radio", "sourceRadioId": createRadioID, "radioType": "subscribe" });
+        navigationRef.current?.navigate('AIChannelPlayerPage', { "source": "create_radio", "sourceRadioId": createRadioID, "radioType": "subscribe" });
       } else {
         console.log('airadio_create', "Warning: createRadioID is empty when trying to navigate");
       }

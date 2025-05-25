@@ -57,7 +57,8 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
 
   const handleJumpCreate = (): void => {
     NativeModules.Log.d("aiChannel_list_detail", "调用创建AI电台 Agent。。。。。");
-    AgentDialogManager.show({ scene: '1', navigation: navigation })
+    // AgentDialogManager.show({ scene: '1', navigation: navigation })
+    NativeModules.Agent.showCreateAIChanelAgent();
   };
 
   if (type === 'subscribe' && myList?.length == null) {
