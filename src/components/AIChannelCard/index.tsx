@@ -191,7 +191,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
             </TouchableOpacity>
             
             <Image
-              style={styles.coverMask}
+              style={[styles.coverMask, { width: xmCarUIEle(200), height: xmCarUIEle(91), bottom: xmCarUIEle(-10), right:xmCarUIEle(-18) }]}
               source={banner_cover_mask}
               resizeMode="cover"
             />
