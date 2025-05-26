@@ -16,6 +16,7 @@ import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel
 import AgentDialogManager from '../Agent/AgentDialogManager';
 import useRNImage from '../../hooks/useRNImage';
 import useApp from '../../hooks/useApp';
+import { useWebSocket } from '../../context/webSocketService';
 
 /**
  * Represents a section in the channel list
@@ -65,6 +66,7 @@ const AIChannelListPage: React.FC = () => {
   const [itemCount, setItemCount] = useState(3);
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
   const themeImages = useRNImage()
+  const { updateCurrentRadioType } = useWebSocket();
   // const { setCurrentAIChannelItem, loadEpisodeListInfo } = useWebSocket();
 
   const { 
@@ -92,6 +94,7 @@ const AIChannelListPage: React.FC = () => {
       NativeModules.Page.start(link)
     } else {
       // AgentDialogManager.show({ scene: '1', navigation: navigation })
+      updateCurrentRadioType("subscribe")
       NativeModules.Agent.showCreateAIChanelAgent();
     }
   }, [userInfo.detailInfo?.isLogin]);

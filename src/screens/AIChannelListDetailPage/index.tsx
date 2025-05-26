@@ -34,7 +34,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   const [itemCount, setItemCount] = useState(3);
   const [itemWidth, setItemWidth] = useState(0);
   const { myList, recommendList, myFetchStatus, recommendFetchStatus, myListPageNo, recommendListPageNo } = useAIChannel();
-  const { handleLoadMore } = useWebSocket();
+  const { handleLoadMore, updateCurrentRadioType } = useWebSocket();
   const themeImages = useRNImage()
   const theme = useContext(ThemeContext);
 
@@ -58,6 +58,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   const handleJumpCreate = (): void => {
     NativeModules.Log.d("aiChannel_list_detail", "调用创建AI电台 Agent。。。。。");
     // AgentDialogManager.show({ scene: '1', navigation: navigation })
+    updateCurrentRadioType("subscribe")
     NativeModules.Agent.showCreateAIChanelAgent();
   };
 
