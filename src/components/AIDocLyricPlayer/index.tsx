@@ -15,7 +15,7 @@ interface AIDocLyricPlayerProps {
 
 // 在线电台TTS接口定义
 interface OnlineTTS {
-  ai_radio_id: string;
+  ai_radio_track_id: string;
   tts_id: string;
   tts_text: string;
   tts_duration: number;
@@ -47,6 +47,27 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
   // 缓存整合的在线tts文本
   const onlineTTSArrayRef = useRef<OnlineTTS[]>([]);
 
+
+  //切换声音之后，需要清空歌词数据
+  useEffect(() => {
+    console.log('切换声音之后，需要清空歌词数据');
+    setLyricsDatas([]);
+  }, [metadata?.album_bundle?.ai_radio_track_id]);
+
+
+  // 判断当前是否是TTS 播放完成
+  useEffect(() => {
+    console.log('playbackstatus', status);
+    // 播放AI电台，当前是否是TTS 
+    if (status.position >= metadata?.album_bundle?.tts_duration) {
+      // tts 播放完成，此时是音频在播放
+      isPlayingTTSRef.current = false;
+    } else {
+      // 此时是TTS 在播放
+      isPlayingTTSRef.current = true;
+    }
+  }, [status.position]);
+
   /**
    * 拼接AI字幕
    * @param ttsText TTS文本
@@ -54,10 +75,10 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
    * @param ttsDuration TTS持续时间
    * @returns 歌词段落
    */
-  const concatAiSubtitle = useCallback((ttsText: string, startTime: number, ttsDuration: number): LyricsSegment => {
+  const concatAiSubtitle = useCallback((ttsText: string, startTime: number, endTime: number): LyricsSegment => {
     // 确保文本和时长存在, 去重
-    if (!ttsText || !ttsDuration || ttsTextRef.current === ttsText) {
-      console.log('ttsText-concatAiSubtitle', ttsText, ttsDuration);
+    if (!ttsText || !endTime || ttsTextRef.current === ttsText) {
+      console.log('ttsText-concatAiSubtitle', ttsText, endTime);
       return {
         start: 0,
         end: 0,
@@ -69,7 +90,7 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
 
     // 计算每个字符的持续时间
     const word_count = ttsText.length;
-    const duration_per_word = Number((ttsDuration / word_count).toFixed(3));
+    const duration_per_word = Number(((endTime - startTime) / word_count).toFixed(3));
 
     // 构建每个字符的时间信息
     const word_pieces = ttsText.split('').map((word, index) => ({
@@ -81,7 +102,7 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
     // 构建完整的歌词段落
     const lyrics_segments: LyricsSegment = {
       start: startTime,
-      end: ttsDuration,
+      end: endTime,
       text: ttsText,
       wordPieces: word_pieces
     };
@@ -90,9 +111,114 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
     return lyrics_segments;
   }, [metadata?.album_bundle]);
 
+  // 使用 useEffect 监听 metadata 变化, 构建TTS 的文稿
+  useEffect(() => {
+
+    if (metadata?.album_bundle?.tts_text) {
+      if (metadata?.album_bundle?.tts_id === 'offline') {
+        // 离线电台
+        console.log('tag-tts', '离线电台');
+        // step1: 编辑离线电台的TTS文本       //直接显示一整段， 歌词的控件有问题，不会换行
+        const ttsTextArray = metadata?.album_bundle?.tts_text.split('，');
+
+        //每个字的时间长度
+        const duration_per_word = Number((metadata?.album_bundle?.tts_duration / metadata?.album_bundle?.tts_text.length).toFixed(3));
+        // console.log('tag-tts:(offline)', "总时长", metadata?.album_bundle?.tts_duration);
+        // console.log('tag-tts:(offline)', "总字数", metadata?.album_bundle?.tts_text.length);
+        // console.log('tag-tts:(offline)', "每个字的时长", duration_per_word);
+
+        let start = 0;
+        let end = 0;
+        ttsTextArray.forEach((item: string, index: number) => {
+          end = start + ttsTextArray[index].length * duration_per_word;
+          const lyricsSegment = concatAiSubtitle(item, start, end);
+          start = end;
+          console.log('tag-tts:(offline)', lyricsSegment);
+          if (lyricsSegment.text === '') {
+            return;
+          }
+          setLyricsDatas(prev => {
+            return [...prev, lyricsSegment];
+          });
+        });
+
+        //直接显示一整段， 歌词的控件有问题，不会换行
+        // const lyricsSegment = concatAiSubtitle(metadata?.album_bundle?.tts_text, 0, metadata?.album_bundle?.tts_duration);
+        // console.log('offline-lyricsSegment', lyricsSegment);
+        // if (lyricsSegment.text === '') {
+        //   return;
+        // }
+        // setLyricsDatas([lyricsSegment]);
+        // step2: todo 编辑离线电台的音频文本
+      } else {
+        // 在线电台
+        console.log('tag-tts', '在线电台');
+
+        if (onlineTTSArrayRef.current.length === 0 || metadata?.album_bundle?.ai_radio_track_id !== onlineTTSArrayRef.current[0].ai_radio_track_id) {
+          onlineTTSArrayRef.current = [];
+          setLyricsDatas([]);
+        }
+
+        // step1: 判断是否已经包含在线电台的TTS文本
+        const isContains = onlineTTSArrayRef.current.find((item) => {
+          return (item.tts_id === metadata?.album_bundle?.tts_id)
+        });
+
+        if (isContains || metadata?.album_bundle?.tts_segment_duration === 0) {
+          return;
+        }
+
+        // step2: 如果不存在就添加到在线电台的TTS文本
+        const onlineTTS: OnlineTTS = {
+          ai_radio_track_id: metadata?.album_bundle?.ai_radio_track_id,
+          tts_id: metadata?.album_bundle?.tts_id,
+          tts_text: metadata?.album_bundle?.tts_text,
+          tts_duration: metadata?.album_bundle?.tts_duration,
+          tts_segment_duration: metadata?.album_bundle?.tts_segment_duration
+        };
+        onlineTTSArrayRef.current.push(onlineTTS);
+
+        let startTime = 0;
+        if (lyricsDatas.length > 0) {
+          const lastIndex = lyricsDatas.length - 1;
+          const lastLyricsData = lyricsDatas[lastIndex];
+          startTime = lastLyricsData.end;
+        }
+
+        // step3: 编辑在线电台的TTS文本
+        const lyricsSegment = concatAiSubtitle(onlineTTS.tts_text, startTime, onlineTTS.tts_segment_duration);
+
+        console.log('online-lyricsSegment', lyricsSegment, lyricsDatas);
+        if (lyricsSegment.text !== '') {
+          return;
+        }
+        setLyricsDatas(prev => {
+          return [...prev, lyricsSegment];
+        });
+      }
+    }
+    console.log('ttsText', metadata?.album_bundle?.tts_text);
+  }, [metadata?.album_bundle?.ai_radio_track_id, metadata?.album_bundle?.tts_text, metadata?.album_bundle?.tts_id]);
+
+  // 播放完tts 后，需要更新歌词数据
+  useEffect(() => {
+    console.log('isPlayingTTSRef', isPlayingTTSRef);
+    if (!isPlayingTTSRef.current) {
+      ttsTextRef.current = '';
+      onlineTTSArrayRef.current = [];
+
+      setLyricsDatas(docData.lyricsData);
+    } else {
+      console.log('ttsTextRef', ttsTextRef.current);
+    }
+  }, [isPlayingTTSRef.current]);
+
+
+  /********************* 上边是TTS 文稿处理， 下边是声音文稿处理 ********************* */
+
   /**
-   * 获取文档内容的函数
-   */
+     * 获取文档内容的函数
+     */
   const fetchDocContent = async (url: string): Promise<string> => {
     try {
       // 使用fetch获取URL内容
@@ -215,87 +341,6 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
     }
   };
 
-  // 使用 useEffect 监听 metadata 变化, 构建TTS 的文稿
-  useEffect(() => {
-    if (metadata?.album_bundle?.tts_text) {
-      if (metadata?.album_bundle?.tts_id === 'offline') {
-        // 离线电台
-        console.log('tag_hsm', '离线电台');
-        // step1: 编辑离线电台的TTS文本
-        const lyricsSegment = concatAiSubtitle(metadata?.album_bundle?.tts_text, 0, metadata?.album_bundle?.tts_duration);
-        console.log('offline-lyricsSegment', lyricsSegment);
-        if (lyricsSegment.text === '') {
-          return;
-        }
-        setLyricsDatas([lyricsSegment]);
-        // step2: todo 编辑离线电台的音频文本
-      } else {
-        // 在线电台
-        console.log('tag_hsm', '在线电台');
-
-        if (onlineTTSArrayRef.current.length === 0 || metadata?.album_bundle?.ai_radio_id !== onlineTTSArrayRef.current[0].ai_radio_id) {
-          onlineTTSArrayRef.current = [];
-          setLyricsDatas([]);
-        }
-
-        // step1: 判断是否已经包含在线电台的TTS文本
-        const isContains = onlineTTSArrayRef.current.find((item) => {
-          return (item.tts_id === metadata?.album_bundle?.tts_id)
-        });
-
-        if (isContains || metadata?.album_bundle?.tts_segment_duration === 0) {
-          return;
-        }
-
-        // step2: 如果不存在就添加到在线电台的TTS文本
-        const onlineTTS: OnlineTTS = {
-          ai_radio_id: metadata?.album_bundle?.ai_radio_id,
-          tts_id: metadata?.album_bundle?.tts_id,
-          tts_text: metadata?.album_bundle?.tts_text,
-          tts_duration: metadata?.album_bundle?.tts_duration,
-          tts_segment_duration: metadata?.album_bundle?.tts_segment_duration
-        };
-        onlineTTSArrayRef.current.push(onlineTTS);
-
-        let startTime = 0;
-        if (lyricsDatas.length > 0) {
-          const lastIndex = lyricsDatas.length - 1;
-          const lastLyricsData = lyricsDatas[lastIndex];
-          startTime = lastLyricsData.end;
-        }
-
-        // step3: 编辑在线电台的TTS文本
-        const lyricsSegment = concatAiSubtitle(onlineTTS.tts_text, startTime, onlineTTS.tts_segment_duration);
-
-        console.log('online-lyricsSegment', lyricsSegment, lyricsDatas);
-        if (lyricsSegment.text !== '') {
-          return;
-        }
-        setLyricsDatas(prev => {
-          return [...prev, lyricsSegment];
-        });
-      }
-    }
-    console.log('ttsText', metadata?.album_bundle?.tts_text);
-  }, [metadata?.album_bundle?.tts_text, metadata?.album_bundle?.tts_id]);
-
-  // 判断当前是否是TTS 播放完成
-  useEffect(() => {
-    console.log('playbackstatus', status);
-    // 播放AI电台，当前是否是TTS 
-    if (status.position >= metadata?.album_bundle?.tts_duration) {
-      // tts 播放完成，此时是音频在播放
-      isPlayingTTSRef.current = false;
-
-      ttsTextRef.current = '';
-      onlineTTSArrayRef.current = [];
-      setLyricsDatas(docData.lyricsData);
-    } else {
-      // 此时是TTS 在播放
-      isPlayingTTSRef.current = true;
-    }
-  }, [status.position]);
-
   // 获取歌词内容
   useEffect(() => {
     isMounted.current = true;
@@ -361,7 +406,6 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
         ktvActive: isDarkMode ? '#FFFFFF' : '#000000',   // 红色作为KTV激活颜色
         ktvInactive: isDarkMode ? '#ccFFFFFF' : '#4D2C2C3C' // 半透明黑色作为KTV未激活颜色
       }}
-      isAppend={false}
       lyricsData={lyricsDatas}
       docfullscreen={false}
       lineHeight={xmCarUIShortFont(60)}

@@ -14,7 +14,7 @@ import { ThemeContext } from '../../context/themeContext';
 import PlayStatusContext from '../../context/playStatusContext';
 import { usePlayProgress } from '../../context/playProgressContext';
 import GlobalText from '../GlobalText';
-import { xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import { useNavigation } from '@react-navigation/native';
 
 // 歌词片段接口，与现有LyricPlayerAdvanced保持一致
@@ -795,7 +795,10 @@ const styles = StyleSheet.create({
     includeFontPadding: false, // 移除字体内边距，使垂直对齐更精确
   },
   emptyText: {
+    width: '100%',
+    marginTop: xmCarUIEle(100),
     textAlign: 'center',
+    alignSelf: 'center',
   },
   ktvContainer: {
     flexDirection: 'row',
