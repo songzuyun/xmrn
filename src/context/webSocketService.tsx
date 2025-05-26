@@ -129,18 +129,14 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const updateAIChannelStatus = useCallback((status: typeof AI_CHANNEL_STATUS[keyof typeof AI_CHANNEL_STATUS]): void => {
     console.log('airadio_create', "Updating AIChannelStatus to:", status);
     setState(prevState => {
-      console.log('airadio_create', "Previous state before update:", prevState);
       const newState = { ...prevState, aiChannelInfoStatus: status };
-      console.log('airadio_create', "New state after update:", newState);
       return newState;
     })
     if (status === AI_CHANNEL_STATUS.LOADED || status === AI_CHANNEL_STATUS.ERROR) {
       setTimeout(() => {
         console.log('airadio_create', "Resetting AIChannelStatus to IDLE");
         setState(prevState => {
-          console.log('airadio_create', "Previous state before reset:", prevState);
           const newState = { ...prevState, aiChannelInfoStatus: AI_CHANNEL_STATUS.IDLE };
-          console.log('airadio_create', "New state after reset:", newState);
           return newState;
         })
       }, 500);
@@ -200,7 +196,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     let sceneEvent = createSceneEvent(createAIChannelDialogId, createAIChannelMessageId, {
       agentId: "3",
       functionAgentId: "10010",
-      scene: "IOVAIRadio"
+      scene: "IOVCreateAIRadio"
     });
     let context = createEventContext();
     let contextSceneEvent = JSON.stringify({ event: sceneEvent, context });
