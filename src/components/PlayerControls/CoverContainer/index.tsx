@@ -525,17 +525,17 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     }
   }, [isLoggedIn]);
 
-  // 添加回imgLoaded状态
-  const [imgLoaded, setImgLoaded] = useState(false);
+  // // 添加回imgLoaded状态
+  // const [imgLoaded, setImgLoaded] = useState(false);
 
-  // 添加回cover变化时重置imgLoaded的effect
-  useEffect(() => {
-    setImgLoaded(false);
-    const timer = setTimeout(() => {
-      setImgLoaded(true);
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [cover]);
+  // // 添加回cover变化时重置imgLoaded的effect
+  // useEffect(() => {
+  //   setImgLoaded(false);
+  //   const timer = setTimeout(() => {
+  //     setImgLoaded(true);
+  //   }, 200);
+  //   return () => clearTimeout(timer);
+  // }, [cover]);
   
   // 监听cover变化，更新renderKey强制重新渲染
   useEffect(() => {
@@ -627,7 +627,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         width: '100%',
         display: 'flex',
         justifyContent: 'center',
-        marginBottom: xmCarUIEle(60),
+        marginBottom: xmCarUIEle(80),
     } as ViewStyle,
     // 在全屏文档模式下，封面尺寸缩小一半
     cover: {
@@ -1113,7 +1113,7 @@ const styles = StyleSheet.create({
   titleContainerPortrait: {
     width: '100%',
     alignItems: 'center',
-    marginTop: xmCarUIEle(64),
+    // marginTop: xmCarUIEle(64),
   },
   title: {
     fontWeight: '600',
