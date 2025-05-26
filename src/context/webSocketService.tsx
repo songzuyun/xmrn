@@ -436,6 +436,12 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                   updateAIChannelStatus(AI_CHANNEL_STATUS.ERROR)
               }
 
+              if (directive.name == 'Intent') {
+
+                NativeModules.Log.d("airadio_create", "intent message: " + message)
+
+              }
+
              
               // if (aiChannelState == FRAMEWORK_STATUS.AICHANNEL_UPDAT_COMPLETE 
               //   || aiChannelState == FRAMEWORK_STATUS.AICHANNEL_CREATE_COMPLETE 

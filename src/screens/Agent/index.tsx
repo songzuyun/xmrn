@@ -169,9 +169,9 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   useEffect(() => {
     if (params?.scene === '1') {
       updateAIChannelStatus(AI_CHANNEL_STATUS.LOADING)
-      console.log('airadio_create', "进入创建电台。。。。。")
-      createAiChannel();
+      console.log('airadio_create', "进入创建电台。。。。。, 调用 startInteractive")
       NativeModules.Agent.startInteractive();
+      createAiChannel();
     } else if (params?.scene === '2') {
       connect();
     }
