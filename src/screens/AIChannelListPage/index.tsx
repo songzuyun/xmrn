@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState, useCallback } from 'react';
-import { View, StyleSheet, Text, Image, ActivityIndicator, NativeModules } from 'react-native';
+import { View, StyleSheet, Text, Image, ActivityIndicator, NativeModules, ImageBackground } from 'react-native';
 import { RouteProp, useNavigation, useRoute, useIsFocused } from '@react-navigation/native';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import { Touch } from '@xmly/rn-components';
@@ -67,7 +67,7 @@ const AIChannelListPage: React.FC = () => {
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
   const themeImages = useRNImage()
   const { updateCurrentRadioType } = useWebSocket();
-  // const { setCurrentAIChannelItem, loadEpisodeListInfo } = useWebSocket();
+  const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
 
   const { 
     fetchMyChannels, 
@@ -199,13 +199,19 @@ const AIChannelListPage: React.FC = () => {
       </View>
       {item.titletype === 1 && item.data.length === 0 ? (
         <View style={styles.row}>
+
           <Touch onPress={handleJumpCreate} style={[styles.createItemContainer, { width: itemWidth }]}> 
             <Image 
               source={themeImages.ic_aichannel_item_create} 
-              style={[styles.createItemImage, { width: itemWidth, height: xmCarUIShortFont(220) }]} 
-              resizeMode="contain"
+              style={{ 
+                width: itemWidth, 
+                height: (itemWidth * xmCarUIShortFont(220)) / xmCarUIShortFont(408), // 根据图片原始宽高比计算高度
+                overflow: 'hidden'
+              }}
+              resizeMode="cover"
             />
           </Touch>
+
         </View>
       ) : (
         item.data.map((row, rowIdx) => (
@@ -222,6 +228,7 @@ const AIChannelListPage: React.FC = () => {
                 radioId={channelItem.radio_id}
                 style={{
                   width: itemWidth,
+                  height: xmCarUIEle(220),
                   marginRight: colIdx !== itemCount - 1 ? LAYOUT_CONSTANTS.BANNERSPACE : 0,
                 }}
               />
@@ -318,6 +325,8 @@ const styles = StyleSheet.create({
   createItemContainer: {
     justifyContent: 'center',
     alignItems: 'center',
+    height: xmCarUIEle(220),
+    padding: 0,
   },
   createItemImage: {
     width: '100%',
