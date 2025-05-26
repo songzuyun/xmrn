@@ -205,6 +205,7 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIShortSpace(24),
     color: '#2C2C3C',
     marginLeft: xmCarUIEle(8),
+    paddingTop: xmCarUIEle(1.5),
   },
   playerInfoContainer: {
     flex: 1,
