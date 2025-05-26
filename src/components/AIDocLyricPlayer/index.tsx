@@ -154,7 +154,7 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
         // 在线电台
         console.log('tag-tts', '在线电台');
 
-        if (onlineTTSArrayRef.current.length === 0 || metadata?.album_bundle?.ai_radio_track_id !== onlineTTSArrayRef.current[0].ai_radio_track_id) {
+        if (onlineTTSArrayRef.current.length !== 0 && metadata?.album_bundle?.ai_radio_track_id !== onlineTTSArrayRef.current[0].ai_radio_track_id) {
           onlineTTSArrayRef.current = [];
           setLyricsDatas([]);
         }
@@ -186,10 +186,10 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
         }
 
         // step3: 编辑在线电台的TTS文本
-        const lyricsSegment = concatAiSubtitle(onlineTTS.tts_text, startTime, onlineTTS.tts_segment_duration);
+        const lyricsSegment = concatAiSubtitle(onlineTTS.tts_text, startTime, startTime + onlineTTS.tts_segment_duration);
 
         console.log('online-lyricsSegment', lyricsSegment, lyricsDatas);
-        if (lyricsSegment.text !== '') {
+        if (lyricsSegment.text === '') {
           return;
         }
         setLyricsDatas(prev => {
