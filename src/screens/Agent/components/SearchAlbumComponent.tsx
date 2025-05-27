@@ -106,6 +106,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
         renderItem={renderAlbum}
         keyExtractor={item => String(item.id)}
         scrollEnabled={true}
+        // showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.flatList,
           { paddingTop: CONTAINER_PADDING }, // 添加垂直内边距
@@ -124,7 +125,7 @@ const styles = StyleSheet.create({
   },
   albumCard: {
     alignItems: 'center',
-    borderRadius: xmCarUIFix(18),
+    borderRadius: xmCarUIFix(12),
     backgroundColor: 'transparent',
   },
   coverWrapper: {

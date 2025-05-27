@@ -1,11 +1,13 @@
 import React, { useContext } from 'react';
-import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import SearchAlbumComponent, { ActionButton } from './SearchAlbumComponent';
 import OneKeyListenComponent, { ItemActionButton } from './OneKeyListenCompont';
 import AiSearchComponent from './AiSearchComponent';
 import type { Item } from '../index';
 import { xmCarUIFix, xmCarUIFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
+import iconImage from '@xmly/rn-components/dist/common/images';
+import useRNImage from '../../../hooks/useRNImage';
 
 interface ContentComponentProps {
   contentType: 'searchAlbum' | 'oneKeyListen' | 'aiSearch' | string;
@@ -29,6 +31,7 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
   onItemPress
 }) => {
   const theme = useContext(ThemeContext);
+  const themeImages = useRNImage()
   const { height, width } = useWindowDimensions();
   const infoBoxWidth = width > height ? '100%' : '90%'
   // 根据contentType动态设置numberOfLines
@@ -50,7 +53,7 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
     <View>
       {/* 文本区域 */}
       < View style={[styles.infoBox, { width: infoBoxWidth }, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]} >
-        <Text style={[styles.infoText, { color: theme.textColor }]} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
+        <Text style={[styles.infoText, { color: theme.agent_dialog_list_color }]} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
       </View >
       <View style={[styles.content]}>
         {/* 内容 */}
@@ -93,6 +96,10 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
                   onPress={btn.onPress}
                 >
                   <Text style={[styles.actionText, { color: theme.listColor }]}>{btn.label}</Text>
+                  <Image
+                    style={styles.icon}
+                    source={themeImages.ic_rightArrow}
+                  />
                 </TouchableOpacity>
               ))}
             </View>
@@ -129,7 +136,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   actionsRow: {
-    height: xmCarUIFix(60),
+    height: xmCarUIFix(100),
     flexDirection: 'row',
     justifyContent: 'flex-start',
   },
@@ -145,11 +152,17 @@ const styles = StyleSheet.create({
     marginRight: xmCarUIVSpace(32),
     justifyContent: 'center',
     alignItems: 'center',
+    flexDirection: 'row',
   },
   actionText: {
-    fontSize: xmCarUIFont(22),
-    fontWeight: '600',
+    fontSize: xmCarUIFont(28),
+    fontWeight: '500',
+    marginRight: xmCarUIVSpace(16)
   },
+  icon: {
+    width: xmCarUIFix(22.22),
+    height: xmCarUIFix(22.22),
+  }
 
 })
 

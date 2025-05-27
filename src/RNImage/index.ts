@@ -46,6 +46,9 @@ export interface ThemeImages {
 
   ic_speed_plus: ImageSourcePropType;
   ic_speed_minus: ImageSourcePropType;
+  // agent弹窗相关图片
+  ic_rightArrow: ImageSourcePropType
+  ic_clock: ImageSourcePropType
 }
 
 // 导出主题

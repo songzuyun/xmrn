@@ -435,7 +435,6 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       statusBarTranslucent
       onRequestClose={() => handleCloseDialog()}
     >
-      {/* { justifyContent: isShow ? 'center' : 'flex-start' } */}
       <View style={[styles.backdrop,]}>
         {/* 遮罩层，点击关闭 */}
         <TouchableWithoutFeedback onPress={() => handleCloseDialog()}>
@@ -444,10 +443,11 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         {/* 弹窗内容，不响应关闭事件 */}
         <View style={[styles.cardContainer,
         { borderRadius: xmCarUIFix(isShow ? 12 : 80) },
-        { backgroundColor: theme.agent_dialog_bg_color }
+        { backgroundColor: theme.agent_dialog_bg_color },
+        { left: isShow ? 0 :560 },
+        { alignSelf:isShow? 'center':'flex-start',}
         ]} >
           {/* 上半部分：聊天组件 */}
-          {/*  isShow ? { width: xmCarUIFix(800) } : null */}
           {showChatComponent && (<View style={[styles.chatSection]}>
             <ChatComponent
               icon={ai_icon}
@@ -504,11 +504,12 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    paddingTop: xmCarUIVSpace(60)
+    paddingTop: xmCarUIVSpace(20),
+    position: 'relative',
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: 'rgba(0, 0, 0, 0)',
     zIndex: 1,
   },
   cardContainer: {
@@ -521,7 +522,7 @@ const styles = StyleSheet.create({
         shadowColor: '#3146AC',
         shadowOffset: { width: 0, height: xmCarUIFix(4) },
         shadowOpacity: 0.18,
-        shadowRadius: xmCarUIFix(40),
+        shadowRadius: xmCarUIFix(20),
       },
       android: {
         elevation: xmCarUIFix(4),
