@@ -1,9 +1,12 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, NativeModules } from 'react-native';
 import { xmCarUIEle, xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
 import { FastImage, BetterImage } from '@xmly/rn-components'
 import icon_cover_light from "../../../appImages/icon_cover_light";
+import useApp from '../../../hooks/useApp';
+import icon_cover_dark from '../../../appImages/icon_cover_dark';
+import DarkModeContext from '../../../context/darkModeContext';
 export interface Item {
   itemType: string;
   id: string;
@@ -32,6 +35,8 @@ interface SearchAlbumComponentProps {
 
 const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title, items, actions, onItemPress }) => {
   const theme = useContext(ThemeContext);
+  const isDarkMode = useContext(DarkModeContext)
+  console.log('123深浅主题值',isDarkMode)
   const { height, width } = useWindowDimensions();
   const NUM_COLUMNS = width > height ? 4 : 3;
   const CARD_GAP = 50;         // 卡片之间的间距
@@ -79,7 +84,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
                 }
               ]}
               resizeMode='cover'
-              source={icon_cover_light}
+              source={isDarkMode?icon_cover_dark:icon_cover_light}
             />
             <Image source={{ uri: item.cover }} style={styles.cover} resizeMode="cover" />
             {item.isVip && <View style={styles.vipBadge}><Text style={styles.vipText}>VIP</Text></View>}
@@ -88,43 +93,46 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
             </View>
             <View style={[styles.albumIndex, { backgroundColor: theme.agent_dialog_bg_color }, { borderColor: theme.agent_dialog_bg_color }]}><Text style={[styles.indexText, { color: theme.listColor }]}>{index + 1}</Text></View>
           </View>
-          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE }, { color: theme.listColor }]} numberOfLines={2}>{item.title}</Text>
+          <Text style={[styles.albumTitle, { maxWidth: CARD_SIZE }, { color: theme.agent_dialog_text_color }]} numberOfLines={2}>{item.title}</Text>
         </View>
       </TouchableOpacity>
     );
   };
-
-  return (
-    // POPUP_HEIGHT
-    <View
-      style={[
-        { width: xmCarUIFix(POPUP_WIDTH), height: xmCarUIFix(704) }
-      ]
-      }>
-      <FlatList
-        data={items}
-        renderItem={renderAlbum}
-        keyExtractor={item => String(item.id)}
-        scrollEnabled={true}
-        contentContainerStyle={[
-          styles.flatList,
-          { paddingTop: CONTAINER_PADDING }, // 添加垂直内边距
-          // { minHeight: POPUP_HEIGHT },
-        ]}
-      />
-    </View>
-  );
+ 
+return (
+  // POPUP_HEIGHT
+  // width: xmCarUIFix(POPUP_WIDTH),
+  <View
+    style={[
+      {  height: xmCarUIFix(704) }
+    ]
+    }>
+    <FlatList
+      data={items}
+      renderItem={renderAlbum}
+      keyExtractor={item => String(item.id)}
+      scrollEnabled={true}
+      // showsVerticalScrollIndicator={false}
+      contentContainerStyle={[
+        styles.flatList,
+        { paddingTop: CONTAINER_PADDING }, // 添加垂直内边距
+      ]}
+      extraData={isDarkMode}
+    />
+  </View>
+);
 };
 
 const styles = StyleSheet.create({
   flatList: {
+    width:'100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'flex-start'
+    // justifyContent: 'center'
   },
   albumCard: {
     alignItems: 'center',
-    borderRadius: xmCarUIFix(18),
+    borderRadius: xmCarUIFix(12),
     backgroundColor: 'transparent',
   },
   coverWrapper: {
@@ -200,7 +208,7 @@ const styles = StyleSheet.create({
   },
   albumTitle: {
     height: xmCarUIFix(74),
-    fontSize: xmCarUIShortFont(24),
+    fontSize: xmCarUIShortFont(28),
     fontWeight: '600',
   },
   coverMask: {

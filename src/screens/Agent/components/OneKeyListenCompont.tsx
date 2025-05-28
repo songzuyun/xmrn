@@ -11,6 +11,8 @@ import {
 } from 'react-native';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIPic, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
+import useRNImage from '../../../hooks/useRNImage';
+import GlobalText from '../../../components/GlobalText';
 
 export interface Item {
   itemType: string;
@@ -41,6 +43,7 @@ export interface OneKeyListenCompontProps {
 
 const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, items, onItemPress }) => {
   const theme = useContext(ThemeContext);
+  const themeImages = useRNImage()
   const { height: windowHeight } = useWindowDimensions();
   // const POPUP_WIDTH = 1000;
   const POPUP_HEIGHT = xmCarUIFix(126 + 32) * 4;
@@ -62,7 +65,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
     >
       {/* 序号 */}
       <View style={styles.indexBox}>
-        <Text style={[styles.indexText, index < 3 && styles.indexTop, { color: theme.listColor }]}>{index + 1}</Text>
+        <Text style={[styles.indexText, index < 3 && styles.indexTop, { color: theme.agent_dialog_text_color }]}>{index + 1}</Text>
       </View>
       {/* 封面+角标+播放按钮 */}
       <View style={styles.coverWrapper}>
@@ -85,25 +88,32 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
       </View>
       {/* 信息区 */}
       <View style={styles.infoBox}>
-        <Text style={[styles.title, { color: theme.listColor }]} numberOfLines={1}>{item.title}</Text>
+        <GlobalText style={[styles.title,{ color: theme.agent_dialog_text_color }]} numberOfLines={1}>{item.title}</GlobalText>
         <View style={styles.metaRow}>
           <Text style={[styles.albumText, { color: theme.regularTextColor }]} numberOfLines={1}>专辑：{item.albumTitle}</Text>
           <Text style={[styles.timeRow, { color: theme.regularTextColor }]} numberOfLines={1}>
-            <Text style={[styles.clockIcon, { color: theme.regularTextColor }]}>⏱</Text> {item.duration}
+            <Text style={[styles.clockIcon]}>
+              <Image
+                style={styles.icon}
+                source={themeImages.ic_clock}
+              />
+            </Text>
+            {item.duration}
           </Text>
         </View>
       </View>
     </TouchableOpacity>
-  ), [handleItemPress]);
+  ), [handleItemPress,theme]);
 
   return (
     // POPUP_HEIGHT
-    <View style={[{ width: '95%', height: POPUP_HEIGHT, minWidth: xmCarUIFix(500) }]}>
+    <View style={[{ width: '95%', height: POPUP_HEIGHT, minWidth: '90%' }]}>
       <FlatList
         data={items}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
         removeClippedSubviews={true}
+        extraData={theme}
       />
     </View>
   );
@@ -209,9 +219,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   clockIcon: {
-    fontSize: xmCarUIIcon(24),
     marginRight: xmCarUIHSpace(8),
   },
+  icon: {
+    width: xmCarUIFix(24),
+    height: xmCarUIFix(24),
+  }
 });
 // "找声音"意图的反馈的一键听声音列表组件
 export default React.memo(OneKeyListenCompont); 

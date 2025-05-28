@@ -60,10 +60,12 @@ export interface AgentParams {
   navigation?: RootNavigationProps; // 支持通过 params 传递 navigation
 }
 
-const dialogId = Date.now().toString()
-
 const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const theme = useContext(ThemeContext);
+  
+  // 将dialogId移到组件内部，确保每次组件挂载时都重新生成
+  const dialogId = useMemo(() => Date.now().toString(), []);
+  
   const [isShow, setIsShow] = useState(false);
   const [visible, setVisible] = useState<boolean>(true);
   const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'replying'>('suggestion');
@@ -169,9 +171,9 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   useEffect(() => {
     if (params?.scene === '1') {
       updateAIChannelStatus(AI_CHANNEL_STATUS.LOADING)
-      console.log('airadio_create', "进入创建电台。。。。。")
-      createAiChannel();
+      console.log('airadio_create', "进入创建电台。。。。。, 调用 startInteractive")
       NativeModules.Agent.startInteractive();
+      createAiChannel();
     } else if (params?.scene === '2') {
       connect();
     }
@@ -335,6 +337,11 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const parseMessage = (message: string) => {
     try {
       const { directive } = JSON.parse(message);
+      let serverDialogId = directive.dialogId;
+      if (dialogId !== serverDialogId) {
+        console.log('dialogId !== serverDialogId', dialogId, serverDialogId)
+        return;
+      }
       switch (directive.name) {
         case 'PlayList':
           // 1.解析contentType
@@ -435,8 +442,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       statusBarTranslucent
       onRequestClose={() => handleCloseDialog()}
     >
-      {/* { justifyContent: isShow ? 'center' : 'flex-start' } */}
-      <View style={[styles.backdrop,]}>
+      <View style={[styles.backdrop]}>
         {/* 遮罩层，点击关闭 */}
         <TouchableWithoutFeedback onPress={() => handleCloseDialog()}>
           <View style={[styles.overlay]} />
@@ -444,10 +450,11 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         {/* 弹窗内容，不响应关闭事件 */}
         <View style={[styles.cardContainer,
         { borderRadius: xmCarUIFix(isShow ? 12 : 80) },
-        { backgroundColor: theme.agent_dialog_bg_color }
+        { backgroundColor: theme.agent_dialog_bg_color },
+        // { left: isShow ? 0 :560 },
+        // { alignSelf:isShow? 'center':'flex-start',}
         ]} >
           {/* 上半部分：聊天组件 */}
-          {/*  isShow ? { width: xmCarUIFix(800) } : null */}
           {showChatComponent && (<View style={[styles.chatSection]}>
             <ChatComponent
               icon={ai_icon}
@@ -504,15 +511,17 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    paddingTop: xmCarUIVSpace(60)
+    paddingTop: xmCarUIVSpace(20),
+    // position: 'relative',
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: 'rgba(0, 0, 0, 0)',
     zIndex: 1,
   },
   cardContainer: {
     maxWidth: xmCarUIFix(1300),
+    marginHorizontal:40,
     alignSelf: 'center',
     zIndex: 2,
     overflow: 'hidden',
@@ -521,7 +530,7 @@ const styles = StyleSheet.create({
         shadowColor: '#3146AC',
         shadowOffset: { width: 0, height: xmCarUIFix(4) },
         shadowOpacity: 0.18,
-        shadowRadius: xmCarUIFix(40),
+        shadowRadius: xmCarUIFix(20),
       },
       android: {
         elevation: xmCarUIFix(4),

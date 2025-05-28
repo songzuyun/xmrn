@@ -1591,7 +1591,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     suggestionText: {
-        fontSize: xmCarUIEle(24),
+        fontSize: xmCarUIEle(28),
         lineHeight: xmCarUIEle(40),
     },
     separatorLine: {

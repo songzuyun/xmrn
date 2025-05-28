@@ -16,6 +16,7 @@ import { PLAYER_SOURCE, useWebSocket, useCreateRadioID, useCurrentRadioType, use
 import useRNImage from '../../hooks/useRNImage';
 import { ThemeContext } from '../../context/themeContext';
 import PlayStatusContext from '../../context/playStatusContext';
+import useApp from '../../hooks/useApp';
 
 interface BannerProps {
   screenWidth: number;
@@ -36,11 +37,18 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
   const themeImages = useRNImage()
   const playStatus = useContext(PlayStatusContext)
   const [type, setType] = useState("")
-  // const [radioId, setRadioId] = useState("")
   const currentRadioType = useCurrentRadioType()
   const currentRadioID = useCurrentRadioID()
+  const { userInfo } = useApp()
 
-  console.log("aichannel_banner1111", "banner 发生重绘")
+  // 使用 useRef 来存储最新的 userInfo
+  const userInfoRef = useRef(userInfo);
+  
+  // 当 userInfo 更新时，同步更新 ref
+  useEffect(() => {
+    userInfoRef.current = userInfo;
+    console.log("🔄 userInfo changed:", userInfo)
+  }, [userInfo])
 
   const channelData = useMemo((): AIChannelItem[] => {
     if (!type) {
@@ -90,7 +98,6 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     NativeModules.Log.d('airadio_create', "currentRadioId:" + sourceRadioId + " createRadioID:" + createRadioID + " madioinfo.raidioid:" + playStatus.mediaInfo?.radio_id)
     NativeModules.Log.d("airadio_create", "source： " + source )
     if (source == PLAYER_SOURCE.PLAYING) {
-        // setRadioId(playStatus.mediaInfo?.radio_id ?? '')
         updateCurrentRadioID(playStatus.mediaInfo?.radio_id ?? '')
     }else {
         updateCurrentRadioID(sourceRadioId ?? '')
@@ -134,13 +141,19 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
   }, [type, currentRadioID, ITEM_WIDTH, ITEM_SPACING, channelData]);
 
   const handleLoadEpisodeListInfo = (radioId: string) => {
-    // setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING);
     NativeModules.Log.d("airadio_create", "播放页正在处理的 radio_id:" + radioId)
     loadEpisodeListInfo(radioId);
   }
 
-  const handleAddPress = async (item: AIChannelItem) => {
-    console.log('Add pressed for item:', item);
+  const handleAddPress = useCallback(async (item: AIChannelItem) => {
+    // 使用 ref 中存储的最新值
+    const currentUserInfo = userInfoRef.current;
+    
+    if (!currentUserInfo.detailInfo?.isLogin) {
+      const link = 'tingcar://open?msg_type=login'
+      NativeModules.Page.start(link)
+      return 
+    }
     if (item.subscribe) {
       const response = await requestAIChannelUnsubscribe(item.radio_id)
       const result = typeof response === 'string' ? JSON.parse(response) : response;
@@ -164,7 +177,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
         NativeModules.Log.d("airadio_create", "Modal: 关注失败")  
       }
     }
-  };
+  }, [fetchMyChannels, fetchRecommendChannels]);
 
   console.log('banner 数据发生变化，重新绘制', {
     screenWidth,
@@ -211,7 +224,6 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     setCurrentIndex(targetIndex);
     NativeModules.Log.d("airadio_banner", "channelData[targetIndex]:" + JSON.stringify(channelData[targetIndex]))
     if (channelData[targetIndex]) {
-      // setCurrentRadioId(channelData[targetIndex].radio_id);
       updateCurrentRadioID(channelData[targetIndex].radio_id)
       NativeModules.Log.d("airadio_banner", "targetIndex:" + targetIndex + " channelData[targetIndex].radio_id:" + channelData[targetIndex].radio_id)
       handleLoadEpisodeListInfo(channelData[targetIndex].radio_id);
@@ -288,8 +300,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(Banner, (prevProps, nextProps) => {
-  // Only re-render if data actually changes
-  return prevProps.screenWidth == nextProps.screenWidth &&
-         prevProps.source == nextProps.source
-}); 
+export default Banner;

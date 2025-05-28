@@ -78,7 +78,7 @@ const dark: ThemeStyle = {
   aichannel_player_rightseciton_bg_color: "#28292B",
   aichannel_player_banner_title_color: "#FFFFFF",
   aichannel_player_banner_subtitle_color: "rgba(255, 255, 255, 0.6)",
-  aichannel_player_list_number_color: "#FFFFFF",
+  aichannel_player_list_number_color: "rgba(255, 255, 255, 0.6)",
   aichannel_player_list_title_color: "#FFFFFF",
   aichannel_player_overlay_bg_color: 'rgba(40, 41, 43, 1)',
   aichannel_player_channel_list_text_color: "rgba(255, 255, 255, 0.6)",
@@ -89,6 +89,7 @@ const dark: ThemeStyle = {
   agent_dialog_superscript_bg_color: '#1B1B1B',
   agent_dialog_card_bg_color: '#373738',
   agent_dialog_recommendText_bg_color: '#131313',
+  agent_dialog_text_color:'#DCDCDC',
 
   select_tab_bg_color: '#1B1B1B',
   select_tab_btn_color: '#1B1B1B',

@@ -61,7 +61,7 @@ const ChannelListDialog: React.FC = () => {
       animationType="fade"
       onRequestClose={handleClose}
     >
-      <View style={[styles.container, { backgroundColor: theme.dialog_mask_color }]}>
+      <View style={[styles.container, { backgroundColor: theme.aichannel_subscribe_dialog_bg_color }]}>
         {dialogContent}
       </View>
     </Modal>

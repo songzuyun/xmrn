@@ -91,6 +91,7 @@ export interface ThemeStyle {
   agent_dialog_btn_color:string,
   agent_dialog_card_bg_color:string,
   agent_dialog_superscript_bg_color:string
+  agent_dialog_text_color:string,
 
   select_tab_bg_color: string
   select_tab_btn_color: string
