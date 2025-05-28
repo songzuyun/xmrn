@@ -108,6 +108,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
         scrollEnabled={true}
         showsHorizontalScrollIndicator={false} // 隐藏横向滚动条
         contentContainerStyle={[{ paddingTop: SEQ_OVERFLOW }]}
+        extraData={theme}
       />
     </View>
   );

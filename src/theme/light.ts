@@ -88,7 +88,7 @@ const light: ThemeStyle = {
   agent_dialog_superscript_bg_color: '#f7f9fc',
   agent_dialog_card_bg_color: '#000',
   agent_dialog_recommendText_bg_color: '#EBEDF0',
-  agent_dialog_list_color:'#131313',
+  agent_dialog_text_color:'#131313',
 
 
   select_tab_bg_color: '#EBEBEB',

@@ -442,7 +442,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       statusBarTranslucent
       onRequestClose={() => handleCloseDialog()}
     >
-      <View style={[styles.backdrop,]}>
+      <View style={[styles.backdrop]}>
         {/* 遮罩层，点击关闭 */}
         <TouchableWithoutFeedback onPress={() => handleCloseDialog()}>
           <View style={[styles.overlay]} />
@@ -451,8 +451,8 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         <View style={[styles.cardContainer,
         { borderRadius: xmCarUIFix(isShow ? 12 : 80) },
         { backgroundColor: theme.agent_dialog_bg_color },
-        { left: isShow ? 0 :560 },
-        { alignSelf:isShow? 'center':'flex-start',}
+        // { left: isShow ? 0 :560 },
+        // { alignSelf:isShow? 'center':'flex-start',}
         ]} >
           {/* 上半部分：聊天组件 */}
           {showChatComponent && (<View style={[styles.chatSection]}>
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     paddingTop: xmCarUIVSpace(20),
-    position: 'relative',
+    // position: 'relative',
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
@@ -521,6 +521,7 @@ const styles = StyleSheet.create({
   },
   cardContainer: {
     maxWidth: xmCarUIFix(1300),
+    marginHorizontal:40,
     alignSelf: 'center',
     zIndex: 2,
     overflow: 'hidden',

@@ -12,6 +12,7 @@ import {
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIPic, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
 import useRNImage from '../../../hooks/useRNImage';
+import GlobalText from '../../../components/GlobalText';
 
 export interface Item {
   itemType: string;
@@ -64,7 +65,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
     >
       {/* 序号 */}
       <View style={styles.indexBox}>
-        <Text style={[styles.indexText, index < 3 && styles.indexTop, { color: theme.listColor }]}>{index + 1}</Text>
+        <Text style={[styles.indexText, index < 3 && styles.indexTop, { color: theme.agent_dialog_text_color }]}>{index + 1}</Text>
       </View>
       {/* 封面+角标+播放按钮 */}
       <View style={styles.coverWrapper}>
@@ -87,7 +88,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
       </View>
       {/* 信息区 */}
       <View style={styles.infoBox}>
-        <Text style={[styles.title, { color: theme.agent_dialog_list_color }]} numberOfLines={1}>{item.title}</Text>
+        <GlobalText style={[styles.title,{ color: theme.agent_dialog_text_color }]} numberOfLines={1}>{item.title}</GlobalText>
         <View style={styles.metaRow}>
           <Text style={[styles.albumText, { color: theme.regularTextColor }]} numberOfLines={1}>专辑：{item.albumTitle}</Text>
           <Text style={[styles.timeRow, { color: theme.regularTextColor }]} numberOfLines={1}>
@@ -102,7 +103,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
         </View>
       </View>
     </TouchableOpacity>
-  ), [handleItemPress]);
+  ), [handleItemPress,theme]);
 
   return (
     // POPUP_HEIGHT
@@ -112,6 +113,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
         removeClippedSubviews={true}
+        extraData={theme}
       />
     </View>
   );

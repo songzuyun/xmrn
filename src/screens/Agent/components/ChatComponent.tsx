@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     flexDirection: 'column',
-    // justifyContent: 'center',
+    justifyContent: 'center',
     height: xmCarUIFix(91),
     width: xmCarUIIcon(280)
   },

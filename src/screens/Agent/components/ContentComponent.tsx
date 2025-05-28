@@ -53,7 +53,7 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
     <View>
       {/* 文本区域 */}
       < View style={[styles.infoBox, { width: infoBoxWidth }, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]} >
-        <Text style={[styles.infoText, { color: theme.agent_dialog_list_color }]} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
+        <Text style={[styles.infoText, { color: theme.agent_dialog_text_color }]} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
       </View >
       <View style={[styles.content]}>
         {/* 内容 */}
@@ -112,7 +112,7 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
 };
 const styles = StyleSheet.create({
   infoBox: {
-    width: '100%',
+    // width: '100%',
     borderRadius: xmCarUIFix(8),
     marginBottom: xmCarUIVSpace(54),
     justifyContent: 'center',
@@ -125,9 +125,9 @@ const styles = StyleSheet.create({
     lineHeight: xmCarUIFont(34),
   },
   content: {
+    justifyContent:'center'
   },
   operatingButton: {
-    width: '100%',
     position: 'relative',
     bottom: xmCarUIVSpace(0),
     paddingVertical: xmCarUIFix(40),
@@ -138,7 +138,8 @@ const styles = StyleSheet.create({
   actionsRow: {
     height: xmCarUIFix(100),
     flexDirection: 'row',
-    justifyContent: 'flex-start',
+    // flexWrap:'wrap',
+    // justifyContent: 'flex-start',
   },
   actionBtn: {
     borderRadius: 12,
@@ -153,11 +154,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
+    marginBottom:20
   },
   actionText: {
     fontSize: xmCarUIFont(28),
     fontWeight: '500',
-    marginRight: xmCarUIVSpace(16)
+    marginRight: xmCarUIVSpace(16),
   },
   icon: {
     width: xmCarUIFix(22.22),
