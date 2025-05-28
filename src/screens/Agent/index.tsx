@@ -60,10 +60,12 @@ export interface AgentParams {
   navigation?: RootNavigationProps; // 支持通过 params 传递 navigation
 }
 
-const dialogId = Date.now().toString()
-
 const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const theme = useContext(ThemeContext);
+  
+  // 将dialogId移到组件内部，确保每次组件挂载时都重新生成
+  const dialogId = useMemo(() => Date.now().toString(), []);
+  
   const [isShow, setIsShow] = useState(false);
   const [visible, setVisible] = useState<boolean>(true);
   const [state, setState] = useState<'thinking' | 'listening' | 'suggestion' | 'replying'>('suggestion');
@@ -335,6 +337,11 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const parseMessage = (message: string) => {
     try {
       const { directive } = JSON.parse(message);
+      let serverDialogId = directive.dialogId;
+      if (dialogId !== serverDialogId) {
+        console.log('dialogId !== serverDialogId', dialogId, serverDialogId)
+        return;
+      }
       switch (directive.name) {
         case 'PlayList':
           // 1.解析contentType
