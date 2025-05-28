@@ -159,6 +159,8 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         }
         setAlbumCover(item.ai_radio_info.cover)
       }
+    } else if (item.type === BannerCardType.AI_RADIO_LIST) {
+      setAlbumCover(item?.ai_radio_entry?.bg_image || item.image || '')
     }
   }, [item, playStatus.mediaInfo, trackId, cardSubTitle])
 
@@ -352,7 +354,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                 {/* 右下角封面图片 */}
                 <View style={styles.coverContainer}>
                   <Image
-                    style={styles.coverImage}
+                    style={[styles.coverImage]}
                     source={{ uri: albumCover }}
                     resizeMode="cover"
                   />
@@ -471,37 +473,22 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                 <GlobalText
                   style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]}
                   numberOfLines={1} ellipsizeMode='tail'>
-                 {item.ai_radio_entry?.sub_title}
+                  {item.ai_radio_entry?.sub_title}
                 </GlobalText>
 
               </View>
 
-              <Touch
-                style={styles.playButtonContainer}
-                activeOpacity={1}
-                onPress={(e: any) => {
-                  // 阻止事件冒泡到父组件
-                  e.stopPropagation();
-                  handlePressPlayIcon();
-                }}>
-                <Image
-                  style={styles.playPauseIcon}
-                  source={isPlaying ? banner_icon_pause : banner_icon_play}
-                />
-              </Touch>
 
-              {/* 右下角封面遮罩 */}
               <Image
-                style={styles.coverMask}
-                source={banner_cover_mask}
-                resizeMode="cover"
+                style={styles.radioListButton}
+                source={{ uri: item.ai_radio_entry?.btn_image }}
               />
 
               {/* 右下角封面图片 */}
-              <View style={styles.coverContainer}>
+              <View style={styles.aiRadioListImageContainer}>
                 <Image
-                  style={styles.coverImage}
-                  source={{ uri: item.ai_radio_info?.cover }}
+                  style={styles.aiRadiocoverImage}
+                  source={{ uri: item.ai_radio_entry?.bg_image }}
                   resizeMode="cover"
                 />
               </View>
@@ -522,8 +509,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         : item.type === BannerCardType.PAID_GUIDE ||
           item.type === BannerCardType.LOGIN_GUIDE ||
           item.type === BannerCardType.H5 ||
-          item.type === BannerCardType.CHANNEL_PAGE ||
-          item.type === BannerCardType.AI_RADIO_LIST
+          item.type === BannerCardType.CHANNEL_PAGE
           ? item.image
           : "https://imagev2.xmcdn.com/storages/07b1-audiofreehighqps/78/C7/GAqh9sAL3PLqABAAAAOc7K0V.png"
     if (!imgCover) return null
@@ -773,7 +759,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   } else if (item.type === BannerCardType.AI_RADIO) {
     return renderAIRadioItem()
   } else if (item.type === BannerCardType.AI_RADIO_LIST) {
-    return renderBannerImageItem()
+    return renderAIRadioListItem()
   } else {
     return null
   }
@@ -913,6 +899,31 @@ const styles = StyleSheet.create({
   playPauseIcon: {
     width: xmCarUIEle(40),
     height: xmCarUIEle(40),
+  },
+  // 电台列表按钮
+  radioListButton: {
+    width: xmCarUIEle(120),
+    height: xmCarUIEle(44),
+    position: 'absolute',
+    left: xmCarUIHSpace(24),
+    bottom: xmCarUIVSpace(30),
+    // backgroundColor: 'red',
+  },
+  // 电台列表图片容器
+  aiRadioListImageContainer: {
+    position: 'absolute',
+    right: xmCarUIEle(0),
+    bottom: xmCarUIEle(0),
+    width: '33%',
+    height: '100%',
+    borderRadius: xmCarUIEle(6),
+    // overflow: 'hidden',
+  },
+  // 封面图片
+  aiRadiocoverImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'stretch',
   },
   // 封面容器
   coverContainer: {

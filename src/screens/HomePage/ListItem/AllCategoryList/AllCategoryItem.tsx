@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: xmCarUIFont(32),
     fontWeight: '500',
+    fontFamily: 'PingFang SC',
     marginTop: xmCarUIEle(24),
     marginLeft: xmCarUIEle(24),
     marginRight: xmCarUIEle(24),

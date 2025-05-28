@@ -24,12 +24,13 @@ const BannerList = ({ data }: Props) => {
   useEffect(() => {
     if (containerWidth) {
       const count = getItemsPerRow(containerWidth, ListType.Banner)
-      console.log('banner count = ' + count)
+      console.log('BANNER','banner count = ' + count)
       setItemsPerRow(count)
 
       //产品要求banner 最后一个显示电台列表，需要对数据的数组进行重排序
-      const cardCount = Math.min(data.module_data.card_list.length, itemsPerRow)
+      const cardCount = Math.min(data.module_data.card_list.length, count)
       
+      console.log('BANNER','cardCount = ', cardCount)
       // 计算每个项目的宽度
       const totalMargin = bannerSpace * (count - 1) // 间距总宽度
       const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）

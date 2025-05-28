@@ -370,7 +370,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
     if (!parsedLyrics.length) {
       return (
         <GlobalText style={[styles.emptyText, { color: textColors.unplayed, fontSize }]}>
-          暂无歌词
+          暂无文稿
         </GlobalText>
       );
     }
