@@ -17,7 +17,7 @@ import default_none_wifi from '../../appImages/default_none_wifi'
 import default_none_content from '../../appImages/default_none_content'
 import {FlashList} from '@shopify/flash-list'
 import {getItemsPerRow, ListType} from '../../utils/layoutUtils'
-import {requestSceneList} from "../../services/requestScene";
+import requestScene from "../../services/requestScene";
 import {SceneBodyItem, SceneCardList, SceneCardT} from "../../types/tabContent";
 import TrackItem from "./TrackItem";
 import AlbumItem from "./AlbumItem";
@@ -63,7 +63,7 @@ const SceneListPage = () => {
     const fetchSceneList = async () => {
         try {
             const currentPageNo = pageNo.current
-            const response = await requestSceneList(sceneId, sceneNamespace, currentPageNo)
+            const response = await requestScene(sceneId, sceneNamespace, currentPageNo)
             const resParsed: SceneCardList = JSON.parse(response)
 
             if (resParsed.scene?.data) {
