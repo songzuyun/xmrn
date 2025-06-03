@@ -7,6 +7,7 @@ import MyTabControl from '../screens/HomePage/TabContent/controls/myTabControl'
 import CommonTabControl from '../screens/HomePage/TabContent/controls/commonTabControl'
 import { TabContentListItem } from '../types/tabContent'
 import { MY_TAB_DATA, RECOMMEND_TAB_DATA } from '../constants'
+import NativeLoadTime from '../specs/NativeLoadTime'
 
 export interface TabDetailItem {
   contentList: TabContentListItem<any>[]
@@ -48,7 +49,7 @@ const useTabs = create<TabsState>((set, get) => ({
   fetchTabsData: async () => {
     try {
       const res = await requestTabs()
-      NativeModules.LoadTime.trace('firstResponse')
+      NativeLoadTime.trace('firstResponse')
       const resParsed: TabItem[] = (JSON.parse(res) || [])?.filter(
         (tab: TabItem) => tab.tab_type !== TabType.Radio,
       )
@@ -85,12 +86,12 @@ const useTabs = create<TabsState>((set, get) => ({
   fetchTabDetail: async (tabId: number, tabType: TabType) => {
     const tabDetail = get().tabDetails[`${tabId}`]
     // 请求第二个接口
-    NativeModules.LoadTime.trace(`secondRequest ${tabId}`)
+    NativeLoadTime.trace(`secondRequest ${tabId}`)
     if (!tabDetail?.isInit) {
       try {
         const list = await fetchData(tabId, tabType)
         // 第二个接口请求完成
-        NativeModules.LoadTime.trace(`secondResponse tabId:${tabId}`)
+        NativeLoadTime.trace(`secondResponse tabId:${tabId}`)
         // console.log('🐶list', list)
         set((state) => ({
           ...state,

@@ -82,7 +82,6 @@ const HomePage2 = () => {
       if (tab.tab_type === TabType.AllCategory) {
         eventReport.allCategoryEntryClick()
       }
-      fetchTabDetail(tab.id, tab.tab_type)
     }
   }
 
