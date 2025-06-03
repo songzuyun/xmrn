@@ -15,6 +15,9 @@ import requestAIDoc from '../../../services/requestAIDoc';
 import CryptoJS from 'crypto-js';
 import { useAISubtitle } from '../../../context/AISubtitleContext';
 import { useNavigation } from '@react-navigation/native';
+import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer';
+import NativePage from '../../../specs/NativePage';
+import { RootNavigationProps } from '../../../routes/type';
 
 // AI文档返回结果接口
 interface AIDocResult {
@@ -129,7 +132,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     hasDocument: boolean;
     lyricsData: LyricsData;
   }>({ trackId: null, hasDocument: false, lyricsData: [] });
-  const navigation = useNavigation()
+  const navigation = useNavigation<RootNavigationProps>()
   const isLandscape = useMemo(() => width > height, [width, height]);
   console.log('isLandscape', isLandscape)
   console.log('width', width)
@@ -300,10 +303,10 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   const handleSubscribe = useCallback(() => {
     if (!isLoggedIn) {
       // Navigate to login page
-      NativeModules.Page.start(`tingcar://open?msg_type=login`);
+      NativePage.start(`tingcar://open?msg_type=login`);
     } else {
       // Call subscribe function
-      NativeModules.RNAudioPlayer.subscribe();
+      NativeRNAudioPlayer.subscribe();
     }
   }, [isLoggedIn]);
 

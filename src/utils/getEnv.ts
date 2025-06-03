@@ -1,5 +1,6 @@
 import { NativeModules } from 'react-native'
 import { Env } from '../types/common'
+import NativeEnv from '../specs/NativeEnv'
 
 const run_prod = false
 export let global_envType: 'online' | 'uat' | 'test' | 'dev' | null = null
@@ -29,7 +30,7 @@ export default async (
             resolve(test)
           }
         } else {
-          NativeModules.Env.getEnv().then((env: Env) => {
+          NativeEnv.getEnv().then((env: Env) => {
             console.log(env.envType)
 
             global_envType = env.envType
@@ -64,7 +65,7 @@ export const isEnv = async (): Promise<boolean> => {
             resolve(true)
           }
         } else {
-          NativeModules.Env.getEnv().then((env: Env) => {
+          NativeEnv.getEnv().then((env: Env) => {
             console.log(env.envType)
 
             global_envType = env.envType

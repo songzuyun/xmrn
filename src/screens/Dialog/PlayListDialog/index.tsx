@@ -6,6 +6,7 @@ import IconFont from '../../../components/IconFont'
 import { ThemeContext } from '../../../context/themeContext'
 import PlayListManager from './PlayListManager'
 import { IconMap } from '../../../constants/iconMap'
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer'
 
 
 interface MediaItem {
@@ -62,7 +63,7 @@ const PlayListDialog = () => {
   // 处理音频项点击
   const handleItemPress = useCallback((item: MediaItem) => {
     // 调用原生播放器播放指定音频
-    NativeModules.RNAudioPlayer.play(item.trackId)
+    NativeRNAudioPlayer.play(item.trackId)
     // 跳转到播放器页面
     // NativeModules.Page.start('tingcar://open?msg_type=player')
   }, [])
@@ -78,13 +79,13 @@ const PlayListDialog = () => {
     // 调用原生方法设置播放模式
     switch (newMode) {
       case 'single':
-        NativeModules.RNAudioPlayer.setPlayMode(1) // 单曲循环
+        NativeRNAudioPlayer.setPlayMode(1) // 单曲循环
         break
       case 'random':
-        NativeModules.RNAudioPlayer.setPlayMode(2) // 随机播放
+        NativeRNAudioPlayer.setPlayMode(2) // 随机播放
         break
       default:
-        NativeModules.RNAudioPlayer.setPlayMode(0) // 列表循环
+        NativeRNAudioPlayer.setPlayMode(0) // 列表循环
     }
   }, [playMode])
 
@@ -93,7 +94,7 @@ const PlayListDialog = () => {
     const newOrder = !isReverse
     setIsReverse(newOrder)
     // 调用原生方法设置列表顺序
-    NativeModules.RNAudioPlayer.setPlayListOrder(newOrder ? 1 : 0)
+    NativeRNAudioPlayer.setPlayListOrder(newOrder ? 1 : 0)
   }, [isReverse])
 
   const handleClose = useCallback(() => {

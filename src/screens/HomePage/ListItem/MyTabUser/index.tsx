@@ -24,6 +24,8 @@ import isEqual from 'lodash.isequal'
 import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
 import { useNavigation } from '@react-navigation/native'
 import GlobalText from '../../../../components/GlobalText'
+import NativePage from '../../../../specs/NativePage'
+import { RootNavigationProps } from '../../../../routes/type'
 
 type Props = {
   data: any
@@ -175,7 +177,7 @@ const MyTabUser = (props: Props) => {
   const theme = useContext(ThemeContext)
   const themeImage = useContext(RNImageContext)
   const { userInfo } = useApp()
-  const navigation = useNavigation()
+  const navigation = useNavigation<RootNavigationProps>()
   
   // 获取当前用户的VIP类型
   const vipType = getVipType(userInfo.detailInfo);
@@ -259,7 +261,7 @@ const MyTabUser = (props: Props) => {
   }
 
   const handleButton = () => {
-    NativeModules.Page.start(
+    NativePage.start(
       `tingcar://open?msg_type=purchase_dialog&extra=${''}`,
     )
     eventReport.myPageBuyVipClick({
@@ -269,7 +271,7 @@ const MyTabUser = (props: Props) => {
   }
 
   const handleLogin = () => {
-    NativeModules.Page.start(
+    NativePage.start(
       `tingcar://open?msg_type=login`,
     )
     // navigation.navigate('AlbumListPage', {
@@ -281,14 +283,14 @@ const MyTabUser = (props: Props) => {
 
   // 处理退出登录点击事件
   const handleLogout = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=logout')
+    NativePage.start('tingcar://open?msg_type=logout')
   }
 
   // 处理开通记录点击事件
   const handlePressOpenRecord = () => {
     // 后续实现
     console.log('开通记录点击')
-    NativeModules.Page.start('tingcar://open?msg_type=vip_info_dialog')
+    NativePage.start('tingcar://open?msg_type=vip_info_dialog')
   }
 
   return (

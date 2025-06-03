@@ -8,7 +8,7 @@ import {
     useWindowDimensions,
 } from 'react-native';
 import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
-import {RootStackParamList} from '../../routes/type';
+import {RootStackParamList, RootNavigationProps} from '../../routes/type';
 import Header from '../../components/Header';
 import {ThemeContext} from '../../context/themeContext';
 import {xmCarUIEle, xmCarUIShortFont} from "../../utils/bigScreen";
@@ -29,6 +29,11 @@ import TrackListContext from '../../context/AlbumListContext';
 import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
 import GlobalText from "../../components/GlobalText";
+import NativeToast from '../../specs/NativeToast';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
+import NativeAccount from '../../specs/NativeAccount';
+import NativePage from '../../specs/NativePage';
+import NativeAlbumDetail from '../../specs/NativeAlbumDetail';
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -37,7 +42,7 @@ const AlbumDetailPage: React.FC = () => {
     const playStatus = useContext(PlayStatusContext);
     const trackListContext = useContext(TrackListContext);
     const route = useRoute<AlbumDetailPageRouteProp>();
-    const navigation = useNavigation()
+    const navigation = useNavigation<RootNavigationProps>();
     const {title, albumId} = route.params;
     const {isDarkMode, userInfo} = useApp();
     const [albumDetail, setAlbumDetail] = useState<AlbumDetailData>();
@@ -57,7 +62,7 @@ const AlbumDetailPage: React.FC = () => {
 
     useEffect(() => {
         console.log('🎵🎵🎵 注册事件监听器');
-        NativeModules.RNAlbumDetail.init(safetyToString(albumId), true);
+        NativeAlbumDetail.init(safetyToString(albumId), true);
 
         const trackListChangeListener = GlobalEventEmitter.addListener(
             'onAlbumListChanged',
@@ -75,7 +80,7 @@ const AlbumDetailPage: React.FC = () => {
             console.log('🎵🎵🎵 移除事件监听器');
             trackListChangeListener.remove();
             trackListOrderChangedListener.remove();
-            NativeModules.RNAlbumDetail.release();
+            NativeAlbumDetail.release();
         };
     }, []);
 
@@ -92,7 +97,7 @@ const AlbumDetailPage: React.FC = () => {
             setIsSubscribed(albumDetail.is_subscribed);
             // 加载列表
             console.log('🎵🎵🎵 开始加载列表，albumId:', albumId)
-            NativeModules.RNAlbumDetail.loadList();
+            NativeAlbumDetail.loadList();
         }
     }, [albumDetail]);
 
@@ -131,16 +136,16 @@ const AlbumDetailPage: React.FC = () => {
     };
 
     const handleRefresh = async () => {
-        NativeModules.RNAlbumDetail.refreshList(false)
+        NativeAlbumDetail.refreshList(false)
     };
 
     const handleLoadMore = async () => {
-        NativeModules.RNAlbumDetail.refreshList(true)
+        NativeAlbumDetail.refreshList(true)
     };
 
     const handleTrackPress = (track: TrackItem) => {
-        NativeModules.RNAudioPlayer.playWithMediaId(track.mediaId);
-        navigation.navigate('PlayPage',{albumId: albumId})
+        NativeRNAudioPlayer.playWithMediaId(track.mediaId);
+        navigation.navigate('PlayPage', {albumId: String(albumId)})
     }
 
     const handleRetry = () => {
@@ -152,21 +157,21 @@ const AlbumDetailPage: React.FC = () => {
     const handleSubscribe = useCallback(() => {
         console.log("handleSubscribe")
         if (!isLoggedIn) {
-            NativeModules.Page.start(`tingcar://open?msg_type=login`);
+            NativePage.start(`tingcar://open?msg_type=login`);
         } else {
             // 先乐观更新UI状态
             const newSubscribedState = !isSubscribed;
             setIsSubscribed(newSubscribedState);
             if (newSubscribedState) {
-                NativeModules.XMToast.showToast("订阅成功")
+                NativeToast.showToast("订阅成功")
             } else {
-                NativeModules.XMToast.showToast("取消订阅成功")
+                NativeToast.showToast("取消订阅成功")
             }
 
             // 调用原生方法
             const subscribePromise = newSubscribedState
-                ? NativeModules.Account.subscribe(safetyToString(albumId))
-                : NativeModules.Account.unsubscribe(safetyToString(albumId));
+                ? NativeAccount.subscribe(safetyToString(albumId))
+                : NativeAccount.unsubscribe(safetyToString(albumId));
 
             // 处理订阅结果
             subscribePromise.then(() => {
@@ -191,9 +196,12 @@ const AlbumDetailPage: React.FC = () => {
         }
     }, [isLoggedIn, albumId, isSubscribed, albumDetail]);
 
-    const handleFindSimilar = (() => {
-        navigation.navigate('SimilarAlbumPage', {albumId: albumId, title: "相似专辑"})
-    });
+    const handleFindSimilar = () => {
+        navigation.navigate('SimilarAlbumPage', {
+            albumId: String(albumId),
+            title: "相似专辑"
+        })
+    };
 
     const getPlayButtonText = () => {
         if (isCurrentAlbum) {
@@ -209,14 +217,14 @@ const AlbumDetailPage: React.FC = () => {
     const handlePlayPauseClick = () => {
         if (isCurrentAlbum) {
             if (isPlaying) {
-                NativeModules.RNAudioPlayer.pause();
+                NativeRNAudioPlayer.pause();
             } else if (isPaused) {
-                NativeModules.RNAudioPlayer.play();
+                NativeRNAudioPlayer.play();
             } else {
-                NativeModules.RNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
+                NativeRNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
             }
         } else {
-            NativeModules.RNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
+            NativeRNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
         }
     };
 
@@ -316,17 +324,17 @@ const AlbumDetailPage: React.FC = () => {
 
     const handleAnthologyClick = () => {
         console.log('点击了选集按钮:')
-        NativeModules.RNAlbumDetail.loadPage()
+        NativeAlbumDetail.loadPage()
     }
 
     const handleOrderClick = () => {
         console.log('点击了排序按钮:')
-        NativeModules.RNAlbumDetail.togglePlayOrder()
+        NativeAlbumDetail.togglePlayOrder()
     }
 
     const handleAuthorClick = () => {
         navigation.navigate('AnnouncerAlbumPage', {
-            announcerId: albumDetail?.announcer?.id,
+            announcerId: String(albumDetail?.announcer?.id),
             title: albumDetail?.announcer?.nickname
         })
     };

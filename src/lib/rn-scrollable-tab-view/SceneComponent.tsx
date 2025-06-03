@@ -4,6 +4,7 @@ import StaticContainer from './StaticContainer'
 type Props = {
   shouldUpdate: boolean
   containerWidth: number
+  children?: React.ReactNode
 }
 
 class SceneComponent extends Component<Props> {

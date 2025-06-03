@@ -1,14 +1,9 @@
-import { NativeModules } from 'react-native'
+import NativeHttp from '../specs/NativeHttp'
 
-const requestAIDoc = ({
-    track_id,
-  }: {
-    track_id: number
-  }) => {
-    let url = `customized/api/v2/ai-document/get?track_id=${track_id}`
-    return NativeModules.Http.get({
-      url
-    })
-  }
-  
-  export default requestAIDoc
+export default (doc_id: number) => {
+  let url = `customized/api/v2/ai-document/get?track_id=${doc_id}`
+
+  return NativeHttp.getRequest({
+    url: url
+  })
+}

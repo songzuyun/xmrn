@@ -5,6 +5,7 @@ import GlobalText from '../GlobalText';
 import { ThemeContext } from '../../context/themeContext';
 import PlayStatusContext from '../../context/playStatusContext';
 import player_list_current_icon from '../../appImages/player_list_current_icon';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 
 interface PlayListItemProps {
   item: {
@@ -42,7 +43,7 @@ const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item, currentMed
     if (isCurrentPlaying) {
       return;
     }
-    NativeModules.RNAudioPlayer.playWithMediaId(item.mediaId);
+    NativeRNAudioPlayer.playWithMediaId(item.mediaId);
   };
   
   return (

@@ -62,9 +62,9 @@
 
 //   const loadEpisodeListInfo = useCallback(async (radio_id: string, updateAiChannelEvent: (radioId: string) => void): Promise<number> => {
 //     const episodeInfo = await _getEpisodeInfo(radio_id);
-//     NativeModules.Log.d("airadio_create", "episodeInfo status : " + episodeInfo.status);
+//     NativeLog.d("airadio_create", "episodeInfo status : " + episodeInfo.status);
 //     if (episodeInfo.status === 3) {
-//       NativeModules.Log.d("airadio_create", "调用websocket event: " + radio_id);
+//       NativeLog.d("airadio_create", "调用websocket event: " + radio_id);
 //       updateAiChannelEvent(radio_id);
 //       return FRAMEWORK_STATUS.AICHANNEL_UPDATING;
 //     }
@@ -97,7 +97,7 @@
 //       }
 //       if (radio_type === RADIO_TYPE.SUBSCRIBE) {
 //         const channels = await fetchMyChannels(force, 1);
-//         NativeModules.Log.d("airadio_create", "返回我的电台列表：" + channels);
+//         NativeLog.d("airadio_create", "返回我的电台列表：" + channels);
 //         return channels;
 //       }
 //       if (radio_type === RADIO_TYPE.OFFICIAL) {

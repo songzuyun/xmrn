@@ -1,4 +1,4 @@
-import { NativeModules } from 'react-native'
+import NativeHttp from '../specs/NativeHttp'
 
 /**
  * 获取 AI 电台列表
@@ -23,7 +23,7 @@ const requestAIRaidoList = (
   // if (type === 'official') {
   //   return Promise.resolve(require('../mocks/radio_list_official.json'))
   // } 
-  return NativeModules.Http.get({ url })
+  return NativeHttp.getRequest({ url })
 }
 
 export default requestAIRaidoList 

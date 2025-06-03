@@ -1,9 +1,7 @@
-import { NativeModules } from 'react-native'
+import NativeHttp from '../specs/NativeHttp'
 
-const requestTabContent = ({ tabId }: { tabId: number }) => {
-  return NativeModules.Http.get({
-    url: `customized/api/v2/new-home-page/simple/tab-detail?tab_id=${tabId}&album_cover_type=0`,
+export default ({ tabId }: { tabId: number }) => {
+  return NativeHttp.getRequest({
+    url: `customized/api/v2/new-home-page/simple/tab-detail?tab_id=${tabId}&album_cover_type=0`
   })
 }
-
-export default requestTabContent

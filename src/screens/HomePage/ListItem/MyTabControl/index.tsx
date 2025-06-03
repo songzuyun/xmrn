@@ -15,6 +15,8 @@ import { TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
 import GlobalText from '../../../../components/GlobalText'
 import { useNavigation } from '@react-navigation/native'
 import useRNImage from '../../../../hooks/useRNImage'
+import NativePage from '../../../../specs/NativePage'
+import { RootNavigationProps } from '../../../../routes/type'
 
 type Props = {
   data: any
@@ -23,7 +25,7 @@ type Props = {
 const MyTabControl = (props: Props) => {
   const theme = useContext(ThemeContext)
   const { isDarkMode } = useApp()
-  const navigation = useNavigation()
+  const navigation = useNavigation<RootNavigationProps>()
   const themeImages = useRNImage()
 
   const handlePressPaid = () => {
@@ -31,7 +33,7 @@ const MyTabControl = (props: Props) => {
   }
   
   const handlePressSettings = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=setting')
+    NativePage.start('tingcar://open?msg_type=setting')
     eventReport.myPageSettingsClick()
   }
 

@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
-import { NativeEventEmitter, NativeModules } from 'react-native';
+import { NativeEventEmitter } from 'react-native';
+import NativeRNAudioPlayer from '../specs/NativeRNAudioPlayer';
 
 export interface PlayProgressContextType {
   currentTime: number;
@@ -31,7 +32,7 @@ export const PlayProgressProvider: React.FC<PlayProgressProviderProps> = ({ chil
   };
 
   useEffect(() => {
-    const eventEmitter = new NativeEventEmitter(NativeModules.RNAudioPlayer);
+    const eventEmitter = new NativeEventEmitter(NativeRNAudioPlayer);
     
     const timeUpdateSubscription = eventEmitter.addListener(
       'onPlaybackTimeUpdate',

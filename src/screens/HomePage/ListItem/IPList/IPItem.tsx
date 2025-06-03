@@ -9,6 +9,7 @@ import eventReport from '../../../../eventReport'
 import { TabItem, TabType } from '../../../../types/tab'
 import { safetyToString } from '@xmly/rn-utils'
 import GlobalText from '../../../../components/GlobalText'
+import NativePage from '../../../../specs/NativePage'
 
 type Props = {
   item: IPItemData
@@ -19,7 +20,7 @@ type Props = {
 const IPItem = ({ item, index, tabData }: Props) => {
   const theme = useContext(ThemeContext)
   const handleIpItemPress = () => {
-    NativeModules.Page.start(
+    NativePage.start(
       `tingcar://open?msg_type=hot_ip_album&title=${item.hot_ip_name}&id=${item.hot_ip_id}`,
     )
     if (tabData.tab_type === TabType.Common) {

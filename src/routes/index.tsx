@@ -28,9 +28,15 @@ const Router = ({
   return (
     <NavigationContainer theme={Theme} ref={navigationRef}>
       <RootStack.Navigator
-        headerMode='none'
-        mode='card'
-        screenOptions={{ animationEnabled: initialRouteNameIsHomePage }}
+        screenOptions={{ 
+          animation: 'none',
+          header: () => null,
+          cardStyle: { 
+            backgroundColor: 'transparent',
+            padding: 0,
+            margin: 0
+          }
+        }}
         initialRouteName={initialRouteName}>
         {initialRouteNameIsHomePage ? (
           <RootStack.Screen name='HomePage'>
@@ -38,7 +44,7 @@ const Router = ({
               <LazyScreen
                 {...props}
                 fallback={null}
-                factory={() => import('../screens/HomePage')}
+                factory={() => import('../screens/HomePage/HomePage2')}
               />
             )}
           </RootStack.Screen>
@@ -46,7 +52,7 @@ const Router = ({
 
         <RootStack.Screen
           name='AlbumListPage'
-          options={{ animationEnabled: initialRouteNameIsHomePage }}
+          options={{ animation: 'none' }}
           initialParams={
             initialRouteNameIsHomePage
               ? {}
@@ -67,7 +73,7 @@ const Router = ({
 
         <RootStack.Screen
           name='RankListPage'
-          options={{ animationEnabled: initialRouteNameIsHomePage }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -79,7 +85,7 @@ const Router = ({
 
         <RootStack.Screen
           name='RankAllPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -91,7 +97,7 @@ const Router = ({
 
         <RootStack.Screen
           name='CategoryListPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -103,7 +109,7 @@ const Router = ({
 
         <RootStack.Screen
           name='SceneListPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -115,7 +121,7 @@ const Router = ({
 
         <RootStack.Screen
             name='SimilarAlbumPage'
-            options={{ animationEnabled: false }}>
+            options={{ animation: 'none' }}>
           {(props) => (
               <LazyScreen
                   {...props}
@@ -127,7 +133,7 @@ const Router = ({
 
         <RootStack.Screen
           name='PlayHistoryPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -139,7 +145,7 @@ const Router = ({
 
         <RootStack.Screen
           name='SubscribePage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -150,7 +156,7 @@ const Router = ({
         </RootStack.Screen>
         <RootStack.Screen
           name='PurchasePage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -162,7 +168,7 @@ const Router = ({
 
         <RootStack.Screen
           name='RankDetailPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -174,7 +180,7 @@ const Router = ({
 
         <RootStack.Screen
           name='PlayPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -186,7 +192,7 @@ const Router = ({
 
         <RootStack.Screen
           name='SearchPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -198,7 +204,7 @@ const Router = ({
 
         <RootStack.Screen
           name='AlbumDetailPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -210,7 +216,7 @@ const Router = ({
 
         <RootStack.Screen
             name='AnnouncerAlbumPage'
-            options={{ animationEnabled: false }}>
+            options={{ animation: 'none' }}>
           {(props) => (
               <LazyScreen
                   {...props}
@@ -222,7 +228,7 @@ const Router = ({
 
         <RootStack.Screen
           name='AIChannelPlayerPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -234,7 +240,7 @@ const Router = ({
 
         <RootStack.Screen
           name='AIChannelListPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -246,7 +252,7 @@ const Router = ({
 
         <RootStack.Screen
           name='AIChannelListDetailPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}

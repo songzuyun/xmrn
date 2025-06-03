@@ -1,8 +1,9 @@
 import { NativeModules } from 'react-native'
+import NativeHttp from '../specs/NativeHttp'
 
 const requestTabs = () => {
-  return NativeModules.Http.get({
-    url: 'customized/api/v2/new-home-page/tabs',
+  return NativeHttp.getRequest({
+    url: 'customized/api/v2/new-home-page/tabs'
   })
 }
 

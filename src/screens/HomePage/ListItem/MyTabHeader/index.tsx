@@ -21,6 +21,7 @@ import isEqual from 'lodash.isequal'
 import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
 import GlobalText from '../../../../components/GlobalText'
 import useRNImage from '../../../../hooks/useRNImage'
+import NativePage from '../../../../specs/NativePage'
 
 type Props = {
   data: any
@@ -79,15 +80,15 @@ const MyTabHeader = (props: Props) => {
   const handlePressUserInfo = () => {
     if (!userInfo?.detailInfo?.isLogin) {
       // 登录
-      NativeModules.Page.start('tingcar://open?msg_type=login')
+      NativePage.start('tingcar://open?msg_type=login')
     } else {
-      NativeModules.Page.start('tingcar://open?msg_type=vip_info_dialog')
+      NativePage.start('tingcar://open?msg_type=vip_info_dialog')
     }
     eventReport.myPageAvatarClick()
   }
 
   const handleButton = () => {
-    NativeModules.Page.start(
+    NativePage.start(
       `tingcar://open?msg_type=purchase_dialog&extra=${''}`,
     )
     eventReport.myPageBuyVipClick({
@@ -96,11 +97,11 @@ const MyTabHeader = (props: Props) => {
   }
 
   const handlePressPaid = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=my_purchase')
+    NativePage.start('tingcar://open?msg_type=my_purchase')
     eventReport.myPagePaidContentClick()
   }
   const handlePressSettings = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=setting')
+    NativePage.start('tingcar://open?msg_type=setting')
     eventReport.myPageSettingsClick()
   }
 

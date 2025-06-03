@@ -10,6 +10,7 @@ import DarkModeContext from '../../../context/darkModeContext'
 import ImageLoader from '../../../utils/imageLoader'
 import GlobalText from '../../../components/GlobalText'
 import { useAISubtitle } from '../../../context/AISubtitleContext'
+import NativeAlbumConfig from '../../../specs/NativeAlbumConfig'
 
 interface AlbumInfo {
   title: string
@@ -64,7 +65,7 @@ const MoreSettingsDialog = () => {
   // 获取跳过片头片尾配置
   const getSkipEnable = async () => {
     try {
-      const skipConfig = await NativeModules.AlbumConfig.getSkipConfig()
+      const skipConfig = await NativeAlbumConfig.getSkipConfig()
       let skipConfigObj
       try {
         skipConfigObj = typeof skipConfig === 'string' ? JSON.parse(skipConfig) : skipConfig
@@ -94,10 +95,10 @@ const MoreSettingsDialog = () => {
   // 获取 AI 文稿信息
   const getAiSubtitleInfo = async () => {
     try {
-      const isSupport = await NativeModules.AlbumConfig.isSupportAISubtitle()
+      const isSupport = await NativeAlbumConfig.isSupportAISubtitle()
       setAiSubtitleSupport(isSupport)
 
-      const enable = await NativeModules.AlbumConfig.getAISubtitleEnable()
+      const enable = await NativeAlbumConfig.getAISubtitleEnable()
       setAiSubtitleEnabled(enable)
 
     } catch (error) {
@@ -117,7 +118,7 @@ const MoreSettingsDialog = () => {
 
 
   const getAlbumInfo = async () => {
-    const albumInfo = await NativeModules.AlbumConfig.getAlbumInfo()
+    const albumInfo = await NativeAlbumConfig.getAlbumInfo()
     if (albumInfo) {
       console.log('albumInfo', albumInfo)
       albumInfoRef.current = albumInfo
@@ -138,7 +139,7 @@ const MoreSettingsDialog = () => {
           if (skipSettingsRef.current) {
             skipSettingsRef.current.initIntro = skipSettingsRef.current.recommendIntro
             skipSettingsRef.current.initOutro = skipSettingsRef.current.recommendOutro
-            await NativeModules.AlbumConfig.setSkipConfig(
+            await NativeAlbumConfig.setSkipConfig(
               skipSettingsRef.current.recommendIntro,
               skipSettingsRef.current.recommendOutro
             )
@@ -153,7 +154,7 @@ const MoreSettingsDialog = () => {
           skipSettingsRef.current.initIntro = 0
           skipSettingsRef.current.initOutro = 0
         }
-        await NativeModules.AlbumConfig.setSkipConfig(0, 0)
+        await NativeAlbumConfig.setSkipConfig(0, 0)
       }
     } catch (error) {
       console.error('setSkipConfig错误:', error)
@@ -170,7 +171,7 @@ const MoreSettingsDialog = () => {
   const handleAiSubtitleSwitchChange = useCallback((value: boolean) => {
     setAiSubtitleEnabled(value)
     // 发送AI字幕开关状态变更事件
-    NativeModules.AlbumConfig.setAISubtitleEnable(value)
+    NativeAlbumConfig.setAISubtitleEnable(value)
   }, [setAiSubtitleEnabled])
 
 

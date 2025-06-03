@@ -21,7 +21,7 @@ class ChannelListDialogManager extends EventEmitter {
   }
 
   public show() {
-    NativeModules.Log.d("aichannel_dialog", "show channel list dialog");
+    NativeLog.d("aichannel_dialog", "show channel list dialog");
     this.visible = true;
     this.emit('change', { visible: true });
   }

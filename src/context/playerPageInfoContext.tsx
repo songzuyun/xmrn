@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
-import { NativeEventEmitter, NativeModules } from 'react-native';
+import { NativeEventEmitter } from 'react-native';
+import NativeRNAudioPlayer from '../specs/NativeRNAudioPlayer';
 
 export interface PlayerPageInfo {
   speed: number;
@@ -53,9 +54,9 @@ export const PlayerPageInfoProvider: React.FC<PlayerPageInfoProviderProps> = ({ 
   };
 
   useEffect(() => {
-    const eventEmitter = new NativeEventEmitter(NativeModules.RNAudioPlayer);
+    const eventEmitter = new NativeEventEmitter(NativeRNAudioPlayer as any);
     
-    const pageInfoSubscription = eventEmitter.addListener(
+    const pageInfoSubscription = eventEmitter.addListener(  
       'onPlayPageInfoChanged',
       (event: PlayerPageInfo) => {
         updatePageInfo(event);

@@ -13,6 +13,7 @@ import useApp from '../../hooks/useApp';
 import PlayStatusContext from '../../context/playStatusContext';
 import { getParamsFromMediaId } from '../../utils';
 import useIsMounted from '../../hooks/useIsMounted';
+import NativePage from '../../specs/NativePage';
 
 interface BuyTipsResult {
   id: number;
@@ -113,17 +114,9 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
           track_id: trackId,
           prior_login: islogin,
         })
-        let buyTipsObj = result;
-        if (typeof result === 'string') {
-          try {
-            buyTipsObj = JSON.parse(result);
-          } catch (e) {
-            console.error('buyTipsResult 解析失败', e);
-            buyTipsObj = null;
-          }
-        }
-        if (isMounted.current && (buyTipsObj.buy_vip_desc || buyTipsObj.buy_album_desc)) { 
-          setBuyTipsResult(buyTipsObj as BuyTipsResult);
+        let buyTipsObj: BuyTipsResult | undefined = JSON.parse(result) as unknown as BuyTipsResult;
+        if (isMounted.current && buyTipsObj !== undefined && (buyTipsObj.buy_vip_desc || buyTipsObj.buy_album_desc)) { 
+          setBuyTipsResult(buyTipsObj);
         }
       } catch (error) {
         console.error('获取购买提示失败', error)
@@ -167,9 +160,9 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
   const handleBuyPress = () => {
     // TODO: 处理购买按钮点击
     if (buyTipsResult?.jump_pay_h5_params) {
-      NativeModules.Page.start(`tingcar://open?msg_type=purchase_dialog&extra=${buyTipsResult?.jump_pay_h5_params}`)
+      NativePage.start(`tingcar://open?msg_type=purchase_dialog&extra=${buyTipsResult?.jump_pay_h5_params}`)
     } else {
-      NativeModules.Page.start(`tingcar://open?msg_type=purchase_dialog&extra=${''}`)
+      NativePage.start(`tingcar://open?msg_type=purchase_dialog&extra=${''}`)
     }
   };
   const tipsImageWidth = getTipsImageWidth(buyTipsResult);

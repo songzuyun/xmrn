@@ -4,6 +4,7 @@ import { xmCarUIEle, xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarU
 import { ThemeContext } from '../../../context/themeContext';
 import { FastImage } from '@xmly/rn-components';
 import icon_cover_light from '../../../appImages/icon_cover_light';
+import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer';
 // 添加图片资源声明
 const IMAGES = {
   albumCover: require('../../../images/img_album.png') as ImageSourcePropType,
@@ -53,11 +54,11 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
     // 这里处理点击后的业务逻辑
     console.log('点击item:', item, 'index:', index);
     if (item.itemType === 'album') {
-      NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+      NativeRNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
         console.log('playWithAlbum success', res)
       })
     }else if (item.itemType === 'track' || item.itemType === 'fragment') {
-      NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+      NativeRNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
         console.log('playWithTrack success', res)
       })
     } else {
@@ -274,5 +275,5 @@ const styles = StyleSheet.create({
   }
 });
 
-// “ai问答”意图的反馈结果列表组件
+// "ai问答"意图的反馈结果列表组件
 export default React.memo(AiSearchComponent); 

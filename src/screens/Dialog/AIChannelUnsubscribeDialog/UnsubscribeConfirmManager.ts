@@ -1,5 +1,6 @@
 import { EventEmitter } from 'events'
 import { NativeModules } from 'react-native'
+import NativeLog from '../../../specs/NativeLog'
 
 class UnsubscribeConfirmManager extends EventEmitter {
   private static instance: UnsubscribeConfirmManager
@@ -21,7 +22,7 @@ class UnsubscribeConfirmManager extends EventEmitter {
   }
 
   public show(radioId: string, creatorUid: string) {
-    NativeModules.Log.d("airadio_dialog", `show radioId = ${radioId}`)
+    NativeLog.d("airadio_dialog", `show radioId = ${radioId}`)
     this.visible = true
     this.emit('change', { visible: true, radioId, creatorUid })
   }

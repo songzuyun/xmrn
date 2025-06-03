@@ -7,11 +7,13 @@ import { ThemeContext } from "../../../context/themeContext";
 import PlayStatusContext, { PlaybackState } from "../../../context/playStatusContext";
 import GlobalText from "../../../components/GlobalText";
 import { TrackT } from "../../../types/tabContent";
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import useRNImage from '../../../hooks/useRNImage';
 import album_icon_pause from "../../../appImages/album_icon_pause";
 import album_icon_play from "../../../appImages/album_icon_play";
 import listen_history_tag from "../../../appImages/listen_history_tag";
+import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer';
+import { RootNavigationProps } from '../../../routes/type';
 
 type Props = {
     track?: TrackT | null;
@@ -26,6 +28,7 @@ const TrackItem: React.FC<Props> = ({
     const playStatus = useContext(PlayStatusContext);
     const {isDarkMode} = useApp();
     const { default_album_cover: defaultSource } = useRNImage();
+    const navigation = useNavigation<RootNavigationProps>();
 
     const imageUrl = track?.image?.url || '';
     const title = track?.title || '';
@@ -35,7 +38,6 @@ const TrackItem: React.FC<Props> = ({
     const position = played_secs || 0;
     const progress = track?.duration ? Math.floor((position / track.duration) * 100) : 0;
     const progressText = progress >= 100 ? '已播完' : `已播${progress}%`;
-    const navigation = useNavigation()
     // 计算是否是当前播放的曲目
     const isCurrentMedia = playerId &&
         (playStatus.mediaInfo?.album_id === playerId.toString() ||
@@ -62,8 +64,9 @@ const TrackItem: React.FC<Props> = ({
     const handlePress = () => {
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
-            NativeModules.RNAudioPlayer.playWithTrack(track.id, track.album_id, track.play_source || null)
-            navigation.navigate('PlayPage', {trackId: track.id})
+            const trackId = String(track.id)
+            NativeRNAudioPlayer.playWithTrack(trackId, String(track.album_id), track.play_source || null)
+            navigation.navigate('PlayPage', {trackId: trackId})
         }
     };
 

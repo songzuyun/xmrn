@@ -1,7 +1,8 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
-import { NativeEventEmitter, NativeModules } from 'react-native';
+import { NativeEventEmitter } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { navigationRef } from '../utils/navigationService';
+import NativePage from '../specs/NativePage';
 
 export interface OnJumpToPageChangedData {
   page: number;
@@ -33,7 +34,7 @@ export const OnJumpToPageChangedProvider: React.FC<OnJumpToPageChangedProviderPr
   };
 
   useEffect(() => {
-    const eventEmitter = new NativeEventEmitter(NativeModules.Page);
+    const eventEmitter = new NativeEventEmitter(NativePage);
     const subscription = eventEmitter.addListener(
       'onJumpToPageChanged',
       (event: OnJumpToPageChangedData) => {

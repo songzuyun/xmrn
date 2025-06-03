@@ -8,6 +8,8 @@ import UnsubscribeConfirmManager from './UnsubscribeConfirmManager';
 import requestAIChannelUnsubscribe from '../../../services/requestAIChannelUnsubscribe';
 import useAIChannel from '../../../models/AIChannel';
 import { AccountGetUserInfoData } from '../../../types/accountGetUserInfoData';
+import NativeLog from '../../../specs/NativeLog';
+import NativeAccount from '../../../specs/NativeAccount';
 
 const UnsubscribeConfirmDialog: React.FC = () => {
   const theme = useContext(ThemeContext);
@@ -20,8 +22,8 @@ const UnsubscribeConfirmDialog: React.FC = () => {
     const handleChange = async ({ visible, radioId, creatorUid }: { visible: boolean, radioId: string, creatorUid: string }) => {
       setVisible(visible);
       setRadioId(radioId);
-      const res: AccountGetUserInfoData = await NativeModules.Account.getUserInfo()
-      NativeModules.Log.d("airadio_dialog", `handleChange radioId = ${radioId}, creatorUid = ${creatorUid}, res.uid = ${res.uid}`)
+      const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
+      NativeLog.d("airadio_dialog", `handleChange radioId = ${radioId}, creatorUid = ${creatorUid}, res.uid = ${res.uid}`)
       if (res.uid.toString() == creatorUid) {
         setDialogText('取消关注将导致该频道永久删除，是否取消关注？');
       } else {
@@ -45,13 +47,13 @@ const UnsubscribeConfirmDialog: React.FC = () => {
     
     const response = await requestAIChannelUnsubscribe(radioId)
     const result = typeof response === 'string' ? JSON.parse(response) : response;
-    NativeModules.Log.d("aichannel_list", '当前取消关注状态码, status = ' + result.status);
+    NativeLog.d("aichannel_list", '当前取消关注状态码, status = ' + result.status);
     if (result.status === 200) {
-      NativeModules.Log.d("aichannel_list", '取消关注成功，重新刷新电台列表');
+      NativeLog.d("aichannel_list", '取消关注成功，重新刷新电台列表');
       fetchMyChannels(true);
       fetchRecommendChannels(true);
     } else {
-      NativeModules.Log.d("airadio_create", "Modal: 取消关注失败")
+      NativeLog.d("airadio_create", "Modal: 取消关注失败")
     }
   };
 

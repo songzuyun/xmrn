@@ -11,6 +11,7 @@ import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
+import NativePage from '../../../../specs/NativePage'
 
 type Props = {
   data: TabContentIPList
@@ -26,7 +27,7 @@ const IPList = ({ data, tabData }: Props) => {
   }
   const handleJumpMore = () => {
     //跳转到热门IP更多
-    NativeModules.Page.start(
+    NativePage.start(
       `tingcar://open?msg_type=hot_ip_more&title=${
         data.title
       }&data=${JSON.stringify(data.module_data)}`,

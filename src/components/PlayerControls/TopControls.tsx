@@ -9,6 +9,7 @@ import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { IconMap } from '../../constants/iconMap';
 import MoreSettingsManager from '../../screens/Dialog/MoreSettings/MoreSettingsManager';
 import SpeedManager from '../../screens/Dialog/Speed/SpeedManager';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 
 const TopControls: React.FC = () => {
   const { pageInfo } = useContext(PlayerPageInfoContext);
@@ -33,7 +34,7 @@ const TopControls: React.FC = () => {
   const handleSoundEffectPress = () => {
     // TODO: 实现音效点击逻辑
     console.log('Sound effect pressed');
-    NativeModules.RNAudioPlayer.showSoundEffectDialog()
+    NativeRNAudioPlayer.showSoundEffectDialog();
   };
   
   const handleMorePress = () => {
@@ -44,7 +45,7 @@ const TopControls: React.FC = () => {
   const handleListPress = () => {
     // TODO: 实现列表点击逻辑
     console.log('List pressed');
-    NativeModules.RNAudioPlayer.showMediaListDialog()
+    NativeRNAudioPlayer.showMediaListDialog();
   };
   
   return (

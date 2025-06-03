@@ -6,47 +6,24 @@ import {
   StyleSheet,
   View,
   ViewStyle,
+  Animated,
+  PanResponder,
 } from 'react-native'
-import {
-  PanGestureHandler,
-  State as GestureState,
-} from 'react-native-gesture-handler'
-import Animated, {
-  add,
-  and,
-  call,
-  Clock,
-  clockRunning,
-  cond,
-  eq,
-  Extrapolate,
-  floor,
-  interpolate,
-  multiply,
-  neq,
-  onChange,
-  set,
-  stopClock,
-  useCode,
-  useValue,
-} from 'react-native-reanimated'
 import isEqual from 'lodash.isequal'
-import decay from '../../../utils/animations/decay'
-import clamp from '../../../utils/animations/clamp'
 import useTabs from '../../../models/tabs'
 import { TabItem } from '../../../types/tab'
 import { xmCarUIEle } from '../../../utils/bigScreen'
 
 type Props = {
   changeTab?: (index: number) => void
-  tabScrollValue: Animated.Value<number>
+  tabScrollValue: number
   renderItem: (
     data: { item: TabItem; index: number },
     handleItemLayout: (arg: { index: number; data: LayoutRectangle }) => void,
-  ) => JSX.Element
+  ) => React.ReactElement
   onIndicatorStyleGen?: (style: any) => void
   onScroll: () => void
-  contentContainerStyle?: StyleProp<Animated.AnimateStyle<ViewStyle>>
+  contentContainerStyle?: StyleProp<ViewStyle>
 }
 
 const TabBarContainer: React.FC<Props> = (props) => {
@@ -60,37 +37,20 @@ const TabBarContainer: React.FC<Props> = (props) => {
 
   const { tabs } = useTabs()
 
-  const translateX = useValue<number>(0)
-  const offsetX = useValue<number>(0)
-  const gestureX = useValue<number>(0)
-  const velocityX = useValue<number>(0)
-  const gestureState = useValue(GestureState.UNDETERMINED)
+  const translateX = useRef(new Animated.Value(0)).current
+  const offsetX = useRef(new Animated.Value(0)).current
   const [containerWidth, setContainerWidth] = useState<number>(0)
   const [contentWidth, setContentWidth] = useState<number>(0)
   const [tabBarReady, setTabBarReady] = useState(false)
   const [tabBarIndicatorStyle, setTabBarIndicatorStyle] = useState<null | any>({
     opacity: 0,
   })
-  const [translateXInterpolate, setTranslateXInterpolate] = useState<
-    null | any
-  >(useValue(0))
-
-  const shouldDecay = useValue<0 | 1>(0)
-  const decayClock = useMemo(() => new Clock(), [])
-  const tabChanging = useValue<0 | 1>(0)
   const [scrollMax, setScrollMax] = useState(0)
+  const isTabChanging = useRef(false)
+  const translateXValue = useRef(0)
+  const offsetXValue = useRef(0)
 
   const tabBarItemLayoutData = useRef<{ [key: number]: LayoutRectangle }>({})
-  const decayValue = clamp(
-    decay({
-      clock: decayClock,
-      from: translateX,
-      velocity: velocityX,
-      deceleration: 0.998,
-    }),
-    scrollMax,
-    0,
-  )
 
   const handleContentLayout = (event: LayoutChangeEvent) => {
     setContentWidth(event.nativeEvent.layout.width)
@@ -107,68 +67,45 @@ const TabBarContainer: React.FC<Props> = (props) => {
     }
   }, [containerWidth, contentWidth])
 
-  const handleGestureEvent = Animated.event([
-    {
-      nativeEvent: {
-        translationX: gestureX,
-        velocityX: velocityX,
-        state: gestureState,
+  const panResponder = useMemo(() => {
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        return Math.abs(gestureState.dx) > 10
       },
-    },
-  ])
+      onPanResponderGrant: () => {
+        if (isTabChanging.current) {
+          translateX.setValue(translateXValue.current)
+        }
+        isTabChanging.current = false
+        offsetX.setValue(translateXValue.current)
+        offsetXValue.current = translateXValue.current
+      },
+      onPanResponderMove: (_, gestureState) => {
+        const newValue = offsetXValue.current + gestureState.dx
+        translateX.setValue(Math.min(0, Math.max(scrollMax, newValue)))
+        translateXValue.current = Math.min(0, Math.max(scrollMax, newValue))
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (Math.abs(gestureState.vx) > 0.5) {
+          Animated.decay(translateX, {
+            velocity: gestureState.vx,
+            deceleration: 0.998,
+            useNativeDriver: true,
+          }).start()
+        }
+        offsetX.setValue(translateXValue.current)
+        offsetXValue.current = translateXValue.current
+      },
+    })
+  }, [scrollMax])
 
-  useCode(() => {
-    return [
-      onChange(
-        [floor(multiply(tabScrollValue, 10))],
-        [
-          set(shouldDecay, 0),
-          cond(neq(velocityX, 0), set(velocityX, 0)),
-          set(tabChanging, 1),
-        ],
-      ),
-    ]
-  }, [translateXInterpolate, scrollMax])
-
-  useCode(() => {
-    return [
-      cond(eq(gestureState, GestureState.BEGAN), [
-        cond(tabChanging, set(translateX, translateXInterpolate)),
-        set(tabChanging, 0),
-        set(offsetX, translateX),
-      ]),
-    ]
-  }, [translateXInterpolate, scrollMax])
-
-  useCode(() => {
-    return [
-      cond(
-        [eq(gestureState, GestureState.BEGAN)],
-        [
-          set(velocityX, 0),
-          cond(clockRunning(decayClock), stopClock(decayClock)),
-        ],
-      ),
-      cond(
-        [eq(gestureState, GestureState.END)],
-        [
-          cond(
-            and(shouldDecay, neq(velocityX, 0)),
-            set(translateX, decayValue),
-          ),
-          set(offsetX, translateX),
-        ],
-      ),
-      cond(
-        [eq(gestureState, GestureState.ACTIVE)],
-        [
-          cond(clockRunning(decayClock), stopClock(decayClock)),
-          set(shouldDecay, 1),
-          set(translateX, clamp(add(offsetX, gestureX), scrollMax, 0)),
-        ],
-      ),
-    ]
-  }, [containerWidth, contentWidth, scrollMax])
+  useEffect(() => {
+    const newValue = Math.floor(tabScrollValue * 10)
+    isTabChanging.current = true
+    translateX.setValue(newValue)
+    translateXValue.current = newValue
+  }, [tabScrollValue])
 
   const handleContainerLayout = (e: LayoutChangeEvent) => {
     setContainerWidth(e.nativeEvent.layout.width)
@@ -207,47 +144,27 @@ const TabBarContainer: React.FC<Props> = (props) => {
             ? 0
             : containerCenterX - layoutData[1].x
       })
-      setTabBarIndicatorStyle({
-        transform: [
-          {
-            translateX: interpolate(tabScrollValue, {
-              inputRange: input,
-              outputRange: translateXOutput,
-              extrapolate: Extrapolate.CLAMP,
-            }),
-          },
-        ],
-        width: interpolate(tabScrollValue, {
-          inputRange: input,
-          outputRange: widthOutput,
-        }),
+
+      const translateXAnim = translateX.interpolate({
+        inputRange: input,
+        outputRange: translateXOutput,
+        extrapolate: 'clamp',
       })
 
-      setTranslateXInterpolate(
-        clamp(
-          interpolate(tabScrollValue, {
-            inputRange: input,
-            outputRange: translateXInterpolateOutput,
-          }),
-          scrollMax,
-          0,
-        ),
-      )
+      const widthAnim = translateX.interpolate({
+        inputRange: input,
+        outputRange: widthOutput,
+      })
+
+      setTabBarIndicatorStyle({
+        transform: [{ translateX: translateXAnim }],
+        width: widthAnim,
+      })
+
       if (typeof onIndicatorStyleGen === 'function') {
         onIndicatorStyleGen({
-          transform: [
-            {
-              translateX: interpolate(tabScrollValue, {
-                inputRange: input,
-                outputRange: translateXOutput,
-                extrapolate: Extrapolate.CLAMP,
-              }),
-            },
-          ],
-          width: interpolate(tabScrollValue, {
-            inputRange: input,
-            outputRange: widthOutput,
-          }),
+          transform: [{ translateX: translateXAnim }],
+          width: widthAnim,
         })
       }
     }
@@ -257,67 +174,35 @@ const TabBarContainer: React.FC<Props> = (props) => {
     return renderItem({ item: tab, index }, setTabBarItemLayoutData)
   }
 
-  const _translateX = useMemo(
-    () => cond(tabChanging, translateXInterpolate, translateX),
-    [tabChanging, translateXInterpolate, translateX],
-  )
-
-  useCode(() => {
-    return [
-      call([_translateX], ([_translateX]) => {
-        onScroll()
-      }),
-    ]
+  useEffect(() => {
+    const listener = translateX.addListener(({ value }) => {
+      translateXValue.current = value
+      onScroll()
+    })
+    return () => translateX.removeListener(listener)
   }, [onScroll])
 
   return (
-    <>
-      <PanGestureHandler
-        onGestureEvent={handleGestureEvent}
-        onHandlerStateChange={handleGestureEvent}
-        minDist={10}
-        failOffsetY={[-10, 10]}>
-        <Animated.View
-          onLayout={handleContainerLayout}
-          collapsable={false}
-          style={styles.containerWrapper}>
-          <Animated.View
-            onLayout={handleContentLayout}
-            collapsable={false}
-            style={[
-              styles.contentWrapper,
-              contentContainerStyle,
+    <View
+      onLayout={handleContainerLayout}
+      style={styles.containerWrapper}
+      {...panResponder.panHandlers}>
+      <Animated.View
+        onLayout={handleContentLayout}
+        style={[
+          styles.contentWrapper,
+          contentContainerStyle,
+          {
+            transform: [
               {
-                transform: [
-                  {
-                    translateX: _translateX,
-                  },
-                ],
+                translateX: translateX,
               },
-            ]}>
-            {tabs.map(renderTabBarItem)}
-          </Animated.View>
-          {/* 选中条暂时注释掉
-          <Animated.View
-            style={[
-              styles.contentWrapper,
-              {
-                transform: [
-                  {
-                    translateX: _translateX,
-                  },
-                ],
-              },
-            ]}>
-            <Animated.View
-              style={[styles.tabBarIndicatorWrapper, tabBarIndicatorStyle]}>
-              <View style={styles.tabBarIndicator} />
-            </Animated.View>
-          </Animated.View>
-          */}
-        </Animated.View>
-      </PanGestureHandler>
-    </>
+            ],
+          },
+        ]}>
+        {tabs.map(renderTabBarItem)}
+      </Animated.View>
+    </View>
   )
 }
 

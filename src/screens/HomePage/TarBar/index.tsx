@@ -18,6 +18,7 @@ import { xmCarUIHSpace } from '../../../utils/bigScreen'
 import useTabs from '../../../models/tabs'
 import isEqual from 'lodash.isequal'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
+import NativeLoadTime from '../../../specs/NativeLoadTime'
 
 const tabBarId = 'tab_bar'
 
@@ -42,7 +43,7 @@ const TabBar = ({ currentPage, onTabBarItemPress }: Props) => {
   const handleTabBarLayout = (e: LayoutChangeEvent) => {
     if (tabs.length > 0) {
       // tab 绘制完成
-      NativeModules.LoadTime.trace('tabRendered')
+      NativeLoadTime.trace('tabRendered')
     }
   }
 

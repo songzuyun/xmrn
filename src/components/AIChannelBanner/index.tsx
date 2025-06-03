@@ -19,6 +19,7 @@ import { AI_CHANNEL_STATUS, useWebSocket } from '../../context/webSocketService'
 import useRNImage from '../../hooks/useRNImage';
 import { ThemeContext } from '../../context/themeContext';
 import PlayStatusContext from '../../context/playStatusContext';
+import NativeLog from '../../specs/NativeLog';
 
 interface BannerProps {
   screenWidth: number;
@@ -51,7 +52,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
   console.log("aichannel_banner1111", "banner 发生重绘")
 
   const channelData = useMemo((): AIChannelItem[] => {
-    NativeModules.Log.d("airadio_player", "getChannelData");
+    NativeLog.d("airadio_player", "getChannelData");
     if (type === 'subscribe') {
       console.log('myList:', myList);
       return myList || [];
@@ -78,23 +79,23 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
   }, [type, myList, recommendList]);
 
   useEffect(() => {
-    NativeModules.Log.d('airadio_create', "currentRadioId:" + radioId + " createRadioID:" + createRadioID + " madioinfo.raidioid:" + playStatus.mediaInfo?.radio_id)
+    NativeLog.d('airadio_create', "currentRadioId:" + radioId + " createRadioID:" + createRadioID + " madioinfo.raidioid:" + playStatus.mediaInfo?.radio_id)
     if (radioId) {
         if (playStatus.mediaInfo?.radio_id == radioId) {
-          NativeModules.Log.d("airadio_create", "当前播放的radio 播放页不做处理" )
+          NativeLog.d("airadio_create", "当前播放的radio 播放页不做处理" )
           return
         } else if (radioId === createRadioID && source == "create_radio") {
-          NativeModules.Log.d("airadio_create", "刚创建的radio 播放页不做处理" )
+          NativeLog.d("airadio_create", "刚创建的radio 播放页不做处理" )
           return
         } else {
-          NativeModules.Log.d('airadio_create', "设置isloading 为 true");
+          NativeLog.d('airadio_create', "设置isloading 为 true");
           handleLoadEpisodeListInfo(radioId);
       }
     }
   }, [type, source, radioId]);
 
   useEffect(() => {
-    NativeModules.Log.d("aichannel_banner", "useEffect 一直在被执行，currentRadioId = " + radioId + ", data.length = " + channelData.length)
+    NativeLog.d("aichannel_banner", "useEffect 一直在被执行，currentRadioId = " + radioId + ", data.length = " + channelData.length)
 
     console.log('自动滚动 data.length = ' +  channelData.length)
     if (radioId && channelData.length > 0) {
@@ -119,7 +120,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
 
   const handleLoadEpisodeListInfo = (radioId: string) => {
     // setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING);
-    NativeModules.Log.d("airadio_create", "播放页正在处理的 radio_id:" + radioId)
+    NativeLog.d("airadio_create", "播放页正在处理的 radio_id:" + radioId)
     loadEpisodeListInfo(radioId);
   }
 
@@ -128,24 +129,24 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, type, source, radioId }) =
     if (item.subscribe) {
       const response = await requestAIChannelUnsubscribe(item.radio_id)
       const result = typeof response === 'string' ? JSON.parse(response) : response;
-      NativeModules.Log.d("aichannel_list", '当前取消关注状态码, status = ' + result.status);
+      NativeLog.d("aichannel_list", '当前取消关注状态码, status = ' + result.status);
       if (result.status === 200) {
-        NativeModules.Log.d("aichannel_list", '取消关注成功，重新刷新电台列表');
+        NativeLog.d("aichannel_list", '取消关注成功，重新刷新电台列表');
         fetchMyChannels(true);
         fetchRecommendChannels(true);
       } else {
-        NativeModules.Log.d("airadio_create", "Modal: 取消关注失败")
+        NativeLog.d("airadio_create", "Modal: 取消关注失败")
       }
     } else {
       const response = await requestAIChannelSubscribe(item.radio_id)
       const result = typeof response === 'string' ? JSON.parse(response) : response;
-      NativeModules.Log.d("aichannel_list", '当前关注状态码, status = ' + result.status);
+      NativeLog.d("aichannel_list", '当前关注状态码, status = ' + result.status);
       if (result.status === 200) {
-        NativeModules.Log.d("aichannel_list", '关注成功，重新刷新电台列表');
+        NativeLog.d("aichannel_list", '关注成功，重新刷新电台列表');
         fetchMyChannels(true);
         fetchRecommendChannels(true);
       } else {
-        NativeModules.Log.d("airadio_create", "Modal: 关注失败")  
+        NativeLog.d("airadio_create", "Modal: 关注失败")  
       }
     }
   };

@@ -1,8 +1,8 @@
 import React from 'react'
-import Animated from 'react-native-reanimated'
+// import { Animated } from 'react-native'
 
 const ContentTabContextNoEffect = React.createContext<{
-  mainTabScrollValue: Animated.Value<number>
+  mainTabScrollValue: number
 }>(null!)
 
 export default ContentTabContextNoEffect

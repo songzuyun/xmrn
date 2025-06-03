@@ -1,6 +1,6 @@
 import { MY_TAB_USER_DATA, MY_TAB_CONTROL_DATA, SUBSCRIBE_AND_HISTORY_DATA } from '../../../../constants'
 import requestSubscribeList from '../../../../services/requestSubscribeList'
-import requestHistoryList from '../../../../services/requestHistoryList'
+import { requestHistoryList } from '../../../../services/requestHistoryList'
 import { CustomModuleType } from '../../../../types/moduleType'
 import { BaseControl, BaseControlOptions } from './baseControl'
 import { TabContentListItem } from '../../../../types/tabContent'

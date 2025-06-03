@@ -11,6 +11,7 @@ import { useContainerSize } from '../../../context/ContainerSizeContext'
 import DarkModeContext from '../../../context/darkModeContext'
 import ImageLoader from '../../../utils/imageLoader'
 import GlobalText from '../../../components/GlobalText'
+import NativeAlbumConfig from '../../../specs/NativeAlbumConfig'
 
 
 const SkipSettingsDialog = () => {
@@ -52,7 +53,7 @@ const SkipSettingsDialog = () => {
   const setSkipConfig = async () => {
     try {
       console.log('setSkipConfig', `设置跳过片头片尾 ${settings.initIntro} --- ${settings.initOutro}`)
-      await NativeModules.AlbumConfig.setSkipConfig(
+      await NativeAlbumConfig.setSkipConfig(
         settings.initIntro,
         settings.initOutro
       )

@@ -1,9 +1,11 @@
 import React, { useContext } from 'react';
-import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, NativeModules } from 'react-native';
+import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { xmCarUIEle, xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
 import { FastImage, BetterImage } from '@xmly/rn-components'
 import icon_cover_light from "../../../appImages/icon_cover_light";
+import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer';
+
 export interface Item {
   itemType: string;
   id: string;
@@ -50,7 +52,7 @@ const SearchAlbumComponent: React.FC<SearchAlbumComponentProps> = ({ icon, title
   const handleAlbumPress = (item: Item, index: number) => {
     // TODO: 在这里实现点击后的业务逻辑，如播放、弹窗、埋点等
     console.log('点击专辑:', item, 'index:', index);
-    NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+    NativeRNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
       console.log('playWithAlbum success', res)
     }).catch((err: any) => {
       console.log('playWithAlbum error', err)
@@ -264,5 +266,5 @@ const styles = StyleSheet.create({
   }
 });
 
-// “找专辑”意图的反馈结果列表组件
+// "找专辑"意图的反馈结果列表组件
 export default React.memo(SearchAlbumComponent); 

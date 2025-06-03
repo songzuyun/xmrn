@@ -12,6 +12,8 @@ import {xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace} from "../../../ut
 import {TrackT} from "../../../types/tabContent";
 import { useNavigation } from '@react-navigation/native';
 import useRNImage from '../../../hooks/useRNImage';
+import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer';
+import { RootNavigationProps } from '../../../routes/type'
 
 type Props = {
     track?: TrackT | null;
@@ -38,7 +40,7 @@ const TrackItem: React.FC<Props> = ({
             playStatus.mediaInfo?.track_id === playerId.toString());
 
     const isPlaying = isCurrentMedia && playStatus.state === PlaybackState.STATE_PLAYING;
-    const navigation = useNavigation()
+    const navigation = useNavigation<RootNavigationProps>()
     // 添加 useEffect 监听播放状态变化
     useEffect(() => {
         if (playerId) {
@@ -58,8 +60,9 @@ const TrackItem: React.FC<Props> = ({
     const handlePress = () => {
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
-            NativeModules.RNAudioPlayer.playWithTrack(track.id, track.album_id, track.play_source || null)
-            navigation.navigate('PlayPage',{trackId: track.id})
+            const trackId = String(track.id)
+            NativeRNAudioPlayer.playWithTrack(trackId, String(track.album_id), track.play_source || null)
+            navigation.navigate('PlayPage',{trackId: trackId})
         }
     };
 

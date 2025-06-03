@@ -2,6 +2,7 @@ import React from 'react'
 
 type Props = {
   shouldUpdate: boolean
+  children?: React.ReactNode
 }
 
 export default class StaticContainer extends React.Component<Props> {

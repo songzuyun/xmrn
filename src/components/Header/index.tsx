@@ -7,6 +7,8 @@ import { ThemeContext } from '../../context/themeContext'
 import { useNavigation } from '@react-navigation/native'
 import useApp from '../../hooks/useApp'
 import GlobalText from '../GlobalText'
+import NativePage from '../../specs/NativePage'
+import { RootNavigationProps } from '../../routes/type'
 
 interface Props {
   title?: string;
@@ -15,7 +17,7 @@ interface Props {
 
 const Header = ({ title }: Props) => {
   const theme = useContext(ThemeContext)
-  const navigation = useNavigation()
+  const navigation = useNavigation<RootNavigationProps>()
   const { nativeInfo } = useApp()
   const handlePress = () => {
     navigation.goBack()
@@ -25,7 +27,7 @@ const Header = ({ title }: Props) => {
       nativeInfo.initData?.cardSegmentId
     ) {
       // 直接打开二级页，需销毁RN容器
-      NativeModules.Page.finish(1, null)
+      NativePage.finish(1, "")
     }
   }
   return (

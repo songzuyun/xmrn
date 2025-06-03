@@ -10,6 +10,7 @@ const bigScreenFuncName = [
 const config = {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
+    'react-native-reanimated/plugin',
     [
       'import',
       {
@@ -71,12 +72,8 @@ const config = {
       },
       '@xmly/rn-components',
     ],
-   
-	 
-	'@xmly/babel-plugin-rn-svg', 
-	'react-native-reanimated/plugin',
-	 
-	],
+    '@xmly/babel-plugin-rn-svg',
+  ],
 }
 
 module.exports = config

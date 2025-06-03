@@ -16,6 +16,7 @@ import { usePlayProgress } from '../../context/playProgressContext';
 import GlobalText from '../GlobalText';
 import { xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import { useNavigation } from '@react-navigation/native';
+import { RootNavigationProps } from '../../routes/type';
 
 // 歌词片段接口，与现有LyricPlayerAdvanced保持一致
 interface WordPiece {
@@ -111,7 +112,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   // 添加动画相关的状态
   const progressAnimRef = useRef<Animated.Value>(new Animated.Value(0));
   const [currentAnimatedLine, setCurrentAnimatedLine] = useState(-1);
-  const navigation = useNavigation();
+  const navigation = useNavigation<RootNavigationProps>();
   const isMountedRef = useRef<boolean>(true);
   
   // 行位置信息
@@ -499,7 +500,7 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   const [isUserScrolling, setIsUserScrolling] = useState(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isPortrait = height > width;
-  const navigation = useNavigation();
+  const navigation = useNavigation<RootNavigationProps>();
   const isMountedRef = useRef<boolean>(true);
   
   // 根据当前屏幕方向获取动态样式

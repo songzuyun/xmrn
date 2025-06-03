@@ -10,6 +10,7 @@ import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
+import NativePage from '../../../../specs/NativePage'
 
 type Props = {
   data: TabContentSubscribeList
@@ -17,7 +18,7 @@ type Props = {
 
 const MyTabSubscribeList = ({ data }: Props) => {
   const handleJumpSubscribePage = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=subscription')
+    NativePage.start('tingcar://open?msg_type=subscription')
     eventReport.myPageSubscriptionAllClick()
   }
 

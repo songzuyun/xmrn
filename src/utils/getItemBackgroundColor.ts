@@ -1,4 +1,5 @@
 import { NativeModules } from 'react-native'
+import NativeImage from '../specs/NativeImage'
 
 /**
  * HSL转RGBA颜色格式
@@ -195,7 +196,7 @@ const getItemBackgroundColor = (cover: string, type: ItemType = ItemType.Banner)
   }
 
   return new Promise((resolve, reject) => {
-    NativeModules.Image.getMainColorHSLWithUrl(cover)
+    NativeImage.getMainColorHSLWithUrl(cover)
       .then((res: HSLResult) => {
         console.log('getMainColorHSLWithUrl res = ', res)
         // 获取H值（直接使用h属性）

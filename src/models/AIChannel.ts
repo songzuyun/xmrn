@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import requestAIRaidoList from '../services/requestAIRaidoList'
-import { NativeModules } from 'react-native'
+import NativeLog from '../specs/NativeLog'
 
 export enum FetchStatus {
   idle = 'idle',
@@ -59,7 +59,7 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
 
     set({ myFetchStatus: FetchStatus.loading });
 
-    NativeModules.Log.d("aichannel_list", 'fetchMyChannels 获取我的电台列表');
+    NativeLog.d("aichannel_list", 'fetchMyChannels 获取我的电台列表');
 
     const currentState = get();
 
@@ -72,14 +72,14 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
     }
 
     if (!force) {
-      NativeModules.Log.d("aichannel_list", 'fetchMyChannels 返回缓存数据:' + JSON.stringify(currentState.myList));
+      NativeLog.d("aichannel_list", 'fetchMyChannels 返回缓存数据:' + JSON.stringify(currentState.myList));
       set({ myFetchStatus: FetchStatus.finished });
       return currentState.myList;
     }
 
     
     try {
-      NativeModules.Log.d("aichannel_list", '请求网络数据');
+      NativeLog.d("aichannel_list", '请求网络数据');
       const response = await requestAIRaidoList('subscribe', page_no);
       const res: AIChannelResponse = JSON.parse(response);
 
@@ -90,7 +90,7 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
           myListPageNo: 1,
           myFetchStatus: FetchStatus.idle
         }));
-        NativeModules.Log.d("aichannel_list", 'fetchMyChannels 重置状态完成');
+        NativeLog.d("aichannel_list", 'fetchMyChannels 重置状态完成');
     }
       
       let resList;

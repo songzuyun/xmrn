@@ -1,5 +1,5 @@
-import {NativeModules} from "react-native";
+import NativeHttp from '../specs/NativeHttp'
 
-export function requestAnnouncersAlbum(announcer_id: string, page_no: number = 1) {
-    return NativeModules.Http.get({url: `api/v2/announcers/${announcer_id}/albums?page_no=${page_no}`})
+export default (announcer_id: string, page_no: number) => {
+  return NativeHttp.getRequest({url: `api/v2/announcers/${announcer_id}/albums?page_no=${page_no}`})
 }

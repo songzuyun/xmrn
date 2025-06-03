@@ -1,4 +1,5 @@
 import { NativeModules } from 'react-native'
+import NativeHttp from '../specs/NativeHttp'
 
 const requestBuyTips = ({
     id,
@@ -14,7 +15,7 @@ const requestBuyTips = ({
       url += `&track_id=${track_id}`
     }
     console.log('requestBuyTips url:', url)
-    return NativeModules.Http.get({
+    return NativeHttp.getRequest({
       url,
       isPay: true,
     })

@@ -1,5 +1,5 @@
 import React, { useContext, useState, useRef, useEffect, ReactElement, useCallback } from 'react';
-import { View, StyleSheet, ActivityIndicator, Text, NativeScrollEvent, NativeSyntheticEvent, ViewToken as RNViewToken, TouchableOpacity, NativeModules, Platform, RefreshControl, Animated } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, Text, NativeScrollEvent, NativeSyntheticEvent, ViewToken as RNViewToken, TouchableOpacity, Platform, RefreshControl, Animated } from 'react-native';
 import BigList from 'react-native-big-list';
 import LinearGradient from 'react-native-linear-gradient';
 import IconFont from '../../components/IconFont';
@@ -11,6 +11,8 @@ import PlayListItem from '../PlayListItem';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
 import { IconMap } from '../../constants/iconMap';
 import PlayListRefreshContext from '../../context/playListRefreshContext';
+import NativeToast from '../../specs/NativeToast';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 
 // 扩展ViewToken类型，添加percentVisible属性
 interface ExtendedViewToken extends RNViewToken {
@@ -324,13 +326,13 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
   
   useEffect(() => {
     if (playListRefreshContext?.hasPre === false) {
-      NativeModules.XMToast.showToast("已经是第一页了")
+      NativeToast.showToast("已经是第一页了")
     }
   },[playListRefreshContext?.hasPre])
 
   useEffect(() => {
     if (playListRefreshContext?.hasNext === false) {
-      NativeModules.XMToast.showToast("已经是最后一页了")
+      NativeToast.showToast("已经是最后一页了")
     }
   },[playListRefreshContext?.hasNext])
   // 在组件挂载时强制执行一次定位
@@ -989,7 +991,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     // 判断是否已经是最后一页
     if (playListRefreshContext?.hasNext === false) {
       console.log('【上拉加载】已经是最后一页，退出');
-      NativeModules.XMToast.showToast("已经是最后一页了");
+      NativeToast.showToast("已经是最后一页了");
       return;
     }
     
@@ -1016,7 +1018,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       }
       
       // 调用加载API
-      await NativeModules.RNAudioPlayer.refreshList(true);
+      await NativeRNAudioPlayer.refreshList(true);
       
       // 数据返回后立即重置状态
       console.log('【上拉加载】数据已返回，重置加载状态');
@@ -1191,7 +1193,7 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
     // 判断是否已经是第一页
     if (playListRefreshContext?.hasPre === false) {
       console.log('【下拉刷新】已经是第一页，退出');
-      NativeModules.XMToast.showToast("已经是第一页了");
+      NativeToast.showToast("已经是第一页了");
       performSnapbackAnimation();
       return;
     }
@@ -1218,9 +1220,9 @@ const PlayList = ({ backgroundColor }: PlayListProps) => {
       loadingMoreRef.current = true;
       
       // 执行刷新
-      console.log('【下拉刷新】调用刷新API: NativeModules.RNAudioPlayer.refreshList(false)');
+      console.log('【下拉刷新】调用刷新API: NativeRNAudioPlayer.refreshList(false)');
       try {
-        await NativeModules.RNAudioPlayer.refreshList(false);
+        await NativeRNAudioPlayer.refreshList(false);
         console.log('【下拉刷新】刷新API调用成功');
       } catch (apiError) {
         console.error('【下拉刷新】刷新API调用失败:', apiError);

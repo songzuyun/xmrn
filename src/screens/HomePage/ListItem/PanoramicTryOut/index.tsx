@@ -4,11 +4,12 @@ import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import { ThemeContext } from '../../../../context/themeContext'
 import panoramicBg from '../../../../appImages/panoramic_bg'
+import NativeRNAudioPlayer from '../../../../specs/NativeRNAudioPlayer'
 
 const PanoramicTryOut = () => {
   const handleTryOut = () => {
     // 直接播放全景声内容
-    NativeModules.RNAudioPlayer.play(123456) // 替换为实际的全景声内容ID
+    NativeRNAudioPlayer.play(123456) // 替换为实际的全景声内容ID
   }
 
   return (

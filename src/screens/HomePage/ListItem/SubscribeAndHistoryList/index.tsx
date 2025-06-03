@@ -16,6 +16,7 @@ import GlobalText from '../../../../components/GlobalText'
 import default_none_content from '../../../../appImages/default_none_content'
 import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../../../routes/type'
+import NativeRNAudioPlayer from '../../../../specs/NativeRNAudioPlayer'
 
 type Props = {
   data: TabContentListItem<any>
@@ -54,7 +55,7 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
 
 const SubscribeAndHistoryList = ({ data }: Props) => {
   const theme = useContext(ThemeContext)
-  const navigation = useNavigation()
+  const navigation = useNavigation<RootNavigationProps>()
   const [itemsToShow, setItemsToShow] = useState(3) // 默认显示3个
 
   // 处理容器布局变化，获取实际宽度
@@ -68,12 +69,12 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   const handleJumpSubscribePage = () => {
-    navigation.navigate('SubscribePage', {title: '我的订阅'})
+    navigation.navigate('SubscribePage', { title: '我的订阅' })
     eventReport.myPageSubscriptionAllClick()
   }
 
   const handleJumpHistoryPage = () => {
-    navigation.navigate('PlayHistoryPage', {title: '播放历史'})
+    navigation.navigate('PlayHistoryPage', { title: '播放历史' })
     eventReport.myPageHistoryAllClick()
   }
 
@@ -92,14 +93,16 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
     console.log('handleAlbumClick album = ', JSON.stringify(album))
     navigation.navigate('AlbumDetailPage', {
       title: album.title,
-      albumId: album.id,
+      albumId: Number(album.id),
     })
   }
 
   const handleTrackClick = (track: TrackT) => {
     eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
-    NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
-    navigation.navigate('PlayPage',{albumId: track.album_id})
+    NativeRNAudioPlayer.playWithAlbum(String(track.album_id), track.play_source || null)
+    navigation.navigate('PlayPage', {
+      albumId: String(track.album_id)
+    })
   }
 
   // 获取订阅数据，确保数据结构完整性

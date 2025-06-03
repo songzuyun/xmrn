@@ -1,4 +1,5 @@
 import { NativeModules } from 'react-native'
+import NativeImage from '../specs/NativeImage'
 
 const defaultReturnColorObj = { r: '255', g: '255', b: '255', a: '1' }
 
@@ -9,7 +10,7 @@ const getImageMainColor: (
 ) => {
   if (imageUrl) {
     return new Promise((resolve, reject) => {
-      NativeModules.Image.getMainColor(imageUrl)
+      NativeImage.getMainColor(imageUrl)
         .then((res: { r: string; g: string; b: string; a: string }) => {
           resolve(res)
         })

@@ -11,6 +11,8 @@ import useApp from '../hooks/useApp';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../utils/bigScreen';
 import GlobalText from './GlobalText';
 import { useNavigation } from '@react-navigation/native';
+import NativeRNAudioPlayer from '../specs/NativeRNAudioPlayer';
+import { RootNavigationProps } from '../routes/type';
 
 interface MediaCardProps {
   track: any;
@@ -25,7 +27,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
   const playStatus = useContext(PlayStatusContext);
   const themeImage = useContext(RNImageContext);
   const { isDarkMode } = useApp();
-  const navigation = useNavigation()
+  const navigation = useNavigation<RootNavigationProps>();
   const defaultSource = themeImage?.default_album_cover;
   console.log('defaultSource = ', defaultSource)
   const imageUrl = track.image?.url || '';
@@ -60,8 +62,9 @@ const MediaCard: React.FC<MediaCardProps> = ({
   const handlePress = () => {
     if (track && track.album_id) {
       console.log('handlePress title = ' + track.title)
-      NativeModules.RNAudioPlayer.playWithTrack(track.id ,track.album_id, track.play_source || null)
-      navigation.navigate('PlayPage',{trackId: track.id})
+      const trackId = String(track.id)
+      NativeRNAudioPlayer.playWithTrack(trackId, String(track.album_id), track.play_source || null)
+      navigation.navigate('PlayPage', { trackId: trackId })
     }
   };
   

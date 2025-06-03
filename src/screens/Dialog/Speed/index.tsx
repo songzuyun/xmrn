@@ -8,6 +8,7 @@ import { ThemeContext } from '../../../context/themeContext'
 import GlobalText from '../../../components/GlobalText'
 import DarkModeContext from '../../../context/darkModeContext'
 import ImageLoader from '../../../utils/imageLoader'
+import NativeAlbumConfig from '../../../specs/NativeAlbumConfig'
 /**
  * 倍速播放弹窗组件
  */
@@ -46,7 +47,7 @@ const SpeedDialog = () => {
   // 初始化时获取速度配置
   useEffect(() => {
     const initializeSpeedConfig = async () => {
-      const albumPlaySpeedInfo = await NativeModules.AlbumConfig.getAlbumPlaySpeedConfig()
+      const albumPlaySpeedInfo = await NativeAlbumConfig.getAlbumPlaySpeedConfig()
       console.log('🎨🎨🎨 专辑播放速度配置', albumPlaySpeedInfo)
       setOnlyForAlbum(albumPlaySpeedInfo.applyCurrentAlbum)
       setCurrentSpeed(albumPlaySpeedInfo.speed)
@@ -79,7 +80,7 @@ const SpeedDialog = () => {
       cacheSpeed.current = currentSpeed
       setCurrentSpeed(speed)
       updateSlidePosition(speed)
-      NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum,  cacheSpeed.current, speed)
+      NativeAlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum,  cacheSpeed.current, speed)
     }
   }, [updateSlidePosition, currentSpeed])
 
@@ -95,7 +96,7 @@ const SpeedDialog = () => {
       if (cacheSpeed.current !== roundedSpeed) {
         updateSlidePosition(roundedSpeed)
         cacheSpeed.current = prevSpeed
-        NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum,  prevSpeed, roundedSpeed)
+        NativeAlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum,  prevSpeed, roundedSpeed)
       }
 
       return roundedSpeed
@@ -106,7 +107,7 @@ const SpeedDialog = () => {
     setOnlyForAlbum(value)
     // TODO: 调用原生方法设置是否仅应用于当前专辑
     console.log('🎨🎨🎨 设置是否仅应用于当前专辑', value, currentSpeed, cacheSpeed.current)
-    NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(value, cacheSpeed.current, currentSpeed)
+    NativeAlbumConfig.setAlbumPlaySpeedConfig(value, cacheSpeed.current, currentSpeed)
   }, [currentSpeed])
 
   // 生成刻度线
@@ -192,7 +193,7 @@ const SpeedDialog = () => {
       }).start(() => {
         console.log('🎨🎨🎨 松手时使用简单的动画过渡到最终位置', cacheSpeed.current, currentSpeed)
         // 动画完成后保存当前速度设置
-        NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, cacheSpeed.current, currentSpeed)
+        NativeAlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, cacheSpeed.current, currentSpeed)
       })
       lastOffset.current = currentValue
     }

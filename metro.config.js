@@ -34,6 +34,15 @@ const config = {
       },
     }),
   },
+  reporter: {
+    update: () => {},
+    terminal: {
+      log: (...args) => console.log(...args),
+      info: (...args) => console.info(...args),
+      warn: (...args) => console.warn(...args),
+      error: (...args) => console.error(...args),
+    },
+  },
 };
 
 module.exports = mergeConfig(getDefaultConfig(__dirname), xmlyMetroConfig, config);

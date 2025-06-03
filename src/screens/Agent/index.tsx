@@ -25,6 +25,8 @@ import { ThemeContext } from '../../context/themeContext';
 import CreateRadioComponent from './components/CreateRadioComponent';
 import { RootNavigationProps } from '../../routes/type';
 import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
+import NativeAgent from '../../specs/NativeAgent'
 
 export interface Item {
   itemType: string;
@@ -169,7 +171,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       updateAIChannelStatus(AI_CHANNEL_STATUS.LOADING)
       console.log('airadio_create', "进入创建电台。。。。。")
       createAiChannel();
-      NativeModules.Agent.startInteractive();
+      NativeAgent.startInteractive();
     } else if (params?.scene === '2') {
       connect();
     }
@@ -184,7 +186,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         // } else 
         if (params?.scene === '2') {
           sendSearchScentEvent();
-          NativeModules.Agent.startInteractive();
+          NativeAgent.startInteractive();
         }
         // setIsConnected(true);
         // NativeModules.Agent.startInteractive();
@@ -246,7 +248,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let context = createEventContext(items);
     let searchSceneEvent = JSON.stringify({ event, context });
     console.log('sendAgentScentEvent', searchSceneEvent);
-    NativeModules.Agent.sendTextMessage(searchSceneEvent)
+    NativeAgent.sendTextMessage(searchSceneEvent);
   }
 
   // 上传创建电台场景事件
@@ -259,7 +261,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let context = createEventContext();
     let createRadioSceneEvent = JSON.stringify({ event, context });
     console.log('sendCreateRadioScentEvent', createRadioSceneEvent);
-    NativeModules.Agent.sendTextMessage(createRadioSceneEvent)
+    NativeAgent.sendTextMessage(createRadioSceneEvent);
   }
 
   // 上传 SpeechRecognize Event
@@ -268,7 +270,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let context = createEventContext(items);
     let speechRecognizeEvent = JSON.stringify({ event, context });
     console.log('sendSpeechRecognizeEvent', speechRecognizeEvent);
-    NativeModules.Agent.sendTextMessage(speechRecognizeEvent)
+    NativeAgent.sendTextMessage(speechRecognizeEvent);
   }
 
   // 上传 SpeechRecognizeEnded Event
@@ -288,14 +290,14 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     timerRef.current = setTimeout(() => {
       console.log('开始录音');
       sendSpeechRecognizeEvent(items)
-      NativeModules.Agent.startRecord();
+      NativeAgent.startRecord();
       setRecognizeResult('')
       setState('listening')
     }, 5000);
   };
 
   const handleCloseDialog = () => {
-    NativeModules.Agent.stopInteractive();
+    NativeAgent.stopInteractive();
     AgentDialogManager.hide()
   }
 
@@ -303,7 +305,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const stopRecord = () => {
     console.log('结束录音');
     sendSpeechRecognizeEndedEvent()
-    NativeModules.Agent.stopRecord();
+    NativeAgent.stopRecord();
   };
 
   // 解析Directive消息
@@ -389,13 +391,13 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           console.log('seq ==>', seq)
           let item = items[seq]
           if (item.itemType === 'album') {
-            NativeModules.RNAudioPlayer.playWithAlbum(item.id).then((res: any) => {
+            NativeRNAudioPlayer.playWithAlbum(item.id).then((res: any) => {
               console.log('playWithAlbum success', res)
             }).catch((err: any) => {
               console.log('playWithAlbum error', err)
             })
           } else if (item.itemType === 'track') {
-            NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId).then((res: any) => {
+            NativeRNAudioPlayer.playWithTrack(item.id, item.albumId).then((res: any) => {
               console.log('playWithTrack success', res)
             }).catch((err: any) => {
               console.log('playWithTrack error', err)

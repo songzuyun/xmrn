@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode, useMemo } from 'react';
-import { NativeEventEmitter, NativeModules } from 'react-native';
+import { NativeEventEmitter } from 'react-native';
+import NativeRNAudioPlayer from '../specs/NativeRNAudioPlayer';
 
 // 内部Context类型，包含状态和更新函数
 interface PlayListRefreshInternalContextType {
@@ -49,7 +50,7 @@ export const PlayListRefreshProvider: React.FC<PlayListRefreshProviderProps> = (
   }), [state]);
   
   useEffect(() => {
-    const eventEmitter = new NativeEventEmitter(NativeModules.RNAudioPlayer);
+    const eventEmitter = new NativeEventEmitter(NativeRNAudioPlayer as any);
     
     const playListChangeSubscription = eventEmitter.addListener(
       'onPlayListHasNextPreChanged',

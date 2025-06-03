@@ -44,6 +44,10 @@ import { AISubtitleProvider } from '../../context/AISubtitleContext'
 import { TrackListProvider } from '../../context/AlbumListContext'
 import AudioRecordPermissionDialog from '../AudioRecordPermissionDialog'
 import { useAudioPermission } from '../../hooks/useAudioPermission'
+import NativeActivityConfig from '../../specs/NativeActivityConfig'
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer'
+import NativeAccount from '../../specs/NativeAccount'
+import NativeXMDarkMode from '../../specs/NativeXMDarkMode'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -57,7 +61,7 @@ type Props = {
   withoutFullScreenSetting?: boolean
 }
 
-const AccountEventEmitter = new NativeEventEmitter(NativeModules.Account)
+const AccountEventEmitter = new NativeEventEmitter(NativeAccount)
 
 const isIOS = Platform.OS === 'ios'
 const isAndroid = Platform.OS === 'android'
@@ -71,7 +75,7 @@ const PlayStatusManager: React.FC<{ children: React.ReactNode }> = ({ children }
   useEffect(() => {
     const initPlayStatus = async () => {
       try {
-        const initialStatus = await NativeModules.RNAudioPlayer.getPlayStatus();
+        const initialStatus = await NativeRNAudioPlayer.getPlayStatus();
         console.log('initialStatus', initialStatus)
         setPlayStatus({
           isPlaying: initialStatus.isPlaying,
@@ -131,7 +135,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   withoutStatusBarSetting,
   withoutFullScreenSetting,
 }) => {
-  rnEnv.setEnv(nativeInfo.initData.env.envType)
+  console.log('nativeInfo', nativeInfo)
+  // rnEnv.setEnv(nativeInfo.initData.env.envType)
 
   const [userInfo, setUserInfo] = useState<AccountGetUserInfoData | null>(null)
 
@@ -148,8 +153,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   const { updateUserTabDetail } = useTabs()
   const getUserLoginStatus = async () => {
     try {
-      const res: AccountGetUserInfoData =
-        await NativeModules.Account.getUserInfo()
+      const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
       setLoginStatus(
         res.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
       )
@@ -160,29 +164,29 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     }
   }
 
-  const getPlayBarHeight = async () => {
-    try {
-      const res = await NativeModules.ActivityConfig.getPlayBarHeight()
-      console.log('🌭🌭🌭getPlayBarHeight', res)
-      setPlayBarHeight(res)
-    } catch (error) {
-      console.log('getPlayBarHeight', error)
-    }
-  }
+  // const getPlayBarHeight = async () => {
+  //   try {
+  //     const res = await NativeActivityConfig.getPlayBarHeight()
+  //     console.log('🌭🌭🌭getPlayBarHeight', res)
+  //     setPlayBarHeight(res)
+  //   } catch (error) {
+  //     console.log('getPlayBarHeight', error)
+  //   }
+  // }
 
   useEffect(() => {
-    setAndroidFullScreen(isAndroid && !withoutFullScreenSetting)
-    isAndroid &&
-      !withoutStatusBarSetting &&
-      setAndroidStatusBar(nativeInfo.isDarkMode ? false : true)
+    // setAndroidFullScreen(isAndroid && !withoutFullScreenSetting)
+    // isAndroid &&
+    //   !withoutStatusBarSetting &&
+    //   setAndroidStatusBar(nativeInfo.isDarkMode ? false : true)
+    console.log('entry AppPage')
     getUserLoginStatus()
-    getPlayBarHeight()
+    // getPlayBarHeight()
   }, [])
 
   const handleUserInfoUpdated = async () => {
     try {
-      const res: AccountGetUserInfoData =
-        await NativeModules.Account.getUserInfo()
+      const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
       console.log('🍒🍒🍒🍒handleUserInfoUpdated', res)
       setUserInfo(res)
       setLoginStatus(
@@ -218,14 +222,14 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   }, [])
 
   useEffect(() => {
-    GlobalEventEmitter.addListener('CONFIG_UI_MODE_CHANGED', (isDarkMode: boolean) => {
+    const subscription = GlobalEventEmitter.addListener('CONFIG_UI_MODE_CHANGED', (isDarkMode: boolean) => {
       setIsDarkMode(isDarkMode)
     })
 
     const handleThemeChange = async () => {
       let isDarkModeFromNative = Appearance.getColorScheme() === 'dark'
       try {
-        isDarkModeFromNative = await NativeModules.XMDarkMode.isDarkMode()
+        isDarkModeFromNative = await NativeXMDarkMode.isDarkMode()
       } catch (err) {
         console.log(err)
       }
@@ -243,7 +247,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     // 初始化的时候校验一下暗黑状态
     handleThemeChange()
     return () => {
-      GlobalEventEmitter.removeListener('CONFIG_UI_MODE_CHANGED')
+      subscription.remove()
     }
   }, [])
 
@@ -309,13 +313,13 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                                     <AISubtitleProvider>
                                       {children}
                                       {showAgent.visible && <Agent params={showAgent.params} />}
-                                      <Dialog />
+                                      {/* <Dialog />
                                       {showPermissionDialog && (
                                         <AudioRecordPermissionDialog
                                           visible={showPermissionDialog}
                                           onClose={() => setShowPermissionDialog(false)}
                                         />
-                                      )}
+                                      )} */}
                                     </AISubtitleProvider>
                                   </WebSocketProvider>
                                 </AlbumLayoutProvider>

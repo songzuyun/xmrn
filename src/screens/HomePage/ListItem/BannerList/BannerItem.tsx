@@ -36,6 +36,9 @@ import banner_icon_pause from '../../../../appImages/banner_icon_pause'
 import { getItemBackgroundColor } from '../../../../utils'
 import GlobalText from '../../../../components/GlobalText'
 import { useWebSocket } from '../../../../context/webSocketService'
+import NativeRNAudioPlayer from '../../../../specs/NativeRNAudioPlayer'
+import NativePage from '../../../../specs/NativePage'
+import { RootNavigationProps } from '../../../../routes/type'
 
 type Props = {
   item: BannerItemData
@@ -48,7 +51,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   const { userInfo } = useApp()
   const theme = useContext(ThemeContext)
   const playStatus = useContext(PlayStatusContext)
-  const navigation = useNavigation()
+  const navigation = useNavigation<RootNavigationProps>()
   const currentTime = Date.now()
   const { loadEpisodeListInfo } = useWebSocket()
 
@@ -165,7 +168,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
             // 只有在不是播放状态时才执行播放操作
             if (!isPlaying) {
               // 没有二级页，可点播，那么有播放按钮，点击可播放
-              NativeModules.RNAudioPlayer.playCard(item?.card?.id)
+              NativeRNAudioPlayer.playCard(String(item?.card?.id))
             }
             navigation.navigate('PlayPage', { cardId: item?.card?.id })
           }
@@ -240,7 +243,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
       navigation.navigate('AIChannelListPage')
     }
     if (link) {
-      NativeModules.Page.start(link)
+      NativePage.start(link)
     }
   }, [item, card_segment_list, userInfo, navigation, isPlaying])
 

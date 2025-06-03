@@ -13,12 +13,13 @@ import isEqual from 'lodash.isequal'
 import { ContainerSizeProvider } from './src/context/ContainerSizeContext'
 import GlobalStyleProvider from './src/context/GlobalStyleContext'
 import RNImageProvider from './src/context/RNImageProvider'
+import NativeLoadTime from './src/specs/NativeLoadTime'
 
 type RootViewProps = NativeInfo
 
 const App = (props: NativeInfo) => {
   const { fetchTabsData } = useTabs()
-
+  console.log('props', props)
   const initialRouteNameIsHomePage = !(
     props.initData?.title &&
     props.initData?.cardid &&
@@ -30,9 +31,10 @@ const App = (props: NativeInfo) => {
   }, [])
 
   const init = async () => {
+    console.log('init', initialRouteNameIsHomePage)
     if (initialRouteNameIsHomePage) {
       // 请求第一个接口
-      NativeModules.LoadTime.trace('firstRequest')
+      NativeLoadTime.trace('firstRequest')
       await fetchTabsData()
     } else {
     }

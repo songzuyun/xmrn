@@ -40,6 +40,8 @@ import MediaTypes from '../../../../constants/mediaTypes'
 import { useNavigation } from '@react-navigation/native'
 import { IconMap } from '../../../../constants/iconMap'
 import useRNImage from '../../../../hooks/useRNImage'
+import NativeRNAudioPlayer from '../../../../specs/NativeRNAudioPlayer'
+import { RootNavigationProps } from '../../../../routes/type'
 
 type Props = {
   data: TabContentMyRecentListenList
@@ -223,7 +225,7 @@ const SceneListenList = ({ data }: Props) => {
     : 'rgba(240, 240, 240, 0.7)'
   const playStatus = useContext(PlayStatusContext)
   const { containerWidth, isLoading } = useContainerSize()
-  const navigation = useNavigation()
+  const navigation = useNavigation<RootNavigationProps>()
   
   // 新增useEffect，监听album_id变化并获取封面
   useEffect( () => {
@@ -236,7 +238,7 @@ const SceneListenList = ({ data }: Props) => {
     console.log('专辑kind = ', playStatus.mediaId)
     const getCurrentAlbumCover = async () => {
       try {
-        const initialStatus = await NativeModules.RNAudioPlayer.getCurrentAlbumCover()
+        const initialStatus = await NativeRNAudioPlayer.getCurrentAlbumCover()
         console.log('initialStatus = ', initialStatus)
         
         // 判断initialStatus是否存在，以及是否包含cover属性
@@ -302,7 +304,7 @@ const SceneListenList = ({ data }: Props) => {
 
   // 跳转到专辑页面
   const handleJumpAlbumPage = useCallback((itemData: MyRecentListenItemData) => {
-    NativeModules.RNAudioPlayer.playWithAlbum(itemData.album_id, itemData.play_source || null)
+    NativeRNAudioPlayer.playWithAlbum(itemData.album_id, itemData.play_source || null)
     navigation.navigate('PlayPage',{albumId: itemData.album_id})
     handleAlbumClickEventReport(itemData.album_id)
   }, [])

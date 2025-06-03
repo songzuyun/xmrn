@@ -9,7 +9,7 @@ import {
 } from 'react-native'
 import React, { memo, useEffect, useCallback } from 'react'
 import { TabItem } from '../../../types/tab'
-import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
+import { ScrollEventSender } from '@xmly/react-native-page-analytics'
 import { xmCarUIEle } from '../../../utils/bigScreen'
 import { FetchStatus } from '../../../types/fetchStatus'
 import { TabContentListItem } from '../../../types/tabContent'
@@ -23,6 +23,8 @@ import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM, RECOMMEND_TAB_DATA, MY_TAB_DATA } from '../../../constants'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
 import PullToRefresh from '../../../components/PullToRefresh'
+import NativeLoadTime from '../../../specs/NativeLoadTime'
+import ScrollAnalyticWrapper from '../../../components/ScrollAnalyticWrapper'
 
 const ScrollAnalyticWapperId = 'TabContentWapper'
 
@@ -34,199 +36,77 @@ type Props = {
   handleTabContentExpo: (tab: TabItem) => void
 }
 
-const TabContent = (props: Props) => {
-  const { tab, tabDetail, index, currentPage, handleTabContentExpo } = props
-  const isCurrent = currentPage === index
-  const { fetchTabDetail, tabs, fetchTabsData } = useTabs()
-  const isInit = tabDetail?.isInit || false
-  const fetchStatus = tabDetail?.fetchStatus || FetchStatus.loading
-  const contentList = tabDetail?.contentList || []
-  const { containerWidth, containerHeight } = useContainerSize()
+const TabContent = ({ index, tab, tabDetail, currentPage, handleTabContentExpo }: Props) => {
+  const { containerWidth } = useContainerSize()
 
-  useEffect(() => {
-    const listener = GlobalEventEmitter.addListener(
-      'appStateDidChange',
-      handleAppStateDidChange,
-    )
-
-    return () => {
-      listener.remove()
-    }
-  }, [currentPage])
-
-  const handleAppStateDidChange = (e: any) => {
-    if (e.app_state === 'active' && isCurrent) {
-      handleTabContentExpo(tab)
-    }
+  const handleScroll = () => {
+    ScrollEventSender.send(ScrollAnalyticWapperId, 'scroll')
   }
 
-  useEffect(() => {
-    let isMounted = true;
-    if (
-      !isInit &&
-      isCurrent &&
-      tab?.id &&
-      isMounted
-    ) {
-      fetchTabDetail(tab.id, tab.tab_type)
-    }
-    
-    return () => {
-      isMounted = false;
-    }
-  }, [currentPage, isInit, isCurrent, tab?.id, tab?.tab_type]);
-
-  const handleRefresh = useCallback(async () => {
-    return fetchTabDetail(tab.id, tab.tab_type);
-  }, [tab?.id, tab?.tab_type, fetchTabDetail]);
-
-  const handleRetry = async () => {
-    // 检查tabs数据是否有效加载
-    // 如果tabs长度为0或只包含默认值，则先加载tabs
-    if (tabs.length <= 0 || 
-        (tabs.length === 2 && 
-         tabs.some(t => t.id === RECOMMEND_TAB_DATA.id) && 
-         tabs.some(t => t.id === MY_TAB_DATA.id))) {
-      console.log('【重试】tabs数据未加载或仅包含默认值，先加载tabs数据')
-      try {
-        await fetchTabsData()
-      } catch (error) {
-        console.error('【重试】加载tabs失败:', error)
-      }
-    } else {
-      // tabs数据已加载，直接加载当前tab详情
-      console.log('【重试】直接加载tab详情数据')
-      fetchTabDetail(tab.id, tab.tab_type)
-    }
+  const renderItem = ({ item, index }: { item: TabContentListItem<any>; index: number }) => {
+    return <ListItem moduleType={item.module_type} itemData={item} tabData={tab} index={index} />
   }
 
-  const handleContentLayout = (e: LayoutChangeEvent, _index: number) => {
-    if (contentList.length > 0 && _index === 0) {
-      // 详情内容绘制完成
-      NativeModules.LoadTime.trace('contentRendered')
-    }
-  }
-
-  const renderItem = ({
-    item,
-    index,
-  }: {
-    item: TabContentListItem<any>
-    index: number
-  }) => {
+  const renderEmptyView = () => {
     return (
-      <View onLayout={(e: LayoutChangeEvent) => handleContentLayout(e, index)}>
-        <ListItem
-          moduleType={item.module_type}
-          itemData={item}
-          index={index}
-          tabData={tab}
-        />
-      </View>
-    )
-  }
-
-  const renderContent = () => {
-    if (!tabDetail) {
-      return null
-    }
-
-    // 所有Tab都按推荐Tab处理
-    return (
-      <ScrollAnalyticWapper
-        id={`${ScrollAnalyticWapperId}_${props.tab.id}`}
-        viewStyle={{ flex: 1 }}>
-        {fetchStatus === FetchStatus.loading && (
-          <View style={styles.content}>
-            <Text style={{ textAlign: 'center', textAlignVertical: 'center' }}>
-              加载中...
-            </Text>
-          </View>
-        )}
-
-        {fetchStatus === FetchStatus.error && (
-          <View style={styles.content}>
-            <CommonView
-              label='噢，你的网络出国旅游了'
-              renderImage={() => {
-                return (
-                  <Image
-                    style={{
-                      width: xmCarUIEle(360),
-                      height: xmCarUIEle(360),
-                    }}
-                    source={default_none_wifi}
-                  />
-                )
-              }}
-              handlePress={handleRetry}
-            />
-          </View>
-        )}
-
-        {fetchStatus === FetchStatus.finished && contentList.length === 0 && (
-          <View style={styles.content}>
-            <CommonView
-              label='这里什么都没有，要不咱们看看别的'
-              renderImage={() => {
-                return (
-                  <Image
-                    style={{
-                      width: xmCarUIEle(360),
-                      height: xmCarUIEle(360),
-                    }}
-                    source={default_none_content}
-                    resizeMode="contain"
-                  />
-                )
-              }}
-            />
-          </View>
-        )}
-
-        {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
-          <PullToRefresh
-            onRefresh={handleRefresh}
-            data={contentList}
-            renderItem={renderItem}
-            keyExtractor={(_) => `${_.title}_${_.id}`}
-            flatListProps={{
-              bounces: false,
-              removeClippedSubviews: true,
-              scrollEventThrottle: 16,
-              windowSize: 10,
-              getItemLayout: (data:any, index:any) => ({
-                length: xmCarUIEle(387),
-                offset: xmCarUIEle(387) * index,
-                index,
-              }),
-              ListFooterComponent: () => <View style={{ height: xmCarUIEle(100) }} />
+      <CommonView
+        label="暂无内容"
+        renderImage={() => (
+          <Image
+            style={{
+              width: xmCarUIEle(360),
+              height: xmCarUIEle(360),
             }}
+            source={default_none_content}
+            resizeMode="contain"
           />
         )}
-      </ScrollAnalyticWapper>
+      />
+    )
+  }
+
+  const renderErrorView = () => {
+    return (
+      <CommonView
+        label="网络异常，请重试"
+        renderImage={() => (
+          <Image
+            style={{
+              width: xmCarUIEle(360),
+              height: xmCarUIEle(360),
+            }}
+            source={default_none_wifi}
+          />
+        )}
+      />
     )
   }
 
   return (
-    <View
-      style={{
-        height: containerHeight ? containerHeight - TAB_HEADER_MARGIN_BOTTOM : '100%',
-        width: containerWidth || '100%',
-        flex: containerHeight ? 0 : 1,
-      }}>
-      {renderContent()}
-    </View>
+    <ScrollAnalyticWrapper id={ScrollAnalyticWapperId} viewStyle={{ width: containerWidth || 300 }}>
+      <FlatList
+        data={tabDetail.contentList}
+        renderItem={renderItem}
+        keyExtractor={(item) => `${item.title}_${item.id}`}
+        onScroll={handleScroll}
+        ListEmptyComponent={
+          tabDetail.fetchStatus === FetchStatus.error
+            ? renderErrorView
+            : renderEmptyView
+        }
+        contentContainerStyle={styles.listContent}
+      />
+    </ScrollAnalyticWrapper>
   )
 }
 
-export default memo(TabContent, isEqual)
-
 const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: -((TAB_HEADER_HEIGHT + TAB_HEADER_MARGIN_BOTTOM) / 2),
+  listContent: {
+    paddingBottom: TAB_HEADER_HEIGHT + TAB_HEADER_MARGIN_BOTTOM,
   },
-});
+  emptyView: {
+    marginTop: xmCarUIEle(100),
+  },
+})
+
+export default memo(TabContent, isEqual)

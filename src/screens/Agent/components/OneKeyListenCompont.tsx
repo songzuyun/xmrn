@@ -7,10 +7,10 @@ import {
   FlatList,
   TouchableOpacity,
   useWindowDimensions,
-  NativeModules,
 } from 'react-native';
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIPic, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
+import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer';
 
 export interface Item {
   itemType: string;
@@ -50,7 +50,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
     (item: Item, index: number) => () => {
       // TODO: 在这里实现播放逻辑
       console.log('播放音频:', item, '索引:', index);
-      NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+      NativeRNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
         console.log('playWithTrack success', res)
       }).catch((err: any) => {
         console.log('playWithTrack error', err)

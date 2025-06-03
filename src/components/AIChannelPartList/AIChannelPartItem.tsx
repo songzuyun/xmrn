@@ -6,7 +6,7 @@ import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
 import { PlayItem } from '../../context/PlayListContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
-import { NativeModules } from 'react-native';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 
 interface AIChannelPartItemProps {
   item: PlayItem;
@@ -20,7 +20,7 @@ const AIChannelPartItem: React.FC<AIChannelPartItemProps> = memo(({ item, index 
 
   const handlePartPress = useCallback(() => {
     console.log("airadio_create", "单条开始点播: " + item.mediaId)
-    NativeModules.RNAudioPlayer.playWithMediaId(item.mediaId);
+    NativeRNAudioPlayer.playWithMediaId(item.mediaId);
   }, [item.mediaId]);
 
   return (

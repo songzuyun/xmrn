@@ -3,6 +3,7 @@ import { View, StyleSheet, NativeModules, PanResponder, GestureResponderEvent, P
 import { xmCarUIShortSpace, xmCarUIShortFont, xmCarUIEle } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import { usePlayProgress } from '../../context/playProgressContext';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 
 const ProgressBar: React.FC = () => {
   const { currentTime, duration, updateProgress } = usePlayProgress();
@@ -62,7 +63,7 @@ const ProgressBar: React.FC = () => {
         console.log('newPosition', newPosition);
         console.log('newPosition duration', durationRef.current);
         updateProgress(newPosition, durationRef.current);
-        NativeModules.RNAudioPlayer.seekTo(newPosition * 1000);
+        NativeRNAudioPlayer.seekTo(newPosition * 1000);
       },
     })
   ).current;

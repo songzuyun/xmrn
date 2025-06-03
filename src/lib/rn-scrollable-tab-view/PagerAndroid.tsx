@@ -1,12 +1,11 @@
-import React, { Component } from 'react'
+import React, { Component, ReactNode } from 'react'
 import {
   StyleSheet,
-  ViewPagerAndroidProps,
   NativeSyntheticEvent,
-  ViewPagerAndroidOnPageSelectedEventData,
+  Animated
 } from 'react-native'
-import ViewPager from '@react-native-community/viewpager'
-import Animated from 'react-native-reanimated'
+import ViewPager, { ViewPagerOnPageSelectedEventData } from '@react-native-community/viewpager'
+// import Animated from 'react-native-reanimated'
 import { getChildren } from './shared'
 import { PagerProps } from './types'
 import {
@@ -15,16 +14,16 @@ import {
 } from 'react-native-gesture-handler'
 
 const AnimatedViewPagerAndroid = Animated.createAnimatedComponent(
-  createNativeWrapper(ViewPager, {
+  createNativeWrapper(ViewPager as any, {
     disallowInterruption: true,
   }),
 )
 
-interface AnimatedViewPager extends ViewPagerAndroidProps {
+interface AnimatedViewPager {
   getNode: () => ViewPager
 }
 
-type Props = PagerProps<ViewPagerAndroidProps>
+type Props = PagerProps<any> 
 
 export default class PagerAndroid extends Component<Props> {
   private scrollView = React.createRef<AnimatedViewPager>()
@@ -37,7 +36,7 @@ export default class PagerAndroid extends Component<Props> {
   }
 
   private handlePageSelected = (
-    e: NativeSyntheticEvent<ViewPagerAndroidOnPageSelectedEventData>,
+    e: NativeSyntheticEvent<ViewPagerOnPageSelectedEventData>,
   ) => {
     e.persist()
     const { nativeEvent } = e
@@ -45,12 +44,12 @@ export default class PagerAndroid extends Component<Props> {
   }
 
   handlePageScroll = Animated.event([
-    {
-      nativeEvent: {
-        position: this.props.positionAndroid,
-        offset: this.props.offsetAndroid,
-      },
-    },
+    // {
+    //   nativeEvent: {
+    //     position: this.props.positionAndroid,
+    //     offset: this.props.offsetAndroid,
+    //   },
+    // },
   ])
 
   goToPage = (pageNumber: number, withoutAnimation: boolean) => {

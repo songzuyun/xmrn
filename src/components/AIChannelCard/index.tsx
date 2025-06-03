@@ -16,6 +16,7 @@ import useRNImage from '../../hooks/useRNImage';
 import { PlaybackState } from '../../context/playStatusContext';
 import PlayStatusContext from '../../context/playStatusContext';
 import banner_icon_pause from '../../appImages/banner_icon_pause';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 
 interface AIChannelCardProps {
   radioId: string;
@@ -67,23 +68,23 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   
   // 监听播放状态和媒体信息变化，更新isPlaying状态
   useEffect(() => {
-    NativeModules.Log.d("airadio_card", "playStatus.mediaInfo = " + JSON.stringify(playStatus.mediaInfo))
-    NativeModules.Log.d("airadio_card", `playStatus.mediaInfo?.radio_id = ${playStatus.mediaInfo?.radio_id}`)
-    NativeModules.Log.d("airadio_card", `playerId = ${playerId}`)
+    NativeLog.d("airadio_card", "playStatus.mediaInfo = " + JSON.stringify(playStatus.mediaInfo))
+    NativeLog.d("airadio_card", `playStatus.mediaInfo?.radio_id = ${playStatus.mediaInfo?.radio_id}`)
+    NativeLog.d("airadio_card", `playerId = ${playerId}`)
     if (playStatus.mediaInfo?.radio_id != playerId) {
-      NativeModules.Log.d("airadio_card", "设置为非播放状态11, isPlaying = " + isPlaying)
+      NativeLog.d("airadio_card", "设置为非播放状态11, isPlaying = " + isPlaying)
       // 当card_id不匹配时，设置为非播放状态
       if (isPlaying) {
         setIsPlaying(false)
       }
     } else {
-      NativeModules.Log.d("airadio_card", "设置为非播放状态00000, isPlaying = " + isPlaying)
+      NativeLog.d("airadio_card", "设置为非播放状态00000, isPlaying = " + isPlaying)
       // 当card_id匹配时，根据播放状态设置isPlaying
       if (playStatus.state === PlaybackState.STATE_PLAYING && !isPlaying) {
-        NativeModules.Log.d("airadio_card", "设置为播放状态")
+        NativeLog.d("airadio_card", "设置为播放状态")
         setIsPlaying(true)
       } else if (playStatus.state === PlaybackState.STATE_PAUSED && isPlaying) {
-        NativeModules.Log.d("airadio_card", "设置为播放状态22")
+        NativeLog.d("airadio_card", "设置为播放状态22")
         setIsPlaying(false)
       }
     }
@@ -101,7 +102,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   }, [imageUrl]);
 
   const handleMorePress = (radioId: string, creatorUid: string) => {
-    NativeModules.Log.d("airadio_card", `handleMorePress radioId = ${radioId}`)
+    NativeLog.d("airadio_card", `handleMorePress radioId = ${radioId}`)
     UnsubscribeConfirmManager.show(radioId, creatorUid)
   };
 
@@ -116,14 +117,14 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   const handlePlayPress = () => {
     // TODO: Implement play functionality
     if (isPlaying) {
-      NativeModules.Log.d("airadio_card", `pause radioId = ${radioId}`)
-      NativeModules.RNAudioPlayer.pause();
+      NativeLog.d("airadio_card", `pause radioId = ${radioId}`)
+      NativeRNAudioPlayer.pause();
     } else {
       if (playStatus.state === PlaybackState.STATE_PAUSED) {
-        NativeModules.Log.d("airadio_card", `pause radioId = ${radioId}`)
-        NativeModules.RNAudioPlayer.play();
+        NativeLog.d("airadio_card", `pause radioId = ${radioId}`)
+        NativeRNAudioPlayer.play();
       } else {
-        NativeModules.Log.d("airadio_card", `loadEpisodeListInfo radioId = ${radioId}`)
+        NativeLog.d("airadio_card", `loadEpisodeListInfo radioId = ${radioId}`)
         loadEpisodeListInfo(radioId);
       }
     }

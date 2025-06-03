@@ -5,9 +5,9 @@ import { Animated } from 'react-native'
 // we have to polyfill it here since a lot of code depends on being able
 // to add a listener to `scrollValue`. See https://github.com/facebook/react-native/pull/12620.
 export const _polyfillAnimatedValue = (
-  animatedValue: Animated.Value | Animated.AnimatedAddition,
+  animatedValue: Animated.Value | Animated.AnimatedAddition<number>,
 ) => {
-  const listeners = new Set()
+  const listeners = new Set<({ value }: { value: number }) => void>()
   const addListener = (listener: ({ value }: { value: number }) => void) => {
     listeners.add(listener)
   }
@@ -35,7 +35,14 @@ export const _polyfillAnimatedValue = (
 
 // 生成key值
 export const _makeSceneKey = (child: ReactNode, idx: number) => {
-  return child.props.tabLabel + '_' + idx
+  if (!React.isValidElement(child)) {
+    return `tab_${idx}`
+  }
+  const props = child.props as { tabLabel?: string }
+  if (!props.tabLabel) {
+    return `tab_${idx}`
+  }
+  return props.tabLabel + '_' + idx
 }
 
 // 判断是否存在key
@@ -43,8 +50,8 @@ export const _keyExists = (sceneKeys: string[], key: string) => {
   return sceneKeys.find((sceneKey) => key === sceneKey)
 }
 
-export const getChildren = (children?: ReactNode): string[] => {
-  return React.Children.map(children, (child: ReactNode) => child)
+export const getChildren = (children?: ReactNode): ReactNode[] => {
+  return React.Children.map(children, (child: ReactNode) => child) || []
 }
 
 // 根据传入的scene id 和当前的id 以及this.props.prerenderingSiblingsNumber 来决定是否需要渲染

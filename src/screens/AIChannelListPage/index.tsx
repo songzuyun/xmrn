@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState, useCallback } from 'react';
-import { View, StyleSheet, Text, Image, ActivityIndicator, NativeModules } from 'react-native';
+import { View, StyleSheet, Text, Image, ActivityIndicator } from 'react-native';
 import { RouteProp, useNavigation, useRoute, useIsFocused } from '@react-navigation/native';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import { Touch } from '@xmly/rn-components';
@@ -15,6 +15,7 @@ import GlobalText from '../../components/GlobalText';
 import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel';
 import AgentDialogManager from '../Agent/AgentDialogManager';
 import useRNImage from '../../hooks/useRNImage';
+import NativeLog from '../../specs/NativeLog';
 
 /**
  * Represents a section in the channel list
@@ -81,7 +82,7 @@ const AIChannelListPage: React.FC = () => {
   }, []);
 
   const handleJumpCreate = useCallback((): void => {
-    NativeModules.Log.d("aichannel_list", "调用创建AI电台 Agent。。。。。");
+    NativeLog.d("aichannel_list", "调用创建AI电台 Agent。。。。。");
     // setIsCreateModalVisible(true);
     // 这里调用Agent进行创建AI电台
     AgentDialogManager.show({ scene: '1', navigation: navigation })
@@ -89,7 +90,7 @@ const AIChannelListPage: React.FC = () => {
 
   useEffect(() => {
     console.log('radio_list_page fetchRecommendChannels');
-    NativeModules.Log.d("aichannel_list", 'useEffect 一直被调用');
+    NativeLog.d("aichannel_list", 'useEffect 一直被调用');
     Promise.all([
       fetchMyChannels(false),
       fetchRecommendChannels(false)
@@ -99,8 +100,8 @@ const AIChannelListPage: React.FC = () => {
   // Process channel data into rows
   const myRows: Array<Array<AIChannelItem>> = React.useMemo(() => {
     if (!myList) return [];
-    NativeModules.Log.d("aichannel_list", 'myRows = ' + JSON.stringify(myList));
-    NativeModules.Log.d("aichannel_list", '11111myList = ' + myList);
+    NativeLog.d("aichannel_list", 'myRows = ' + JSON.stringify(myList));
+    NativeLog.d("aichannel_list", '11111myList = ' + myList);
     return chunkArray(myList, itemCount).slice(0, LAYOUT_CONSTANTS.MAX_ROW);
   }, [myList, itemCount]);
   
@@ -117,12 +118,12 @@ const AIChannelListPage: React.FC = () => {
 
   useEffect(() => {
     if (containerWidth) {
-      NativeModules.Log.d("aichannel_list", '容器 宽度 = ' + containerWidth)
+      NativeLog.d("aichannel_list", '容器 宽度 = ' + containerWidth)
       const count = getItemsPerRow(containerWidth, ListType.Banner)
       setItemCount(count)
       console.log('aichannel 列表 count = ' + count)
 
-      NativeModules.Log.d("aichannel_list", 'aichannel 列表 count = ' + count)
+      NativeLog.d("aichannel_list", 'aichannel 列表 count = ' + count)
       
       // 计算每个项目的宽度
       const totalMargin = LAYOUT_CONSTANTS.BANNERSPACE * (count - 1) // 间距总宽度
@@ -220,7 +221,7 @@ const AIChannelListPage: React.FC = () => {
         <FlashList
           data={listData}
           renderItem={(info) => {
-            NativeModules.Log.d("aichannel_list", "FlashList 被重新渲染了。。。。。");
+            NativeLog.d("aichannel_list", "FlashList 被重新渲染了。。。。。");
             return renderSection(info);
           }}
           estimatedItemSize={300}

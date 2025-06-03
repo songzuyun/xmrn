@@ -5,6 +5,7 @@ import {
   Platform,
   PanResponder,
   LayoutChangeEvent,
+  Animated
 } from 'react-native'
 import { Props, State, TabBarProps, PagerProps } from './types'
 import SceneComponent from './SceneComponent'
@@ -18,12 +19,12 @@ import {
   getChildren,
 } from './shared'
 
-import Animated from 'react-native-reanimated'
+// import Animated from 'react-native-reanimated'
 
 import PagerIOS from './PagerIos'
 import PagerAndroid from './PagerAndroid'
 
-type WrapperComponentClass = PagerIOS | PagerAndroid
+type WrapperComponentClass = PagerAndroid | null
 
 const DEBUG = false
 
@@ -50,25 +51,21 @@ export default function ScrollableContainerHOC<T>(
       prerenderingSiblingsNumber: 0,
     }
 
-    private containerWidthAnimationValue: Animated.Value<number> =
+    private containerWidthAnimationValue: Animated.Value =
       new Animated.Value(DEFAULT_CONTAINER_WIDTH)
     private containerWidth = DEFAULT_CONTAINER_WIDTH
     private childrenLabels: string[] = []
     private sceneKeys: string[] = []
-    private wrappedCompInstance: WrapperComponentClass
-    private offsetAndroid: Animated.Value<number> = new Animated.Value(0)
-    private positionAndroid: Animated.Value<number> = new Animated.Value(
+    private wrappedCompInstance: WrapperComponentClass = null
+    private offsetAndroid: Animated.Value = new Animated.Value(0)
+    private positionAndroid: Animated.Value = new Animated.Value(
       this.props.initialPage || 0,
     )
-    private scrollXIOS: Animated.Value<number> = new Animated.Value(
+    private scrollXIOS: Animated.Value = new Animated.Value(
       (this.props.initialPage || 0) * DEFAULT_CONTAINER_WIDTH,
     )
-    private scrollValue: Animated.Node<number> =
-      Platform.OS === 'ios' || force
-        ? Animated.divide(this.scrollXIOS, this.containerWidthAnimationValue)
-        : Platform.OS === 'android'
-        ? Animated.add(this.positionAndroid, this.offsetAndroid)
-        : new Animated.Value(0)
+    private scrollValue: Animated.Value = new Animated.Value(0)
+  
 
     private setChildrenLabels = () => {
       return (this.childrenLabels = getChildren(this.props.children).map(
@@ -280,7 +277,7 @@ export default function ScrollableContainerHOC<T>(
         goToPage: this.goToPage,
         tabs: this.getChildrenLabels(),
         activeTab: this.state.currentPage,
-        scrollValue: this.scrollValue as Animated.Value<number>,
+        scrollValue: this.scrollValue as Animated.Value,
         containerWidth: this.state.containerWidth,
       }
       if (this.props.tabBarBackgroundColor) {

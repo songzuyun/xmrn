@@ -1,4 +1,5 @@
 import { NativeModules, Dimensions } from 'react-native';
+import NativeActivityConfig from '../specs/NativeActivityConfig';
 
 /**
  * 从原生端获取容器宽度
@@ -6,7 +7,7 @@ import { NativeModules, Dimensions } from 'react-native';
  */
 export const getContainerWidth = async (): Promise<number> => {
   try {
-    const width = await NativeModules.ActivityConfig.getContainerWidth();
+    const width = NativeActivityConfig.getContainerWidth();
     return width;
   } catch (error) {
     console.log('getContainerWidth error', error);
@@ -21,7 +22,7 @@ export const getContainerWidth = async (): Promise<number> => {
  */
 export const getContainerHeight = async (): Promise<number> => {
   try {
-    const height = await NativeModules.ActivityConfig.getContainerHeight();
+    const height = await NativeActivityConfig.getContainerHeight();
     return height;
   } catch (error) {
     console.log('getContainerHeight error', error);
@@ -38,7 +39,7 @@ export const getContainerHeight = async (): Promise<number> => {
  */
 export const getLayoutOrientation = async (): Promise<number> => {
   try {
-    const orientation = await NativeModules.ActivityConfig.getLayoutOrientation();
+    const orientation = await NativeActivityConfig.getLayoutOrientation();
     return orientation;
   } catch (error) {
     console.log('getLayoutOrientation error', error);

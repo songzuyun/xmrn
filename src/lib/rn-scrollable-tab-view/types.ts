@@ -4,8 +4,8 @@ import {
   StyleProp,
   TextStyle,
   GestureResponderEvent,
+  Animated
 } from 'react-native'
-import Animated from 'react-native-reanimated'
 import PagerIOS from './PagerIos'
 import PagerAndroid from './PagerAndroid'
 
@@ -32,6 +32,7 @@ export interface Props {
   tabBarPosition: TabBarPosition
   initialPage?: number
   page?: number
+  children?: React.ReactNode[]
   onChangeTab?: (arg: OnChangeArg) => void
   onScroll?: (value: number) => void
   renderTabBar?: (props: any) => ReactElement
@@ -45,7 +46,7 @@ export interface Props {
   scrollWithoutAnimation?: boolean
   locked?: boolean
   prerenderingSiblingsNumber?: number
-  parentAnimationValue?: Animated.Value<number>
+  parentAnimationValue?: Animated.Value
   onChangeDebounce?: number
   simultaneousHandlers?:
     | ((instance: any) => void)
@@ -65,7 +66,7 @@ export type TabBarProps = {
   goToPage: (page: number) => void
   tabs: string[]
   activeTab: number
-  scrollValue: Animated.Value<number>
+  scrollValue: Animated.Value
   containerWidth: number
   backgroundColor?: string
   activeTextColor?: string
@@ -83,14 +84,15 @@ export type TabBarProps = {
 }
 
 export interface PagerProps<T> {
-  onInstance: (WrappedComp: PagerIOS | PagerAndroid) => void
-  containerWidthAnimationValue: Animated.Value<number>
-  initialPage: number
+  onInstance: (WrappedComp: PagerAndroid | null) => void
+  containerWidthAnimationValue: Animated.Value
   containerWidth: number
   updateSelectedPage: (page: number) => void
   contentProps?: T
   locked?: boolean
-  offsetAndroid: Animated.Value<number>
-  positionAndroid: Animated.Value<number>
-  scrollXIOS: Animated.Value<number>
+  initialPage?: number
+  offsetAndroid: Animated.Value
+  positionAndroid: Animated.Value
+  scrollXIOS: Animated.Value
+  children: ReactNode[]
 }

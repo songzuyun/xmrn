@@ -4,6 +4,7 @@ import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
 import useRNImage from '../../hooks/useRNImage';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 
 const PlayControls: React.FC = () => {
 
@@ -22,12 +23,12 @@ const PlayControls: React.FC = () => {
       ToastAndroid.show('没有上一曲', ToastAndroid.SHORT)
       return
     }
-    NativeModules.RNAudioPlayer.playPre();
+    NativeRNAudioPlayer.playPre();
   };
 
   const handlePlayPress = () => {
     console.log("PlayControls", "点击了 暂停和播放。。。。")
-    NativeModules.RNAudioPlayer.playPause();
+    NativeRNAudioPlayer.playPause();
   };
 
   const handleNextPress = () => {
@@ -36,7 +37,7 @@ const PlayControls: React.FC = () => {
       ToastAndroid.show('没有下一曲', ToastAndroid.SHORT)
       return
     }
-    NativeModules.RNAudioPlayer.playNext();
+    NativeRNAudioPlayer.playNext();
   };
 
   return (

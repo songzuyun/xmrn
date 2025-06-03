@@ -4,11 +4,14 @@ import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import Banner from '../../components/AIChannelBanner';
 import AIChannelPartList from '../../components/AIChannelPartList';
 import { useNavigation } from '@react-navigation/native';
+import { RootNavigationProps } from '../../routes/type';
 import GlobalText from '../../components/GlobalText';
 import AIChannelPlayerInfo from '../../components/AIChannelPlayerInfo';
 import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
 import { PageType } from '../../types/pageType';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
+import NativePage from '../../specs/NativePage';
 
 interface AIChannelPlayerPageProps {
   route: {
@@ -25,7 +28,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   console.log('player_page', "AIChannelPlayerPage 被渲染.....");
 
   const { width, height } = useWindowDimensions();
-  const navigation = useNavigation();
+  const navigation = useNavigation<RootNavigationProps>();
   const { type, source, radioId } = route.params;
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
@@ -40,11 +43,11 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, [isLandscape, width]);
 
   useEffect(() => {
-    NativeModules.RNAudioPlayer.isEntryPlayer(true);
-    NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
+    NativeRNAudioPlayer.isEntryPlayer(true);
+    NativePage.setPageType(PageType.PAGE_TYPE_PLAYER);
     return () => {
-      NativeModules.RNAudioPlayer.isEntryPlayer(false);
-      NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
+      NativeRNAudioPlayer.isEntryPlayer(false);
+      NativePage.setPageType(PageType.PAGE_TYPE_HOME);
     };
   }, []);
   

@@ -1,5 +1,5 @@
 import React, { useContext, useMemo, useState, useEffect } from 'react';
-import { View, StyleSheet, NativeModules, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { ThemeContext } from '../../context/themeContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
@@ -8,6 +8,7 @@ import GlobalText from '../GlobalText';
 import PlayStatusContext from '../../context/playStatusContext';
 import MediaTypes from '../../constants/mediaTypes';
 import { IconMap } from '../../constants/iconMap';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 
 const PlayListControl = () => {
   const theme = useContext(ThemeContext);
@@ -56,7 +57,7 @@ const PlayListControl = () => {
   }, [isAsc, recordDesc]);
 
   const handlePlayModePress = () => {
-    NativeModules.RNAudioPlayer.changePlayMode();
+    NativeRNAudioPlayer.changePlayMode();
   };
 
   const handleOrderPress = () => {
@@ -69,7 +70,7 @@ const PlayListControl = () => {
     setIsOrderButtonDisabled(true);
     console.log('🎵🎵🎵 调用 setPlayOrder');
     try {
-      NativeModules.RNAudioPlayer.setPlayOrder();
+      NativeRNAudioPlayer.setPlayOrder();
       console.log('🎵🎵🎵 setPlayOrder 调用成功');
     } catch (error) {
       console.error('🎵🎵🎵 setPlayOrder 调用失败:', error);

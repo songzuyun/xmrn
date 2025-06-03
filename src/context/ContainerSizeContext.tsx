@@ -3,6 +3,7 @@ import { getContainerWidth, getContainerHeight, getLayoutOrientation } from '../
 // import { useWindowDimensions } from "react-native";
 import { GlobalEventEmitter } from '@xmly/rn-sdk';
 import {NativeModules} from "react-native";
+import NativeLog from '../specs/NativeLog';
 
 interface ContainerSizeContextType {
   layoutOrientation: number;
@@ -44,7 +45,7 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
         });
 
         console.error('初始化容器尺寸失败', `width=${width}, height=${height}, orientation=${orientation}`);
-        NativeModules.Log.e("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
+        NativeLog.e("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
       } catch (error) {
         console.error('初始化容器尺寸失败', error);
         setContainerSize((prev) => ({ ...prev, isLoading: false }));
@@ -60,13 +61,13 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
   const handleLayoutSizeChange = async (containerSize: ContainerSizeContextType): Promise<void> => {
     try {
       console.log('🎨🎨🎨 布局大小或方向更新', containerSize)
-      NativeModules.Log.e("AndroidAutoSize", `containerSize=${containerSize.containerWidth}`);
+      NativeLog.e("AndroidAutoSize", `containerSize=${containerSize.containerWidth}`);
 
       const width = await getContainerWidth();
       const height = await getContainerHeight();
       const orientation = await getLayoutOrientation();
 
-      NativeModules.Log.e("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
+      NativeLog.e("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
 
       setContainerSize({
         layoutOrientation: orientation,
@@ -76,7 +77,7 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
       });
     } catch (error) {
       console.error('更新容器尺寸失败', error);
-      NativeModules.Log.e("AndroidAutoSize", `更新容器尺寸失败: ${error}`);
+      NativeLog.e("AndroidAutoSize", `更新容器尺寸失败: ${error}`);
       setContainerSize((prev) => ({ ...prev, isLoading: false }));
     }
   }

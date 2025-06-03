@@ -1,11 +1,11 @@
-import { Image, NativeModules, StyleSheet, View, Text } from 'react-native'
+import { Image, StyleSheet, View, Text } from 'react-native'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
 import TabContent from './TabContent/index'
 import ContentTabContextNoEffect from '../../context/contentTabContextNoEffect'
-import { useValue } from 'react-native-reanimated'
+import { useSharedValue } from 'react-native-reanimated'
 import ScrollableTabView from '../../lib/rn-scrollable-tab-view'
 import useTabs from '../../models/tabs'
 import { TabItem, TabType } from '../../types/tab'
@@ -21,6 +21,8 @@ import eventReport from '../../eventReport'
 import { hitSlop, safetyToString } from '@xmly/rn-utils'
 import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
+import NativeLoadTime from '../../specs/NativeLoadTime'
+import NativePage from '../../specs/NativePage'
 
 const contentProps: any = {
   bounces: false,
@@ -31,14 +33,14 @@ const HomePage = () => {
   const mainTabRef = useRef<any>(null)
   const { tabs, tabDetails } = useTabs()
   const [currentPage, setCurrentPage] = useState(0)
-  const mainTabScrollValue = useValue(0)
+  const mainTabScrollValue = 0
   const navigation = useNavigation<RootNavigationProps>()
 
   useEffect(() => {
     eventReport.pageViewExpo({
       tabType: safetyToString(TabType.Recommend),
     })
-    NativeModules.LoadTime.trace('HomePage init')
+    NativeLoadTime.trace('HomePage init')
   }, [])
 
   const handleTabContentExpo = (tab: TabItem) => {
@@ -93,7 +95,7 @@ const HomePage = () => {
   }
 
   const handleJumpSearch = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=search')
+    NativePage.start('tingcar://open?msg_type=search')
     eventReport.searchEntryClick()
   }
 
@@ -121,7 +123,7 @@ const HomePage = () => {
           */}
 
         </View>
-        <ScrollableTabView
+        {/* <ScrollableTabView
           ref={mainTabRef}
           contentProps={contentProps}
           page={currentPage}
@@ -143,7 +145,7 @@ const HomePage = () => {
               />
             )
           })}
-        </ScrollableTabView>
+        </ScrollableTabView> */}
       </View>
     </ContentTabContextNoEffect.Provider>
   )

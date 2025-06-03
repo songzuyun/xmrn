@@ -15,6 +15,9 @@ import SyncInfoBar from '../../components/PlayerControls/SyncInfoBar';
 import { getParamsFromMediaId } from '../../utils';
 import GlobalText from '../../components/GlobalText';
 import { PageType } from '../../types/pageType';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
+import NativePage from '../../specs/NativePage';
+import NativeAlbumConfig from '../../specs/NativeAlbumConfig'
 
 
 interface AlbumInfo {
@@ -39,7 +42,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
 
 
   const getAlbumInfo = async () => {
-    const albumInfo = await NativeModules.AlbumConfig.getAlbumInfo()
+    const albumInfo = await NativeAlbumConfig.getAlbumInfo()
     if (albumInfo) {
       console.log('albumInfo', albumInfo)
       albumInfoRef.current = albumInfo
@@ -80,23 +83,23 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
 
   console.log('PlayerPage playStatus', playStatus);
   useEffect(() => {
-    NativeModules.RNAudioPlayer.isEntryPlayer(true);
-    NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
+    NativeRNAudioPlayer.isEntryPlayer(true);
+    NativePage.setPageType(PageType.PAGE_TYPE_PLAYER);
     const unsubscribeFocus = navigation.addListener('focus', () => {
       // 页面获得焦点时重新设置全屏
-      NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
+      NativePage.setPageType(PageType.PAGE_TYPE_PLAYER);
 
-      NativeModules.RNAudioPlayer.isEntryPlayer(true);
+      NativeRNAudioPlayer.isEntryPlayer(true);
     });
     
     const unsubscribeBlur = navigation.addListener('blur', () => {
       // 页面失去焦点时退出全屏
-      NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
-      NativeModules.RNAudioPlayer.isEntryPlayer(false);
+      NativePage.setPageType(PageType.PAGE_TYPE_HOME);
+      NativeRNAudioPlayer.isEntryPlayer(false);
     });
     return () => {
-      NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
-      NativeModules.RNAudioPlayer.isEntryPlayer(false);
+      NativePage.setPageType(PageType.PAGE_TYPE_HOME);
+      NativeRNAudioPlayer.isEntryPlayer(false);
       unsubscribeFocus()
       unsubscribeBlur()
     };

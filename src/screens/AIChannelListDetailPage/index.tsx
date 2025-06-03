@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { View, StyleSheet, FlatList, useWindowDimensions, Image } from 'react-native';
 import { xmCarUIEle, xmCarUIHSpace } from '../../utils/bigScreen';
-import { NativeModules } from 'react-native';
 import AIChannelCard from '../../components/AIChannelCard';
 import { useContainerSize } from '../../context/ContainerSizeContext';
 import { getItemsPerRow, ListType } from '../../utils/layoutUtils';
@@ -15,6 +14,7 @@ import useRNImage from '../../hooks/useRNImage';
 import { ThemeContext } from '../../context/themeContext';
 import AgentDialogManager from '../Agent/AgentDialogManager';
 import { FlashList } from '@shopify/flash-list';
+import NativeLog from '../../specs/NativeLog';
 
 interface AIChannelListDetailPageProps {
   route: {
@@ -40,12 +40,12 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
 
   useEffect(() => {
     if (containerWidth) {
-      NativeModules.Log.d("aichannel_list", '容器 宽度 = ' + containerWidth)
+      NativeLog.d("aichannel_list", '容器 宽度 = ' + containerWidth)
       const count = getItemsPerRow(containerWidth, ListType.Banner)
       setItemCount(count)
       console.log('aichannel 列表 count = ' + count)
 
-      NativeModules.Log.d("aichannel_list", 'aichannel 列表 count = ' + count)
+      NativeLog.d("aichannel_list", 'aichannel 列表 count = ' + count)
       
       // 计算每个项目的宽度
       const totalMargin = BANNERSPACE * (count - 1) // 间距总宽度
@@ -56,7 +56,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   }, [containerWidth, BANNERSPACE]);
 
   const handleJumpCreate = (): void => {
-    NativeModules.Log.d("aiChannel_list_detail", "调用创建AI电台 Agent。。。。。");
+    NativeLog.d("aiChannel_list_detail", "调用创建AI电台 Agent。。。。。");
     AgentDialogManager.show({ scene: '1', navigation: navigation })
   };
 

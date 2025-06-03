@@ -6,10 +6,10 @@ import playerPagePlay from '../../appImages/player_page_play';
 import playerPagePause from '../../appImages/player_page_pause';
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
-import { NativeModules } from 'react-native';
 import { IconMap } from '../../constants/iconMap';
 import playerPageBack15 from '../../appImages/player_page_back15';
 import playerPageForward15 from '../../appImages/player_page_forward15';
+import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 
 const PlayControls: React.FC = () => {
   const playStatus = useContext(PlayStatusContext);
@@ -21,25 +21,25 @@ const PlayControls: React.FC = () => {
   }), [pageInfo.hasPrevious, pageInfo.hasNext]);
 
   const handlePlayPause = () => {
-    NativeModules.RNAudioPlayer.playPause();
+    NativeRNAudioPlayer.playPause();
   };
 
   const handlePrevious = () => {
     if (!hasPrevious) return;
-    NativeModules.RNAudioPlayer.playPre();
+    NativeRNAudioPlayer.playPre();
   };
 
   const handleNext = () => {
     if (!hasNext) return;
-    NativeModules.RNAudioPlayer.playNext();
+    NativeRNAudioPlayer.playNext();
   };
 
   const handleBackward = () => {
-    NativeModules.RNAudioPlayer.playBack15();
+    NativeRNAudioPlayer.playBack15();
   };
 
   const handleForward = () => {
-    NativeModules.RNAudioPlayer.playForward15();
+    NativeRNAudioPlayer.playForward15();
   };
 
   const controlHitSlop = {

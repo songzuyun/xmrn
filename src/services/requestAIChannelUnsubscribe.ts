@@ -1,4 +1,4 @@
-import { NativeModules } from 'react-native'
+import NativeHttp from '../specs/NativeHttp'
 
 /**
  * 取消订阅 AI 电台
@@ -7,7 +7,7 @@ import { NativeModules } from 'react-native'
  */
 const requestAIChannelUnsubscribe = async (radio_id: string) => {
   try {
-    const response = await NativeModules.Http.post({
+    const response = await NativeHttp.postRequest({
       url: `customized/api/v2/ai-radios/unsubscribe?radio_id=${radio_id}`
     });
     return response;
