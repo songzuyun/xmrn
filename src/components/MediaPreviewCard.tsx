@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   title: {
-    fontSize: xmCarUIFont(24),
+    fontSize: xmCarUIFont(28),
     lineHeight: xmCarUIFont(36),
     marginTop: xmCarUIVSpace(16),
     width: xmCarUIEle(166),

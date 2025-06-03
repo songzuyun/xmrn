@@ -420,9 +420,10 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
               {/* 右下角封面遮罩 */}
               <Image
-                style={styles.coverMask}
+                style={[styles.coverMask]}
                 source={banner_cover_mask}
-                resizeMode="cover"
+                // source={{ uri: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' }}
+                resizeMode="repeat"
               />
 
               {/* 右下角封面图片 */}
@@ -430,7 +431,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                 <Image
                   style={styles.coverImage}
                   source={{ uri: item.ai_radio_info?.cover }}
-                  resizeMode="cover"
+                  resizeMode="contain"
                 />
               </View>
             </View>
@@ -456,7 +457,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
           ]}>
           {/* 使用LinearGradient替换背景色 */}
           <LinearGradient
-            colors={[gradientColors.topLeft, gradientColors.bottomRight]}
+            colors={['rgba(92, 119, 255, 1)', 'rgba(102, 178, 255, 1)']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.gradientBackground}
@@ -487,9 +488,9 @@ const BannerItem = ({ item, index, width, style }: Props) => {
               {/* 右下角封面图片 */}
               <View style={styles.aiRadioListImageContainer}>
                 <Image
-                  style={styles.aiRadiocoverImage}
+                  style={styles.aiRadioListCoverImage}
+                  // resizeMode="cover"
                   source={{ uri: item.ai_radio_entry?.bg_image }}
-                  resizeMode="cover"
                 />
               </View>
             </View>
@@ -912,15 +913,16 @@ const styles = StyleSheet.create({
   // 电台列表图片容器
   aiRadioListImageContainer: {
     position: 'absolute',
+    top: xmCarUIEle(0),
     right: xmCarUIEle(0),
-    bottom: xmCarUIEle(0),
-    width: '33%',
-    height: '100%',
+    bottom: xmCarUIVSpace(0),
+    width: '100%',
     borderRadius: xmCarUIEle(6),
+
     // overflow: 'hidden',
   },
   // 封面图片
-  aiRadiocoverImage: {
+  aiRadioListCoverImage: {
     width: '100%',
     height: '100%',
     resizeMode: 'stretch',
@@ -928,10 +930,10 @@ const styles = StyleSheet.create({
   // 封面容器
   coverContainer: {
     position: 'absolute',
-    right: xmCarUIEle(20),
-    bottom: xmCarUIVSpace(14),
-    width: xmCarUIEle(122),
-    height: xmCarUIEle(122),
+    right: xmCarUIEle(28),
+    bottom: xmCarUIVSpace(20),
+    width: xmCarUIEle(120),
+    height: xmCarUIEle(120),
     borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
     zIndex: 2, // 添加zIndex确保封面图片显示在最上层
@@ -944,10 +946,10 @@ const styles = StyleSheet.create({
   // 封面遮罩
   coverMask: {
     position: 'absolute',
+    bottom: xmCarUIEle(0),
     right: xmCarUIEle(0),
-    bottom: xmCarUIVSpace(0),
-    width: xmCarUIEle(225),
-    height: xmCarUIEle(56),
+    width: xmCarUIEle(176),
+    height: xmCarUIEle(80),
     zIndex: 1, // 添加zIndex确保遮罩显示在封面图片后面
   },
   gradientBackground: {
