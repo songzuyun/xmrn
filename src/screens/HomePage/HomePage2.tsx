@@ -116,10 +116,7 @@ const HomePage2 = () => {
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
         <View style={[styles.tabHeader]}>
-          <TabBar
-            currentPage={currentPage}
-            onTabBarItemPress={handleTabItemPress}
-          />
+          {renderTabBar({})}
         </View>
         <PagerView
           ref={pagerRef}
@@ -168,7 +165,7 @@ const HomePage2 = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // paddingTop: xmCarUIVSpace(44),
+    paddingTop: xmCarUIVSpace(44),
   },
   tabHeader: {
     height: xmCarUIEle(96),
