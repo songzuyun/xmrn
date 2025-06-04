@@ -87,7 +87,9 @@
     "react-native": "0.78.2",
     "@types/react": "^19.0.0",
     "react-native-safe-area-context": "^4.7.4",
-    "react": "19.0.0"
+    "react": "19.0.0",
+    "react-native-pager-view": "6.6.1",
+    "react-native-reanimated": "3.17.1"
   },
   "packageManager": "yarn@4.9.1+sha512.f95ce356460e05be48d66401c1ae64ef84d163dd689964962c6888a9810865e39097a5e9de748876c2e0bf89b232d583c33982773e9903ae7a76257270986538"
 }
