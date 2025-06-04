@@ -51,7 +51,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     }
   }
 
-  const jumpToPage = useCallback(({ page }) => {
+  const jumpToPage = useCallback(({ page }: { page: string }) => {
     console.log('PlayerPage jumpToPage', page);
     if (albumInfoRef.current) {
       if (page === "AlbumDetailPage") {
@@ -75,9 +75,9 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   useEffect(() => {
     getAlbumInfo()
     jumpToPage
-    DeviceEventEmitter.addListener('jump', jumpToPage)
+    const subscription = DeviceEventEmitter.addListener('jump', jumpToPage)
     return () => {
-      DeviceEventEmitter.removeListener('jump', jumpToPage)
+      subscription.remove()
     }
   }, [playStatus]);
 

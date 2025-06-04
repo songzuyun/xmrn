@@ -1,3 +1,4 @@
+
 # OSX
 #
 .DS_Store
@@ -56,3 +57,5 @@ buck-out/
 *.jsbundle
 # SpecStory explanation file
 .specstory/.what-is-this.md
+.yarn/install-state.gz
+yarn.lock
