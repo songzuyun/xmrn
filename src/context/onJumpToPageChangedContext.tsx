@@ -34,7 +34,7 @@ export const OnJumpToPageChangedProvider: React.FC<OnJumpToPageChangedProviderPr
   };
 
   useEffect(() => {
-    const eventEmitter = new NativeEventEmitter(NativePage);
+    const eventEmitter = new NativeEventEmitter();
     const subscription = eventEmitter.addListener(
       'onJumpToPageChanged',
       (event: OnJumpToPageChangedData) => {

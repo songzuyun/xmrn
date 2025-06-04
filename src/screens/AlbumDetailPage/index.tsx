@@ -125,7 +125,7 @@ const AlbumDetailPage: React.FC = () => {
     const fetchAlbumDetail = async () => {
         try {
             setFetchStatus(FetchStatus.loading);
-            const res = await requestAlbumDetail(albumId);
+            const res = await requestAlbumDetail(String(albumId));
             const data: AlbumDetailData = JSON.parse(res);
             setAlbumDetail(data);
             setFetchStatus(FetchStatus.finished);
@@ -221,10 +221,10 @@ const AlbumDetailPage: React.FC = () => {
             } else if (isPaused) {
                 NativeRNAudioPlayer.play();
             } else {
-                NativeRNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
+                NativeRNAudioPlayer.playWithAlbum(String(albumId), albumDetail?.play_source);
             }
         } else {
-            NativeRNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
+            NativeRNAudioPlayer.playWithAlbum(String(albumId), albumDetail?.play_source);
         }
     };
 
@@ -335,7 +335,7 @@ const AlbumDetailPage: React.FC = () => {
     const handleAuthorClick = () => {
         navigation.navigate('AnnouncerAlbumPage', {
             announcerId: String(albumDetail?.announcer?.id),
-            title: albumDetail?.announcer?.nickname
+            title: albumDetail?.announcer?.nickname || ''
         })
     };
 
