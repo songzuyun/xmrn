@@ -6,7 +6,7 @@ import TabBar from './TarBar'
 import TabContent from './TabContent/index'
 import ContentTabContextNoEffect from '../../context/contentTabContextNoEffect'
 import { useSharedValue } from 'react-native-reanimated'
-import ScrollableTabView from '../../lib/rn-scrollable-tab-view'
+// import ScrollableTabView from '../../lib/rn-scrollable-tab-view'
 import useTabs from '../../models/tabs'
 import { TabItem, TabType } from '../../types/tab'
 import icon_search from '../../appImages/icon_search'
@@ -23,6 +23,7 @@ import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
 import NativeLoadTime from '../../specs/NativeLoadTime'
 import NativePage from '../../specs/NativePage'
+import ScrollableTabView from '@xmly/rn-scrollable-tab-view'
 
 const contentProps: any = {
   bounces: false,
@@ -33,7 +34,7 @@ const HomePage = () => {
   const mainTabRef = useRef<any>(null)
   const { tabs, tabDetails } = useTabs()
   const [currentPage, setCurrentPage] = useState(0)
-  const mainTabScrollValue = 0
+  const mainTabScrollValue = useSharedValue(0)
   const navigation = useNavigation<RootNavigationProps>()
 
   useEffect(() => {
@@ -100,7 +101,7 @@ const HomePage = () => {
   }
 
   return (
-    <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
+    <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue: mainTabScrollValue.value }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
         <View style={styles.tabHeader}>
           <TabBar
@@ -123,7 +124,7 @@ const HomePage = () => {
           */}
 
         </View>
-        {/* <ScrollableTabView
+        <ScrollableTabView
           ref={mainTabRef}
           contentProps={contentProps}
           page={currentPage}
@@ -145,7 +146,7 @@ const HomePage = () => {
               />
             )
           })}
-        </ScrollableTabView> */}
+        </ScrollableTabView>
       </View>
     </ContentTabContextNoEffect.Provider>
   )

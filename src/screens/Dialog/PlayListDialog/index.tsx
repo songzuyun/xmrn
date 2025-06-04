@@ -6,7 +6,7 @@ import IconFont from '../../../components/IconFont'
 import { ThemeContext } from '../../../context/themeContext'
 import PlayListManager from './PlayListManager'
 import { IconMap } from '../../../constants/iconMap'
-import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer'
+import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer'
 
 
 interface MediaItem {
@@ -63,7 +63,7 @@ const PlayListDialog = () => {
   // 处理音频项点击
   const handleItemPress = useCallback((item: MediaItem) => {
     // 调用原生播放器播放指定音频
-    NativeRNAudioPlayer.play(item.trackId)
+    // NativeRNAudioPlayer.play(item.trackId)
     // 跳转到播放器页面
     // NativeModules.Page.start('tingcar://open?msg_type=player')
   }, [])
