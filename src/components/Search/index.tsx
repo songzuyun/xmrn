@@ -42,6 +42,7 @@ import { playTrack, navigateToPlayPage } from '../../utils/player'
 import GlobalText from '../../components/GlobalText'
 import useRNImage from '../../hooks/useRNImage'
 import AllCategoryItem from '../../screens/HomePage/ListItem/AllCategoryList/AllCategoryItem'
+import { RootNavigationProps } from '../../routes/type'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -183,7 +184,7 @@ interface SearchPageProps {
 // 搜索页面组件
 const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps) => {
     const theme = useContext(ThemeContext)
-    const navigation = useNavigation()
+    const navigation = useNavigation<RootNavigationProps>()
     const route = useRoute()
     const {
         icon_back: backIcon,
@@ -707,7 +708,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     const navigateToAlbumDetail = (item: { title: string; id: string | number }) => {
         navigation.navigate('AlbumDetailPage', {
             title: item.title,
-            albumId: item.id,
+            albumId: Number(item.id),
         });
     };
     // 处理搜索结果项点击

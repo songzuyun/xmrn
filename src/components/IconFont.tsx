@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { NativeModules, Text, TextProps, StyleProp, TextStyle } from 'react-native';
+import { Text, TextProps, StyleProp, TextStyle } from 'react-native';
+import NativeIconFont from '../specs/NativeIconFont';
 
-const { IconFontModule } = NativeModules;
 
 interface IconFontProps extends TextProps {
   iconName: string;
@@ -72,7 +72,7 @@ const IconFont: React.FC<IconFontProps> = ({ iconName, style, ...props }) => {
     // 获取字体名称
     const loadFontFamily = async () => {
       try {
-        const family = await IconFontModule.getFontFamily();
+        const family = await NativeIconFont.getFontFamily();
         // 在更新状态前检查组件是否仍然挂载
         if (isMounted.current) {
           setFontFamily(family);
@@ -87,9 +87,9 @@ const IconFont: React.FC<IconFontProps> = ({ iconName, style, ...props }) => {
     };
 
     // 获取图标代码
-    const loadIconCode = async () => {
+    const loadIconCode = () => {
       try {
-        const rawIconCode = await IconFontModule.getIconCode(iconName);
+        const rawIconCode = iconName;
         const iconCodeStr = ensureString(rawIconCode);
         const unicodeIcon = convertHtmlEntityToUnicode(iconCodeStr);
         // 在更新状态前检查组件是否仍然挂载
