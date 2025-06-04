@@ -40,7 +40,7 @@ const Header = ({ title }: Props) => {
         }}>
         <Image
           source={icon_arrow_right}
-          style={[styles.iconArrow, { tintColor: theme.module_title_color }]}
+          style={[styles.iconArrow, { tintColor: theme.headerIconColor }]}
         />
       </Touch>
       <GlobalText onPress={handlePress} style={[styles.title, {color: theme.module_title_color}]} numberOfLines={1}>

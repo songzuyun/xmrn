@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
         alignSelf: 'flex-start',
         justifyContent: 'center',
         marginHorizontal: xmCarUIEle(56),
-        marginBottom: xmCarUIEle(16),
+        marginBottom: xmCarUIEle(32),
         padding: xmCarUIEle(8),
         borderRadius: xmCarUIEle(6),
     },
@@ -210,6 +210,7 @@ const styles = StyleSheet.create({
     tabText: {
         fontSize: xmCarUIEle(28),
         fontWeight: 'normal',
+        textAlignVertical: 'center'
     },
     activeTabText: {
         fontWeight: 'bold',

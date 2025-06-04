@@ -5,9 +5,9 @@ import GlobalText from '../../../components/GlobalText'
 import {xmCarUIEle} from '../../../utils/bigScreen'
 import {RankDetailItem} from '../../../types/rankInfo'
 import ic_play from '../../../appImages/ic_play'
-import CoverImage from '../CoverImage'
 import {useNavigation} from "@react-navigation/native";
 import {RootNavigationProps} from "../../../routes/type";
+import CoverImage from "../../../components/RankItem/CoverImage";
 
 type Props = {
     rank: number
@@ -56,6 +56,11 @@ const RankDetail = ({rank, item}: Props) => {
                 <CoverImage
                     cover={item.cover.large?.url ?? item.cover.middle?.url}
                     tags={item.subscript_configs}
+                    style={{
+                        width: xmCarUIEle(145),
+                        height: xmCarUIEle(126),
+                    }}
+                    maskScale={0.25}
                 />
             </View>
             <View style={styles.contentContainer}>
@@ -101,7 +106,7 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: xmCarUIEle(28),
-        marginBottom: xmCarUIEle(8),
+        marginBottom: xmCarUIEle(16),
     },
     playCount: {
         fontSize: xmCarUIEle(24),

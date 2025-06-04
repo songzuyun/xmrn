@@ -74,6 +74,7 @@ export interface ThemeStyle {
   regularTextColor: string   // 次要信息
   lightTextColor: string     // 弱文字
   thinTextColor: string      // 空文本、占位符文本、禁用按钮
+  headerIconColor: string
 
   // AI频道相关颜色
   aichannel_banner_item_bg_color: string

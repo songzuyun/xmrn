@@ -133,7 +133,8 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingHorizontal: xmCarUIEle(56),
+        paddingEnd: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(24),
     },
 })
 

@@ -87,7 +87,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
       )
       return
     }
-    navigation.navigate('PlayHistoryPage', { title: '播放历史' })
+    navigation.navigate('PlayHistoryPage', { title: '历史播放' })
 
   }
 
@@ -151,7 +151,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
               // 埋点上报
               // eventReport.myPageHistoryClick();
             }}
-            accessible={true} 
+            accessible={true}
             accessibilityLabel={historyData.title}
             accessibilityRole="button"
             accessibilityHint={`播放历史`}>
@@ -208,7 +208,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
               // 埋点上报
               // eventReport.myPageHistoryClick();
             }}
-            accessible={true} 
+            accessible={true}
             accessibilityLabel={historyData.title}
             accessibilityRole="button"
             accessibilityHint={`播放历史`}>
