@@ -36,6 +36,7 @@
     "react-native-screens": "4.9.1",
     "react-native-slider": "^0.11.0",
     "react-navigation-lazy-screen": "^1.1.5",
+    "recyclerlistview": "^4.2.3",
     "zustand": "^4.5.5"
   },
   "devDependencies": {
