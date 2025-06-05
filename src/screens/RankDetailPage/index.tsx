@@ -12,6 +12,7 @@ import ListFooter from "../CategoryListPage/ListFooter";
 import {FetchStatus} from '../../types/fetchStatus'
 import RankDetail from "./RankDetail";
 import {PageType} from "../../types/pageType";
+import StatusBarView from '../../components/StatusBarView';
 
 interface RouteParams {
     title: string
@@ -121,6 +122,7 @@ const RankDetailPage = () => {
 
     return (
         <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <StatusBarView />
             <Header title={title || '榜单详情'}/>
             {renderSceneContent()}
         </SafeAreaView>

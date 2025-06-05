@@ -21,6 +21,7 @@ import {HistoryItemData} from "../../types/tabContent";
 import default_none_content from "../../appImages/default_none_content";
 import {PageType} from "../../types/pageType";
 import {RootNavigationProps} from "../../routes/type";
+import StatusBarView from '../../components/StatusBarView';
 
 interface RouteParams {
     title: string
@@ -117,6 +118,7 @@ const PlayHistoryPage = () => {
 
     return (
         <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <StatusBarView />
             <Header title={title || '历史播放'}/>
             {fetchStatus === FetchStatus.loading && (
                 <View style={styles.loadWrapper}>

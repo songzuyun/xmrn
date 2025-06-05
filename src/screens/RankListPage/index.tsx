@@ -12,6 +12,7 @@ import requestRankList from '../../services/requestRankList'
 import { RootNavigationProps } from '../../routes/type'
 import { AlbumT } from '../../types/tabContent'
 import { IconMap } from '../../constants/iconMap'
+import StatusBarView from '../../components/StatusBarView'
 
 // 定义导航类型
 
@@ -118,6 +119,7 @@ const RankListPage = () => {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
+      <StatusBarView />
       <View style={styles.header}>
         <Touch
           style={styles.backButton}

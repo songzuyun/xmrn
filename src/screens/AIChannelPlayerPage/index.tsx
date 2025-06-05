@@ -11,6 +11,8 @@ import useRNImage from '../../hooks/useRNImage';
 import { PageType } from '../../types/pageType';
 import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
 import LinearGradient from 'react-native-linear-gradient';
+import StatusBarView from '../../components/StatusBarView';
+
 interface AIChannelPlayerPageProps {
   route: {
     params: {
@@ -82,6 +84,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   return (
     <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+      <StatusBarView />
       <View style={[styles.leftSection, { width: screenWidth, backgroundColor: theme.aichannel_player_leftseciton_bg_color }]}>
         <ImageBackground 
           source={themeImages.bg_aichannel_player_header} 

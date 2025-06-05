@@ -15,6 +15,7 @@ import useRNImage from '../../hooks/useRNImage';
 import { ThemeContext } from '../../context/themeContext';
 import AgentDialogManager from '../Agent/AgentDialogManager';
 import { FlashList } from '@shopify/flash-list';
+import StatusBarView from '../../components/StatusBarView';
 
 interface AIChannelListDetailPageProps {
   route: {
@@ -97,6 +98,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
 
   return (
     <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+      <StatusBarView />
       <View style={[styles.header, {marginLeft: xmCarUIHSpace(0)}]}>
         <Header title={type === 'subscribe' ? '我的' : '推荐'} />
         {type === 'subscribe' && (

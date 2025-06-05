@@ -24,6 +24,7 @@ import {ThemeContext} from "../../context/themeContext";
 import {requestSimilarAlbum} from "../../services/requestSimilarAlbum";
 import {PageType} from "../../types/pageType";
 import {RootNavigationProps} from "../../routes/type";
+import StatusBarView from '../../components/StatusBarView';
 
 interface RouteParams {
     albumId: string
@@ -196,6 +197,7 @@ const SimilarAlbumPage = () => {
 
     return (
         <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <StatusBarView />
             <Header title={title || '相似专辑'}/>
             {renderSceneContent()}
         </SafeAreaView>

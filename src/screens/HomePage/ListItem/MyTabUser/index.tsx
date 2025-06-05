@@ -647,12 +647,12 @@ const styles = StyleSheet.create({
     marginTop: xmCarUIVSpace(15),
   },
   expireTimeText: {
-    fontSize: xmCarUIFont(22),
+    fontSize: xmCarUIFont(24),
     color: '#777777',
     lineHeight: xmCarUIEle(30),
   },
   notLoginInfoText: {
-    fontSize: xmCarUIFont(20),
+    fontSize: xmCarUIFont(24),
     lineHeight: xmCarUIEle(30),
   },
   openRecordWrapper: {

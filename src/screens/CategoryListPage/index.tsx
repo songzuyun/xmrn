@@ -31,6 +31,7 @@ import {ThemeContext} from "../../context/themeContext";
 import {safetyToString} from "@xmly/rn-utils";
 import {RootNavigationProps} from "../../routes/type";
 import {PageType} from "../../types/pageType";
+import StatusBarView from '../../components/StatusBarView';
 
 interface RouteParams {
     categoryId: number
@@ -365,6 +366,7 @@ const CategoryListPage = () => {
 
     return (
         <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <StatusBarView />
             <Header title={categoryName}/>
             {renderSortOptions()}
             {renderTabs()}

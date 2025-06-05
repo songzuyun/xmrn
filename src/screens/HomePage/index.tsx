@@ -21,6 +21,7 @@ import eventReport from '../../eventReport'
 import { hitSlop, safetyToString } from '@xmly/rn-utils'
 import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
+import StatusBarView from '../../components/StatusBarView'
 
 const contentProps: any = {
   bounces: false,
@@ -116,6 +117,7 @@ const HomePage = () => {
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
+        <StatusBarView />
         <View style={styles.tabHeader}>
           <TabBar
             currentPage={currentPage}

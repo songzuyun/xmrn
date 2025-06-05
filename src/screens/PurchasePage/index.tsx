@@ -28,7 +28,8 @@ import default_none_wifi from "../../appImages/default_none_wifi"
 import default_none_content from "../../appImages/default_none_content"
 import { FlashList } from "@shopify/flash-list"
 import { RootNavigationProps } from '../../routes/type'
-import {PageType} from "../../types/pageType";
+import { PageType } from "../../types/pageType";
+import StatusBarView from '../../components/StatusBarView';
 
 interface RouteParams {
   title: string
@@ -196,7 +197,8 @@ const PurchasePage = () => {
   }
 
   return (
-      <SafeAreaView style={[styles.container, {backgroundColor: theme.select_tab_bg_color}]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.select_tab_bg_color }]}>
+      <StatusBarView />
       <Header title={title} />
       {renderSubscribeContent()}
     </SafeAreaView>

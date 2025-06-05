@@ -17,6 +17,7 @@ import AgentDialogManager from '../Agent/AgentDialogManager';
 import useRNImage from '../../hooks/useRNImage';
 import useApp from '../../hooks/useApp';
 import { useWebSocket } from '../../context/webSocketService';
+import StatusBarView from '../../components/StatusBarView';
 
 /**
  * Represents a section in the channel list
@@ -250,6 +251,7 @@ const AIChannelListPage: React.FC = () => {
 
   return (
     <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+      <StatusBarView />
       <View style={styles.header}>
         <Header title={route.params?.title || 'AI频道'} />
       </View>
