@@ -239,6 +239,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let context = createEventContext(items);
     let searchSceneEvent = JSON.stringify({ event, context });
     console.log('sendAgentScentEvent', searchSceneEvent);
+    NativeModules.Agent.setCurrentDialogID(dialogId)
     NativeModules.Agent.sendTextMessage(searchSceneEvent)
   }
 
@@ -254,6 +255,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let context = createEventContext();
     let createRadioSceneEvent = JSON.stringify({ event, context });
     console.log('sendCreateRadioScentEvent', createRadioSceneEvent);
+    NativeModules.Agent.setCurrentDialogID(dialogId)
     NativeModules.Agent.sendTextMessage(createRadioSceneEvent)
   }
 
@@ -264,7 +266,8 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let event = createSpeechRecognizeEvent(dialogId, messageId);
     let context = createEventContext(items);
     let speechRecognizeEvent = JSON.stringify({ event, context });
-    console.log('sendSpeechRecognizeEvent', speechRecognizeEvent);
+    NativeModules.Agent.setCurrentDialogID(dialogId)
+    NativeModules.Log.d('airadio_create', "sendSpeechRecognizeEvent: " + speechRecognizeEvent);
     NativeModules.Agent.sendTextMessage(speechRecognizeEvent)
   }
 
@@ -286,6 +289,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let context = createEventContext();
     let speechTextQueryEvent = JSON.stringify({ event, context });
     console.log('sendSpeechTextQueryEvent', speechTextQueryEvent);
+    NativeModules.Agent.setCurrentDialogID(dialogId)
     NativeModules.Agent.sendTextMessage(speechTextQueryEvent)
   }
   // 开始录音

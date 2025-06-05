@@ -202,6 +202,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     let contextSceneEvent = JSON.stringify({ event: sceneEvent, context });
     console.log('sendAgentScentEvent', contextSceneEvent);
     NativeModules.Log.d("airadio_create", "sendAgentScentEvent: " + contextSceneEvent)
+    NativeModules.Agent.setCurrentDialogID(createAIChannelDialogId)
     NativeModules.Agent.sendTextMessage(contextSceneEvent)
   };
 
@@ -221,6 +222,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     let playEvent = createPlayEvent(getPlayInfoDialogId, getPlayInfoMessageId, id, radioId, episodeId);
     let contextPlayEvent = JSON.stringify({ event: playEvent, context });
     NativeModules.Log.d("airadio_create", "sendAgentScentEvent: " + contextPlayEvent)
+    NativeModules.Agent.setCurrentDialogID(getPlayInfoDialogId)
     NativeModules.Agent.sendTextMessage(contextPlayEvent)
   }
 
@@ -245,6 +247,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
     let contextUpdateEvent = JSON.stringify({ event: updateEvent, context });
     NativeModules.Agent.startInteractive()
+    NativeModules.Agent.setCurrentDialogID(updateAIChannelDialogId)
     NativeModules.Agent.sendTextMessage(contextUpdateEvent)
     NativeModules.Log.d("airadio_create", "websocket event 已发送： " + contextUpdateEvent)
   }
