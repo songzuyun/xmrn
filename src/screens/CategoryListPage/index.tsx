@@ -383,7 +383,8 @@ const styles = StyleSheet.create({
         height: xmCarUIEle(90),
         alignSelf: 'flex-start',
         justifyContent: 'center',
-        marginHorizontal: xmCarUIEle(56),
+        marginStart: xmCarUIEle(56),
+        marginEnd: xmCarUIEle(36),
         marginBottom: xmCarUIEle(16),
         padding: xmCarUIEle(8),
         borderRadius: xmCarUIEle(6),
@@ -415,7 +416,8 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingHorizontal: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(56),
+        marginTop: xmCarUIEle(20),
     },
     loadMore: {
         color: 'rgba(255, 255, 255, 0.6)',

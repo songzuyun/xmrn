@@ -275,7 +275,8 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingHorizontal: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(56),
+        marginTop: xmCarUIEle(20),
     },
     errorStatus: {
         flex: 1,

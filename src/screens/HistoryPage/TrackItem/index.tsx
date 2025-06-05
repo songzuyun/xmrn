@@ -12,7 +12,6 @@ import useRNImage from '../../../hooks/useRNImage';
 import album_icon_pause from "../../../appImages/album_icon_pause";
 import album_icon_play from "../../../appImages/album_icon_play";
 import listen_history_tag from "../../../appImages/listen_history_tag";
-import {max} from "react-native-reanimated";
 
 type Props = {
     track?: TrackT | null;
@@ -111,7 +110,7 @@ const TrackItem: React.FC<Props> = ({
                 <GlobalText
                     style={[
                         styles.title,
-                        {color: theme.titleColor}
+                        {color: theme.listColor}
                     ]}
                     numberOfLines={2}
                 >
@@ -141,7 +140,7 @@ const TrackItem: React.FC<Props> = ({
                     <GlobalText
                         style={[
                             styles.progress,
-                            {color: progress >= 100 ? theme.regularTextColor : '#FF7C3A'}
+                            {color: progress >= 100 ? theme.regularTextColor : '#FF7C3Ab3'}
                         ]}
                     >
                         {progressText}

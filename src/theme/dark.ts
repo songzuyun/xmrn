@@ -71,6 +71,7 @@ const dark: ThemeStyle = {
   regularTextColor: '#66666B',   // 次要信息
   lightTextColor: '#66666B',     // 弱文字
   thinTextColor: '#1B1B1B',      // 空文本、占位符文本、禁用按钮
+  headerIconColor: '#ACACAF',
 
   // AI频道相关颜色
   aichannel_banner_item_bg_color: '#181A1B',

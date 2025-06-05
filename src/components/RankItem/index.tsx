@@ -2,10 +2,10 @@ import React, {useContext} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View, Image} from 'react-native';
 import {xmCarUIEle} from '../../utils/bigScreen';
 import {AlbumT} from "../../types/tabContent";
-import CoverImage from "./CoverImage";
 import ic_play from '../../appImages/ic_play'
 import GlobalText from "../GlobalText";
 import {ThemeContext} from "../../context/themeContext";
+import CoverImage from "./CoverImage";
 
 interface RankItemProps {
     rank: number;
@@ -28,7 +28,12 @@ const RankItem: React.FC<RankItemProps> = ({
             <Text style={[styles.rankNumber, {color: theme.rank_index_head_color}]}>{rank}</Text>
             <View style={styles.cover}>
                 <CoverImage cover={album.cover.large?.url ?? album.cover.middle?.url}
-                            tags={album.subscript_configs}/>
+                            tags={album.subscript_configs}
+                            style={{
+                                width: xmCarUIEle(138),
+                                height: xmCarUIEle(120),
+                            }}
+                            maskScale={0.252}/>
             </View>
             <View style={styles.contentContainer}>
                 <View style={styles.textContainer}>

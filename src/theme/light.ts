@@ -70,6 +70,7 @@ const light: ThemeStyle = {
   regularTextColor: '#ACACAF',   // 次要信息
   lightTextColor: '#BBBBBB',     // 弱文字
   thinTextColor: '#DCDCDC',      // 空文本、占位符文本、禁用按钮
+  headerIconColor: '#393942',
 
   // AI频道相关颜色
   aichannel_banner_item_bg_color: '#FFFFFF',
@@ -103,7 +104,7 @@ const light: ThemeStyle = {
   rank_index_head_color: '#FF4444',
   rank_index_tail_color: '#BBBBBB',
   album_detail_header_bg_color: '#F6F7F8',
-  album_detail_content_bg_color: '#FFFFFF'
+  album_detail_content_bg_color: '#FFFFFF',
 }
 
 export default light

@@ -123,7 +123,7 @@ const TrackItem: React.FC<Props> = ({
                         numberOfLines={1}
                         ellipsizeMode="tail"
                     >
-                        {displayedAlbumTitle}
+                        {`专辑：${displayedAlbumTitle}`}
                     </GlobalText>
 
                     {/* 时长信息 */}
@@ -180,12 +180,12 @@ const styles = StyleSheet.create({
     },
     contentContainer: {
         flex: 1,
-        marginLeft: xmCarUIHSpace(12),
-        justifyContent: 'space-between',
+        marginLeft: xmCarUIHSpace(24),
+        justifyContent: 'center',
     },
     title: {
         fontSize: xmCarUIFont(28),
-        lineHeight: xmCarUIFont(34),
+        marginBottom: xmCarUIVSpace(12),
         fontWeight: '500',
     },
     bottomRow: {
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     },
     albumTitle: {
         fontSize: xmCarUIFont(24),
-        marginRight: xmCarUIHSpace(16),
+        marginRight: xmCarUIHSpace(32),
         flexShrink: 1,
         lineHeight: xmCarUIFont(28),
     },
