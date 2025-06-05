@@ -44,6 +44,7 @@ import { FastImage } from '@xmly/rn-components'
 import album_icon_play from '../../appImages/album_icon_play'
 import album_icon_pause from '../../appImages/album_icon_pause'
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext'
+import StatusBarView from '../StatusBarView'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -1509,6 +1510,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     // 渲染主组件
     return (
         <View style={{ flex: 1, backgroundColor: theme.bg_color }}>
+            <StatusBarView />
             <TouchableOpacity
                 style={styles.container}
                 activeOpacity={1}
