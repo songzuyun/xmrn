@@ -88,6 +88,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const aiChannelInfoStatus = useAiChannelInfoStatus();
   const isConnected = useIsConnected();
   const messageTypeMap = useRef<Map<string, string>>(new Map());
+  const replayMessageId = useRef<string>('');
 
   useEffect(() => {
     stateRef.current = state;
@@ -364,7 +365,14 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           if (params?.scene === '2') {
             // AI搜索场景
             setIsShow(true)
-            setReply(prev => prev + directive.payload.text)
+
+            if (replayMessageId.current && replayMessageId.current == directive.messageId) {
+              setReply(prev => prev + directive.payload.text)
+            }else {
+              setReply(directive.payload.text)
+            }
+
+            replayMessageId.current = directive.messageId
             setShowContentComponent(true)
             setShowChatComponent(true)
             setShowCreateRadioComponent(false)
