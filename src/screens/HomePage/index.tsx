@@ -9,12 +9,6 @@ import { useSharedValue } from 'react-native-reanimated'
 // import ScrollableTabView from '../../lib/rn-scrollable-tab-view'
 import useTabs from '../../models/tabs'
 import { TabItem, TabType } from '../../types/tab'
-import icon_search from '../../appImages/icon_search'
-import {
-  SearchEntryMarginL,
-  SearchEntryMarginR,
-  SearchEntryWidth,
-} from '../../constants'
 import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
@@ -134,7 +128,10 @@ const HomePage = () => {
           withoutTabBar
           parentAnimationValue={mainTabScrollValue}>
           {tabs.map((tab, index) => {
-            const tabDetail = tabDetails[tab.id]
+            const tabDetail = tabDetails?.[tab.id] || null
+            if (tabDetail === null) {
+              return <View key={tab.id} style={{ flex: 1, backgroundColor: 'red' }}></View>
+            }
             return (
               <TabContent
                 key={tab.id}
@@ -161,7 +158,7 @@ const styles = StyleSheet.create({
     height: xmCarUIEle(96),
     flexDirection: 'row',
     alignItems: 'center',
-    paddingBottom: xmCarUIVSpace(45),
+    // paddingBottom: xmCarUIVSpace(45),
     marginBottom: xmCarUIVSpace(30),
   },
   // searchWrapper: {

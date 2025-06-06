@@ -91,7 +91,7 @@ const PlayStatusManager: React.FC<{ children: React.ReactNode }> = ({ children }
     initPlayStatus();
 
     const playStatusChangeListener = GlobalEventEmitter.addListener(
-      'onPlayStatusChanged',
+      'onPlayStatusInfoChanged',
       (status: PlayStatusContextType) => {
         console.log('🎵🎵🎵 播放状态更新', status)
         setPlayStatus(status)
