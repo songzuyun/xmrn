@@ -73,7 +73,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
       navigation.goBack();
     }
   }, [aiChannelInfoStatus])
-  
+
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
@@ -83,71 +83,73 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, [navigation]);
 
   return (
-    <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+    <View style={{ flex: 1 }}>
       <StatusBarView />
-      <View style={[styles.leftSection, { width: screenWidth, backgroundColor: theme.aichannel_player_leftseciton_bg_color }]}>
-        <ImageBackground 
-          source={themeImages.bg_aichannel_player_header} 
-          style={[styles.headerBackground, { width: screenWidth }]}
-          resizeMode="stretch"
-        />
-        <View style={styles.mainContent}>
-          <View style={styles.header}>
-            <TouchableOpacity 
-              style={styles.backButton} 
-              onPress={handleBackPress}
-              activeOpacity={0.7}
-            >
-              <Image 
-                source={themeImages.ic_aichannel_player_back} 
-                style={styles.backIcon}
-                resizeMode="stretch"
+      <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
+        <View style={[styles.leftSection, { width: screenWidth, backgroundColor: theme.aichannel_player_leftseciton_bg_color }]}>
+          <ImageBackground
+            source={themeImages.bg_aichannel_player_header}
+            style={[styles.headerBackground, { width: screenWidth }]}
+            resizeMode="stretch"
+          />
+          <View style={styles.mainContent}>
+            <View style={styles.header}>
+              <TouchableOpacity
+                style={styles.backButton}
+                onPress={handleBackPress}
+                activeOpacity={0.7}
+              >
+                <Image
+                  source={themeImages.ic_aichannel_player_back}
+                  style={styles.backIcon}
+                  resizeMode="stretch"
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.channelListContainer}
+                activeOpacity={0.7}
+                onPress={handleChannelListPress}
+              >
+                <Image
+                  source={themeImages.ic_aichannel_player_channel_list}
+                  style={[styles.channelListIcon, { opacity: 0.6 }]}
+                  resizeMode="contain"
+                />
+                <GlobalText style={[styles.channelListText, { color: theme.aichannel_player_channel_list_text_color }]}>
+                  {"频道列表"}
+                </GlobalText>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.bannerContainer}>
+              <Banner
+                screenWidth={screenWidth}
+                source={source}
+                sourceRadioId={sourceRadioId}
+                radioType={radioType}
               />
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={styles.channelListContainer}
-              activeOpacity={0.7}
-              onPress={handleChannelListPress}
-            >
-              <Image 
-                source={themeImages.ic_aichannel_player_channel_list} 
-                style={[styles.channelListIcon, {opacity: 0.6}]}
-                resizeMode="contain"
-              />
-              <GlobalText style={[styles.channelListText, {color: theme.aichannel_player_channel_list_text_color}]}>
-                {"频道列表"}
-              </GlobalText>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.bannerContainer}>
-            <Banner 
-              screenWidth={screenWidth}
-              source={source}
-              sourceRadioId={sourceRadioId}
-              radioType={radioType}
-            />
-          </View>
-          <AIChannelPlayerInfo isLandscape={isLandscape} />
-        </View>
-      </View>
-
-      <View style={[styles.rightSection, { display: isLandscape ? 'flex' : 'none' }, {backgroundColor: theme.aichannel_player_rightseciton_bg_color}]}>
-        <View style={styles.partListContainer}>
-          <View style={styles.listWrapper}>
-            <AIChannelPartList />
+            </View>
+            <AIChannelPlayerInfo isLandscape={isLandscape} />
           </View>
         </View>
-        {/* <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} pointerEvents="none" /> */}
 
-        <LinearGradient
+        <View style={[styles.rightSection, { display: isLandscape ? 'flex' : 'none' }, { backgroundColor: theme.aichannel_player_rightseciton_bg_color }]}>
+          <View style={styles.partListContainer}>
+            <View style={styles.listWrapper}>
+              <AIChannelPartList />
+            </View>
+          </View>
+          {/* <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} pointerEvents="none" /> */}
+
+          <LinearGradient
             colors={['transparent', theme.aichannel_player_overlay_bg_color]}
             style={[styles.fadeOverlay, { height: xmCarUIShortSpace(250) }]}
-            start={{x: 0, y: 0}}
-            end={{x: 0, y: 1}}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
           />
 
-      </View>
+        </View>
 
+      </View>
     </View>
   );
 };
