@@ -17,7 +17,7 @@
     "@types/react": "19.0.0",
     "@types/react-native": "^0.72.0",
     "@xmly/react-native-launch-performance": "^0.1.13",
-    "@xmly/react-native-xmly": "0.78.1-alpha.4",
+    "@xmly/react-native-xmly": "0.78.1-alpha.6",
     "@xmly/rn-core": "1.0.14-alpha.13",
     "@xmly/rn-scrollable-tab-view": "latest",
     "@xmly/xm-rn-core": "2.0.0-alpha.7",
