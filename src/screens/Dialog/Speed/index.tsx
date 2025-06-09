@@ -1,13 +1,12 @@
 import React, { memo, useState, useCallback, useEffect, useMemo, useContext, useRef } from 'react'
 import { View, StyleSheet, Modal, Switch, TouchableOpacity, Animated, NativeModules, ToastAndroid, PanResponder, LayoutChangeEvent, Image, TouchableWithoutFeedback } from 'react-native'
-import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont, xmCarUIShortSpace } from '../../../utils/bigScreen'
 import SpeedManager from './SpeedManager'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
 import { ThemeContext } from '../../../context/themeContext'
 import GlobalText from '../../../components/GlobalText'
-import DarkModeContext from '../../../context/darkModeContext'
 import ImageLoader from '../../../utils/imageLoader'
+// import NativeAlbumConfig from '../../../specs/NativeAlbumConfig'
 import useRNImage from '../../../hooks/useRNImage'
 /**
  * 倍速播放弹窗组件
@@ -22,7 +21,7 @@ const SpeedDialog = () => {
   const [sliderWidth, setSliderWidth] = useState(xmCarUIEle(48))
   const [trackWidth, setTrackWidth] = useState(0)
   const lastOffset = useRef(0)
-  const latestSavePromise = useRef<Promise<void> | null>(null)
+  const initialDx = useRef(0)
   const { ic_speed_plus, ic_speed_minus } = useRNImage()
 
   const speeds = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
@@ -80,12 +79,9 @@ const SpeedDialog = () => {
   // 统一的配置保存方法
   const saveConfig = useCallback(async (onlyForAlbum: boolean, oldSpeed: number, newSpeed: number) => {
     try {
-      const savePromise = NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, oldSpeed, newSpeed)
-      latestSavePromise.current = savePromise
-      await savePromise
-      if (latestSavePromise.current === savePromise) {
-        console.log('🎨🎨🎨 配置保存成功', { onlyForAlbum, oldSpeed, newSpeed })
-      }
+      NativeModules.AlbumConfig.setAlbumPlaySpeedConfig(onlyForAlbum, oldSpeed, newSpeed)
+      
+      console.log('🎨🎨🎨 配置保存成功', { onlyForAlbum, oldSpeed, newSpeed })
     } catch (error) {
       console.error('🎨🎨🎨 配置保存失败', error)
     }
@@ -143,12 +139,12 @@ const SpeedDialog = () => {
     return scales;
   };
 
-  const isDarkMode = useContext(DarkModeContext)
-  console.log('深浅色', isDarkMode)
-
   const themeContext = useContext(ThemeContext)
   console.log('主题', themeContext)
 
+  if (!themeContext) {
+    return null
+  }
   const isPortrait = layoutOrientation === 1
   console.log('布局方向', layoutOrientation)
 
@@ -158,38 +154,65 @@ const SpeedDialog = () => {
     onPanResponderGrant: () => {
       if (trackWidth === 0) return
 
-      // const sliderWidth = xmCarUIEle(48)
       const maxMove = trackWidth - sliderWidth
       const currentValue = Number(JSON.stringify(slideAnim))
 
-      //手指按下时，缓存当前速度
       cacheSpeed.current = currentSpeed
       console.log('🎨🎨🎨 手指按下时，缓存当前速度', cacheSpeed.current, currentSpeed)
-      // 直接使用当前值作为起始位置
       slideAnim.setOffset(0)
       slideAnim.setValue(currentValue)
       lastOffset.current = currentValue
+      initialDx.current = 0
     },
     onPanResponderMove: (_, gestureState) => {
       if (trackWidth === 0) return
-
-      // const sliderWidth = xmCarUIEle(48)
+      
       const maxMove = trackWidth - sliderWidth
-      const moveX = lastOffset.current + (gestureState.dx / maxMove) * 100
-      const boundedX = Math.max(0, Math.min(100, moveX))
+      const dx = gestureState.dx - initialDx.current
+      console.log('🎨🎨🎨 滑动分析：', {
+        gestureStateDx: gestureState.dx,
+        initialDx: initialDx.current,
+        dx,
+        lastOffset: lastOffset.current,
+        maxMove,
+        trackWidth,
+        sliderWidth
+      })
 
-      // 直接设置值，不使用动画，提高响应速度
+      const moveX = lastOffset.current + (dx / maxMove) * 100
+      const boundedX = Math.max(0, Math.min(100, moveX))
+      
+      // 计算速度时使用更精确的计算方式
+      const speedRange = MAX_SPEED - MIN_SPEED
+      const rawSpeed = MIN_SPEED + (boundedX / 100) * speedRange
+      // 使用 Math.round 代替 toFixed 来避免浮点数精度问题
+      const roundedSpeed = Math.round(rawSpeed * 10) / 10
+      
+      console.log('🎨🎨🎨 位置计算：', {
+        moveX,
+        boundedX,
+        currentSpeed,
+        rawSpeed,
+        roundedSpeed
+      })
+
       slideAnim.setValue(boundedX)
 
-      // 计算速度值
-      const speedRange = MAX_SPEED - MIN_SPEED
-      const newSpeed = MIN_SPEED + (boundedX / 100) * speedRange
-      const roundedSpeed = Number(newSpeed.toFixed(1))
-
-      // 只有当速度值发生变化时才更新
       if (roundedSpeed >= MIN_SPEED && roundedSpeed <= MAX_SPEED) {
-        console.log('🎨🎨🎨 手指移动时，更新当前速度', roundedSpeed)
-        setCurrentSpeed(roundedSpeed)
+        console.log('🎨🎨🎨 速度更新：', {
+          roundedSpeed,
+          currentSpeed,
+          willUpdate: currentSpeed !== roundedSpeed
+        })
+        if (currentSpeed !== roundedSpeed) {
+          setCurrentSpeed(Number(roundedSpeed.toFixed(1)))
+          initialDx.current = gestureState.dx
+          lastOffset.current = boundedX
+          console.log('🎨🎨🎨 更新后：', {
+            newInitialDx: initialDx.current,
+            newLastOffset: lastOffset.current
+          })
+        }
       }
     },
     onPanResponderRelease: () => {

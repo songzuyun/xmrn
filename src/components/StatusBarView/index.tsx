@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, NativeModules } from 'react-native';
-
+import { xmCarUIVSpace } from '../../utils/bigScreen'
 /**
  * 状态栏View组件
  * 宽度填满，高度为系统状态栏高度
@@ -12,7 +12,7 @@ const StatusBarView: React.FC = () => {
     const get_system_bar_height = async () => {
       try {
         const system_bar_height = await NativeModules.ActivityConfig.getSystemBarHeight();
-        set_status_bar_height(system_bar_height.statusBarHeight);
+        set_status_bar_height(system_bar_height.statusBarHeight - xmCarUIVSpace(34));
       } catch (error) {
         console.log('获取状态栏高度失败:', error);
       }
