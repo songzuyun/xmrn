@@ -76,10 +76,12 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [sugTitles, setSugTitles] = useState<string[]>([]);
   const [contentType, setContentType] = useState<string>('');
+  const contentTypeRef = useRef<string>('');
 
   const { containerWidth } = useContainerSize();
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const stateRef = useRef(state);
+  const trackIds = useRef<string>("");
   const [isSuggestionsFetched, setIsSuggestionsFetched] = useState(false);
   const [showChatComponent, setShowChatComponent] = useState<boolean>(true);
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
@@ -330,15 +332,29 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   // 处理播放逻辑
   const handlePlay = (item: Item) => {
-    if (item.itemType === 'album') {
-      NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+    NativeModules.Log.d('airadio_create', "itemtype: " + item.itemType);
+    if (contentTypeRef.current === 'searchAlbum') {
+        NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+        NativeModules.Log.d('airadio_create', "enqueuePlayAlbum: " + res);
         console.log('playWithAlbum success', res)
       })
-    } else if (item.itemType === 'track' || item.itemType === 'fragment') {
-      NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+    } else if (contentTypeRef.current === 'oneKeyListen') {
+      NativeModules.RNAudioPlayer.playWidthTracks(item.id, item.albumId, trackIds.current, 'agent').then((res: any) => {
+        NativeModules.Log.d('airadio_create', "playWidthTracks: " + res);
         console.log('playWithTrack success', res)
       })
+    } else if (contentTypeRef.current === 'aiSearch') {
+      if (item.itemType === 'album') {
+        NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+          console.log('playWithAlbum success', res)
+        })
+      } else if (item.itemType === 'track' || item.itemType === 'fragment') {
+        NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+          console.log('playWithTrack success', res)
+        })
+      }
     } else {
+      NativeModules.Log.d('airadio_create', "itemType is not album or track");
       console.log('itemType is not album or track', item)
     }
     handleCloseDialog()
@@ -357,10 +373,17 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         case 'PlayList':
           // 1.解析contentType
           setContentType(directive.payload.contentType)
+          contentTypeRef.current = directive.payload.contentType
           // 2.解析items
           if (directive.payload.items && directive.payload.items.length > 0) {
             setItems(directive.payload.items);
             itemsRef.current = directive.payload.items; // Update ref immediately
+
+            let ids = ""
+            directive.payload.items.forEach((item: Item) => {
+              ids += item.id + ","
+            })
+            trackIds.current = ids.slice(0, -1)
           }
           // 3.解析command
           if (directive.payload.command.includes('play') && directive.payload.items && directive.payload.items.length > 0) {
