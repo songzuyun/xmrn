@@ -11,8 +11,9 @@ const StatusBarView: React.FC = () => {
   useEffect(() => {
     const get_system_bar_height = async () => {
       try {
-        const system_bar_height = await NativeModules.ActivityConfig.getSystemBarHeight();
-        set_status_bar_height(system_bar_height.statusBarHeight - xmCarUIVSpace(34));
+        // const system_bar_height = await NativeModules.ActivityConfig.getSystemBarHeight();
+        // set_status_bar_height(system_bar_height.statusBarHeight - xmCarUIVSpace(34));
+        set_status_bar_height(50);
       } catch (error) {
         console.log('获取状态栏高度失败:', error);
       }

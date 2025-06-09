@@ -6,7 +6,6 @@ import { useContainerSize } from '../../../context/ContainerSizeContext'
 import { ThemeContext } from '../../../context/themeContext'
 import GlobalText from '../../../components/GlobalText'
 import ImageLoader from '../../../utils/imageLoader'
-// import NativeAlbumConfig from '../../../specs/NativeAlbumConfig'
 import useRNImage from '../../../hooks/useRNImage'
 /**
  * 倍速播放弹窗组件

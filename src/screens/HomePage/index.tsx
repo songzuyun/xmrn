@@ -123,7 +123,7 @@ const HomePage = () => {
   if (currentPage === undefined) {
     return null
   }
-  const showSearchIcon = false
+  const showSearchIcon = true
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
