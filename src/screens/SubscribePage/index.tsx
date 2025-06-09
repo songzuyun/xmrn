@@ -33,6 +33,7 @@ import default_none_content from "../../appImages/default_none_content"
 import {FlashList} from "@shopify/flash-list"
 import {RootNavigationProps} from '../../routes/type'
 import {PageType} from "../../types/pageType";
+import StatusBarView from '../../components/StatusBarView';
 
 interface RouteParams {
     title: string
@@ -260,6 +261,7 @@ const SubscribePage = () => {
 
     return (
         <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <StatusBarView />
             <Header title={title}/>
             {renderFilterTabs()}
             {renderSubscribeContent()}
@@ -273,7 +275,8 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingHorizontal: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(56),
+        marginTop: xmCarUIEle(20),
     },
     errorStatus: {
         flex: 1,

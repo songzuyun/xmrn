@@ -74,7 +74,7 @@ const getTipsImageWidth = (buyTipsResult: BuyTipsResult | null) => {
         return 0;
     }
   } else {
-    return 320;
+    return 128;
   }
   return 0;
 };

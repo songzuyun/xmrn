@@ -1,14 +1,13 @@
-import React, { useEffect, useRef, memo } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, NativeModules } from 'react-native';
+import React, { memo, useCallback } from 'react';
+import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIEle } from '../../utils/bigScreen';
-import GlobalText from '../GlobalText';
 import AiPartTitleHeader from '../AIPartTitleHeader';
 import PlayControls from '../AIChannelPlayControls';
 import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
 import ChannelListDialogManager from '../../screens/Dialog/AIChannelPartListDialog/ChannelListDialogManager';
 import useRNImage from '../../hooks/useRNImage';
-import DocLyricPlayer from '../DocLyricPlayer';
 import LottieView from 'lottie-react-native';
+import AIDocLyricPlayer from '../AIDocLyricPlayer';
 
 interface AIChannelPlayerInfoProps {
   isLandscape: boolean;
@@ -47,21 +46,7 @@ const AIChannelPlayerInfoContent: React.FC<AIChannelPlayerInfoProps> = memo(({ i
       <View style={styles.aiPartTitleHeader}>
         <AiPartTitleHeader/>
       </View>
-      {/* 时间原因，需求暂时开发不了 */}
-      {/* <DocLyricPlayer 
-              style={styles.docFullscreenLyricsContainer}
-              textColors={{
-                active: '#00AAFF',      // 红色作为当前行颜色
-                played: '#000000',      // 绿色作为已播放颜色
-                unplayed: '#00AAFF',  // 半透明蓝色作为未播放颜色
-                ktvActive: '#000000',   // 红色作为KTV激活颜色
-                ktvInactive: '#00AAFF' // 半透明黑色作为KTV未激活颜色
-              }}
-              isAppend={true}
-              lyricsData={[]}
-              docfullscreen={false}
-              onDocFullscreenToggle={() => {}}
-            /> */}
+      <AIDocLyricPlayer />
 
       <View style={styles.playControlsContainer}>
         <TouchableOpacity 
@@ -126,12 +111,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'absolute',
     flexDirection: 'row',
-  },
-  docFullscreenLyricsContainer: {
-    flex: 1,
-    width: '100%',
-    marginTop: xmCarUIEle(20),
-    marginHorizontal: xmCarUIEle(156),
   }
 });
 

@@ -24,6 +24,7 @@ import {ThemeContext} from "../../context/themeContext";
 import {requestAnnouncersAlbum} from "../../services/requestAnnouncerAlbum";
 import {PageType} from "../../types/pageType";
 import {RootNavigationProps} from "../../routes/type";
+import StatusBarView from '../../components/StatusBarView';
 
 interface RouteParams {
     announcerId: string
@@ -194,10 +195,13 @@ const AnnouncerAlbumPage = () => {
     }
 
     return (
-        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
-            <Header title={title + "的专辑" || '主播专辑'}/>
-            {renderSceneContent()}
-        </SafeAreaView>
+        <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
+            <StatusBarView />
+            <SafeAreaView style={{ flex: 1 }}>
+                <Header title={title + "的专辑" || '主播专辑'}/>
+                {renderSceneContent()}
+            </SafeAreaView>
+        </View>
     )
 }
 
@@ -208,7 +212,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingHorizontal: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(56),
     },
     errorStatus: {
         flex: 1,

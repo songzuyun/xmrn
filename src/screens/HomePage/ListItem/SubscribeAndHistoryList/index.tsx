@@ -13,9 +13,9 @@ import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import { ThemeContext } from '../../../../context/themeContext'
 import { MediaPreviewCard } from '../../../../components/MediaPreviewCard'
 import GlobalText from '../../../../components/GlobalText'
-import default_none_content from '../../../../appImages/default_none_content'
 import { useNavigation } from '@react-navigation/native'
-import { RootNavigationProps } from '../../../../routes/type'
+import useRNImage from '../../../../hooks/useRNImage'
+import useApp from '../../../../hooks/useApp'
 
 type Props = {
   data: TabContentListItem<any>
@@ -56,7 +56,8 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const theme = useContext(ThemeContext)
   const navigation = useNavigation()
   const [itemsToShow, setItemsToShow] = useState(3) // 默认显示3个
-
+  const themeImages = useRNImage()
+  const { userInfo } = useApp()
   // 处理容器布局变化，获取实际宽度
   const handleContainerLayout = (event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout
@@ -68,13 +69,26 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   const handleJumpSubscribePage = () => {
-    navigation.navigate('SubscribePage', {title: '我的订阅'})
     eventReport.myPageSubscriptionAllClick()
+    if (!userInfo.detailInfo?.isLogin) {
+      NativeModules.Page.start(
+        `tingcar://open?msg_type=login`,
+      )
+      return
+    }
+    navigation.navigate('SubscribePage', { title: '我的订阅' })
   }
 
   const handleJumpHistoryPage = () => {
-    navigation.navigate('PlayHistoryPage', {title: '播放历史'})
     eventReport.myPageHistoryAllClick()
+    if (!userInfo.detailInfo?.isLogin) {
+      NativeModules.Page.start(
+        `tingcar://open?msg_type=login`,
+      )
+      return
+    }
+    navigation.navigate('PlayHistoryPage', { title: '历史播放' })
+
   }
 
   const handleSubscribeExpo = () => {
@@ -99,7 +113,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   const handleTrackClick = (track: TrackT) => {
     eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
     NativeModules.RNAudioPlayer.playWithAlbum(track.album_id, track.play_source || null)
-    navigation.navigate('PlayPage',{albumId: track.album_id})
+    navigation.navigate('PlayPage', { albumId: track.album_id })
   }
 
   // 获取订阅数据，确保数据结构完整性
@@ -117,7 +131,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   // 过滤有效的历史数据项
-  const validHistoryItems = historyData.item_list.filter((item:any) => item && item.album)
+  const validHistoryItems = historyData.item_list.filter((item: any) => item && item.album)
 
   return (
     <ScrollAnalyticComp
@@ -129,58 +143,83 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
       <View style={styles.container}>
         <View style={styles.row}>
           {/* 历史模块 */}
-          <View
-            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color }]}
-            onLayout={handleContainerLayout}
-          >
-            <ModuleTitle title={historyData.title} onPress={handleJumpHistoryPage} />
-            <View style={styles.listWrapper}>
-              {validHistoryItems.length > 0 ? (
-                validHistoryItems
-                  .slice(0, Math.min(itemsToShow, validHistoryItems.length))
-                  .map((item:any, index:number) => {
-                    const imageUrl = item?.album?.cover?.middle?.url || ''
-                    return (
-                      <View key={item?.album?.id || index} style={styles.albumItemContainer}>
-                        <MediaPreviewCard
-                          imageUrl={imageUrl}
-                          title={item?.album?.title || ''}
-                          playerId={String(item?.album?.id || '')}
-                          onPress={() => item?.track && handleTrackClick(item.track)}
-                        />
-                      </View>
-                    )
-                  })
-              ) : (
-                <View style={{ flex: 1 }}>
-                  <CommonView
-                    label='暂无听书数据'
-                    renderImage={() => {
+          <Touch
+            style={styles.moduleContainer}
+            onPress={() => {
+              // 点击跳转到历史页面
+              handleJumpHistoryPage();
+              // 埋点上报
+              // eventReport.myPageHistoryClick();
+            }}
+            accessible={true}
+            accessibilityLabel={historyData.title}
+            accessibilityRole="button"
+            accessibilityHint={`播放历史`}>
+            <View
+              style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color }]}
+              onLayout={handleContainerLayout}
+            >
+              <ModuleTitle title={historyData.title} onPress={() => {}}/>
+              <View style={styles.listWrapper}>
+                {validHistoryItems.length > 0 ? (
+                  validHistoryItems
+                    .slice(0, Math.min(itemsToShow, validHistoryItems.length))
+                    .map((item: any, index: number) => {
+                      const imageUrl = item?.album?.cover?.middle?.url || ''
                       return (
-                        <Image
-                        style={{
-                          width: xmCarUIEle(180),
-                          height: xmCarUIEle(180),
-                        }}
-                          source={default_none_content}
-                        />
+                        <View key={item?.album?.id || index} style={styles.albumItemContainer}>
+                          <MediaPreviewCard
+                            imageUrl={imageUrl}
+                            title={item?.album?.title || ''}
+                            playerId={String(item?.album?.id || '')}
+                            onPress={() => item?.track && handleTrackClick(item.track)}
+                          />
+                        </View>
                       )
-                    }}
-                  />
-                </View>
-              )}
+                    })
+                ) : (
+                  <View style={{ flex: 1 }}>
+                    <CommonView
+                      label='暂无听书数据'
+                      renderImage={() => {
+                        return (
+                          <Image
+                            style={{
+                              width: xmCarUIEle(180),
+                              height: xmCarUIEle(180),
+                            }}
+                            source={themeImages.default_none_content}
+                          />
+                        )
+                      }}
+                    />
+                  </View>
+                )}
+              </View>
             </View>
-          </View>
+          </Touch>
           <View style={styles.spacer} />
           {/* 订阅模块 */}
+          <Touch
+            style={styles.moduleContainer}
+            onPress={() => {
+              // 点击跳转到历史页面
+              handleJumpSubscribePage();
+              // 埋点上报
+              // eventReport.myPageHistoryClick();
+            }}
+            accessible={true}
+            accessibilityLabel={historyData.title}
+            accessibilityRole="button"
+            accessibilityHint={`播放历史`}>
           <View
             style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color }]}
             onLayout={handleContainerLayout}
           >
-            <ModuleTitle title={subscribeData.title} onPress={handleJumpSubscribePage} />
+            <ModuleTitle title={subscribeData.title} onPress={() => {}} />
             <View style={styles.listWrapper}>
               {subscribeData.item_list.length > 0 ? (
-                subscribeData.item_list.slice(0, Math.min(itemsToShow, subscribeData.item_list.length)).map((item:any, index:number) => {
+                subscribeData.item_list.slice(0, Math.min(itemsToShow, subscribeData.item_list.length)).map((item: any, index: number) => {
                   if (!item) return null;
                   const album = item as AlbumT
                   const imageUrl = album?.cover?.middle?.url || ''
@@ -206,7 +245,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
                             width: xmCarUIEle(180),
                             height: xmCarUIEle(180),
                           }}
-                          source={default_none_content}
+                          source={themeImages.default_none_content}
                         />
                       )
                     }}
@@ -215,6 +254,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
               )}
             </View>
           </View>
+          </Touch>
         </View>
       </View>
     </ScrollAnalyticComp>

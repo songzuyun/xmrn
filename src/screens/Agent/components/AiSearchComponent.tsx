@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, Image, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, ImageSourcePropType, NativeModules } from 'react-native';
 import { xmCarUIEle, xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
@@ -38,19 +38,23 @@ interface AiSearchComponentProps {
 
 const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, actions, onItemPress }) => {
   const theme = useContext(ThemeContext);
-  const { height: windowHeight } = useWindowDimensions();
- const NUM_COLUMNS = 4;
+  const { height, width } = useWindowDimensions();
+  const [popupWidth, setPopupWidth] = useState(0);
   const CARD_GAP = 50;         // 卡片之间的间距
   const CARD_SIZE = 208;       // 固定卡片宽度
   const SEQ_OVERFLOW = 26;     // 序号溢出空间
   const CONTAINER_PADDING = 20; // 容器内边距
+  const POPUP_HEIGHT = CARD_SIZE + SEQ_OVERFLOW + 74 + 16;
+  // 计算弹窗宽度
+  useEffect(() => {
+    const calculatePopupWidth = () => {
+      const NUM_COLUMNS = width > height ? 4 : 3;
+      const CARD_TOTAL_WIDTH = CARD_SIZE + SEQ_OVERFLOW;
+      return (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1)) + (CONTAINER_PADDING * 2);
+    };
 
-  // 计算实际每个卡片占用的总宽度（包括序号溢出空间）
-  const CARD_TOTAL_WIDTH = CARD_SIZE + SEQ_OVERFLOW;
-  // 根据卡片实际占用宽度计算弹窗宽度
-  const POPUP_WIDTH = (CARD_TOTAL_WIDTH * NUM_COLUMNS) + (CARD_GAP * (NUM_COLUMNS - 1))+ (CONTAINER_PADDING * 2);
-  const POPUP_HEIGHT = CARD_SIZE+ SEQ_OVERFLOW + 74 + 16 ;
-
+    setPopupWidth(calculatePopupWidth());
+  }, [width, height]);
   const handleItemPress = (item: Item, index: number) => {
     // 这里处理点击后的业务逻辑
     onItemPress && onItemPress(item);
@@ -64,12 +68,12 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
         activeOpacity={1}
         onPress={() => handleItemPress(item, index)}
         style={[
-          { width:xmCarUIFix(CARD_TOTAL_WIDTH)},
+          { width: xmCarUIFix(232) },
           !isLastInRow && { marginRight: CARD_GAP }
         ]}
       >
-        <View style={[{ width: xmCarUIFix(CARD_TOTAL_WIDTH) }]}>
-          <View style={[{ width:xmCarUIFix(CARD_SIZE) , height: xmCarUIFix(CARD_SIZE) }]}>
+        <View style={[{ width: xmCarUIFix(232) }]}>
+          <View style={[{ width: xmCarUIFix(208), height: xmCarUIFix(CARD_SIZE) }]}>
             <FastImage
               style={[
                 styles.coverMask,
@@ -95,7 +99,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
   };
 
   return (
-    <View style={[{ width:xmCarUIFix(POPUP_WIDTH) , height:xmCarUIFix(POPUP_HEIGHT)}]}>
+    <View style={[{ width: xmCarUIFix(popupWidth), height: xmCarUIFix(POPUP_HEIGHT) }]}>
       <FlatList
         data={items}
         renderItem={renderAlbum}
@@ -104,6 +108,7 @@ const AiSearchComponent: React.FC<AiSearchComponentProps> = ({ reply, items, act
         scrollEnabled={true}
         showsHorizontalScrollIndicator={false} // 隐藏横向滚动条
         contentContainerStyle={[{ paddingTop: SEQ_OVERFLOW }]}
+        extraData={theme}
       />
     </View>
   );
@@ -172,7 +177,7 @@ const styles = StyleSheet.create({
   albumTitle: {
     fontSize: xmCarUIShortFont(24),
     marginTop: xmCarUIVSpace(16),
-    height:xmCarUIFix(74)
+    height: xmCarUIFix(74)
   },
   coverMask: {
     position: 'absolute',

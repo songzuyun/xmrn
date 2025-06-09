@@ -31,6 +31,7 @@ import {ThemeContext} from "../../context/themeContext";
 import {safetyToString} from "@xmly/rn-utils";
 import {RootNavigationProps} from "../../routes/type";
 import {PageType} from "../../types/pageType";
+import StatusBarView from '../../components/StatusBarView';
 
 interface RouteParams {
     categoryId: number
@@ -365,6 +366,7 @@ const CategoryListPage = () => {
 
     return (
         <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <StatusBarView />
             <Header title={categoryName}/>
             {renderSortOptions()}
             {renderTabs()}
@@ -381,7 +383,8 @@ const styles = StyleSheet.create({
         height: xmCarUIEle(90),
         alignSelf: 'flex-start',
         justifyContent: 'center',
-        marginHorizontal: xmCarUIEle(56),
+        marginStart: xmCarUIEle(56),
+        marginEnd: xmCarUIEle(36),
         marginBottom: xmCarUIEle(16),
         padding: xmCarUIEle(8),
         borderRadius: xmCarUIEle(6),
@@ -413,7 +416,8 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingHorizontal: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(56),
+        marginTop: xmCarUIEle(20),
     },
     loadMore: {
         color: 'rgba(255, 255, 255, 0.6)',

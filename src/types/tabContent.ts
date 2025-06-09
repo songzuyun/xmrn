@@ -26,6 +26,13 @@ export enum BannerCardType {
     AI_RADIO_LIST = 10, // 10 - AI 电台频道列表
 }
 
+export type AiRadioEntry = {
+    title: string;
+    sub_title: string;
+    bg_image: string;
+    btn_image: string;
+}
+
 export type BannerItemData = {
     type: BannerCardType
     card?: CardItemData
@@ -37,6 +44,7 @@ export type BannerItemData = {
     vip_info: string | null
     track: TrackT
     ai_radio_info: AiRadioInfo | null
+    ai_radio_entry?: AiRadioEntry
 }
 
 export type AiRadioInfo = {

@@ -14,7 +14,7 @@ import { ThemeContext } from '../../context/themeContext';
 import PlayStatusContext from '../../context/playStatusContext';
 import { usePlayProgress } from '../../context/playProgressContext';
 import GlobalText from '../GlobalText';
-import { xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import { useNavigation } from '@react-navigation/native';
 
 // 歌词片段接口，与现有LyricPlayerAdvanced保持一致
@@ -24,17 +24,18 @@ interface WordPiece {
   end: number;       // 结束时间（毫秒）
 }
 
-interface LyricSegment {
+export interface LyricsSegment {
   start: number;     // 片段起始时间点（毫秒）
   end: number;       // 片段结束时间点（毫秒）
   text: string;      // 片段文本
   wordPieces: WordPiece[]; // 单词片段数组
 }
 
-type LyricsData = LyricSegment[];
+type LyricsData = LyricsSegment[];
 
 interface DocLyricPlayerProps {
   lyricsData: LyricsData;
+  currentTime: number;
   style?: any;
   onFullScreenChanged?: (isFullScreen: boolean) => void;
   docType?: string;
@@ -369,7 +370,7 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
     if (!parsedLyrics.length) {
       return (
         <GlobalText style={[styles.emptyText, { color: textColors.unplayed, fontSize }]}>
-          暂无歌词
+          暂无文稿
         </GlobalText>
       );
     }
@@ -524,54 +525,11 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   );
 });
 
-// AI 电台模拟生成随机歌词生成工具函数
-const generateRandomLyric = (startTime: number): LyricSegment => {
-  // 随机生成2-5个词
-  const wordCount = Math.floor(Math.random() * 4) + 2;
-  const words = [];
-  const totalDuration = 3000; // 每句歌词持续3秒
-  const wordDuration = totalDuration / wordCount;
-  let text = '';
-
-  // 随机词语库
-  const wordBank = [
-    ['今天晚上真美好啊', '明天早上要加油哦', '昨天下午去散步了', '永远不变的誓言说', '此时此刻想着你呢', '每分每秒都想念你'],
-    ['快乐幸福的生活吧', '幸福美满的小家庭', '美好时光总是短暂', '温暖如春的微风吹', '甜蜜温馨的小日子', '开怀大笑乐开怀了'],
-    ['生活美好要珍惜呀', '时光飞逝不等人啊', '岁月如歌慢慢唱着', '季节更迭在变换中', '日月轮转不停息啊', '四季轮回又一年了'],
-    ['微笑如花绽放着呢', '欢笑声声传四方了', '开心快乐每一天哦', '愉快无比好心情呀', '欣喜若狂手舞足蹈', '喜悦洋溢在心头上'],
-    ['阳光明媚照大地啊', '月光皎洁映窗前了', '星光璀璨满天际呢', '晨光熹微渐升起了', '夕阳西下染晚霞了', '彩霞满天好美丽啊'],
-    ['春暖花开好时节啊', '夏日炎炎好消暑啊', '秋高气爽好惬意呢', '冬雪纷飞好浪漫啊', '山清水秀好风光呢', '鸟语花香好惬意啊']
-  ];
-
-  // 生成词语和时间戳
-  for (let i = 0; i < wordCount; i++) {
-    // 随机选择词语
-    const randomCategory = wordBank[Math.floor(Math.random() * wordBank.length)];
-    const word = randomCategory[Math.floor(Math.random() * randomCategory.length)];
-    
-    const wordStart = startTime + (i * wordDuration);
-    const wordEnd = wordStart + wordDuration;
-    
-    words.push({
-      word: word,
-      start: wordStart,
-      end: wordEnd
-    });
-    
-    text += word;
-  }
-
-  return {
-    start: startTime,
-    end: startTime + totalDuration,
-    text: text,
-    wordPieces: words
-  };
-};
 
 const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   lyricsData = [],
   style,
+  currentTime = 0,
   onFullScreenChanged,
   docType = 'AI文稿',
   albumId = 0,
@@ -580,12 +538,11 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   onDocFullscreenToggle,
   lineHeight,
   textColors,
-  isAppend = false,
 }) => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
   const { width, height } = useWindowDimensions();
-  const { currentTime } = usePlayProgress();
+  // const { currentTime } = usePlayProgress();
   const lyricRef = useRef<any>(null);
   const isPlaying = playStatus.isPlaying;
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -601,45 +558,6 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   const navigation = useNavigation();
   const isMountedRef = useRef<boolean>(true);
 
-  const [lyricsDataRef, setLyricsDataRef] = useState<LyricsData>(isAppend ? [] : lyricsData);
-  const lastGeneratedTimeRef = useRef<number>(0);
-  const maxLyricLines = 20; // 最大保留的歌词行数
-
-  // 生成和更新歌词
-  useEffect(() => {
-    if (!isPlaying) return;
-    if (!isAppend) return;
-    
-
-    // 初始化第一条歌词
-    if (lyricsDataRef.length === 0) {
-      const initialLyric = generateRandomLyric(0);
-      setLyricsDataRef([initialLyric]);
-      lastGeneratedTimeRef.current = initialLyric.end;
-      return;
-    }
-
-    const currentTimeMs = currentTime * 1000; // 转换为毫秒
-    const timeThreshold = 2000; // 提前2秒生成下一句歌词
-
-    // 检查是否需要生成新歌词
-    const lastLyric = lyricsDataRef[lyricsDataRef.length - 1];
-    if (lastLyric && currentTimeMs > lastLyric.end - timeThreshold) {
-      // 生成新的歌词
-      const newLyric = generateRandomLyric(lastLyric.end);
-      
-      // 更新歌词数据，同时限制最大行数
-      setLyricsDataRef(prevLyrics => {
-        const updatedLyrics = [...prevLyrics, newLyric];
-        // 如果超过最大行数，移除最早的歌词
-        return updatedLyrics.length > maxLyricLines 
-          ? updatedLyrics.slice(-maxLyricLines) 
-          : updatedLyrics;
-      });
-      
-      lastGeneratedTimeRef.current = newLyric.end;
-    }
-  }, [currentTime, isPlaying, lyricsDataRef]);
 
   // 根据当前屏幕方向获取动态样式
   const dynamicStyles = getDynamicStyles(isPortrait);
@@ -825,8 +743,8 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
     >
       <DocLyricView
         ref={lyricRef}
-        lyricsData={lyricsDataRef}
-        currentTime={currentTime * 1000} // 将秒转为毫秒
+        lyricsData={lyricsData}
+        currentTime={currentTime } // 将秒转为毫秒
         onCurrentLineChange={onCurrentLineChange}
         isFullScreen={isFullScreen}
         isPlaying={isPlaying}
@@ -877,7 +795,10 @@ const styles = StyleSheet.create({
     includeFontPadding: false, // 移除字体内边距，使垂直对齐更精确
   },
   emptyText: {
+    width: '100%',
+    marginTop: xmCarUIEle(100),
     textAlign: 'center',
+    alignSelf: 'center',
   },
   ktvContainer: {
     flexDirection: 'row',

@@ -51,6 +51,7 @@ const dark: ThemeStyle = {
   search_item_subtitle_color: '#66666B',
   search_tab_selected_color: '#FFFFFF',
   search_tab_unselected_color: '#ACACAF',
+  search_icon_bg_color: '#282828',
 
   //弹窗相关
   dialog_mask_color: 'rgba(0, 0, 0, 0.8)',
@@ -71,6 +72,7 @@ const dark: ThemeStyle = {
   regularTextColor: '#66666B',   // 次要信息
   lightTextColor: '#66666B',     // 弱文字
   thinTextColor: '#1B1B1B',      // 空文本、占位符文本、禁用按钮
+  headerIconColor: '#ACACAF',
 
   // AI频道相关颜色
   aichannel_banner_item_bg_color: '#181A1B',
@@ -78,9 +80,9 @@ const dark: ThemeStyle = {
   aichannel_player_rightseciton_bg_color: "#28292B",
   aichannel_player_banner_title_color: "#FFFFFF",
   aichannel_player_banner_subtitle_color: "rgba(255, 255, 255, 0.6)",
-  aichannel_player_list_number_color: "#FFFFFF",
+  aichannel_player_list_number_color: "rgba(255, 255, 255, 0.6)",
   aichannel_player_list_title_color: "#FFFFFF",
-  aichannel_player_overlay_bg_color: 'rgba(40, 41, 43, 0.7)',
+  aichannel_player_overlay_bg_color: 'rgba(40, 41, 43, 1)',
   aichannel_player_channel_list_text_color: "rgba(255, 255, 255, 0.6)",
   aichannel_subscribe_dialog_bg_color: 'rgba(0, 0, 0, 0.8)',
   //agent弹窗相关
@@ -89,6 +91,7 @@ const dark: ThemeStyle = {
   agent_dialog_superscript_bg_color: '#1B1B1B',
   agent_dialog_card_bg_color: '#373738',
   agent_dialog_recommendText_bg_color: '#131313',
+  agent_dialog_text_color:'#DCDCDC',
 
   select_tab_bg_color: '#1B1B1B',
   select_tab_btn_color: '#1B1B1B',

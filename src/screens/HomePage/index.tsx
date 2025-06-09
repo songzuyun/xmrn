@@ -18,9 +18,11 @@ import {
 import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
-import { hitSlop, safetyToString } from '@xmly/rn-utils'
+import { hitSlop, safetyToString, xmUIHSpace, xmUIEle } from '@xmly/rn-utils'
 import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
+import StatusBarView from '../../components/StatusBarView'
+import { PageType } from '../../types/pageType';
 
 const contentProps: any = {
   bounces: false,
@@ -29,10 +31,18 @@ const contentProps: any = {
 const HomePage = () => {
   const theme = useContext(ThemeContext)
   const mainTabRef = useRef<any>(null)
-  const { tabs, tabDetails } = useTabs()
-  const [currentPage, setCurrentPage] = useState(0)
+  const { tabs, tabDetails, initialIndex } = useTabs()
+  const [currentPage, setCurrentPage] = useState<number | undefined>(undefined)
   const mainTabScrollValue = useValue(0)
-  const navigation = useNavigation<RootNavigationProps>()
+  console.log('HomePage initialIndex = ', initialIndex)
+
+
+  useEffect(() => {
+    NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
+    return () => {
+      // unsubscribeFocus()
+    };
+  }, []);
 
   useEffect(() => {
     eventReport.pageViewExpo({
@@ -40,6 +50,19 @@ const HomePage = () => {
     })
     NativeModules.LoadTime.trace('HomePage init')
   }, [])
+
+  useEffect(() => {
+    if (currentPage === undefined && initialIndex >= 0) {
+      console.log('【HomePage】首次设置currentPage:', { initialIndex })
+      setCurrentPage(initialIndex)
+      return
+    }
+    
+    // if (currentPage !== initialIndex) {
+    //   console.log('【HomePage】currentPage将要更新:', { currentPage, initialIndex })
+    //   setCurrentPage(initialIndex)
+    // }
+  }, [initialIndex, currentPage])
 
   const handleTabContentExpo = (tab: TabItem) => {
     if (tab.tab_type === TabType.Recommend) {
@@ -58,6 +81,7 @@ const HomePage = () => {
   }
 
   const handleChangeTab = ({ i, from }: { i: number; from: number }) => {
+    console.log('【HomePage】handleChangeTab:', { to: i, from, currentPage })
     setCurrentPage(i)
     // 第二个滑第一个是1，第一个滑第二个是2
     eventReport.contentTabScroll({
@@ -96,27 +120,33 @@ const HomePage = () => {
     navigation.navigate('SearchPage', {})
     eventReport.searchEntryClick()
   }
-
+  if (currentPage === undefined) {
+    return null
+  }
+  const showSearchIcon = true
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
+        <StatusBarView />
         <View style={styles.tabHeader}>
           <TabBar
             currentPage={currentPage}
             onTabBarItemPress={handleTabItemPress}
           />
 
-          <Touch
+          {/* 搜索按钮暂时注释掉 */}
+          {showSearchIcon && <Touch
             activeOpacity={1}
             hitSlop={hitSlop(5)}
             onPress={handleJumpSearch}>
-            <View style={styles.searchWrapper}>
+            <View style={[styles.searchWrapper, {backgroundColor: theme.search_icon_bg_color}]}>
               <Image
                 style={[styles.searchIcon, { tintColor: theme.tab_icon_color }]}
                 source={icon_search}
               />
             </View>
-          </Touch>
+          </Touch>}
+         
 
         </View>
         <ScrollableTabView
@@ -124,10 +154,11 @@ const HomePage = () => {
           contentProps={contentProps}
           page={currentPage}
           prerenderingSiblingsNumber={Infinity}
-          initialPage={0}
+          initialPage={currentPage}
           onChangeTab={handleChangeTab}
           withoutTabBar
           parentAnimationValue={mainTabScrollValue}>
+          {console.log('【HomePage】ScrollableTabView渲染:', { currentPage, tabs: tabs.length })}
           {tabs.map((tab, index) => {
             const tabDetail = tabDetails[tab.id]
             return (
@@ -153,20 +184,28 @@ const styles = StyleSheet.create({
     paddingTop: xmCarUIVSpace(44),
   },
   tabHeader: {
-    height: xmCarUIEle(96),
+    height: xmCarUIEle(104),
     flexDirection: 'row',
     alignItems: 'center',
-    paddingBottom: xmCarUIVSpace(45),
+    justifyContent: 'center',
+    // paddingBottom: xmCarUIVSpace(45),
     marginBottom: xmCarUIVSpace(30),
   },
   searchWrapper: {
-    width: xmCarUIVSpace(SearchEntryWidth),
-    marginLeft: xmCarUIVSpace(SearchEntryMarginL),
-    marginRight: xmCarUIVSpace(SearchEntryMarginR),
+    width: xmUIEle(96),
+    height: '100%',
+    marginLeft: xmUIHSpace(SearchEntryMarginL),
+    marginRight: xmUIHSpace(SearchEntryMarginR),
+    backgroundColor: '#010A0A0A',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: xmUIEle(16),
   },
   searchIcon: {
-    width: xmCarUIVSpace(33),
-    height: xmCarUIVSpace(33),
+    width: xmUIEle(33),
+    height: xmUIEle(33),
+    alignSelf: 'center',
+    alignItems: 'center',
   },
 })
 

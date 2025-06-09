@@ -24,6 +24,7 @@ import AlbumItem from "./AlbumItem";
 import ListFooter from "../CategoryListPage/ListFooter";
 import {ThemeContext} from "../../context/themeContext";
 import {PageType} from "../../types/pageType";
+import StatusBarView from '../../components/StatusBarView';
 
 interface RouteParams {
     sceneId: string
@@ -229,6 +230,7 @@ const SceneListPage = () => {
 
     return (
         <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <StatusBarView />
             <Header title={sceneName || '场景列表'}/>
             {renderSceneContent()}
         </SafeAreaView>
@@ -241,7 +243,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingHorizontal: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(56),
     },
     errorStatus: {
         flex: 1,

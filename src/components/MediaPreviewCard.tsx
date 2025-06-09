@@ -125,7 +125,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
       <GlobalText
         style={[
           styles.title,
-          { color: theme.module_title_color }
+          { color: theme.listColor }
         ]}
         numberOfLines={2}
       >
@@ -159,7 +159,8 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   title: {
-    fontSize: xmCarUIFont(24),
+    fontSize: xmCarUIFont(28),
+    lineHeight: xmCarUIFont(36),
     marginTop: xmCarUIVSpace(16),
     width: xmCarUIEle(166),
   },

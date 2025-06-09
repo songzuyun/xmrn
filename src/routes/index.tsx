@@ -30,7 +30,32 @@ const Router = ({
       <RootStack.Navigator
         headerMode='none'
         mode='card'
-        screenOptions={{ animationEnabled: initialRouteNameIsHomePage }}
+        screenOptions={{
+          animationEnabled: true,
+          cardStyle: { backgroundColor: 'transparent' },
+          cardOverlayEnabled: true,
+          cardStyleInterpolator: ({ current, next, layouts }) => {
+            return {
+              cardStyle: {
+                transform: [
+                  {
+                    translateX: current.progress.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [layouts.screen.width, 0],
+                    }),
+                  },
+                ],
+                opacity: current.progress,
+              },
+              overlayStyle: {
+                opacity: current.progress.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, 0.5],
+                }),
+              },
+            };
+          },
+        }}
         initialRouteName={initialRouteName}>
         {initialRouteNameIsHomePage ? (
           <RootStack.Screen name='HomePage'>
@@ -174,7 +199,46 @@ const Router = ({
 
         <RootStack.Screen
           name='PlayPage'
-          options={{ animationEnabled: false }}>
+          options={{
+            animationEnabled: true,
+            // cardStyle: { backgroundColor: 'transparent' },
+            // cardOverlayEnabled: true,
+            transitionSpec: {
+              open: {
+                animation: 'timing',
+                config: {
+                  duration: 500, // 打开动画持续时间，单位毫秒
+                },
+              },
+              close: {
+                animation: 'timing',
+                config: {
+                  duration: 500, // 关闭动画持续时间，单位毫秒
+                },
+              },
+            },
+            cardStyleInterpolator: ({ current, next, layouts }) => {
+              return {
+                cardStyle: {
+                  transform: [
+                    {
+                      translateY: current.progress.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [layouts.screen.height, 0],
+                      }),
+                    },
+                  ],
+                  opacity: current.progress,
+                },
+                overlayStyle: {
+                  opacity: current.progress.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, 0.5],
+                  }),
+                },
+              };
+            },
+          }}>
           {(props) => (
             <LazyScreen
               {...props}

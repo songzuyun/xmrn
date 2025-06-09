@@ -38,13 +38,13 @@ export function getItemsPerRow(width: number, type: ListType): number {
   } else if (convertedWidth < xmCarUIHSpace(2400)) {
     // 宽度 < 2400
     if (type === ListType.Album_Card) return 7;
-    if (type === ListType.Banner) return 4;
+    if (type === ListType.Banner) return 3;
     if (type === ListType.Media_Card) return 2;
     return 5; // Current_Listen
   } else if (convertedWidth < xmCarUIHSpace(3200)) {
     // 宽度 < 3200
     if (type === ListType.Album_Card) return 9;
-    if (type === ListType.Banner) return 3;
+    if (type === ListType.Banner) return 4;
     if (type === ListType.Media_Card) return 2;
     return 4; // Current_Listen
   } else {

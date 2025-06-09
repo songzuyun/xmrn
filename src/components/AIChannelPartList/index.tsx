@@ -1,9 +1,8 @@
-import React, { memo, useEffect, useContext } from 'react';
+import React, { memo, useEffect, useContext, useMemo } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { xmCarUIShortSpace } from '../../utils/bigScreen';
-import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
+import { AI_CHANNEL_STATUS, useAiChannelInfoStatus, useCurrentRadioID } from '../../context/webSocketService';
 import PlayListContext from '../../context/PlayListContext';
-import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import LottieView from 'lottie-react-native';
 import AIChannelPartItem from './AIChannelPartItem';
 
@@ -12,20 +11,36 @@ import AIChannelPartItem from './AIChannelPartItem';
  */
 const AIChannelPartList: React.FC = () => {
   const aiChannelInfoStatus = useAiChannelInfoStatus();
-  const { playList } = useContext(PlayListContext);
+  const playListContext = useContext(PlayListContext);
+  const currentRadioID = useCurrentRadioID()
 
-  console.log("ai_part_list", "列表 开始渲染")
+  const playList = useMemo(() => {
+    return playListContext.playList || null;
+  }, [playListContext.playList]);
 
-  useEffect(() => {
-    console.log("ai_part_list", "playList 变化了几次。。。。。。。")
-  }, [playList])
+  console.log("ai_part_list", "列表 开始渲染, currentRadioID: " + currentRadioID + ", playList: " + JSON.stringify(playList))
 
-  useEffect(() => {
-    console.log("ai_part_list", "aiChannelInfoStatus 变化了几次。。。。。。。")
-  }, [aiChannelInfoStatus])
+  const getAiRadioId = (mediaId: string): string | null => {
+    try {
+      // Split the mediaId string by '?' and get the query parameters
+      const queryString = mediaId.split('?')[1];
+      if (!queryString) return null;
 
-  if (aiChannelInfoStatus == AI_CHANNEL_STATUS.LOADING) {
-    console.log('ai_part_list', "AIChannelPlayerInfo 是否正在加载中。。。: " + aiChannelInfoStatus);
+      // Find the ai_radio_id parameter using regex
+      const match = queryString.match(/ai_radio_id=([^&]+)/);
+      return match ? match[1] : null;
+
+    } catch (e) {
+      console.error('Failed to get ai_radio_id:', e);
+      return null;
+    }
+  };
+  
+
+  if (playList == null || playList.length == 0 
+    || aiChannelInfoStatus == AI_CHANNEL_STATUS.LOADING || getAiRadioId(playList[0].mediaId) == null 
+    || getAiRadioId(playList[0].mediaId) != currentRadioID) {
+    console.log('ai_part_list', "AIChannelPlayerInfo 是否正在加载中。。。: " + aiChannelInfoStatus + ", ai_radio_id: " + getAiRadioId(playList?.[0]?.mediaId ?? ""));
     return (
       <View style={styles.loadingContainer}>
         <LottieView
@@ -37,8 +52,6 @@ const AIChannelPartList: React.FC = () => {
       </View>
     );
   }
-
-  // console.log("ai_part_list", "playList: " + JSON.stringify(playList));
 
   return (
     <View style={[styles.container]}>

@@ -2,10 +2,10 @@ import React, {useContext} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View, Image} from 'react-native';
 import {xmCarUIEle} from '../../utils/bigScreen';
 import {AlbumT} from "../../types/tabContent";
-import CoverImage from "./CoverImage";
-import icon_play from '../../appImages/icon_play'
+import ic_play from '../../appImages/ic_play'
 import GlobalText from "../GlobalText";
 import {ThemeContext} from "../../context/themeContext";
+import CoverImage from "./CoverImage";
 
 interface RankItemProps {
     rank: number;
@@ -28,14 +28,19 @@ const RankItem: React.FC<RankItemProps> = ({
             <Text style={[styles.rankNumber, {color: theme.rank_index_head_color}]}>{rank}</Text>
             <View style={styles.cover}>
                 <CoverImage cover={album.cover.large?.url ?? album.cover.middle?.url}
-                            tags={album.subscript_configs}/>
+                            tags={album.subscript_configs}
+                            style={{
+                                width: xmCarUIEle(138),
+                                height: xmCarUIEle(120),
+                            }}
+                            maskScale={0.252}/>
             </View>
             <View style={styles.contentContainer}>
                 <View style={styles.textContainer}>
                     <Text style={[styles.title, {color: theme.album_title_color}]}
                           numberOfLines={2}>{album.title}</Text>
                     <View style={styles.playInfoContainer}>
-                        <Image source={icon_play} style={[styles.playIcon, {tintColor: theme.album_subtitle_color}]}/>
+                        <Image source={ic_play} style={[styles.playIcon, {tintColor: theme.album_subtitle_color}]}/>
                         <GlobalText
                             style={[styles.playCount, {color: theme.album_subtitle_color}]}>{formatPlayCount(album.play_count)}</GlobalText>
                     </View>
@@ -84,6 +89,7 @@ const styles = StyleSheet.create({
     },
     playCount: {
         fontSize: xmCarUIEle(24),
+        lineHeight: xmCarUIEle(30),
     },
     playInfoContainer: {
         flexDirection: 'row',

@@ -8,11 +8,6 @@ import {
   xmCarUIHSpace,
   xmCarUIVSpace,
 } from '../../../../utils/bigScreen'
-import icon_vip from '../../../../appImages/icon_vip'
-import icon_child_vip from '../../../../appImages/icon_child_vip'
-import icon_svip from '../../../../appImages/icon_svip'
-import bg_my_tab_info from '../../../../appImages/bg_my_tab_info'
-import icon_my_tab_play from '../../../../appImages/icon_my_tab_play'
 import img_user_cover from '../../../../appImages/img_user_cover'
 import icon_header_arrow from '../../../../appImages/icon_header_arrow'
 import { ThemeContext } from '../../../../context/themeContext'
@@ -35,7 +30,7 @@ type Props = {
 const VIP_RENEW_TEXT_COLORS = {
   VIP_1: '#461717',  // 普通会员文字颜色
   VIP_2: '#523400',  // 少儿会员文字颜色
-  VIP_3: '#FFFFFF',  // 大师课会员文字颜色
+  VIP_3: '#131313',  // 大师课会员文字颜色
   DEFAULT: '#FFFFFF' // 默认文字颜色
 }
 
@@ -103,15 +98,12 @@ const getVipType = (detailInfo: any): number => {
   if (detailInfo.isMasterClassVip) {
     return 3;
   }
-  // 其次判断少儿会员
-  else if (detailInfo.isChildVip) {
-    return 2;
-  }
-  // 最后判断普通会员
   else if (detailInfo.isVip) {
     return 1;
   }
-
+  else if (detailInfo.isChildVip) {
+    return 2;
+  }
   // 非会员
   return 0;
 }
@@ -149,15 +141,15 @@ const getVipButtonStyle = (vipType: number, theme: ThemeStyle) => {
  * @returns 文字颜色
  */
 const getVipButtonTextColor = (vipType: number, theme: ThemeStyle) => {
-  // 判断是否为暗色模式（可以根据实际情况调整判断逻辑）
-  const isDarkTheme = theme.bg_color === '#131313';
+  // // 判断是否为暗色模式（可以根据实际情况调整判断逻辑）
+  // const isDarkTheme = theme.bg_color === '#131313';
 
-  if (isDarkTheme) {
-    // 暗色模式下的颜色可以在这里定义
-    // 暂时返回默认值
-    return VIP_RENEW_TEXT_COLORS.DEFAULT;
-  }
-
+  // if (isDarkTheme) {
+  //   // 暗色模式下的颜色可以在这里定义
+  //   // 暂时返回默认值
+  //   return VIP_RENEW_TEXT_COLORS.DEFAULT;
+  // }
+  
   // 日间模式下根据会员类型返回不同的文字颜色
   switch (vipType) {
     case 1:
@@ -165,7 +157,7 @@ const getVipButtonTextColor = (vipType: number, theme: ThemeStyle) => {
     case 2:
       return VIP_RENEW_TEXT_COLORS.VIP_2;
     case 3:
-      return theme.titleColor; // 使用主题中的titleColor
+      return VIP_RENEW_TEXT_COLORS.VIP_3;
     default:
       return VIP_RENEW_TEXT_COLORS.DEFAULT;
   }
@@ -176,7 +168,7 @@ const MyTabUser = (props: Props) => {
   const themeImage = useContext(RNImageContext)
   const { userInfo } = useApp()
   const navigation = useNavigation()
-
+  const { isDarkMode } = useApp();
   // 获取当前用户的VIP类型
   const vipType = getVipType(userInfo.detailInfo);
   console.log('vipType', vipType)
@@ -184,14 +176,21 @@ const MyTabUser = (props: Props) => {
 
   // 获取渐变颜色（根据主题）
   const getGradientColors = () => {
-    // 通过判断背景色来确定是否是暗色模式
-    const isDarkTheme = theme.bg_color === '#131313'; // 假设暗色模式背景是#121212
-
-    if (isDarkTheme) {
-      return ['#1B1B1B', '#1B1B1B']; // 暗色模式渐变色
+    if (isDarkMode) {
+      // 夜间模式下根据VIP类型返回不同的渐变色
+      switch (vipType) {
+        case 1:
+          return ['rgba(255, 188, 160, 0.09)', 'rgba(255, 172, 138, 0.15)']; // VIP 1夜间渐变色
+        case 2:
+          return ['rgba(254, 238, 165, 0.29)', 'rgba(255, 245, 194, 0.25)', 'rgba(252, 242, 188, 0.18)']; // VIP 2夜间渐变色
+        case 3:
+          return ['rgba(255, 217, 152, 0.3)', 'rgba(241, 247, 254, 0.3)', 'rgba(152, 199, 255, 0.3)']; // VIP 3夜间渐变色
+        default:
+          return ['#1B1B1B', '#1B1B1B']; // 非VIP夜间渐变色
+      }
     }
 
-    // 根据VIP类型返回不同的渐变色
+    // 日间模式下根据VIP类型返回不同的渐变色
     switch (vipType) {
       case 1:
         return ['#F9EBE2', '#FBE3D6']; // VIP 1渐变色
@@ -269,6 +268,9 @@ const MyTabUser = (props: Props) => {
   }
 
   const handleLogin = () => {
+    if (userInfo.detailInfo?.isLogin) {
+      return
+    }
     NativeModules.Page.start(
       `tingcar://open?msg_type=login`,
     )
@@ -443,8 +445,18 @@ const MyTabUser = (props: Props) => {
                 accessibilityLabel="退出登录"
                 accessibilityRole="button"
                 accessibilityHint="点击退出当前账号">
-                <View style={[styles.logoutButtonView, { backgroundColor: theme.exit_login_bg_color }]}>
-                  <GlobalText style={[styles.logoutButtonLabel, { color: theme.titleColor }]}>退出登录</GlobalText>
+                <View style={[
+                  styles.logoutButtonView, 
+                  { backgroundColor: vipType > 0 ? 'rgba(255, 255, 255, 0.8)' : theme.login_btn_bg_color }
+                ]}>
+                  <GlobalText style={[
+                    styles.logoutButtonLabel, 
+                    { 
+                      color: vipType > 0 
+                        ? (isDarkMode ? '#282828' : '#444444') 
+                        : theme.titleColor 
+                    }
+                  ]}>退出登录</GlobalText>
                 </View>
               </Touch>
             </View>
@@ -635,12 +647,12 @@ const styles = StyleSheet.create({
     marginTop: xmCarUIVSpace(15),
   },
   expireTimeText: {
-    fontSize: xmCarUIFont(22),
+    fontSize: xmCarUIFont(24),
     color: '#777777',
     lineHeight: xmCarUIEle(30),
   },
   notLoginInfoText: {
-    fontSize: xmCarUIFont(20),
+    fontSize: xmCarUIFont(24),
     lineHeight: xmCarUIEle(30),
   },
   openRecordWrapper: {

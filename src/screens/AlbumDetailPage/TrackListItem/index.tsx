@@ -9,8 +9,8 @@ import {
 import {TrackItem} from '../../../context/AlbumListContext'
 import {ThemeContext} from '../../../context/themeContext'
 import listen_history_tag from "../../../appImages/listen_history_tag";
-import icon_play from "../../../appImages/icon_play";
 import player_list_current_icon from "../../../appImages/player_list_current_icon";
+import ic_play from "../../../appImages/ic_play";
 
 interface TrackListItemProps {
     item: TrackItem
@@ -60,7 +60,7 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isLandscape, 
                 ) : <GlobalText style={[styles.indexText, {color: theme.textColor}]}>{item.playIndex}</GlobalText>}
             </View>
             <View style={styles.content}>
-                <GlobalText style={[styles.title, {color: theme.titleColor}]}
+                <GlobalText style={[styles.title, {color: theme.listColor}]}
                             numberOfLines={1}>{item.title}</GlobalText>
                 <View style={styles.infoRow}>
                     {item.tagUrlList && item.tagUrlList.length > 0 && (
@@ -91,7 +91,7 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isLandscape, 
                     <GlobalText
                         style={[styles.infoText, {color: theme.regularTextColor}]}>{item.createTime}</GlobalText>
                     <View style={styles.playInfoContainer}>
-                        <Image source={icon_play} style={[styles.playIcon, {tintColor: theme.regularTextColor}]}/>
+                        <Image source={ic_play} style={[styles.playIcon, {tintColor: theme.regularTextColor}]}/>
                         <GlobalText
                             style={[styles.playCount, {color: theme.regularTextColor}]}>{item.playCount}</GlobalText>
                     </View>
@@ -192,11 +192,12 @@ const styles = StyleSheet.create({
     playCount: {
         fontSize: xmCarUIEle(24),
         marginStart: xmCarUIEle(8),
-        lineHeight: xmCarUIShortFont(30),
+        lineHeight: xmCarUIShortFont(32),
     },
     infoIcon: {
         width: xmCarUIEle(24),
         height: xmCarUIEle(20),
+        lineHeight: xmCarUIShortFont(32),
     },
     infoText: {
         fontSize: xmCarUIEle(24),

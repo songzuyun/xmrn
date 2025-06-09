@@ -35,6 +35,11 @@ const ic_aichannel_card_more = require('./light/ic_aichannel_card_more.webp')
 const ic_aichannel_partlist_dialog_close = require('./dark/ic_aichannel_partlist_dialog_close.webp')
 const ic_aichannel_item_playing = require('./light/ic_aichannel_item_playing.webp')
 const ic_aichannel_item_create = require('./dark/ic_aichannel_item_create.webp')
+const ic_speed_plus = require('./dark/speed_dialog_plus.webp')
+const ic_speed_minus = require('./dark/speed_dialog_minus.webp')
+// agnt弹窗相关
+const ic_rightArrow=require('./dark/icon_rightArrow_night.png')
+const ic_clock=require('./dark/icon_clock_night.png')
 const dark: ThemeImages = {
   icon_yigou,
   icon_settings,
@@ -64,6 +69,10 @@ const dark: ThemeImages = {
   ic_aichannel_partlist_dialog_close,
   ic_aichannel_item_playing,
   ic_aichannel_item_create,
+  ic_speed_plus,
+  ic_speed_minus,
+  ic_rightArrow,
+  ic_clock
 }
 
 export default dark 

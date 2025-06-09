@@ -40,6 +40,10 @@ const ic_aichannel_card_more = require('./light/ic_aichannel_card_more.webp')
 const ic_aichannel_partlist_dialog_close = require('./light/ic_aichannel_partlist_dialog_close.webp')
 const ic_aichannel_item_playing = require('./light/ic_aichannel_item_playing.webp')
 const ic_aichannel_item_create = require('./light/ic_aichannel_item_create.webp')
+const ic_speed_plus = require('./light/speed_dialog_plus.webp')
+const ic_speed_minus = require('./light/speed_dialog_minus.webp')
+const ic_rightArrow = require('./light/icon_rightArrow_day.png')
+const ic_clock=require('./light/icon_clock_day.png')
 const light: ThemeImages = {
   icon_yigou,
   icon_settings,
@@ -77,6 +81,10 @@ const light: ThemeImages = {
   ic_aichannel_partlist_dialog_close,
   ic_aichannel_item_playing,
   ic_aichannel_item_create,
+  ic_speed_plus,
+  ic_speed_minus,
+  ic_rightArrow,
+  ic_clock
 }
 
 export default light 

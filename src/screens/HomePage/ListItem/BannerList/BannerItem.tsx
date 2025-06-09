@@ -6,7 +6,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native'
-import React, { memo, useCallback, useContext, useEffect, useState } from 'react'
+import React, { memo, useCallback, useContext, useEffect, useState, useRef } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
 import { BannerCardType, BannerItemData } from '../../../../types/tabContent'
@@ -35,7 +35,7 @@ import banner_icon_play from '../../../../appImages/banner_icon_play'
 import banner_icon_pause from '../../../../appImages/banner_icon_pause'
 import { getItemBackgroundColor } from '../../../../utils'
 import GlobalText from '../../../../components/GlobalText'
-import { useWebSocket } from '../../../../context/webSocketService'
+import { PLAYER_SOURCE, useWebSocket } from '../../../../context/webSocketService'
 
 type Props = {
   item: BannerItemData
@@ -83,15 +83,28 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   // 添加trackId状态变量，用于记录当前播放的track_id
   const [trackId, setTrackId] = useState('')
   const [albumCover, setAlbumCover] = useState('')
+
+  // 添加一个标记来跟踪组件是否已卸载
+  const isMounted = useRef(true);
+
+  // 在组件卸载时更新标记
+  useEffect(() => {
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
   // 监听cardId的变化，更新playerId状态
   useEffect(() => {
-    if (cardId) {
+    if (cardId && isMounted.current) {
       setPlayerId(cardId)
     }
   }, [cardId])
 
   // 监听播放状态和媒体信息变化，更新isPlaying状态
   useEffect(() => {
+    if (!isMounted.current) return;
+
     if (item.type === BannerCardType.CARD) {
       if (playStatus.mediaInfo?.card_id !== playerId) {
         // 当card_id不匹配时，设置为非播放状态
@@ -113,10 +126,12 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         setIsPlaying(false)
       }
     }
-  }, [playStatus.state, playStatus.mediaInfo, playerId, isPlaying])
+  }, [playStatus.state, playStatus.mediaInfo, playerId, isPlaying, item.type, item.ai_radio_info?.radio_id])
 
   // 更新副标题
   useEffect(() => {
+    if (!isMounted.current) return;
+
     if (item.type === BannerCardType.CARD) {
       if (playStatus.mediaInfo?.title && playStatus.mediaInfo?.card_id === item.card?.id.toString()) {
         // 检查track_id是否有变化
@@ -144,22 +159,22 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         }
         setAlbumCover(item.ai_radio_info.cover)
       }
-    } else {
-      console.log('item.type = ', item.type)
+    } else if (item.type === BannerCardType.AI_RADIO_LIST) {
+      setAlbumCover(item?.ai_radio_entry?.bg_image || item.image || '')
     }
-
   }, [item, playStatus.mediaInfo, trackId, cardSubTitle])
 
-  console.log('cardSubTitle = ', cardSubTitle)
   useEffect(() => {
-    if (albumCover) {
-      getItemBackgroundColor(albumCover).then((res) => {
+    if (!isMounted.current || !albumCover) return;
+
+    getItemBackgroundColor(albumCover).then((res) => {
+      if (isMounted.current) {
         setGradientColors({
           topLeft: res.topLeft,
           bottomRight: res.bottomRight
         })
-      })
-    }
+      }
+    })
   }, [albumCover])
 
 
@@ -262,8 +277,9 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         } else {
           radioType = "official"
         }
+        updateCurrentRadioType(item.ai_radio_info.type)
         navigation.navigate('AIChannelPlayerPage', {
-          source: "ai_channel_list",
+          source: PLAYER_SOURCE.RECOMMAND_BANNER,
           sourceRadioId: item.ai_radio_info?.radio_id,
           radioType: radioType
         })
@@ -338,7 +354,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                 {/* 右下角封面图片 */}
                 <View style={styles.coverContainer}>
                   <Image
-                    style={styles.coverImage}
+                    style={[styles.coverImage]}
                     source={{ uri: albumCover }}
                     resizeMode="cover"
                   />
@@ -354,8 +370,8 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   }
 
   // 渲染AI电台卡片
-  const renderBannerAIRadioItem = () => {
-    console.log('renderBannerAIRadioItem isPlaying = ', isPlaying)
+  const renderAIRadioItem = () => {
+    console.log('renderAIRadioItem isPlaying = ', isPlaying)
     return (
       <Touch activeOpacity={1} onPress={handlePressCardJump}>
         <View
@@ -404,9 +420,10 @@ const BannerItem = ({ item, index, width, style }: Props) => {
 
               {/* 右下角封面遮罩 */}
               <Image
-                style={styles.coverMask}
+                style={[styles.coverMask]}
                 source={banner_cover_mask}
-                resizeMode="cover"
+                // source={{ uri: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' }}
+                resizeMode="repeat"
               />
 
               {/* 右下角封面图片 */}
@@ -414,7 +431,66 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                 <Image
                   style={styles.coverImage}
                   source={{ uri: item.ai_radio_info?.cover }}
-                  resizeMode="cover"
+                  resizeMode="contain"
+                />
+              </View>
+            </View>
+          </LinearGradient>
+        </View>
+      </Touch>
+    )
+    // } else {
+    //   return null
+    // }
+  }
+
+
+  // 渲染AI电台列表卡片
+  const renderAIRadioListItem = () => {
+    return (
+      <Touch activeOpacity={1} onPress={handlePressCardJump}>
+        <View
+          style={[
+            styles.container,
+            width ? { width } : null,
+            style
+          ]}>
+          {/* 使用LinearGradient替换背景色 */}
+          <LinearGradient
+            colors={['rgba(92, 119, 255, 1)', 'rgba(102, 178, 255, 1)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.gradientBackground}
+          >
+            <View style={styles.cardContent}>
+              {/* 左上标题 */}
+              <View style={styles.titleContainer}>
+                <GlobalText
+                  style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]}
+                  numberOfLines={1} ellipsizeMode='tail'>
+                  {item.ai_radio_entry?.title}
+                </GlobalText>
+
+                <GlobalText
+                  style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]}
+                  numberOfLines={1} ellipsizeMode='tail'>
+                  {item.ai_radio_entry?.sub_title}
+                </GlobalText>
+
+              </View>
+
+
+              <Image
+                style={styles.radioListButton}
+                source={{ uri: item.ai_radio_entry?.btn_image }}
+              />
+
+              {/* 右下角封面图片 */}
+              <View style={styles.aiRadioListImageContainer}>
+                <Image
+                  style={styles.aiRadioListCoverImage}
+                  // resizeMode="cover"
+                  source={{ uri: item.ai_radio_entry?.bg_image }}
                 />
               </View>
             </View>
@@ -434,8 +510,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         : item.type === BannerCardType.PAID_GUIDE ||
           item.type === BannerCardType.LOGIN_GUIDE ||
           item.type === BannerCardType.H5 ||
-          item.type === BannerCardType.CHANNEL_PAGE ||
-          item.type === BannerCardType.AI_RADIO_LIST
+          item.type === BannerCardType.CHANNEL_PAGE
           ? item.image
           : "https://imagev2.xmcdn.com/storages/07b1-audiofreehighqps/78/C7/GAqh9sAL3PLqABAAAAOc7K0V.png"
     if (!imgCover) return null
@@ -683,9 +758,9 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   } else if (item.type === BannerCardType.CHILD_VIP) {
     return renderBannerChildVipItem()
   } else if (item.type === BannerCardType.AI_RADIO) {
-    return renderBannerAIRadioItem()
+    return renderAIRadioItem()
   } else if (item.type === BannerCardType.AI_RADIO_LIST) {
-    return renderBannerImageItem()
+    return renderAIRadioListItem()
   } else {
     return null
   }
@@ -826,13 +901,39 @@ const styles = StyleSheet.create({
     width: xmCarUIEle(40),
     height: xmCarUIEle(40),
   },
+  // 电台列表按钮
+  radioListButton: {
+    width: xmCarUIEle(120),
+    height: xmCarUIEle(44),
+    position: 'absolute',
+    left: xmCarUIHSpace(24),
+    bottom: xmCarUIVSpace(30),
+    // backgroundColor: 'red',
+  },
+  // 电台列表图片容器
+  aiRadioListImageContainer: {
+    position: 'absolute',
+    top: xmCarUIEle(0),
+    right: xmCarUIEle(0),
+    bottom: xmCarUIVSpace(0),
+    width: '100%',
+    borderRadius: xmCarUIEle(6),
+
+    // overflow: 'hidden',
+  },
+  // 封面图片
+  aiRadioListCoverImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'stretch',
+  },
   // 封面容器
   coverContainer: {
     position: 'absolute',
-    right: xmCarUIEle(20),
-    bottom: xmCarUIVSpace(14),
-    width: xmCarUIEle(122),
-    height: xmCarUIEle(122),
+    right: xmCarUIEle(28),
+    bottom: xmCarUIVSpace(20),
+    width: xmCarUIEle(120),
+    height: xmCarUIEle(120),
     borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
     zIndex: 2, // 添加zIndex确保封面图片显示在最上层
@@ -845,10 +946,10 @@ const styles = StyleSheet.create({
   // 封面遮罩
   coverMask: {
     position: 'absolute',
+    bottom: xmCarUIEle(0),
     right: xmCarUIEle(0),
-    bottom: xmCarUIVSpace(0),
-    width: xmCarUIEle(225),
-    height: xmCarUIEle(56),
+    width: xmCarUIEle(176),
+    height: xmCarUIEle(80),
     zIndex: 1, // 添加zIndex确保遮罩显示在封面图片后面
   },
   gradientBackground: {

@@ -160,7 +160,8 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
               <GlobalText 
                 style={[styles.cardSubTitle]} 
                 numberOfLines={1} ellipsizeMode='tail'>
-                {isPlaying ? playStatus.mediaInfo?.ai_title : description}
+                {/* {isPlaying ? playStatus.mediaInfo?.ai_title : description} */}
+                {description}
               </GlobalText>
             </View>
 
@@ -190,7 +191,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
             </TouchableOpacity>
             
             <Image
-              style={styles.coverMask}
+              style={[styles.coverMask, { width: xmCarUIEle(200), height: xmCarUIEle(91), bottom: xmCarUIEle(-10), right:xmCarUIEle(-18) }]}
               source={banner_cover_mask}
               resizeMode="cover"
             />

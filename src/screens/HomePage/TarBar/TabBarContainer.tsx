@@ -323,14 +323,15 @@ const TabBarContainer: React.FC<Props> = (props) => {
 
 const styles = StyleSheet.create({
   contentWrapper: {
+    height: '100%',
     alignItems: 'center',
     flexDirection: 'row',
-    flexWrap: 'nowrap',
+    flexWrap: 'nowrap', 
   },
   containerWrapper: {
     alignItems: 'flex-start',
     flexDirection: 'column',
-    marginTop: xmCarUIEle(20),
+    justifyContent: 'center',
   },
   tabBarIndicatorWrapper: {
     flexDirection: 'row',

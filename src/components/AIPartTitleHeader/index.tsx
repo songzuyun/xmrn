@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef } from 'react';
+import React, { useContext, useEffect, useMemo, useRef } from 'react';
 import { View, Image, StyleSheet, NativeModules } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIEle } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
@@ -7,15 +7,29 @@ import PlayStatusContext, { PlaybackState } from '../../context/playStatusContex
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import MediaTypes from '../../constants/mediaTypes';
 import { useNavigation } from '@react-navigation/native';
-
+import { useCurrentRadioID } from '../../context/webSocketService';
 interface TitleHeaderProps {}
 
 const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext)
   const pageInfo = useContext(PlayerPageInfoContext)
+  const currentRadioID = useCurrentRadioID()
   const navigation = useNavigation();
   const isFirstRender = useRef(true);
+
+
+  const ai_title = useMemo(() => {
+    return playStatus.mediaInfo?.ai_title || null;
+  }, [playStatus.mediaInfo?.ai_title]);
+
+  const cover = useMemo(() => {
+    return playStatus.mediaInfo?.cover || null;
+  }, [playStatus.mediaInfo?.cover]);
+
+  const albumTitle = useMemo(() => {
+    return pageInfo.pageInfo.albumTitle || null;
+  }, [pageInfo.pageInfo.albumTitle]);
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -30,14 +44,21 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
     }
   }, [playStatus.mediaInfo?.kind, navigation]);
 
-  if (playStatus.mediaInfo?.ai_title == null || playStatus.mediaInfo?.cover == null || pageInfo.pageInfo.albumTitle == null) {
+  if (ai_title == null || cover == null || albumTitle == null || playStatus.mediaInfo?.kind != MediaTypes.TYPE_AI || currentRadioID != playStatus.mediaInfo?.radio_id) {
       return null
   }
+
+  NativeModules.Log.d("AiPartTitleHeader-albumTitle, albumTitle: ", 
+    pageInfo.pageInfo.albumTitle 
+    + ", kind: " + playStatus.mediaInfo?.kind
+    + ", currentRadioID: " + currentRadioID
+    + ", playstatus radioid: " + playStatus.mediaInfo?.radio_id
+  )
   
   return (
     <View style={styles.container}>
       <Image 
-        source={{ uri: playStatus.mediaInfo.cover }} 
+        source={{ uri: cover }} 
         style={styles.image}
         resizeMode='stretch'
       />
@@ -47,7 +68,7 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
           numberOfLines={1}
           ellipsizeMode="tail"
         >{playStatus.mediaInfo?.ai_title}</GlobalText>
-        <GlobalText style={[styles.subtitle, {color: theme.aichannel_player_banner_subtitle_color}]}>来自专辑: {pageInfo.pageInfo.albumTitle}</GlobalText>
+        <GlobalText style={[styles.subtitle, {color: theme.aichannel_player_banner_subtitle_color}]}>{pageInfo.pageInfo.albumTitle}</GlobalText>
       </View>
     </View>
   );

@@ -16,9 +16,10 @@ import CryptoJS from 'crypto-js';
 import { useAISubtitle } from '../../../context/AISubtitleContext';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
+import { useMediaPlaybackStatus } from '../../../context/MediaPlaybackStatusContext';
 
 // AI文档返回结果接口
-interface AIDocResult {
+export interface AIDocResult {
   track_id: number;
   has_document: boolean;
   has_caption: boolean;
@@ -44,7 +45,7 @@ interface LyricSegment {
 }
 
 // 定义整体歌词数据结构
-type LyricsData = LyricSegment[];
+export type LyricsData = LyricSegment[];
 
 /**
  * 获取文档内容的函数
@@ -321,6 +322,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   const { width, height } = useWindowDimensions();
   const theme = useContext(ThemeContext);
   const { default_album_cover: defaultSource } = useRNImage();
+  const { status } = useMediaPlaybackStatus();
   // 添加歌词数据状态
   const [lyricsData, setLyricsData] = useState<LyricsData>([]);
   const isMounted = useRef(true);
@@ -352,6 +354,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     return albumTitle || '';
   }, [albumTitle]);
   
+  console.log('isSubscribe', isSubscribe)
   // 添加专辑点击事件处理函数
   const handleAlbumTitlePress = useCallback(() => {
     // 获取pageInfo中的albumMediaId
@@ -522,17 +525,17 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     }
   }, [isLoggedIn]);
 
-  // 添加回imgLoaded状态
-  const [imgLoaded, setImgLoaded] = useState(false);
+  // // 添加回imgLoaded状态
+  // const [imgLoaded, setImgLoaded] = useState(false);
 
-  // 添加回cover变化时重置imgLoaded的effect
-  useEffect(() => {
-    setImgLoaded(false);
-    const timer = setTimeout(() => {
-      setImgLoaded(true);
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [cover]);
+  // // 添加回cover变化时重置imgLoaded的effect
+  // useEffect(() => {
+  //   setImgLoaded(false);
+  //   const timer = setTimeout(() => {
+  //     setImgLoaded(true);
+  //   }, 200);
+  //   return () => clearTimeout(timer);
+  // }, [cover]);
   
   // 监听cover变化，更新renderKey强制重新渲染
   useEffect(() => {
@@ -624,7 +627,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         width: '100%',
         display: 'flex',
         justifyContent: 'center',
-        marginBottom: xmCarUIEle(60),
+        marginBottom: xmCarUIEle(80),
     } as ViewStyle,
     // 在全屏文档模式下，封面尺寸缩小一半
     cover: {
@@ -692,7 +695,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       alignSelf: 'center',
     } as ImageStyle,
     subscribeText: {
-      marginLeft: isLandscape ? xmCarUIEle(8) : xmCarUIShortSpace(8),
+      marginLeft: isSubscribe ? 0 : (isLandscape ? xmCarUIEle(8) : xmCarUIShortSpace(8)),
       fontSize: isLandscape ? xmCarUIShortFont(24) : xmCarUIEle(24),
       lineHeight: isLandscape ? xmCarUIShortFont(30) : xmCarUIEle(30),
       textAlignVertical: 'center',
@@ -719,6 +722,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       flex: 1,
       width: '100%',
       position: 'relative',
+      marginTop: xmCarUIEle(48)
     } as ViewStyle,
     // 歌词底部渐变
     lyricsGradient: {
@@ -828,7 +832,8 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               </View>
               {isAISubtitleEnabled && hasDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
-                  <DocLyricPlayer 
+                  <DocLyricPlayer
+                    currentTime={status.position}
                     style={{ flex: 1, width: '100%', paddingTop: xmCarUIShortSpace(48) }} 
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
@@ -900,6 +905,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   {isAISubtitleEnabled && hasDocument && (
                     <View style={dynamicStyles.lyricsContainer}>
                       <DocLyricPlayer 
+                        currentTime={status.position}
                         style={{ width: '100%', height: '100%' }} 
                         lyricsData={currentLyricsData}
                         docfullscreen={docfullscreen}
@@ -959,6 +965,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               {isAISubtitleEnabled && hasDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
                   <DocLyricPlayer 
+                    currentTime={status.position}
                     style={{ flex: 1, width: '100%' }} 
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
@@ -1045,6 +1052,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                       height: '100%', 
                       width: '100%'
                     }}
+                    currentTime={status.position}
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
                     onDocFullscreenToggle={onDocFullscreenToggle}
@@ -1106,7 +1114,7 @@ const styles = StyleSheet.create({
   titleContainerPortrait: {
     width: '100%',
     alignItems: 'center',
-    marginTop: xmCarUIEle(64),
+    // marginTop: xmCarUIEle(64),
   },
   title: {
     fontWeight: '600',
@@ -1146,6 +1154,9 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   subscribeText: {
+    // marginLeft: isSubscribe ? 0 : (isLandscape ? xmCarUIEle(8) : xmCarUIShortSpace(8)),
+    // fontSize: isLandscape ? xmCarUIShortFont(24) : xmCarUIEle(24),
+    // lineHeight: isLandscape ? xmCarUIShortFont(30) : xmCarUIEle(30),
     color: 'rgba(255, 255, 255, 0.8)',
     textAlignVertical: 'center',
     includeFontPadding: false,
