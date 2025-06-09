@@ -7,7 +7,9 @@
     "start": "node devQR && react-native start --reset-cache ",
     "image": "node imageProcessor.js",
     "build:ios": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version ios-rn72-test --bundle-name rn_car --reset-cache  --platform ios --minify true --bundle-dir ./bundle --max-workers 1  --dev false --serveLocal",
-    "build:android": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version android-rn78-test --bundle-name rn_car --reset-cache  --platform android --minify true --bundle-dir ./bundle --max-workers 1  --dev false --useBaseBundle false --serveLocal"
+    "build:android": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version android-rn78-test --bundle-name rn_car --reset-cache  --platform android --minify true --bundle-dir ./bundle --max-workers 1  --dev false --useBaseBundle false --rnVersion 0.78 --useHermesBundle true",
+    "bundle-android1": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version android-kZwPlJhZjW --bundle-name rn_car --reset-cache  --platform android   --bundle-dir /Users/xmly/development/react_native/rn_ts_exec/rn_car_0.78/bundle --max-workers 1  --useBaseBundle false --dev false --supportCompile true",
+    "bundle-android2": "react-native bundle --entry-file index.js --platform android --dev false --bundle-output ./bundle/android/index.android.bundle --assets-dest ./bundle/android"
   },
   "dependencies": {
     "@react-native-community/slider": "4.5.5",
