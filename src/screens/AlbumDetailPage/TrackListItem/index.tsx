@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     itemLandscapeContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        height:  xmCarUIVSpace(136),
+        height:  xmCarUIVSpace(142),
         paddingStart: xmCarUIHSpace(35),
         paddingEnd: xmCarUIHSpace(24),
     },
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: xmCarUIEle(28),
-        lineHeight: xmCarUIShortFont(32),
+        lineHeight: xmCarUIShortFont(36),
     },
     infoRow: {
         marginTop: xmCarUIEle(16),
