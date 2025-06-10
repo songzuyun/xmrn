@@ -34,6 +34,7 @@ const HomePage = () => {
   const { tabs, tabDetails, initialIndex } = useTabs()
   const [currentPage, setCurrentPage] = useState<number | undefined>(undefined)
   const mainTabScrollValue = useValue(0)
+  const navigation = useNavigation()
   console.log('HomePage initialIndex = ', initialIndex)
 
 
@@ -117,7 +118,8 @@ const HomePage = () => {
   }
 
   const handleJumpSearch = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=search')
+    // NativeModules.Page.start('tingcar://open?msg_type=search')
+    navigation.navigate('SearchPage', {})
     eventReport.searchEntryClick()
   }
   if (currentPage === undefined) {
