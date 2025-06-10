@@ -1,6 +1,6 @@
 import React, { useRef } from 'react'
 import { View, StyleSheet, ViewStyle, TouchableWithoutFeedback, LayoutChangeEvent } from 'react-native'
-import Slider from 'react-native-slider'
+import Slider from '@miblanchard/react-native-slider'
 import { xmCarUIEle } from '../../utils/bigScreen'
 
 interface CustomSliderProps {
@@ -87,17 +87,15 @@ const CustomSlider: React.FC<CustomSliderProps> = ({
           onSlidingStart={onSlidingStart}
           onSlidingComplete={onSlidingComplete}
           disabled={disabled}
-          trackStyle={[
-            styles.track,
-            {
-              height,
-              borderRadius,
-            },
-          ]}
-          thumbStyle={[
-            styles.thumb,
-            thumbStyle,
-          ]}
+          trackStyle={{
+            ...styles.track,
+            height,
+            borderRadius,
+          }}
+          thumbStyle={{
+            ...styles.thumb,
+            ...thumbStyle,
+          }}
         />
       </View>
     </TouchableWithoutFeedback>

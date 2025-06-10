@@ -1,39 +1,94 @@
-import React, {useState, useCallback, useRef} from 'react'
+import React, {useRef, useEffect, useMemo} from 'react'
 import {
     View,
     StyleSheet,
-    FlatList,
-    Text,
-    RefreshControl,
-    ActivityIndicator,
-    TouchableOpacity,
+    VirtualizedList,
 } from 'react-native'
 import {xmCarUIEle} from '../../../utils/bigScreen'
-import {TrackItem} from '../../../context/AlbumListContext'
 import TrackListItem from "../TrackListItem";
+import {TrackItem} from "../index";
 
 interface TrackListProps {
-    data: TrackItem[] | null
+    data: TrackItem[] | null | undefined
     isCurrentPlaying: boolean
+    isLandscape: boolean
     playingTrackId: string | undefined
-    onRefresh?: () => Promise<void>
-    onLoadMore?: () => Promise<void>
     onItemPress?: (item: TrackItem) => void
+    targetPosition?: number | null
 }
 
 const TrackList: React.FC<TrackListProps> = ({
     data,
-                                                 isCurrentPlaying,
-                                                 playingTrackId,
-    onRefresh,
-    onLoadMore,
+    isCurrentPlaying,
+    isLandscape,
+    playingTrackId,
     onItemPress,
+    targetPosition,
 }) => {
-    const [refreshing, setRefreshing] = useState(false)
-    const [loading, setLoading] = useState(false)
-    const loadingRef = useRef(false)
+    const listRef = useRef<VirtualizedList<TrackItem>>(null)
 
-    console.log('🎵🎵🎵 TrackList 数据长度:', data?.length)
+    // 追踪数据变化
+    useEffect(() => {
+        if (data && data.length > 0) {
+            console.log('🎵🎵🎵 TrackList 数据长度:', data?.length, data[0].playIndex)
+        }
+    }, [data?.length])
+
+    useEffect(() => {
+
+        if (targetPosition !== null && targetPosition !== undefined && targetPosition >= 0 && data && data.length > 0) {
+            console.log('🎵🎵🎵 准备滚动到位置:', targetPosition, '数据长度:', data.length)
+            // 确保目标位置在有效范围内
+            const validPosition = Math.min(Math.max(0, targetPosition), data.length - 1)
+            console.log('🎵🎵🎵 有效位置:', validPosition)
+
+            // 添加一个小延迟，确保列表已经渲染
+            setTimeout(() => {
+                try {
+                    listRef.current?.scrollToIndex({
+                        index: validPosition,
+                        animated: true,
+                        viewPosition: 0.5
+                    })
+                    console.log('🎵🎵🎵 滚动命令已发送')
+                } catch (error) {
+                    console.error('🎵🎵🎵 滚动失败:', error)
+                }
+            }, 100)
+        }
+    }, [targetPosition, data])
+
+    // 修改 getItemLayout 函数，确保返回正确的高度
+    const getItemLayout = (data: any, index: number) => {
+        const height = xmCarUIEle(132)
+        return {
+            length: height,
+            offset: height * index,
+            index,
+        }
+    }
+
+    // 修改 onScrollToIndexFailed 处理函数
+    const handleScrollToIndexFailed = (info: {
+        index: number;
+        highestMeasuredFrameIndex: number;
+        averageItemLength: number;
+    }) => {
+        console.log('🎵🎵🎵 滚动失败，重试中:', info)
+        const wait = new Promise(resolve => setTimeout(resolve, 500))
+        wait.then(() => {
+            try {
+                listRef.current?.scrollToIndex({
+                    index: info.index,
+                    animated: true,
+                    viewPosition: 0.5
+                })
+                console.log('🎵🎵🎵 重试滚动命令已发送')
+            } catch (error) {
+                console.error('🎵🎵🎵 重试滚动失败:', error)
+            }
+        })
+    }
 
     const getTrackId = (mediaId: string | undefined): string | null => {
         if (!mediaId) return null;
@@ -42,47 +97,15 @@ const TrackList: React.FC<TrackListProps> = ({
         return match ? match[1] : null;
     };
 
-    // 下拉刷新
-    const handleRefresh = useCallback(async () => {
-        if (!onRefresh) return
-        setRefreshing(true)
-        try {
-            await onRefresh()
-        } finally {
-            setRefreshing(false)
-        }
-    }, [onRefresh])
-
-    // 上拉加载更多
-    const handleLoadMore = useCallback(async () => {
-        if (!onLoadMore || loadingRef.current) return
-        loadingRef.current = true
-        setLoading(true)
-        try {
-            await onLoadMore()
-        } finally {
-            setLoading(false)
-            loadingRef.current = false
-        }
-    }, [onLoadMore])
-
     const renderItem = ({item, index}: { item: TrackItem, index: number }) => (
         <TrackListItem
             item={item}
             index={index}
+            isLandscape={isLandscape}
             isCurrentPlaying={isCurrentPlaying && getTrackId(item.mediaId) === playingTrackId}
             onPress={() => onItemPress?.(item)}
         />
     )
-
-    const renderFooter = () => {
-        if (!loading) return null
-        return (
-            <View style={styles.footer}>
-                <ActivityIndicator size='small' color='#999999'/>
-            </View>
-        )
-    }
 
     if (!data) {
         return null
@@ -90,22 +113,19 @@ const TrackList: React.FC<TrackListProps> = ({
 
     return (
         <View style={[styles.container]}>
-            <FlatList
+            <VirtualizedList
+                ref={listRef}
                 data={data}
                 renderItem={renderItem}
                 keyExtractor={(item) => item.mediaId}
                 showsVerticalScrollIndicator={false}
-                refreshControl={
-                    <RefreshControl
-                        refreshing={refreshing}
-                        onRefresh={handleRefresh}
-                        colors={['#FF4444']}
-                        tintColor='#FF4444'
-                    />
-                }
-                onEndReached={handleLoadMore}
-                onEndReachedThreshold={0.5}
-                ListFooterComponent={renderFooter}
+                getItemLayout={getItemLayout}
+                onScrollToIndexFailed={handleScrollToIndexFailed}
+                getItemCount={(data) => data.length}
+                getItem={(data, index) => data[index]}
+                initialNumToRender={10}
+                maxToRenderPerBatch={10}
+                windowSize={5}
             />
         </View>
     )
@@ -120,17 +140,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: xmCarUIEle(32),
         paddingVertical: xmCarUIEle(16),
-    },
-    footer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingVertical: xmCarUIEle(16),
-    },
-    footerText: {
-        fontSize: xmCarUIEle(24),
-        color: '#999999',
-        marginLeft: xmCarUIEle(8),
     },
 })
 

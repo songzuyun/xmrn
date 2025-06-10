@@ -85,7 +85,7 @@ const getListItemType = (type: number) => {
 const ListItemStrategies: {
   [key in ListItemType]: (
     props: ItemStrategiesProps<TabContentListItem<any>>,
-  ) => JSX.Element
+  ) => React.ReactElement
 } = {
   [ListItemType.BannerList]: (props) => <BannerList data={props.itemData} />,
   [ListItemType.RecentListenList]: (props) => (

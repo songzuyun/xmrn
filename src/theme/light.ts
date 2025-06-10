@@ -6,7 +6,7 @@ const light: ThemeStyle = {
   tab_title_color: 'rgba(68, 68, 68, 0.8)',
   tab_icon_color: '#000000',
   module_title_color: '#131313',
-  item_title_color: '#444444',
+  item_title_color: '#131313',
   cover_mask_color: 'rgba(141, 141, 145, 0.15)',
   my_tab_tool_bg_color: '#EDF0F1',
   my_tab_info_bg_color: '#FFFFFF',
@@ -70,6 +70,7 @@ const light: ThemeStyle = {
   regularTextColor: '#ACACAF',   // 次要信息
   lightTextColor: '#BBBBBB',     // 弱文字
   thinTextColor: '#DCDCDC',      // 空文本、占位符文本、禁用按钮
+  headerIconColor: '#393942',
 
   // AI频道相关颜色
   aichannel_banner_item_bg_color: '#FFFFFF',
@@ -77,20 +78,22 @@ const light: ThemeStyle = {
   aichannel_player_rightseciton_bg_color: "#FFFFFF",
   aichannel_player_banner_title_color: "rgba(44, 44, 60, 1)",
   aichannel_player_banner_subtitle_color: "rgba(44, 44, 60, 0.6)",
-  aichannel_player_list_number_color: "#2C2C3C",
+  aichannel_player_list_number_color: "rgba(44, 44, 60, 0.6)",
   aichannel_player_list_title_color: "#2C2C3C",
-  aichannel_player_overlay_bg_color: 'rgba(246, 247, 248, 0.7)',
-  aichannel_player_channel_list_text_color: "#2C2C3C",
+  aichannel_player_overlay_bg_color: 'rgba(255, 255, 255, 1)',
+  aichannel_player_channel_list_text_color: "rgba(44, 44, 60, 0.6)",
+  aichannel_subscribe_dialog_bg_color: 'rgba(231, 234, 240, 0.8)',
   //agent弹窗相关
   agent_dialog_bg_color: '#FFFFFF',
   agent_dialog_btn_color: '#FFFFFF',
   agent_dialog_superscript_bg_color: '#f7f9fc',
   agent_dialog_card_bg_color: '#000',
-  agent_dialog_recommendText_bg_color: '#f7f9fc',
+  agent_dialog_recommendText_bg_color: '#EBEDF0',
+  agent_dialog_text_color:'#131313',
 
 
   select_tab_bg_color: '#EBEBEB',
-  select_tab_btn_color: '#EBEBEB',
+  select_tab_btn_color: '#62708414',
   select_tab_active_btn_color: '#FFFFFF',
   select_tab_title_color: '#262626',
   select_tab_active_title_color: '#262626',
@@ -101,7 +104,7 @@ const light: ThemeStyle = {
   rank_index_head_color: '#FF4444',
   rank_index_tail_color: '#BBBBBB',
   album_detail_header_bg_color: '#F6F7F8',
-  album_detail_content_bg_color: '#FFFFFF'
+  album_detail_content_bg_color: '#FFFFFF',
 }
 
 export default light

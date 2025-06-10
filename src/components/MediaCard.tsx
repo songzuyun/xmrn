@@ -1,6 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View, Image, StyleSheet, TouchableOpacity, NativeModules } from 'react-native';
-import { BetterImage, FastImage } from '@xmly/rn-components';
+import { View, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { FastImage } from '@xmly/rn-components';
 import { ThemeContext } from '../context/themeContext';
 import PlayStatusContext, { PlaybackState } from '../context/playStatusContext';
 import album_icon_play from '../appImages/album_icon_play';
@@ -80,7 +80,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
       <View style={styles.coverContainer}>
         {/* 底层默认图片 */}
         <FastImage
-          source={defaultSource}
+          source={defaultSource as any}
           style={styles.coverImage}
           resizeMode="cover"
         />
@@ -89,10 +89,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
         {imageUrl && (
           <FastImage
             source={{ uri: imageUrl }}
-            style={[
-              styles.coverImage,
-              { position: 'absolute' }
-            ]}
+            style={styles.coverImage}
             resizeMode="cover"
             onError={() => console.log('MediaCard图片加载失败:', imageUrl)}
           />
@@ -111,7 +108,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
         <GlobalText
           style={[
             styles.title,
-            { color: theme.listColor }
+            { color: theme.titleColor }
           ]}
           numberOfLines={2}
         >
@@ -186,7 +183,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     flex: 1,
     marginLeft: xmCarUIHSpace(12),
-    justifyContent: 'center',
+    justifyContent: 'space-around',
   },
   title: {
     fontSize: xmCarUIFont(24),
@@ -198,10 +195,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'nowrap',
     height: xmCarUIFont(28),
-    marginTop: xmCarUIVSpace(4),
   },
   albumTitle: {
-    fontSize: xmCarUIFont(22),
+    fontSize: xmCarUIFont(24),
     marginRight: xmCarUIHSpace(16),
     flexShrink: 1,
     lineHeight: xmCarUIFont(28),
@@ -225,7 +221,7 @@ const styles = StyleSheet.create({
     height: xmCarUIEle(24),
   },
   duration: {
-    fontSize: xmCarUIFont(22),
+    fontSize: xmCarUIFont(24),
     lineHeight: xmCarUIFont(28),
   }
 });

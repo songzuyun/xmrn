@@ -4,10 +4,10 @@ import {ThemeContext} from '../../../context/themeContext'
 import GlobalText from '../../../components/GlobalText'
 import {xmCarUIEle} from '../../../utils/bigScreen'
 import {RankDetailItem} from '../../../types/rankInfo'
-import icon_play from '../../../appImages/icon_play'
-import CoverImage from '../CoverImage'
+import ic_play from '../../../appImages/ic_play'
 import {useNavigation} from "@react-navigation/native";
 import {RootNavigationProps} from "../../../routes/type";
+import CoverImage from "../../../components/RankItem/CoverImage";
 
 type Props = {
     rank: number
@@ -26,11 +26,14 @@ const RankDetail = ({rank, item}: Props) => {
     }
 
     // 格式化播放量
-    function formatPlayCount(count: number): string {
+    const formatPlayCount = (count: number): string => {
+        if (count >= 100000000) {
+            return `${(count / 100000000).toFixed(1)}亿`
+        }
         if (count >= 10000) {
             return `${(count / 10000).toFixed(1)}万`
         }
-        return count.toString()
+        return `${count}`
     }
 
     return (
@@ -53,6 +56,11 @@ const RankDetail = ({rank, item}: Props) => {
                 <CoverImage
                     cover={item.cover.large?.url ?? item.cover.middle?.url}
                     tags={item.subscript_configs}
+                    style={{
+                        width: xmCarUIEle(145),
+                        height: xmCarUIEle(126),
+                    }}
+                    maskScale={0.25}
                 />
             </View>
             <View style={styles.contentContainer}>
@@ -60,7 +68,7 @@ const RankDetail = ({rank, item}: Props) => {
                     <Text style={[styles.title, {color: theme.album_title_color}]}
                           numberOfLines={1}>{item.title}</Text>
                     <View style={styles.playInfoContainer}>
-                        <Image source={icon_play} style={[styles.playIcon, {tintColor: theme.album_subtitle_color}]}/>
+                        <Image source={ic_play} style={[styles.playIcon, {tintColor: theme.album_subtitle_color}]}/>
                         <GlobalText
                             style={[styles.playCount, {color: theme.album_subtitle_color}]}>{formatPlayCount(item.play_count)}</GlobalText>
                     </View>
@@ -98,10 +106,11 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: xmCarUIEle(28),
-        marginBottom: xmCarUIEle(8),
+        marginBottom: xmCarUIEle(16),
     },
     playCount: {
         fontSize: xmCarUIEle(24),
+        lineHeight: xmCarUIEle(30),
     },
     playInfoContainer: {
         flexDirection: 'row',

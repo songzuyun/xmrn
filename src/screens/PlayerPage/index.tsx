@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState, useRef, useCallback } from 'react';
-import { StyleSheet, View, useWindowDimensions, Text, ActivityIndicator, DeviceEventEmitter } from 'react-native';
+import { StyleSheet, View, useWindowDimensions, Text, ActivityIndicator, DeviceEventEmitter, Animated, Image, Easing } from 'react-native';
 import { PlayPageNavigationProp } from '../../routes/type';
 import { ThemeContext } from '../../context/themeContext';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
@@ -18,13 +18,19 @@ import { PageType } from '../../types/pageType';
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 import NativePage from '../../specs/NativePage';
 import NativeAlbumConfig from '../../specs/NativeAlbumConfig'
+import NativeActivityConfig from '../../specs/NativeActivityConfig';
 
 
 interface AlbumInfo {
   title: string
   id: number
   announcerId: string
-  announcerName: string
+  announcerName: string 
+}
+
+interface BarHeight { 
+  statusBarHeight: number
+  navigationBarHeight: number
 }
 
 const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => {
@@ -35,6 +41,39 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   const { nativeInfo, isDarkMode, userInfo } = useApp();
   const [docfullscreen, setDocfullscreen] = useState(false);
   const albumInfoRef = useRef<AlbumInfo | null>(null)
+  const [barHeight, setBarHeight] = useState<BarHeight | null>(null)
+  // 添加旋转动画值
+  const spinValue = useRef(new Animated.Value(0)).current;
+  
+  useEffect(() => {
+    if (screenWidth === 0 || screenHeight === 0) {
+      return
+    }
+    const getBarHeight = async () => {
+      const barHeight = await NativeActivityConfig.getSystemBarHeight()
+      console.log('PlayerPage barHeight', barHeight)
+      setBarHeight(barHeight)
+      // console.log('PlayerPage barHeight', barHeight)
+    }
+    getBarHeight()
+  }, [screenWidth,screenHeight]);
+  // 启动旋转动画
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(spinValue, {
+        toValue: 1,
+        duration: 1500,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    ).start();
+  }, []);
+  
+  // 创建旋转插值
+  const spin = spinValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
 
   const toggleDocFullscreen = () => {
     setDocfullscreen(prev => !prev);
@@ -108,6 +147,10 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   const isLandscape = screenWidth > screenHeight;
   console.log('PlayerPage isLandscape', isLandscape);
   const handleBack = () => {
+    if (docfullscreen) {
+      toggleDocFullscreen()
+      return
+    }
     navigation.goBack();
   };
 
@@ -124,6 +167,10 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     if (!albumId) albumId = params['album_id'];
     if (!trackId) trackId = params['track_id'];
     if (!cardId) cardId = params['card_id'];
+  }
+  let originMargintop = isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44)
+  if (originMargintop - (barHeight?.statusBarHeight ?? 0) < 30) {
+    originMargintop = (barHeight?.statusBarHeight ?? 0) + 30
   }
   console.log('PlayerPage albumId', albumId);
   console.log('PlayerPage trackId', trackId);
@@ -143,14 +190,22 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     )
   ) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <View style={{ flex: 1, backgroundColor: '#666574' }}>
         <HeaderRow
           onPressBack={handleBack}
           isLandscape={isLandscape}
-          style={{ marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44) }}
+          docfullscreen={docfullscreen}
+          style={{ marginTop: originMargintop}}
         />
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color="#fff" />
+          <Animated.Image
+            source={require('../../images/player_loading.webp')}
+            style={{
+              width: xmCarUIShortSpace(80),
+              height: xmCarUIShortSpace(80),
+              transform: [{ rotate: spin }]
+            }}
+          />
         </View>
       </View>
     );
@@ -168,8 +223,9 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           <HeaderRow
             onPressBack={handleBack}
             isLandscape={isLandscape}
+            docfullscreen={docfullscreen}
             style={{
-              marginTop: isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44),
+              marginTop: originMargintop,
             }}
           />
           <View style={[styles.leftContentInner, {
@@ -197,7 +253,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           position: 'relative',
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />
-          <PlayListContainer backgroundColor={'rgba(0, 0, 0, 0.2)'} />
+          <PlayListContainer style={{ marginBottom: xmCarUIShortSpace(104) }}/>
         </View>
       </View>
     </View>

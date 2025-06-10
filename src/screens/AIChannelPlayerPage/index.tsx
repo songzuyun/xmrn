@@ -12,13 +12,16 @@ import useRNImage from '../../hooks/useRNImage';
 import { PageType } from '../../types/pageType';
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 import NativePage from '../../specs/NativePage';
+import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
+import LinearGradient from 'react-native-linear-gradient';
+import StatusBarView from '../../components/StatusBarView';
 
 interface AIChannelPlayerPageProps {
   route: {
     params: {
-      type: 'subscribe' | 'official';
       source: string;
-      radioId: string;
+      sourceRadioId: string;
+      radioType?: string;
     };
   };
 }
@@ -29,9 +32,10 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation<RootNavigationProps>();
-  const { type, source, radioId } = route.params;
+  const { source, sourceRadioId, radioType } = route.params;
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
+  const aiChannelInfoStatus = useAiChannelInfoStatus()
 
   const isLandscape = useMemo(() => {
     return width > height;
@@ -39,17 +43,39 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   // 计算左侧部分的宽度
   const screenWidth = useMemo(() => {
-    return isLandscape ? width * 0.75 : width;
+    return isLandscape ? width * 0.73 : width;
   }, [isLandscape, width]);
 
   useEffect(() => {
     NativeRNAudioPlayer.isEntryPlayer(true);
     NativePage.setPageType(PageType.PAGE_TYPE_PLAYER);
-    return () => {
-      NativeRNAudioPlayer.isEntryPlayer(false);
+
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      // 页面获得焦点时重新设置全屏
+      NativePage.setPageType(PageType.PAGE_TYPE_PLAYER);
+
+      NativeRNAudioPlayer.isEntryPlayer(true);
+    });
+
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      // 页面失去焦点时退出全屏
       NativePage.setPageType(PageType.PAGE_TYPE_HOME);
+      NativeRNAudioPlayer.isEntryPlayer(false);
+    });
+
+    return () => {
+      NativePage.setPageType(PageType.PAGE_TYPE_HOME);
+      NativeRNAudioPlayer.isEntryPlayer(false);
+      unsubscribeFocus()
+      unsubscribeBlur()
     };
   }, []);
+
+  useEffect(() => {
+    if (aiChannelInfoStatus === AI_CHANNEL_STATUS.ERROR) {
+      navigation.goBack();
+    }
+  }, [aiChannelInfoStatus])
   
   const handleBackPress = useCallback(() => {
     navigation.goBack();
@@ -61,6 +87,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   return (
     <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+      <StatusBarView />
       <View style={[styles.leftSection, { width: screenWidth, backgroundColor: theme.aichannel_player_leftseciton_bg_color }]}>
         <ImageBackground 
           source={themeImages.bg_aichannel_player_header} 
@@ -87,7 +114,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
             >
               <Image 
                 source={themeImages.ic_aichannel_player_channel_list} 
-                style={styles.channelListIcon}
+                style={[styles.channelListIcon, {opacity: 0.6}]}
                 resizeMode="contain"
               />
               <GlobalText style={[styles.channelListText, {color: theme.aichannel_player_channel_list_text_color}]}>
@@ -98,9 +125,9 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
           <View style={styles.bannerContainer}>
             <Banner 
               screenWidth={screenWidth}
-              type={type}
               source={source}
-              radioId={radioId}
+              sourceRadioId={sourceRadioId}
+              radioType={radioType}
             />
           </View>
           <AIChannelPlayerInfo isLandscape={isLandscape} />
@@ -111,9 +138,17 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
         <View style={styles.partListContainer}>
           <View style={styles.listWrapper}>
             <AIChannelPartList />
-            <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} />
           </View>
         </View>
+        {/* <View style={[styles.fadeOverlay, {backgroundColor: theme.aichannel_player_overlay_bg_color}]} pointerEvents="none" /> */}
+
+        <LinearGradient
+            colors={['transparent', theme.aichannel_player_overlay_bg_color]}
+            style={[styles.fadeOverlay, { height: xmCarUIShortSpace(250) }]}
+            start={{x: 0, y: 0}}
+            end={{x: 0, y: 1}}
+          />
+
       </View>
 
     </View>
@@ -127,7 +162,7 @@ const styles = StyleSheet.create({
   },
   leftSection: {
     backgroundColor: '#F7F9FC',
-    width: '75%',
+    width: '73%',
     height: '100%',
   },
   headerBackground: {
@@ -151,7 +186,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   rightSection: {
-    width: '25%',
+    width: '27%',
     height: '100%',
   },
   backButton: {
@@ -176,6 +211,7 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIShortSpace(24),
     color: '#2C2C3C',
     marginLeft: xmCarUIEle(8),
+    paddingTop: xmCarUIEle(1.5),
   },
   playerInfoContainer: {
     flex: 1,
@@ -210,11 +246,10 @@ const styles = StyleSheet.create({
   },
   fadeOverlay: {
     position: 'absolute',
+    width: '100%',
     bottom: 0,
     left: 0,
     right: 0,
-    height: xmCarUIShortSpace(120),
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
     alignItems: 'center',
   },
   loadingContainer: {

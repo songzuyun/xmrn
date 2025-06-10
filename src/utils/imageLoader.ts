@@ -14,11 +14,13 @@ const ImageResources: {
 } = {
   dark: {
     icon_dialog_close: require('../RNImage/dark/icon_dialog_close.webp'),
-    icon_dialog_back: require('../RNImage/dark/icon_dialog_back.webp')
+    icon_dialog_back: require('../RNImage/dark/icon_dialog_back.webp'),
+    icon_cover_cd: require('../RNImage/dark/icon_cover_cd.webp')
   },
   light: {
     icon_dialog_close: require('../RNImage/light/icon_dialog_close.webp'),
-    icon_dialog_back: require('../RNImage/light/icon_dialog_back.webp')
+    icon_dialog_back: require('../RNImage/light/icon_dialog_back.webp'),
+    icon_cover_cd: require('../RNImage/light/icon_cover_cd.webp')
   }
 }
 
@@ -31,7 +33,7 @@ class ImageLoader {
   private static instance: ImageLoader
   private imageCache: Map<string, ImageSourcePropType> = new Map()
 
-  private constructor() {}
+  private constructor() { }
 
   /**
    * 获取单例实例

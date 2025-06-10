@@ -43,6 +43,7 @@ interface AIChannelState {
   recommendFetchStatus: FetchStatus
   fetchMyChannels: (force?: boolean, page_no?: number) => Promise<AIChannelItem[] | null>
   fetchRecommendChannels: (force?: boolean, page_no?: number) => Promise<AIChannelItem[] | null>
+  clearMyList: () => void
 }
 
 const useAIChannel = create<AIChannelState>((set, get) => ({
@@ -54,6 +55,10 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
   recommendListNoMore: false,
   myFetchStatus: FetchStatus.idle,
   recommendFetchStatus: FetchStatus.idle,
+
+  clearMyList: () => {
+    set({ myList: null, myListPageNo: 1, myListNoMore: false, myFetchStatus: FetchStatus.idle });
+  },
 
   async fetchMyChannels(force = true, page_no = 1) {
 
@@ -83,25 +88,29 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
       const response = await requestAIRaidoList('subscribe', page_no);
       const res: AIChannelResponse = JSON.parse(response);
 
-      if (page_no === 1) {
-        set((state) => ({
-          myListNoMore: false,
-          myList: null,
-          myListPageNo: 1,
-          myFetchStatus: FetchStatus.idle
-        }));
-        NativeLog.d("aichannel_list", 'fetchMyChannels 重置状态完成');
-    }
+    //   if (page_no === 1) {
+    //     set((state) => ({
+    //       myListNoMore: false,
+    //       myList: null,
+    //       myListPageNo: 1,
+    //       myFetchStatus: FetchStatus.idle
+    //     }));
+    //     NativeModules.Log.d("aichannel_list", 'fetchMyChannels 重置状态完成');
+    // }
       
       let resList;
       if (page_no > currentState.myListPageNo) {
         if (res.items === null || res.items.length === 0) {
           set({ myListNoMore: true });
+        }else {
+          set({ myListNoMore: false });
         }
         resList = [...(currentState.myList ?? []), ...(res.items ?? [])];
       } else {
         resList = res.items ?? null;
       }
+
+      NativeLog.d("aichannel_list", 'fetchMyChannels 线上数据:' + JSON.stringify(resList));
 
       set((state) => ({
         myListPageNo: res.page_no,
@@ -140,19 +149,21 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
       const response = await requestAIRaidoList('official', page_no);
       const res: AIChannelResponse = JSON.parse(response);
 
-      if (page_no === 1) {
-        set((state) => ({
-          recommendListNoMore: false,
-          recommendList: null,
-          recommendListPageNo: 1,
-          recommendFetchStatus: FetchStatus.idle
-        }));
-      }
+      // if (page_no === 1) {
+      //   set((state) => ({
+      //     recommendListNoMore: false,
+      //     recommendList: null,
+      //     recommendListPageNo: 1,
+      //     recommendFetchStatus: FetchStatus.idle
+      //   }));
+      // }
       
       let resList;
       if (page_no > currentState.recommendListPageNo) {
         if (res.items === null || res.items.length === 0) {
           set({ recommendListNoMore: true });
+        }else {
+          set({ recommendListNoMore: false });
         }
         resList = [...(currentState.recommendList ?? []), ...(res.items ?? [])];
       } else {
@@ -164,6 +175,8 @@ const useAIChannel = create<AIChannelState>((set, get) => ({
         recommendList: resList,
         recommendFetchStatus: FetchStatus.finished
       }));
+
+      NativeLog.d("aichannel_list", 'fetchRecommendChannels 线上数据:' + JSON.stringify(resList));
 
       return res.items ?? null;
     } catch (e) {

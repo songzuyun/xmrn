@@ -8,7 +8,6 @@ import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIPic } from '../../utils/
 import { Tag } from '../../types/tabContent'
 import useApp from '../../hooks/useApp'
 import { ThemeContext } from '../../context/themeContext'
-import icon_cover_light from '../../appImages/icon_cover_light'
 import icon_play from '../../appImages/icon_play'
 import album_icon_play from '../../appImages/album_icon_play'
 import album_icon_pause from '../../appImages/album_icon_pause'
@@ -22,6 +21,7 @@ import PlayStatusContext, { PlaybackState } from '../../context/playStatusContex
 import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 import GlobalText from '../GlobalText'
 import useRNImage from '../../hooks/useRNImage'
+import imageLoader from '../../utils/imageLoader'
 
 type Props = {
   cover?: string | null | undefined
@@ -31,7 +31,7 @@ type Props = {
   rankNumber?: number
   withLineGradient?: boolean
   colors?: string[]
-  renderImageInnerContent?: () => JSX.Element | null
+  renderImageInnerContent?: () => React.ReactElement | null
   playerId?: string | null | undefined
   onPress?: () => void
   style?: StyleProp<ViewStyle>
@@ -221,7 +221,7 @@ const CoverImage = ({
           }
         ]}
         resizeMode='stretch'
-        source={icon_cover_light}
+        source={imageLoader.loadImage('icon_cover_cd')}
       />
       {/* {typeof playCount === 'number' ? (
         <View style={styles.playCountWrapper}>

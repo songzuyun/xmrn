@@ -1,8 +1,8 @@
 import { DeviceEventEmitter } from 'react-native';
-import {DialogParams } from './index';
+import {AgentParams } from './index';
 
 class AgentDialogManager {
-  static show(params: DialogParams = {}) {
+  static show(params: AgentParams = {}) {
     DeviceEventEmitter.emit('showAgentDialog', params);
   }
 

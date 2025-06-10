@@ -1,19 +1,20 @@
 import React, { useContext } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, ViewStyle } from 'react-native';
 import { ThemeContext } from '../../context/themeContext';
 import PlayList from '../PlayList';
 import PlayListControl from '../PlayListControl';
 import { xmCarUIShortSpace } from '../../utils/bigScreen';
 
+
 interface PlayListContainerProps {
-  backgroundColor: string;
+  style?: ViewStyle;
 }
 
-const PlayListContainer = ({ backgroundColor }: PlayListContainerProps) => {
+const PlayListContainer = ({ style }: PlayListContainerProps) => {
   return (
-    <View style={[styles.listContainer, { marginBottom: xmCarUIShortSpace(104) }]}>
+    <View style={[styles.listContainer, style]}>
       <View style={{ height: xmCarUIShortSpace(104) }} />
-      <PlayList backgroundColor={backgroundColor} />
+      <PlayList/>
       <View style={{ height: xmCarUIShortSpace(72) }} />
       <PlayListControl />
     </View>

@@ -11,6 +11,8 @@ export interface Spec extends TurboModule {
   sendEvent(event: string): void;
   sendTextMessage(message: string): void;
   initConnectionSDK(): Promise<boolean>;
+  showCreateAIChanelAgent(): void;
+  setCurrentDialogID(dialogId: string): void;
   enqueuePlayAiRadio( radioId: string, episodeId: string): Promise<boolean>;
 }
 

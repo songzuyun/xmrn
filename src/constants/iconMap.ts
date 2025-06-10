@@ -15,7 +15,7 @@ export enum IconMap {
   sound_effect_off = '\ue6ca',
   subscribe = '\ue68a',
   aim = '\ue6af',
-  play_list = '\ue6a5',
+  play_list = '\ue6c9',
   close = '\ue6b4',
   back = '\ue668',
   icon_selections = '\ue6c3',
@@ -23,4 +23,6 @@ export enum IconMap {
   icon_media_pause = '\ue6ba',
   icon_playbar_subscribe = '\ue6bc',
   icon_file_search = '\ue66b',
+  icon_right = '\ue669',
+
 }

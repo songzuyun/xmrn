@@ -1,16 +1,21 @@
-import React, { useContext, useMemo, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, NativeModules, ToastAndroid } from 'react-native';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { View, StyleSheet, TouchableOpacity, Image, ToastAndroid } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
 import useRNImage from '../../hooks/useRNImage';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
+import NativeLog from '../../specs/NativeLog';
 
 const PlayControls: React.FC = () => {
 
   const playStatus = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
   const themeImages = useRNImage()
+
+  useEffect(() => {
+     NativeLog.d("airadio_create", "playStatus: " + playStatus.state)
+  }, [playStatus.state]);
 
   const { hasPrevious, hasNext } = useMemo(() => ({
     hasPrevious: pageInfo.hasPrevious,

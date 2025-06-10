@@ -1,7 +1,7 @@
 import React, { useEffect, memo, useCallback } from 'react'
 import { Modal, View, Text, StyleSheet, ActivityIndicator, NativeModules } from 'react-native'
 import aiRadioCreate from '../../services/requestAIRadioCreate'
-import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService'
+import { AI_CHANNEL_STATUS, FRAMEWORK_STATUS, useWebSocket, useCreateRadioID, useAiChannelInfoStatus } from '../../context/webSocketService'
 import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
 import NativeLog from '../../specs/NativeLog'
@@ -25,8 +25,13 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
 
   // const { createAiChannelEvent, getPlayInfoEvent } = useWebSocket();
   // createAiChannelEvent("创建AI电台");
+
   const navigation = useNavigation<RootNavigationProps>()
-  const { loadAIChannelFrameWorkInfo, loadEpisodeListInfo, aiChannelInfoStatus, setAIChannelInfoStatus, createRadioID } = useWebSocket();
+
+  const { loadAIChannelFrameWorkInfo, loadEpisodeListInfo } = useWebSocket();
+  const createRadioID = useCreateRadioID();
+  const aiChannelInfoStatus = useAiChannelInfoStatus();
+
 
   useEffect(() => {
     if (visible) {
@@ -36,7 +41,11 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
         NativeLog.d("airadio_create", "Modal: 创建电台弹窗应该关闭了。。。。,createRadioID:" + createRadioID)
         // navigation.navigate('AIChannelPlayerPage', {"type": "subscribe"});
         // navigation.navigate('AIChannelPlayerPage', {"type": item.type as 'subscribe' | 'official', "source": "list", "radioId": item.radio_id});
-        navigation.navigate('AIChannelPlayerPage', {"type": 'subscribe' as 'subscribe' | 'official', "source": "create_radio", "radioId": createRadioID});
+        navigation.navigate('AIChannelPlayerPage', {
+          "source": "create_radio",
+          "sourceRadioId": createRadioID,
+          "radioType": "subscribe"
+        });
         onClose()
       }
     }
@@ -55,7 +64,7 @@ const AIChannelCreateGlobalModal: React.FC<GlobalModalProps> = memo(({ visible, 
     if (visible) {
       const fetchData = async () => {
         try {
-          setAIChannelInfoStatus(AI_CHANNEL_STATUS.LOADING)
+
           NativeLog.d("airadio_create", "Modal: 开始创建AI电台")
           const response = await aiRadioCreate('我想听旅游相关资讯')
           const data: AIRadioResponse = JSON.parse(response)

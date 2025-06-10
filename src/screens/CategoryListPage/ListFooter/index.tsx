@@ -11,7 +11,7 @@ import {ThemeContext} from '../../../context/themeContext'
 
 type Props = {
     hasMore: boolean
-    onShow: () => void
+    onShow?: () => void
     content?: () => ReactNode
 }
 
@@ -42,7 +42,9 @@ const ListFooter: React.FC<Props> = ({hasMore, onShow, content}) => {
 
     const handleOnShow = () => {
         if (isInView.current) return
-        onShow()
+        if (onShow) {
+            onShow()
+        }
         isInView.current = true
     }
 

@@ -1,5 +1,6 @@
 import { EventEmitter } from 'events';
 import { NativeModules } from 'react-native';
+import NativeLog from '../../../specs/NativeLog';
 
 class ChannelListDialogManager extends EventEmitter {
   private static instance: ChannelListDialogManager;

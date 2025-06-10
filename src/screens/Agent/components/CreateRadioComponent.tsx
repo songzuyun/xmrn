@@ -25,7 +25,7 @@ const CreateRadioComponent: React.FC<CreateRadioComponentProps> = ({ onCancel })
         <GlobalText style={[styles.title, { color: theme.listColor }]}>频道生成中，请稍后...</GlobalText>
       </View>
       <TouchableOpacity
-        style={[styles.cancelBtn,{ backgroundColor: theme.agent_dialog_bg_color }]}
+        style={[styles.cancelBtn, { backgroundColor: theme.agent_dialog_bg_color }]}
         activeOpacity={1}
         onPress={onCancel}
       >
@@ -39,42 +39,40 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: xmCarUIHSpace(70),
+    paddingHorizontal: xmCarUIHSpace(100),
   },
   contentBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: xmCarUIFix(8),
-    padding: xmCarUIVSpace(24),
-    marginBottom: xmCarUIVSpace(32),
+    marginBottom: xmCarUIHSpace(20)
   },
   iconBox: {
     width: xmCarUIFix(120),
     height: xmCarUIFix(120),
-    // borderRadius: xmCarUIFix(8),
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: xmCarUIHSpace(10),
   },
   icon: {
     width: xmCarUIIcon(80),
     height: xmCarUIIcon(80),
   },
   title: {
+   paddingRight:xmCarUIVSpace(20),
     fontSize: xmCarUIShortFont(36),
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   cancelBtn: {
-    width: '40%',
+    width: '100%',
     minWidth: xmCarUIFix(120),
-    shadowColor: '#3146AC',
     borderRadius: xmCarUIFix(12),
-    borderColor: '#666666',
-    borderWidth: 1,
+    shadowColor: '#3146AC',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    elevation: 3, // Android阴影
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: xmCarUIVSpace(18),
+    paddingVertical: xmCarUIVSpace(16),
   },
   cancelText: {
     fontSize: xmCarUIFont(28),

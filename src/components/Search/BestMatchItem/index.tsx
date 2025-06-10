@@ -3,20 +3,22 @@ import { View, StyleSheet, Image, Text, TouchableOpacity } from 'react-native'
 import { xmCarUIEle, xmCarUIFont, xmCarUIVSpace } from '../../../utils/bigScreen'
 import { ThemeContext } from '../../../context/themeContext'
 import { useContext } from 'react'
-import CoverImage from '../CoverImage'
+import CoverImage from '../../../components/CoverImage'
 import { formatPlayCount } from '../../../utils'
 import { BestMatchItemType } from '../../../types/searchTypes'
 import GlobalText from '../../../components/GlobalText'
-import useRNImage from '../../../hooks/useRNImage';
+import useRNImage from '../../../hooks/useRNImage'
+import { Tag } from '../../../types/tabContent'
 
 
 interface Props {
     item: BestMatchItemType
+    subscript_configs?: Tag[] | null
     onPress: () => void
     searchText: string
 }
 
-const BestMatchItem = ({ item, onPress, searchText }: Props) => {
+const BestMatchItem = ({ item, onPress, searchText, subscript_configs }: Props) => {
     const theme = useContext(ThemeContext)
     const { icon_play_small: playIcon,
         icon_player: playerIcon } = useRNImage()
@@ -53,17 +55,16 @@ const BestMatchItem = ({ item, onPress, searchText }: Props) => {
                 ]}
                 onPress={onPress}
             >
-                <View style={[
-                    styles.bestMatchImageContainer,
-                ]}>
+                <View style={{ position: 'relative', display: 'flex' }}>
                     <CoverImage
                         cover={item.imageUrl}
-                        picSize={xmCarUIEle(140)}
-                        coverSize={xmCarUIEle(156)}
-                    />
-                    <Image
-                        source={playerIcon}
-                        style={styles.bestMatchPlayerIcon}
+                        playCount={item.play_count}
+                        tags={item.subscript_configs}
+                        playerId={item.id.toString()}
+                        style={{
+                            width: xmCarUIEle(156),
+                            height: xmCarUIEle(140),
+                        }}
                     />
                 </View>
                 <View style={styles.bestMatchContent}>
@@ -119,7 +120,6 @@ const styles = StyleSheet.create({
     bestMatchItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        padding: xmCarUIEle(16),
     },
     bestMatchImageContainer: {
         overflow: 'hidden',
@@ -145,7 +145,6 @@ const styles = StyleSheet.create({
     },
     bestMatchTitle: {
         fontSize: xmCarUIFont(28),
-        fontWeight: 'bold',
         marginBottom: xmCarUIVSpace(8),
     },
     bestMatchSubtitle: {
@@ -181,6 +180,14 @@ const styles = StyleSheet.create({
     playCount: {
         fontSize: xmCarUIFont(22),
         lineHeight: xmCarUIFont(28),
+    },
+    vipIcon: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: xmCarUIEle(68),
+        height: xmCarUIEle(30),
+        zIndex: 2
     },
 })
 

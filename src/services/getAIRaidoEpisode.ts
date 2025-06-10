@@ -7,7 +7,7 @@ import NativeHttp from '../specs/NativeHttp'
  */
 const getAIRaidoEpisode = (radio_id: string): Promise<any> => {
   const url = `/customized/api/v2/ai-radios/get-episode-by-radio-id?radio_id=${radio_id}`
-  return NativeHttp.get({ url })
+  return NativeHttp.getRequest({ url })
 }
 
 export default getAIRaidoEpisode 

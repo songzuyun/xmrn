@@ -1,9 +1,9 @@
 import React, { useCallback, useContext, useEffect, useRef, useState, ForwardRefRenderFunction } from 'react';
-import { 
-  StyleSheet, 
-  View, 
-  TouchableOpacity, 
-  Animated, 
+import {
+  StyleSheet,
+  View,
+  TouchableOpacity,
+  Animated,
   Dimensions,
   FlatList,
   useWindowDimensions,
@@ -14,7 +14,7 @@ import { ThemeContext } from '../../context/themeContext';
 import PlayStatusContext from '../../context/playStatusContext';
 import { usePlayProgress } from '../../context/playProgressContext';
 import GlobalText from '../GlobalText';
-import { xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import { useNavigation } from '@react-navigation/native';
 import { RootNavigationProps } from '../../routes/type';
 
@@ -25,17 +25,18 @@ interface WordPiece {
   end: number;       // 结束时间（毫秒）
 }
 
-interface LyricSegment {
+export interface LyricsSegment {
   start: number;     // 片段起始时间点（毫秒）
   end: number;       // 片段结束时间点（毫秒）
   text: string;      // 片段文本
   wordPieces: WordPiece[]; // 单词片段数组
 }
 
-type LyricsData = LyricSegment[];
+type LyricsData = LyricsSegment[];
 
 interface DocLyricPlayerProps {
   lyricsData: LyricsData;
+  currentTime: number;
   style?: any;
   onFullScreenChanged?: (isFullScreen: boolean) => void;
   docType?: string;
@@ -43,6 +44,15 @@ interface DocLyricPlayerProps {
   trackId?: number;
   docfullscreen?: boolean;
   onDocFullscreenToggle?: () => void;
+  lineHeight?: number;
+  textColors?: {
+    active?: string;      // 当前播放行的颜色
+    played?: string;      // 已播放行的颜色
+    unplayed?: string;    // 未播放行的颜色
+    ktvActive?: string;   // KTV效果激活颜色
+    ktvInactive?: string; // KTV效果未激活颜色
+  };
+  isAppend?: boolean;
 }
 
 // DocLyricView组件的Props接口
@@ -57,6 +67,14 @@ interface DocLyricViewProps {
   isPlaying?: boolean;
   onScroll?: (event: any) => void;
   onPressView?: () => void;
+  textColors?: {
+    active?: string;      // 当前播放行的颜色
+    played?: string;      // 已播放行的颜色
+    unplayed?: string;    // 未播放行的颜色
+    ktvActive?: string;   // KTV效果激活颜色
+    ktvInactive?: string; // KTV效果未激活颜色
+  };
+  customLineHeight?: number;
 }
 
 // 解析后的歌词项类型
@@ -99,7 +117,15 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
     isFullScreen,
     isPlaying,
     onScroll,
-    onPressView
+    onPressView,
+    customLineHeight,
+    textColors = {
+      active: "#FFFFFF",      // 默认当前行颜色
+      played: "#FFFFFF",      // 默认已播放颜色
+      unplayed: "#FFFFFF99",  // 默认未播放颜色
+      ktvActive: "#FFFFFF",   // 默认KTV激活颜色
+      ktvInactive: "#FFFFFF99" // 默认KTV未激活颜色
+    }
   } = props;
   
   const theme = useContext(ThemeContext);
@@ -114,7 +140,13 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   const [currentAnimatedLine, setCurrentAnimatedLine] = useState(-1);
   const navigation = useNavigation<RootNavigationProps>();
   const isMountedRef = useRef<boolean>(true);
+  const { width, height } = useWindowDimensions();
+  const isPortrait = height > width;
   
+  // 获取当前字体大小和行高，使用customLineHeight或默认值
+  const fontSize = isPortrait ? xmCarUIFont(40) : xmCarUIShortFont(40);
+  const actualLineHeight = isPortrait ? xmCarUIFont(96) : xmCarUIShortFont(80);
+
   // 行位置信息
   const linePositionsRef = useRef<{[key: string]: number}>({});
   
@@ -148,23 +180,25 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
       }
     };
   }, [navigation]);
-  
+
+
+
   // 查找当前应该高亮的行
   useEffect(() => {
     if (!parsedLyrics.length || currentTime <= 0) return;
-    
+
     const timeMs = currentTime;
     let foundIndex = -1;
-    
+
     // 查找当前时间对应的歌词行
     for (let i = 0; i < parsedLyrics.length; i++) {
       const line = parsedLyrics[i];
       if (timeMs >= line.start && timeMs <= line.end) {
         foundIndex = i;
         break;
-      } else if (i < parsedLyrics.length - 1 && 
-                timeMs > line.end && 
-                timeMs < parsedLyrics[i + 1].start) {
+      } else if (i < parsedLyrics.length - 1 &&
+        timeMs > line.end &&
+        timeMs < parsedLyrics[i + 1].start) {
         // 在两行之间，选择前一行
         foundIndex = i;
         break;
@@ -231,36 +265,36 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   //       return;
   //     }
   //   }
-    
+
   //   // 已经播放完所有字
   //   setWordHighlight({
   //     wordIndex: currentLine.wordPieces.length - 1,
   //     progress: 1
   //   });
   // };
-  
+
   // 更新KTV动画效果
   useEffect(() => {
     if (currentLineIndex < 0 || currentLineIndex >= parsedLyrics.length) return;
-    
+
     const currentLine = parsedLyrics[currentLineIndex];
     if (!currentLine) return;
-    
+
     const timeMs = currentTime;
     const totalDuration = currentLine.end - currentLine.start;
-    const progress = totalDuration <= 0 ? 0 : 
-                    Math.max(0, Math.min(1, (timeMs - currentLine.start) / totalDuration));
-    
+    const progress = totalDuration <= 0 ? 0 :
+      Math.max(0, Math.min(1, (timeMs - currentLine.start) / totalDuration));
+
     // 如果当前行变化，重置动画
     if (currentLineIndex !== currentAnimatedLine) {
       progressAnimRef.current.setValue(progress);
       setCurrentAnimatedLine(currentLineIndex);
     }
-    
+
     if (isPlaying) {
       // 如果正在播放，启动动画从当前进度到行结束
       const remainingDuration = Math.max(1, (currentLine.end - timeMs)); // 至少1毫秒
-      
+
       Animated.timing(progressAnimRef.current, {
         toValue: 1,
         duration: remainingDuration,
@@ -272,75 +306,91 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
       progressAnimRef.current.setValue(progress);
     }
   }, [currentLineIndex, parsedLyrics, currentTime, isPlaying, currentAnimatedLine]);
-  
+
   // 滚动到当前行
   const scrollToLine = (index: number) => {
     if (!isMountedRef.current || !scrollViewRef.current || index < 0 || index >= parsedLyrics.length) return;
-    
+
     // 找到当前行的ID
     const lineId = index.toString();
     const yPosition = linePositionsRef.current[lineId] || 0;
-    
+
     // 防止频繁滚动
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
-    
+
     timeoutRef.current = setTimeout(() => {
       if (!isMountedRef.current) return; // 确保组件仍然挂载
-      
+
       if (scrollViewRef.current) {
         scrollViewRef.current.scrollTo({
-          y: Math.max(0, yPosition - 100), // 向上偏移100单位，让当前行在视图中间
+          y: Math.max(0, yPosition), // 向上偏移100单位，让当前行在视图中间
           animated: true
         });
       }
     }, 100);
   };
-  
-  // 当歌词数据、全屏状态或播放状态变化时，确保当前行可见
+
+  // 当歌词数据或全屏状态变化时，确保当前行可见
   useEffect(() => {
     if (!isMountedRef.current || currentLineIndex < 0 || parsedLyrics.length <= 0) return;
-    
+
     // 添加延迟确保布局完成后滚动
     const timer = setTimeout(() => {
       if (isMountedRef.current) { // 检查组件是否已卸载
         scrollToLine(currentLineIndex);
       }
     }, 300);
-    
+
+    return () => clearTimeout(timer);
+  }, [parsedLyrics.length, isFullScreen, currentLineIndex]);
+
+  // 当歌词数据、全屏状态或播放状态变化时，确保当前行可见
+  useEffect(() => {
+    if (!isMountedRef.current || currentLineIndex < 0 || parsedLyrics.length <= 0) return;
+
+    // 添加延迟确保布局完成后滚动
+    const timer = setTimeout(() => {
+      if (isMountedRef.current) { // 检查组件是否已卸载
+        scrollToLine(currentLineIndex);
+      }
+    }, 300);
+
     return () => clearTimeout(timer);
   }, [parsedLyrics.length, isFullScreen, currentLineIndex, isPlaying]);
-  
+
   // 记录行位置
   const handleLineLayout = (id: string, event: any) => {
     const { y } = event.nativeEvent.layout;
     linePositionsRef.current[id] = y;
   };
-  
+
   // 渲染文本内容
   const renderContent = () => {
     if (!parsedLyrics.length) {
       return (
-        <GlobalText style={[styles.emptyText, { color: theme.regularTextColor }]}>
-          暂无歌词
+        <GlobalText style={[styles.emptyText, { color: textColors.unplayed, fontSize }]}>
+          暂无文稿
         </GlobalText>
       );
     }
-    
+
     // 构建段落文本
     return parsedLyrics.map((line, index) => {
       const isCurrentLine = index === currentLineIndex;
       const isPlayedLine = index < currentLineIndex;
-      
+
       // 文本样式
       const textStyle = {
-        color: isCurrentLine || isPlayedLine ? "#FFFFFF" : "#FFFFFF99",
+        color: isCurrentLine ? textColors.active : 
+               isPlayedLine ? textColors.played : 
+               textColors.unplayed,
         opacity: 1,
-        fontSize: xmCarUIFont(40),
+        fontSize,
         fontWeight: 'normal' as const,
       };
-      
+
       // KTV效果的高亮行
       if (isCurrentLine && line.wordPieces && line.wordPieces.length > 0) {
         // 创建动画宽度插值
@@ -366,9 +416,10 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
                       style={[
                         styles.ktvTextBase,
                         {
-                          color: "#FFFFFF99",
+                          color: textColors.ktvInactive,
                           opacity: 0.7,
-                          fontSize: textStyle.fontSize
+                          fontSize,
+                          lineHeight: actualLineHeight
                         }
                       ]}
                     >
@@ -393,8 +444,9 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
                         style={[
                           styles.ktvTextBase,
                           {
-                            color: "#FFFFFF",
-                            fontSize: textStyle.fontSize
+                            color: textColors.ktvActive,
+                            fontSize,
+                            lineHeight: actualLineHeight
                           }
                         ]}
                       >
@@ -408,21 +460,21 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
           </View>
         );
       }
-      
+
       // 普通文本行
       // 处理包含\n换行符的文本
       if (line.text.includes('\n')) {
         // 将包含换行符的文本拆分成多个GlobalText
         const textParts = line.text.split('\n');
         return (
-          <View 
+          <View
             key={line.id}
             onLayout={(event) => handleLineLayout(line.id, event)}
           >
             {textParts.map((textPart, partIndex) => (
               <GlobalText
                 key={`${line.id}-${partIndex}`}
-                style={[styles.paragraphText, textStyle]}
+                style={[styles.paragraphText, textStyle, { lineHeight: actualLineHeight }]}
               >
                 {textPart}
               </GlobalText>
@@ -430,12 +482,12 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
           </View>
         );
       }
-      
+
       // 无换行符的文本，保持原样
       return (
         <GlobalText
           key={line.id}
-          style={[styles.paragraphText, textStyle]}
+          style={[styles.paragraphText, textStyle, { lineHeight: actualLineHeight }]}
           onLayout={(event) => handleLineLayout(line.id, event)}
         >
           {line.text}
@@ -452,8 +504,8 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   }));
 
   return (
-    <TouchableOpacity 
-      activeOpacity={1} 
+    <TouchableOpacity
+      activeOpacity={1}
       style={[styles.container, style]}
       onPress={onPressView}
     >
@@ -474,20 +526,24 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   );
 });
 
-const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({ 
-  lyricsData = [], 
-  style, 
+
+const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
+  lyricsData = [],
+  style,
+  currentTime = 0,
   onFullScreenChanged,
   docType = 'AI文稿',
   albumId = 0,
   trackId = 0,
   docfullscreen = false,
-  onDocFullscreenToggle
+  onDocFullscreenToggle,
+  lineHeight,
+  textColors,
 }) => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
   const { width, height } = useWindowDimensions();
-  const { currentTime } = usePlayProgress();
+  // const { currentTime } = usePlayProgress();
   const lyricRef = useRef<any>(null);
   const isPlaying = playStatus.isPlaying;
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -677,9 +733,9 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   }, [onDocFullscreenToggle]);
 
   return (
-    <Animated.View 
+    <Animated.View
       style={[
-        styles.container, 
+        styles.container,
         style,
         isFullScreen ? [styles.fullScreenContainer, dynamicStyles.fullScreenContainer] : [styles.halfScreenContainer, dynamicStyles.halfScreenContainer],
         { transform: [{ scale: scaleAnim }], opacity: opacityAnim }
@@ -688,13 +744,15 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
       <DocLyricView
         ref={lyricRef}
         lyricsData={lyricsData}
-        currentTime={currentTime * 1000} // 将秒转为毫秒
+        currentTime={currentTime } // 将秒转为毫秒
         onCurrentLineChange={onCurrentLineChange}
         isFullScreen={isFullScreen}
         isPlaying={isPlaying}
         style={styles.lyricViewContainer}
         onScroll={handleScroll}
         onPressView={handlePressView}
+        customLineHeight={lineHeight}
+        textColors={textColors}
       />
     </Animated.View>
   );
@@ -733,14 +791,14 @@ const styles = StyleSheet.create({
   },
   paragraphText: {
     textAlign: 'left', // 文本左对齐
-    lineHeight: xmCarUIFont(80), // 设置较小的行高使文本紧凑但可读
-    fontSize: xmCarUIFont(40),
     textAlignVertical: 'center', // 确保文本垂直居中
     includeFontPadding: false, // 移除字体内边距，使垂直对齐更精确
   },
   emptyText: {
+    width: '100%',
+    marginTop: xmCarUIEle(100),
     textAlign: 'center',
-    fontSize: xmCarUIFont(40),
+    alignSelf: 'center',
   },
   ktvContainer: {
     flexDirection: 'row',
@@ -768,7 +826,6 @@ const styles = StyleSheet.create({
   },
   ktvTextBase: {
     textAlign: 'left', // 左对齐与普通文本保持一致
-    lineHeight: xmCarUIFont(80), // 添加与paragraphText相同的行高
     textAlignVertical: 'center', // 确保文本垂直居中
     includeFontPadding: false, // 移除字体内边距，使垂直对齐更精确
   }

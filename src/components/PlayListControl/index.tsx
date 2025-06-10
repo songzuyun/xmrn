@@ -1,5 +1,5 @@
-import React, { useContext, useMemo, useState, useEffect } from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useContext, useMemo, useState, useEffect, useRef } from 'react';
+import { View, StyleSheet, NativeModules, TouchableOpacity } from 'react-native';
 import { ThemeContext } from '../../context/themeContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { xmCarUIShortSpace, xmCarUIShortFont } from '../../utils/bigScreen';
@@ -16,30 +16,60 @@ const PlayListControl = () => {
   const playStatus = useContext(PlayStatusContext);
   const [isOrderButtonDisabled, setIsOrderButtonDisabled] = useState(false);
   
+  // 保存上一次有效的播放模式
+  const lastValidModeRef = useRef({
+    iconName: IconMap.order_play,
+    text: '顺序播放'
+  });
+  
   // 如果不是专辑类型，不展示UI
   if (playStatus.mediaInfo?.kind !== MediaTypes.TYPE_ALBUM) {
     return <View style={{ height: xmCarUIShortSpace(40) }}></View>;
   }
 
   const { isAsc, recordDesc, isRandom } = useMemo(() => ({
-    isAsc: pageInfo.isAsc,
-    recordDesc: pageInfo.recordDesc,
-    isRandom: pageInfo.isRandom
+    isAsc: pageInfo.isAsc ?? true,
+    recordDesc: pageInfo.recordDesc ?? true,
+    isRandom: pageInfo.isRandom ?? 1
   }), [pageInfo.isAsc, pageInfo.recordDesc, pageInfo.isRandom]);
 
   const playModeInfo = useMemo(() => {
-    let iconName = IconMap.order_play;
-    let text = '顺序播放';
-
-    if (isRandom === 2) {
-      iconName = IconMap.random_play;
-      text = '随机播放';
+    console.log('playModeInfo渲染，isRandom:', isRandom);
+    
+    // 使用预设值作为结果
+    let result = {
+      iconName: lastValidModeRef.current.iconName,
+      text: lastValidModeRef.current.text
+    };
+    
+    // 只更新预期的isRandom值
+    if (isRandom === 1) {
+      result = {
+        iconName: IconMap.order_play,
+        text: '顺序播放'
+      };
+      // 保存有效值
+      lastValidModeRef.current = result;
+    } else if (isRandom === 2) {
+      result = {
+        iconName: IconMap.random_play,
+        text: '随机播放'
+      };
+      // 保存有效值
+      lastValidModeRef.current = result;
     } else if (isRandom === 3) {
-      iconName = IconMap.single_play;
-      text = '单曲循环';
+      result = {
+        iconName: IconMap.single_play,
+        text: '单曲循环'
+      };
+      // 保存有效值
+      lastValidModeRef.current = result;
+    } else if (isRandom !== undefined) {
+      // 对于非1、2、3的值，保持上次的有效播放方式
+      console.log('发现非预期的isRandom值:', isRandom, '，保持上一次的有效播放方式');
     }
-
-    return { iconName, text };
+    
+    return result;
   }, [isRandom]);
 
   const orderInfo = useMemo(() => {
@@ -120,7 +150,7 @@ const PlayListControl = () => {
             {playModeInfo.text}
           </GlobalText>
         </TouchableOpacity>
-        <View style={[styles.divider, { backgroundColor: theme.regularTextColor, height: xmCarUIShortSpace(32) }]} />
+        <View style={[styles.divider, { backgroundColor: 'rgba(255, 255, 255, 0.08)', height: xmCarUIShortSpace(32) }]} />
         <TouchableOpacity 
           style={[styles.button, { paddingHorizontal: xmCarUIShortSpace(16) }]} 
           onPress={handleOrderPress}

@@ -8,6 +8,8 @@ export interface Spec extends TurboModule {
   refreshList(isForce: boolean): void;
   loadPage(): void;
   togglePlayOrder(): void;
+  loadMore(): Promise<boolean>;
+  loadPrevious(): Promise<boolean>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('NativeAlbumDetail'); 

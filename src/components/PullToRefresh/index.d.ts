@@ -81,4 +81,4 @@ export interface PullToRefreshProps {
  * 1. FlatList模式 - 提供data和renderItem
  * 2. 自定义内容模式 - 提供children
  */
-export default function PullToRefresh(props: PullToRefreshProps): JSX.Element; 
+export default function PullToRefresh(props: PullToRefreshProps): React.ReactElement; 

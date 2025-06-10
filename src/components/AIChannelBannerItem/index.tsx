@@ -22,7 +22,7 @@ const ChannelItem: React.FC<ChannelItemProps> = memo(({
   const themeImages = useRNImage() 
 
   const renderContent = () => (
-    <View style={styles.channelBgContainer}>
+    <View style={[styles.channelBgContainer, {paddingHorizontal: backgroundImage ? xmCarUIEle(48) : 0}]}>
       <View style={[styles.channelItem, {backgroundColor: theme.aichannel_banner_item_bg_color}]}>
         <Image 
           source={{ uri: item.cover }} 
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: xmCarUIEle(16),
+    paddingLeft: xmCarUIEle(28),
     paddingRight: xmCarUIEle(56),
   },
   channelImage: {

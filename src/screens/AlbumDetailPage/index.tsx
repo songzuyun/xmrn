@@ -1,4 +1,4 @@
-import React, {useCallback, useContext, useEffect, useMemo, useState} from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
     View,
     Text,
@@ -6,29 +6,36 @@ import {
     TouchableOpacity,
     Image,
     useWindowDimensions,
+    Animated,
+    NativeSyntheticEvent,
+    NativeScrollEvent,
+    ScrollView,
+    RefreshControl,
 } from 'react-native';
 import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
 import {RootStackParamList, RootNavigationProps} from '../../routes/type';
 import Header from '../../components/Header';
-import {ThemeContext} from '../../context/themeContext';
-import {xmCarUIEle, xmCarUIShortFont} from "../../utils/bigScreen";
+import { ThemeContext } from '../../context/themeContext';
+import { xmCarUIEle, xmCarUIShortFont } from "../../utils/bigScreen";
 import CoverImage from "./CoverImage";
-import {FetchStatus} from '../../types/fetchStatus';
+import { FetchStatus } from '../../types/fetchStatus';
 import CommonView from '../../components/CommonView';
 import default_none_wifi from '../../appImages/default_none_wifi';
-import {requestAlbumDetail} from "../../services/requestAlbumList";
-import {AlbumDetailData} from "../../types/tabContent";
-import PlayStatusContext, {PlaybackState} from '../../context/playStatusContext';
-import {NativeModules} from 'react-native';
+import { requestAlbumDetail } from "../../services/requestAlbumList";
+import { AlbumDetailData } from "../../types/tabContent";
+import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext';
+import { NativeModules } from 'react-native';
 import useApp from "../../hooks/useApp";
-import {safetyToString} from "@xmly/rn-utils";
+import { safetyToString } from "@xmly/rn-utils";
 import TrackList from "./TrackList";
-import {GlobalEventEmitter} from '@xmly/rn-sdk';
-import {TrackItem} from '../../context/AlbumListContext';
-import TrackListContext from '../../context/AlbumListContext';
+import { GlobalEventEmitter } from '@xmly/rn-sdk';
 import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
-import GlobalText from "../../components/GlobalText";
+import { PageType } from "../../types/pageType";
+import img_album_cover from '../../appImages/img_album_cover_shape'
+import StickyHeader from "react-native-stickyheader";
+import TitleHeader from "./TitleHeader";
+import StatusBarView from '../../components/StatusBarView';
 import NativeToast from '../../specs/NativeToast';
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 import NativeAccount from '../../specs/NativeAccount';
@@ -37,37 +44,87 @@ import NativeAlbumDetail from '../../specs/NativeAlbumDetail';
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
+interface PageInfo {
+    historyMediaId: string;
+    targetPosition: number;
+}
+
+export interface TrackItem {
+    mediaId: string
+    playIndex: string
+    title: string
+    orderNum: string
+    duration: string
+    updateTime: string
+    createTime: string
+    playCount: string
+    tagUrlList: string[]
+}
+
+export interface PageData<TrackItem> {
+    items: TrackItem[]
+    hasPrevious: boolean
+    hasNext: boolean
+    totalPage: number
+    totalCount: number
+}
+
 const AlbumDetailPage: React.FC = () => {
     const theme = useContext(ThemeContext);
     const playStatus = useContext(PlayStatusContext);
-    const trackListContext = useContext(TrackListContext);
     const route = useRoute<AlbumDetailPageRouteProp>();
     const navigation = useNavigation<RootNavigationProps>();
-    const {title, albumId} = route.params;
-    const {isDarkMode, userInfo} = useApp();
+    const { title, albumId } = route.params;
+    const { isDarkMode, userInfo } = useApp();
     const [albumDetail, setAlbumDetail] = useState<AlbumDetailData>();
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET);
     const [isCurrentAlbum, setIsCurrentAlbum] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
     const [isSubscribed, setIsSubscribed] = useState(false);
-    const [trackList, setTrackList] = useState<TrackItem[] | null>(null);
-    const {width, height} = useWindowDimensions();
+    const [trackData, setTrackData] = useState<PageData<TrackItem> | null>(null);
+    const [historyMediaId, setHistoryMediaId] = useState<string | null>(null);
+    const [targetPosition, setTargetPosition] = useState<number | null>(null);
+    const { width, height } = useWindowDimensions();
     const isLandscape = useMemo(() => width > height, [width, height]);
     const [isInOrder, setIsInOrder] = useState(true)
+    const scrollY = useRef(new Animated.Value(0));
+    const headerRef = useRef<View>(null);
+    const [headerHeight, setHeaderHeight] = useState(0);
+    const [isSticky, setIsSticky] = useState(false);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const [hasPrevious, setHasPrevious] = useState(false);
+    const [hasMore, setHasMore] = useState(true);
+    const scrollViewRef = useRef<ScrollView>(null);
+    const [refreshing, setRefreshing] = React.useState(false);
+
+    const onHeaderLayout = useCallback(() => {
+        if (headerRef.current) {
+            headerRef.current.measure((x, y, width, height) => {
+                setHeaderHeight(height)
+            });
+        }
+    }, []);
 
     useEffect(() => {
         fetchAlbumDetail();
-    }, []);
+    }, [albumId]);
 
     useEffect(() => {
         console.log('🎵🎵🎵 注册事件监听器');
         NativeAlbumDetail.init(safetyToString(albumId), true);
+        NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
 
-        const trackListChangeListener = GlobalEventEmitter.addListener(
-            'onAlbumListChanged',
-            handleTrackListChange,
+        const trackDataChangeListener = GlobalEventEmitter.addListener(
+            'onAlbumDataChanged',
+            (data: PageData<TrackItem>) => {
+                handleTrackDataChange(data)
+            }
         )
+
+        const pageInfoChangeListener = GlobalEventEmitter.addListener(
+            'onPageInfoChanged',
+            handlePageInfoChange)
 
         const trackListOrderChangedListener = GlobalEventEmitter.addListener(
             'onTrackListOrderChanged',
@@ -76,13 +133,20 @@ const AlbumDetailPage: React.FC = () => {
             }
         )
 
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+
         return () => {
             console.log('🎵🎵🎵 移除事件监听器');
-            trackListChangeListener.remove();
+            pageInfoChangeListener.remove()
+            trackDataChangeListener.remove();
             trackListOrderChangedListener.remove();
             NativeAlbumDetail.release();
+            unsubscribeFocus()
         };
-    }, []);
+    }, [albumId]);
 
     useEffect(() => {
         const currentAlbum = playStatus.mediaInfo?.album_id === albumId.toString();
@@ -101,14 +165,24 @@ const AlbumDetailPage: React.FC = () => {
         }
     }, [albumDetail]);
 
-    const handleTrackListChange = (list: any): void => {
-        if (list.albumList) {
-            console.log('🎵🎵🎵 trackList 长度:', list.albumList.length)
-            console.log('🎵🎵🎵 trackList 第一条数据:', list.albumList[0])
-            setTrackList(list.albumList)
-            if (trackListContext.setTrackList) {
-                trackListContext.setTrackList(list.albumList)
-            }
+    const handleTrackDataChange = (data: PageData<TrackItem>): void => {
+        setRefreshing(false)
+        setIsLoadingMore(false)
+        if (data && data.items) {
+            console.log('🎵🎵🎵 handleTrackDataChange 长度:', data.items.length, 'hasMore', data.hasNext)
+            setTrackData(data)
+            setHasPrevious(data.hasPrevious)
+            setHasMore(data.hasNext)
+        }
+    }
+
+    const handlePageInfoChange = (info: PageInfo): void => {
+        console.log('🎵🎵🎵handlePageInfoChange🎵🎵🎵', info);
+        if (info.historyMediaId) {
+            setHistoryMediaId(info.historyMediaId)
+        }
+        if (info.targetPosition) {
+            setTargetPosition(info.targetPosition)
         }
     }
 
@@ -136,16 +210,39 @@ const AlbumDetailPage: React.FC = () => {
     };
 
     const handleRefresh = async () => {
-        NativeAlbumDetail.refreshList(false)
+        console.log('🎵🎵🎵 handleRefresh');
+        if (refreshing || !hasPrevious) return;
+
+        setRefreshing(true);
+
+        try {
+            console.log('🎵🎵🎵 loadPrevious');
+            await NativeAlbumDetail.loadPrevious();
+        } finally {
+            setRefreshing(false);
+        }
     };
 
     const handleLoadMore = async () => {
-        NativeAlbumDetail.refreshList(true)
+        console.log('🎵🎵🎵 handleLoadMore');
+        if (isLoadingMore || !hasMore) return;
+
+        setIsLoadingMore(true);
+        try {
+            console.log('🎵🎵🎵 loadMore');
+            await NativeAlbumDetail.loadMore();
+            // 这里可以根据实际需求设置 hasMore 的状态
+            // 例如：setHasMore(response.hasMore);
+        } catch (error) {
+            console.error('加载更多失败:', error);
+        } finally {
+
+        }
     };
 
     const handleTrackPress = (track: TrackItem) => {
         NativeRNAudioPlayer.playWithMediaId(track.mediaId);
-        navigation.navigate('PlayPage', {albumId: String(albumId)})
+        navigation.navigate('PlayPage', { albumId: albumId.toString() })
     }
 
     const handleRetry = () => {
@@ -196,12 +293,9 @@ const AlbumDetailPage: React.FC = () => {
         }
     }, [isLoggedIn, albumId, isSubscribed, albumDetail]);
 
-    const handleFindSimilar = () => {
-        navigation.navigate('SimilarAlbumPage', {
-            albumId: String(albumId),
-            title: "相似专辑"
-        })
-    };
+    const handleFindSimilar = (() => {
+        navigation.navigate('SimilarAlbumPage', { albumId: albumId.toString(), title: "相似专辑" })
+    });
 
     const getPlayButtonText = () => {
         if (isCurrentAlbum) {
@@ -210,6 +304,9 @@ const AlbumDetailPage: React.FC = () => {
             } else if (isPaused) {
                 return '继续播放';
             }
+        }
+        if (historyMediaId) {
+            return '继续播放'
         }
         return '开始播放';
     };
@@ -220,11 +317,14 @@ const AlbumDetailPage: React.FC = () => {
                 NativeRNAudioPlayer.pause();
             } else if (isPaused) {
                 NativeRNAudioPlayer.play();
+                navigation.navigate('PlayPage', { albumId: albumId.toString() })
             } else {
-                NativeRNAudioPlayer.playWithAlbum(String(albumId), albumDetail?.play_source);
+                NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
+                navigation.navigate('PlayPage', { albumId: albumId.toString() })
             }
         } else {
-            NativeRNAudioPlayer.playWithAlbum(String(albumId), albumDetail?.play_source);
+            NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
+            navigation.navigate('PlayPage', { albumId: albumId.toString() })
         }
     };
 
@@ -232,10 +332,10 @@ const AlbumDetailPage: React.FC = () => {
         return (
             <View style={styles.playButtonContent}>
                 <IconFont iconName={
-                        isPlaying && isCurrentAlbum
-                            ? IconMap.icon_media_pause
-                            : IconMap.icon_media_play
-                    }
+                    isPlaying && isCurrentAlbum
+                        ? IconMap.icon_media_pause
+                        : IconMap.icon_media_play
+                }
                     style={styles.playIcon}
                 />
                 <Text style={styles.playButtonText}>{getPlayButtonText()}</Text>
@@ -247,8 +347,8 @@ const AlbumDetailPage: React.FC = () => {
         return (
             <View style={styles.subscribeButtonContent}>
                 {!isSubscribed && <IconFont iconName={IconMap.icon_playbar_subscribe}
-                                            style={[styles.subscribeIcon, {color: theme.titleColor}]}/>}
-                <Text style={[styles.subscribeButtonText, {color: theme.titleColor}]}>
+                    style={[styles.subscribeIcon, { color: theme.titleColor }]} />}
+                <Text style={[styles.subscribeButtonText, { color: theme.titleColor }]}>
                     {isSubscribed ? '已订阅' : '免费订阅'}
                 </Text>
             </View>
@@ -258,7 +358,7 @@ const AlbumDetailPage: React.FC = () => {
     const getSimilarButtonContent = () => {
         return (
             <View style={styles.similarButtonContent}>
-                <IconFont iconName={IconMap.icon_file_search} style={[styles.similarIcon, {color: theme.titleColor}]}/>
+                <IconFont iconName={IconMap.icon_file_search} style={[styles.similarIcon, { color: theme.titleColor }]} />
             </View>
         );
     };
@@ -270,7 +370,7 @@ const AlbumDetailPage: React.FC = () => {
             const imageUrl = albumDetail.extra_info.comment_tag?.dark_background_image;
             return imageUrl ? (
                 <Image
-                    source={{uri: imageUrl}}
+                    source={{ uri: imageUrl }}
                     style={styles.commentTagImage}
                 />
             ) : null;
@@ -278,18 +378,18 @@ const AlbumDetailPage: React.FC = () => {
             const imageUrl = albumDetail.extra_info.comment_tag?.light_background_image;
             return imageUrl ? (
                 <Image
-                    source={{uri: imageUrl}}
+                    source={{ uri: imageUrl }}
                     style={styles.commentTagImage}
                 />
             ) : null;
         }
     }
 
-    const StatItem = ({label, value, extra}: { label: string; value: string | number; extra?: string }) => {
+    const StatItem = ({ label, value, extra }: { label: string; value: string | number; extra?: string }) => {
         return (
             <View style={styles.statItem}>
-                <Text style={[styles.statsText, {color: theme.textColor}, {marginBottom: 0}]}>{label}</Text>
-                <Text style={[styles.statsNumber, {color: theme.listColor}, {marginBottom: 0}]}>{value}{extra}</Text>
+                <Text style={[styles.statsText, { color: theme.regularTextColor }, { marginBottom: 0 }]}>{label}</Text>
+                <Text style={[styles.statsNumber, { color: theme.listColor }, { marginBottom: 0 }]}>{value}{extra}</Text>
             </View>
         );
     };
@@ -301,9 +401,12 @@ const AlbumDetailPage: React.FC = () => {
             <View
                 style={[styles.statsLandscapeView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
                 {getCommentTag()}
-                <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)}/>
-                <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)}/>
-                <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'}/>
+                {(albumDetail.play_count > 0) &&
+                    <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)} />}
+                {(albumDetail.extra_info.subscribe_count > 0) &&
+                    <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)} />}
+                {(albumDetail.include_track_count > 0) &&
+                    <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'} />}
             </View>
         );
     }
@@ -315,9 +418,12 @@ const AlbumDetailPage: React.FC = () => {
             <View
                 style={[styles.statsPortraitView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
                 {getCommentTag()}
-                <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)}/>
-                <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)}/>
-                <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'}/>
+                {(albumDetail.play_count > 0) &&
+                    <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)} />}
+                {(albumDetail.extra_info.subscribe_count > 0) &&
+                    <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)} />}
+                {(albumDetail.include_track_count > 0) &&
+                    <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'} />}
             </View>
         );
     }
@@ -339,11 +445,58 @@ const AlbumDetailPage: React.FC = () => {
         })
     };
 
+    const handleStickyStateChange = (sticky: boolean) => {
+        setIsSticky(sticky);
+    };
+
+    const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const offsetY = event.nativeEvent.contentOffset.y;
+        const contentHeight = event.nativeEvent.contentSize.height;
+        const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
+        const scrollOffset = event.nativeEvent.contentOffset.y;
+
+        // 是否滑动到底部
+        const isEndReached = scrollOffset + scrollViewHeight >= contentHeight;
+        // 内容高度是否大于列表高度
+        const isContentFillPage = contentHeight >= scrollViewHeight;
+
+        if (isContentFillPage && isEndReached) {
+            // 已滑动scrollview底部，触发加载分页请求
+            handleLoadMore()
+        }
+        // 处理 sticky header
+        // 处理 sticky header
+        const sticky = offsetY >= headerHeight;
+        handleStickyStateChange(sticky);
+    };
+
+    const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const offsetY = event.nativeEvent.contentOffset.y;
+        const contentHeight = event.nativeEvent.contentSize.height;
+        const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
+        const scrollOffset = event.nativeEvent.contentOffset.y;
+
+        // 是否滑动到底部
+        const isEndReached = scrollOffset + scrollViewHeight >= contentHeight;
+        // 内容高度是否大于列表高度
+        const isContentFillPage = contentHeight >= scrollViewHeight;
+
+        if (isContentFillPage && isEndReached) {
+            // 已滑动scrollview底部，触发加载分页请求
+            handleLoadMore()
+        }
+        // 处理 sticky header
+        // 处理 sticky header
+        const sticky = offsetY >= headerHeight;
+        handleStickyStateChange(sticky);
+    };
+
+    
     if (fetchStatus === FetchStatus.loading) {
         return (
-            <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
                 <View style={styles.loadingContainer}>
-                    <Text style={{textAlign: 'center'}}>加载中...</Text>
+                    <Text style={{ textAlign: 'center' }}>加载中...</Text>
                 </View>
             </View>
         );
@@ -351,7 +504,7 @@ const AlbumDetailPage: React.FC = () => {
 
     if (fetchStatus === FetchStatus.error) {
         return (
-            <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
                 <CommonView
                     label='噢，你的网络出国旅游了'
                     renderImage={() => {
@@ -377,142 +530,216 @@ const AlbumDetailPage: React.FC = () => {
 
     const LandscapeHeader = (
         <>
-            <View style={styles.headerLandscape}><Header/></View>
-            <View style={[styles.landscapeContainer, {backgroundColor: theme.album_detail_header_bg_color}]}>
-                    <View style={styles.leftContent}>
+            <View style={styles.headerLandscape}><Header /></View>
+            <View style={[styles.landscapeContainer, { backgroundColor: theme.album_detail_header_bg_color }]}>
+                <View style={styles.leftContent}>
+                    <View style={styles.imageStackContainer}>
+                        <Image
+                            style={styles.bottomImage}
+                            source={img_album_cover}
+                            resizeMode='contain'
+                        />
                         <CoverImage
                             cover={albumDetail.cover?.middle?.url}
+                            isDarkMode={isDarkMode}
                             tags={albumDetail.subscript_configs}
                         />
                     </View>
-                    <View style={styles.rightContent}>
-                        <Text style={[styles.albumTitleLandscape, {color: theme.titleColor}]}
-                              numberOfLines={1} ellipsizeMode={"tail"}>{albumDetail.title}</Text>
+                </View>
+                <View style={styles.rightContent}>
+                    <Text style={[styles.albumTitleLandscape, { color: theme.titleColor }]}
+                        numberOfLines={1} ellipsizeMode={"tail"}>{albumDetail.title}</Text>
+                    <TouchableOpacity
+                        activeOpacity={1}
+                        style={styles.authorContainerLandscape}
+                        onPress={handleAuthorClick}>
+                        <Image
+                            source={{ uri: albumDetail.announcer?.avatar_url }}
+                            style={styles.avatar}
+                        />
+                        <Text
+                            style={[styles.authorName, { color: theme.textColor }]}>{albumDetail.announcer?.nickname}</Text>
+                    </TouchableOpacity>
+                    {renderLandscapeStatsInfo()}
+                    <View style={styles.actionButtonsLandscape}>
                         <TouchableOpacity
                             activeOpacity={1}
-                            style={styles.authorContainerLandscape}
-                            onPress={handleAuthorClick}>
-                            <Image
-                                source={{uri: albumDetail.announcer?.avatar_url}}
-                                style={styles.avatar}
-                            />
-                            <Text
-                                style={[styles.authorName, {color: theme.textColor}]}>{albumDetail.announcer?.nickname}</Text>
+                            style={[styles.playButton]}
+                            onPress={handlePlayPauseClick}>
+                            {getPlayButtonContent()}
                         </TouchableOpacity>
-                        {renderLandscapeStatsInfo()}
-                        <View style={styles.actionButtonsLandscape}>
-                            <TouchableOpacity
-                                activeOpacity={1}
-                                style={[styles.playButton]}
-                                onPress={handlePlayPauseClick}>
-                                {getPlayButtonContent()}
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                activeOpacity={1}
-                                style={[styles.subscribeButton, {backgroundColor: theme.select_tab_btn_color}]}
-                                onPress={handleSubscribe}>
-                                {getSubscribeButtonContent()}
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                activeOpacity={1}
-                                style={[styles.similarButton, {backgroundColor: theme.select_tab_btn_color}]}
-                                onPress={handleFindSimilar}>
-                                {getSimilarButtonContent()}
-                            </TouchableOpacity>
-                        </View>
+                        <TouchableOpacity
+                            activeOpacity={1}
+                            style={[styles.subscribeButton, { backgroundColor: theme.select_tab_btn_color }]}
+                            onPress={handleSubscribe}>
+                            {getSubscribeButtonContent()}
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            activeOpacity={1}
+                            style={[styles.similarButton, { backgroundColor: theme.select_tab_btn_color }]}
+                            onPress={handleFindSimilar}>
+                            {getSimilarButtonContent()}
+                        </TouchableOpacity>
                     </View>
                 </View>
+            </View>
         </>
     )
 
     const PortraitHeader = (
         <>
-            <View style={styles.headerPortrait}><Header/></View>
-            <View style={[styles.portraitContainer, {backgroundColor: theme.album_detail_header_bg_color}]}>
-                    <View style={styles.centerContent}>
+            <View style={styles.headerPortrait}><Header /></View>
+            <View style={[styles.portraitContainer, { backgroundColor: theme.album_detail_header_bg_color }]}>
+                <View style={styles.centerContent}>
+                    <View style={styles.imageStackContainer}>
+                        <Image
+                            style={styles.bottomImage}
+                            source={img_album_cover}
+                            resizeMode='contain'
+                        />
                         <CoverImage
                             cover={albumDetail.cover?.middle?.url}
+                            isDarkMode={isDarkMode}
                             tags={albumDetail.subscript_configs}
                         />
                     </View>
-                    <View style={styles.infoContentPortrait}>
-                        <Text style={[styles.albumTitlePortrait, {color: theme.titleColor}]}
-                              numberOfLines={1}
-                              ellipsizeMode={"tail"}>
-                            {albumDetail.title}
-                        </Text>
+                </View>
+                <View style={styles.infoContentPortrait}>
+                    <Text style={[styles.albumTitlePortrait, { color: theme.titleColor }]}
+                        numberOfLines={1}
+                        ellipsizeMode={"tail"}>
+                        {albumDetail.title}
+                    </Text>
+                    <TouchableOpacity
+                        activeOpacity={1}
+                        style={styles.authorContainerPortrait}
+                        onPress={handleAuthorClick}>
+                        <Image
+                            source={{ uri: albumDetail.announcer?.avatar_url }}
+                            style={styles.avatar}
+                        />
+                        <Text
+                            style={[styles.authorName, { color: theme.textColor }]}>{albumDetail.announcer?.nickname}</Text>
+                    </TouchableOpacity>
+                    {renderPortraitStatsInfo()}
+                    <View style={styles.actionButtonsPortrait}>
                         <TouchableOpacity
                             activeOpacity={1}
-                            style={styles.authorContainerPortrait}
-                            onPress={handleAuthorClick}>
-                            <Image
-                                source={{uri: albumDetail.announcer?.avatar_url}}
-                                style={styles.avatar}
-                            />
-                            <Text
-                                style={[styles.authorName, {color: theme.textColor}]}>{albumDetail.announcer?.nickname}</Text>
+                            style={[styles.playButton]}
+                            onPress={handlePlayPauseClick}>
+                            {getPlayButtonContent()}
                         </TouchableOpacity>
-                        {renderPortraitStatsInfo()}
-                        <View style={styles.actionButtonsPortrait}>
-                            <TouchableOpacity
-                                activeOpacity={1}
-                                style={[styles.playButton]}
-                                onPress={handlePlayPauseClick}>
-                                {getPlayButtonContent()}
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                activeOpacity={1}
-                                style={[styles.subscribeButton, {backgroundColor: theme.select_tab_btn_color}]}
-                                onPress={handleSubscribe}>
-                                {getSubscribeButtonContent()}
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                activeOpacity={1}
-                                style={[styles.similarButton, {backgroundColor: theme.select_tab_btn_color}]}
-                                onPress={handleFindSimilar}>
-                                {getSimilarButtonContent()}
-                            </TouchableOpacity>
-                        </View>
+                        <TouchableOpacity
+                            activeOpacity={1}
+                            style={[styles.subscribeButton, { backgroundColor: theme.select_tab_btn_color }]}
+                            onPress={handleSubscribe}>
+                            {getSubscribeButtonContent()}
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            activeOpacity={1}
+                            style={[styles.similarButton, { backgroundColor: theme.select_tab_btn_color }]}
+                            onPress={handleFindSimilar}>
+                            {getSimilarButtonContent()}
+                        </TouchableOpacity>
                     </View>
                 </View>
+            </View>
         </>)
 
-    return (
-        <View style={[styles.container, {backgroundColor: theme.album_detail_header_bg_color}]}>
-            {isLandscape ? LandscapeHeader: PortraitHeader}
-            <View style={[styles.sortButtonsContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
-                <TouchableOpacity
-                    activeOpacity={1}
-                    style={[styles.sortButton]}
-                    onPress={() => handleAnthologyClick()}>
-                    <IconFont iconName={IconMap.icon_selections}
-                              style={[styles.sortButtonIcon, {color: theme.textColor}]}/>
-                    <Text style={[styles.sortButtonText, {color: theme.textColor}]}>选集</Text>
-                </TouchableOpacity>
-                <View style={styles.divider} />
-                <TouchableOpacity
-                    activeOpacity={1}
-                    style={[styles.sortButton]}
-                    onPress={() => handleOrderClick()}>
-                    <IconFont
-                        iconName={isInOrder ? IconMap.new_to_old : IconMap.old_to_new}
-                        style={[styles.sortButtonIcon, {color: theme.textColor}]}
-                    />
-                    <Text style={[styles.sortButtonText, {color: theme.textColor}]}>
-                        {isInOrder ? '从新到旧' : '从旧到新'}
-                    </Text>
-                </TouchableOpacity>
-            </View>
-            <View style={[styles.playListContainer, {backgroundColor: theme.album_detail_content_bg_color}]}>
+    const TrackListControl = (
+        <View
+            style={[isLandscape ? styles.sortButtonsLandscapeContainer : styles.sortButtonsPortraitContainer, { backgroundColor: theme.album_detail_content_bg_color }]}>
+            <TouchableOpacity
+                activeOpacity={1}
+                style={[styles.sortButton]}
+                onPress={() => handleAnthologyClick()}>
+                <IconFont iconName={IconMap.icon_selections}
+                    style={[styles.sortButtonIcon, { color: theme.textColor }]} />
+                <Text style={[styles.sortButtonText, { color: theme.textColor }]}>选集</Text>
+            </TouchableOpacity>
+            <View style={styles.divider} />
+            <TouchableOpacity
+                activeOpacity={1}
+                style={[styles.sortButton]}
+                onPress={() => handleOrderClick()}>
+                <IconFont
+                    iconName={isInOrder ? IconMap.new_to_old : IconMap.old_to_new}
+                    style={[styles.sortButtonIcon, { color: theme.textColor }]}
+                />
+                <Text style={[styles.sortButtonText, { color: theme.textColor }]}>
+                    {isInOrder ? '从新到旧' : '从旧到新'}
+                </Text>
+            </TouchableOpacity>
+        </View>
+    )
+
+    const TrackListContainer = (
+        <>
+            <View style={[styles.playListContainer, { backgroundColor: theme.album_detail_content_bg_color }]}>
                 <TrackList
-                    data={trackList}
+                    data={trackData?.items}
                     isCurrentPlaying={isCurrentAlbum}
+                    isLandscape={isLandscape}
                     playingTrackId={playStatus.mediaInfo?.track_id}
-                    onRefresh={handleRefresh}
-                    onLoadMore={handleLoadMore}
                     onItemPress={handleTrackPress}
+                    targetPosition={targetPosition}
                 />
             </View>
+        </>
+    )
+
+    return (
+        <View style={[styles.container, { backgroundColor: theme.album_detail_header_bg_color }]}>
+            <StatusBarView />
+            <Animated.ScrollView
+                ref={scrollViewRef}
+                onScroll={Animated.event(
+                    [
+                        {
+                            nativeEvent: { contentOffset: { y: scrollY.current } },
+                        },
+                    ],
+                    {
+                        useNativeDriver: true,
+                        listener: handleScroll,
+                    },
+                )}
+                onMomentumScrollEnd={handleScrollEnd}
+                onScrollEndDrag={handleScrollEnd}
+                scrollEventThrottle={16}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={handleRefresh}
+                        colors={['#999999']}
+                        tintColor="#999999"
+                    />
+                }>
+                <Animated.View
+                    ref={headerRef}
+                    onLayout={onHeaderLayout}>
+                    {isLandscape ? LandscapeHeader : PortraitHeader}
+                </Animated.View>
+                <StickyHeader
+                    stickyHeaderY={headerHeight}
+                    stickyScrollY={scrollY.current}>
+                    <View
+                        style={[styles.headerPortrait, {
+                            backgroundColor: theme.album_detail_header_bg_color,
+                            display: isSticky ? 'flex' : 'none'
+                        }]}>
+                        <TitleHeader title={title} isSubscribed={isSubscribed} onSubscribeClick={handleSubscribe} />
+                    </View>
+                    {TrackListControl}
+                </StickyHeader>
+                {TrackListContainer}
+                {hasMore && isLoadingMore && (
+                    <View style={[styles.loadingMoreContainer, { backgroundColor: theme.album_detail_content_bg_color }]}>
+                        <Text
+                            style={[styles.loadingMoreText, { color: theme.album_page_sub_title_color }]}>加载中...</Text>
+                    </View>
+                )}
+            </Animated.ScrollView>
         </View>
     );
 };
@@ -561,22 +788,26 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIEle(40),
         textAlignVertical: 'center',
         paddingRight: xmCarUIEle(10),
+        fontWeight: 'bold',
     },
     albumTitlePortrait: {
         fontSize: xmCarUIEle(40),
         textAlignVertical: 'center',
         width: '100%',
         textAlign: 'center',
+        fontWeight: 'bold',
     },
     authorName: {
         fontSize: xmCarUIEle(24),
         textAlignVertical: 'center',
+        lineHeight: xmCarUIShortFont(30),
     },
     statsText: {
         fontSize: xmCarUIEle(24),
         textAlignVertical: 'center',
         textAlign: 'center',
         marginEnd: xmCarUIEle(4),
+        lineHeight: xmCarUIShortFont(30),
     },
     playButton: {
         height: xmCarUIEle(64),
@@ -591,6 +822,7 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
         fontSize: xmCarUIEle(24),
         fontWeight: '600',
+        lineHeight: xmCarUIShortFont(30),
     },
     subscribeButton: {
         height: xmCarUIEle(64),
@@ -603,6 +835,7 @@ const styles = StyleSheet.create({
     subscribeButtonText: {
         fontSize: xmCarUIEle(24),
         fontWeight: '500',
+        lineHeight: xmCarUIShortFont(30),
     },
     authorContainerLandscape: {
         flexDirection: 'row',
@@ -636,6 +869,7 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIEle(24),
         textAlignVertical: 'center',
         textAlign: 'center',
+        lineHeight: xmCarUIShortFont(30),
     },
     playButtonContent: {
         flexDirection: 'row',
@@ -687,12 +921,14 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-start',
         alignItems: 'flex-start',
         backgroundColor: 'transparent',
+        marginBottom: xmCarUIEle(-1),
         paddingLeft: xmCarUIEle(32),
     },
     headerPortrait: {
         justifyContent: 'flex-start',
         alignItems: 'flex-start',
         backgroundColor: 'transparent',
+        marginBottom: xmCarUIEle(-1),
         paddingLeft: xmCarUIEle(32),
     },
     subscribeButtonContent: {
@@ -703,7 +939,8 @@ const styles = StyleSheet.create({
     subscribeIcon: {
         fontSize: xmCarUIShortFont(24),
         marginRight: xmCarUIEle(16),
-        color: '#131313'
+        color: '#131313',
+        lineHeight: xmCarUIShortFont(24),
     },
     subscribedButton: {
         backgroundColor: '#EAEDF0',
@@ -720,25 +957,32 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
+        lineHeight: xmCarUIShortFont(30),
     },
     similarIcon: {
         fontSize: xmCarUIShortFont(28),
-        color: '#131313'
+        color: '#131313',
+        lineHeight: xmCarUIShortFont(28),
     },
     playListContainer: {
         flex: 1,
         backgroundColor: 'white',
     },
-    sortButtonsContainer: {
+    sortButtonsPortraitContainer: {
+        flexDirection: 'row',
+        paddingStart: xmCarUIEle(72),
+        paddingVertical: xmCarUIEle(48),
+        backgroundColor: 'white',
+    },
+    sortButtonsLandscapeContainer: {
         flexDirection: 'row',
         paddingStart: xmCarUIEle(88),
-        paddingVertical: xmCarUIEle(16),
+        paddingVertical: xmCarUIEle(32),
         backgroundColor: 'white',
     },
     sortButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: xmCarUIEle(12),
     },
     sortButtonActive: {
         backgroundColor: 'transparent',
@@ -752,6 +996,7 @@ const styles = StyleSheet.create({
         fontSize: xmCarUIEle(24),
         fontWeight: '600',
         color: '#333333',
+        lineHeight: xmCarUIShortFont(30),
     },
     sortButtonTextActive: {
         color: '#333333',
@@ -768,6 +1013,31 @@ const styles = StyleSheet.create({
         height: xmCarUIEle(24),
         marginRight: xmCarUIEle(32),
         alignSelf: 'center',
+    },
+    imageStackContainer: {
+        position: 'relative',
+    },
+    bottomImage: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        width: xmCarUIEle(340),
+        height: xmCarUIEle(100),
+        marginStart: xmCarUIEle(-50),
+        marginBottom: xmCarUIEle(-40),
+        zIndex: 1,
+    },
+    loadingMoreContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: xmCarUIEle(16),
+    },
+    loadingMoreText: {
+        fontSize: xmCarUIEle(24),
+        color: '#999999',
+        marginLeft: xmCarUIEle(8),
     },
 });
 

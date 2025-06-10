@@ -4,7 +4,7 @@ import { xmCarUIEle, xmCarUIHSpace } from '../../utils/bigScreen';
 import AIChannelCard from '../../components/AIChannelCard';
 import { useContainerSize } from '../../context/ContainerSizeContext';
 import { getItemsPerRow, ListType } from '../../utils/layoutUtils';
-import useAIChannel, { AIChannelItem } from '../../models/AIChannel';
+import useAIChannel, { AIChannelItem, FetchStatus } from '../../models/AIChannel';
 import Header from '../../components/Header';
 import { Touch } from '@xmly/rn-components';
 import { FRAMEWORK_STATUS, useWebSocket } from '../../context/webSocketService';
@@ -15,6 +15,8 @@ import { ThemeContext } from '../../context/themeContext';
 import AgentDialogManager from '../Agent/AgentDialogManager';
 import { FlashList } from '@shopify/flash-list';
 import NativeLog from '../../specs/NativeLog';
+import StatusBarView from '../../components/StatusBarView';
+import NativeAgent from '../../specs/NativeAgent';
 
 interface AIChannelListDetailPageProps {
   route: {
@@ -33,8 +35,8 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
   const { containerWidth } = useContainerSize();
   const [itemCount, setItemCount] = useState(3);
   const [itemWidth, setItemWidth] = useState(0);
-  const { myList, recommendList } = useAIChannel();
-  const { handleLoadMore } = useWebSocket();
+  const { myList, recommendList, myFetchStatus, recommendFetchStatus, myListPageNo, recommendListPageNo } = useAIChannel();
+  const { handleLoadMore, updateCurrentRadioType } = useWebSocket();
   const themeImages = useRNImage()
   const theme = useContext(ThemeContext);
 
@@ -57,12 +59,19 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
 
   const handleJumpCreate = (): void => {
     NativeLog.d("aiChannel_list_detail", "调用创建AI电台 Agent。。。。。");
-    AgentDialogManager.show({ scene: '1', navigation: navigation })
+    // AgentDialogManager.show({ scene: '1', navigation: navigation })
+    updateCurrentRadioType("subscribe")
+    NativeAgent.showCreateAIChanelAgent();
   };
 
-  const handleJumpPlayer = (item: AIChannelItem, type: 'subscribe' | 'official'): void => {
-      navigation.navigate('AIChannelPlayerPage', {"type": item.type as 'subscribe' | 'official', "source": "list", "radioId": item.radio_id});
-  };
+  if (type === 'subscribe' && myList?.length == null) {
+      return null;
+  }
+
+  if (type === 'official' && recommendList?.length == null) {
+      return null;
+  }
+
 
   const renderItem = ({ item, index }: { item: AIChannelItem; index: number }) => {
     const isLastInRow = (index + 1) % itemCount === 0;
@@ -76,6 +85,7 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
           title={item.title}
           description={item.tag}
           imageUrl={item.cover}
+          radioType={item.type}
           type={type}
           width={itemWidth}
         />
@@ -87,13 +97,10 @@ const AIChannelListDetailPage: React.FC<AIChannelListDetailPageProps> = ({ route
     handleLoadMore(type)
   };
 
-  if (myList === null) {
-    return null;
-  }
-
   return (
     <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
-      <View style={styles.header}>
+      <StatusBarView />
+      <View style={[styles.header, {marginLeft: xmCarUIHSpace(0)}]}>
         <Header title={type === 'subscribe' ? '我的' : '推荐'} />
         {type === 'subscribe' && (
           <Touch
@@ -130,7 +137,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginLeft: xmCarUIHSpace(SIDE_PADDING),
     marginRight: xmCarUIHSpace(SIDE_PADDING),
-    marginTop: xmCarUIHSpace(40),
   },
   createIconTouch: {
     width: xmCarUIEle(242),
@@ -143,11 +149,12 @@ const styles = StyleSheet.create({
   createIcon: {
     width: xmCarUIEle(242),
     height: xmCarUIEle(56),
+    marginTop: xmCarUIHSpace(30),
     position: 'relative',
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
-    right: 0,
+    right: xmCarUIHSpace(20),
   },
   title: {
     fontSize: xmCarUIHSpace(32),

@@ -1,14 +1,26 @@
-import React, {useContext, useEffect, useState} from 'react'
-import {StyleSheet, SafeAreaView, View, ScrollView, TouchableOpacity, Text, ActivityIndicator} from 'react-native'
-import {useNavigation, useRoute, RouteProp} from '@react-navigation/native'
-import {RootNavigationProps} from '../../routes/type'
+import React, { useContext, useEffect, useState } from 'react'
+import {
+    StyleSheet,
+    SafeAreaView,
+    View,
+    ScrollView,
+    TouchableOpacity,
+    Text,
+    ActivityIndicator,
+    NativeModules
+} from 'react-native'
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'
+import { RootNavigationProps } from '../../routes/type'
 import Header from "../../components/Header";
-import {ThemeContext} from "../../context/themeContext";
-import {requestRankBatch, requestRankGroup} from "../../services/requestRankList";
-import {RankBatch, RankInfo, RankItemInfo, RanksGroup} from "../../types/rankInfo";
-import {xmCarUIEle} from "../../utils/bigScreen";
+import { ThemeContext } from "../../context/themeContext";
+import { requestRankBatch, requestRankGroups } from "../../services/requestRankList";
+import { RankBatch, RankInfo, RankItemInfo, RanksGroup } from "../../types/rankInfo";
+import { xmCarUIEle } from "../../utils/bigScreen";
 import RankGroup from "../../components/RankGroup";
-import {FlashList} from '@shopify/flash-list'
+import { FlashList } from '@shopify/flash-list'
+import { PageType } from "../../types/pageType";
+import StatusBarView from '../../components/StatusBarView';
+import NativePage from '../../specs/NativePage';
 
 interface RouteParams {
     title: string
@@ -20,7 +32,7 @@ type RankAllRouteProp = RouteProp<{ RankAll: RouteParams }, 'RankAll'>
 const RankAllPage = () => {
     const navigation = useNavigation<RootNavigationProps>()
     const route = useRoute<RankAllRouteProp>()
-    const {title, groupType} = route.params
+    const { title, groupType } = route.params
     const [rankGroup, setRankGroup] = useState<RankInfo[]>([])
     const [rankItemList, setRankItemList] = useState<RankItemInfo[]>([])
     const [currentSelection, setCurrentSelection] = useState<RankInfo>()
@@ -30,7 +42,7 @@ const RankAllPage = () => {
 
     const fetchRankTabs = async () => {
         try {
-            const response = await requestRankGroup()
+            const response = await requestRankGroups()
             const rankGroup: RanksGroup = JSON.parse(response)
             console.log('获取到的rankGroup:', rankGroup)
             setRankGroup(rankGroup)
@@ -61,7 +73,16 @@ const RankAllPage = () => {
     }
 
     useEffect(() => {
+        NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
         fetchRankTabs()
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+        return () => {
+            console.log('🎵🎵🎵 移除事件监听器');
+            unsubscribeFocus()
+        };
     }, [])
 
     useEffect(() => {
@@ -86,7 +107,7 @@ const RankAllPage = () => {
         if (rankGroup.length === 0) {
             return null
         }
-        return <View style={[styles.tabsWrapper, {backgroundColor: theme.select_tab_bg_color}]}>
+        return <View style={[styles.tabsWrapper, { backgroundColor: theme.select_tab_bg_color }]}>
             <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -98,16 +119,16 @@ const RankAllPage = () => {
                         key={index}
                         style={[
                             styles.tab,
-                            {backgroundColor: theme.select_tab_btn_color},
+                            { backgroundColor: theme.select_tab_btn_color },
                             activeTab === index && styles.activeTab,
-                            activeTab === index && {backgroundColor: theme.select_tab_active_btn_color}
+                            activeTab === index && { backgroundColor: theme.select_tab_active_btn_color }
                         ]}
                         onPress={() => handleRankSelect(index)}>
                         <Text style={[
                             styles.tabText,
-                            {color: theme.select_tab_title_color},
+                            { color: theme.select_tab_title_color },
                             activeTab === index && styles.activeTabText,
-                            activeTab === index && {color: theme.select_tab_active_title_color}
+                            activeTab === index && { color: theme.select_tab_active_title_color }
                         ]}>
                             {tab}
                         </Text>
@@ -126,7 +147,7 @@ const RankAllPage = () => {
             <View style={styles.groupsContainer}>
                 {isLoading ? (
                     <View style={styles.loadingContainer}>
-                        <ActivityIndicator size="large" color="#FF4F4F"/>
+                        <ActivityIndicator size="large" color="#FF4F4F" />
                     </View>
                 ) : (
                     <FlashList
@@ -135,9 +156,9 @@ const RankAllPage = () => {
                         numColumns={2}
                         estimatedItemSize={200}
                         contentContainerStyle={styles.groupsWrapper}
-                        renderItem={({item}) => (
+                        renderItem={({ item }) => (
                             <View style={styles.groupItem}>
-                                <RankGroup rankItemInfo={item}/>
+                                <RankGroup rankItemInfo={item} />
                             </View>
                         )}
                     />
@@ -147,8 +168,9 @@ const RankAllPage = () => {
     }
 
     return (
-        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
-            <Header title={title}/>
+        <SafeAreaView style={[styles.container, { backgroundColor: theme.bg_color }]}>
+            <StatusBarView />
+            <Header title={title} />
             {renderRankTab()}
             {renderRankGroups()}
         </SafeAreaView>
@@ -166,7 +188,7 @@ const styles = StyleSheet.create({
         alignSelf: 'flex-start',
         justifyContent: 'center',
         marginHorizontal: xmCarUIEle(56),
-        marginBottom: xmCarUIEle(16),
+        marginBottom: xmCarUIEle(32),
         padding: xmCarUIEle(8),
         borderRadius: xmCarUIEle(6),
     },
@@ -191,6 +213,7 @@ const styles = StyleSheet.create({
     tabText: {
         fontSize: xmCarUIEle(28),
         fontWeight: 'normal',
+        textAlignVertical: 'center'
     },
     activeTabText: {
         fontWeight: 'bold',

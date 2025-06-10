@@ -22,7 +22,7 @@ import { xmCarUIEle } from '../../utils/bigScreen'
 import { UserInfoContext } from '../../context/userInfoContext'
 import { PlayBarHeightContext } from '../../context/playBarHeightContext'
 import PlayStatusContext, { PlayStatusProvider, usePlayStatusUpdate, PlaybackState, PlayStatusContextType } from '../../context/playStatusContext'
-import PlayListContext, { PlayListProvider, usePlayListUpdate, PlayListContextType } from '../../context/PlayListContext'
+import PlayListContext, { PlayListProvider, usePlayListUpdate, PlayListContextType, PlayListOperationType } from '../../context/PlayListContext'
 import UserLoginStatus from '../../types/userLoginStatus'
 import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
@@ -41,13 +41,16 @@ import { PlayListRefreshProvider } from '../../context/playListRefreshContext'
 import Agent, { AgentParams } from '../../screens/Agent'
 import { WebSocketProvider } from '../../context/webSocketService'
 import { AISubtitleProvider } from '../../context/AISubtitleContext'
-import { TrackListProvider } from '../../context/AlbumListContext'
 import AudioRecordPermissionDialog from '../AudioRecordPermissionDialog'
 import { useAudioPermission } from '../../hooks/useAudioPermission'
-import NativeActivityConfig from '../../specs/NativeActivityConfig'
+
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer'
 import NativeAccount from '../../specs/NativeAccount'
 import NativeXMDarkMode from '../../specs/NativeXMDarkMode'
+
+import { MediaMetadataProvider } from '../../context/MediaMetadataContext'
+import { MediaPlaybackStatusProvider } from '../../context/MediaPlaybackStatusContext'
+import RNImageProvider from '../../context/RNImageProvider'
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -114,15 +117,47 @@ const PlayListManager: React.FC<{ children: React.ReactNode }> = ({ children }) 
     const playListChangeListener = GlobalEventEmitter.addListener(
       'onPlayListChanged',
       (list: PlayListContextType) => {
-        console.log('🎵🎵🎵 播放列表更新', list)
-        setPlayList(list)
+        const receiveTime = Date.now();
+        console.log('🎵🎵🎵 播放列表更新，接收时间：', receiveTime)
+        console.log('list.type =', list.type)
+        switch (list.type) {
+          case PlayListOperationType.PREPEND:
+            // 前置追加列表项
+            console.log('list.playList.count =', list.playList?.length)
+            setPlayList(prevList => {
+              console.log('currentPlayList in update =', prevList?.playList?.length)
+              return {
+                type: list.type,
+                playList: [
+                  ...(list.playList || []),
+                  ...(prevList?.playList || [])
+                ]
+              }
+            })
+            break;
+          case PlayListOperationType.APPEND:
+            // 后置追加列表项
+            setPlayList(prevList => ({
+              type: list.type,
+              playList: [
+                ...(prevList?.playList || []),
+                ...(list.playList || [])
+              ]
+            }))
+            break;
+          case PlayListOperationType.REPLACE:
+            setPlayList(list)
+            break;
+        }
+        const saveTime = Date.now();
+        console.log('🎵🎵🎵 播放列表保存完成，耗时：', saveTime - receiveTime, 'ms')
       }
     )
 
     return () => {
       playListChangeListener.remove()
     }
-  }, [setPlayList]);
+  }, []);
 
   return <>{children}</>;
 };
@@ -280,60 +315,51 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
             { marginTop: xmCarUIEle(-15) },
             typeof onSetSafeAreaContainerStyle === 'function'
               ? onSetSafeAreaContainerStyle({ isDarkMode })
-              : undefined
+              : null
           ]}>
           <PlayBarHeightContext.Provider value={playBarHeight}>
-            <PlayStatusProvider>
-              <PlayListProvider>
-                <PlayStatusManager>
-                  <PlayListManager>
-                    <TrackListProvider>
-                      <PlayProgressProvider>
-                        <PlayerPageInfoProvider>
-                          <PlayListRefreshProvider>
-                          <UserInfoContext.Provider value={userInfoContextValue}>
-                            <DarkModeContext.Provider value={isDarkMode}>
-                              <ThemeContext.Provider
-                                value={isDarkMode ? themes.dark : themes.light}>
-                                {isIOS && !withoutStatusBarSetting ? (
-                                  <StatusBar
-                                    barStyle={
-                                      statusBarStyleReverse
-                                        ? isDarkMode
-                                          ? statusBarStyleForLight
-                                          : statusBarStyleForDark
-                                        : isDarkMode
-                                          ? statusBarStyleForDark
-                                          : statusBarStyleForLight
-                                    }
-                                  />
-                                ) : null}
-                                <AlbumLayoutProvider>
-                                  <WebSocketProvider>
-                                    <AISubtitleProvider>
-                                      {children}
-                                      {showAgent.visible && <Agent params={showAgent.params} />}
-                                      {/* <Dialog />
-                                      {showPermissionDialog && (
-                                        <AudioRecordPermissionDialog
-                                          visible={showPermissionDialog}
-                                          onClose={() => setShowPermissionDialog(false)}
-                                        />
-                                      )} */}
-                                    </AISubtitleProvider>
-                                  </WebSocketProvider>
-                                </AlbumLayoutProvider>
-                              </ThemeContext.Provider>
-                            </DarkModeContext.Provider>
-                          </UserInfoContext.Provider>
-                          </PlayListRefreshProvider>
-                        </PlayerPageInfoProvider>
-                      </PlayProgressProvider>
-                    </TrackListProvider>
-                  </PlayListManager>
-                </PlayStatusManager>
-              </PlayListProvider>
-            </PlayStatusProvider>
+            <MediaMetadataProvider>
+              <MediaPlaybackStatusProvider>
+                <PlayStatusProvider>
+                  <PlayListProvider>
+                    <PlayStatusManager>
+                      <PlayListManager>
+                          <PlayProgressProvider>
+                            <PlayerPageInfoProvider>
+                              <PlayListRefreshProvider>
+                                <UserInfoContext.Provider value={userInfoContextValue}>
+                                  <DarkModeContext.Provider value={isDarkMode}>
+                                    <RNImageProvider>
+                                      <ThemeContext.Provider value={isDarkMode ? themes.dark : themes.light}>
+                                        <AlbumLayoutProvider>
+                                          <WebSocketProvider>
+                                            <AISubtitleProvider>
+                                              {children}
+                                              {showAgent.visible && <Agent params={showAgent.params} />}
+                                              <Dialog />
+                                              {showPermissionDialog && (
+                                                <AudioRecordPermissionDialog
+                                                  visible={showPermissionDialog}
+                                                  onClose={() => setShowPermissionDialog(false)}
+                                                />
+                                              )}
+                                            </AISubtitleProvider>
+                                          </WebSocketProvider>
+                                        </AlbumLayoutProvider>
+                                      </ThemeContext.Provider>
+                                    </RNImageProvider>
+                                  </DarkModeContext.Provider>
+                                </UserInfoContext.Provider>
+                              </PlayListRefreshProvider>
+                            </PlayerPageInfoProvider>
+                          </PlayProgressProvider>
+                      </PlayListManager>
+                    </PlayStatusManager>
+                  </PlayListProvider>
+                </PlayStatusProvider>
+              </MediaPlaybackStatusProvider>
+            </MediaMetadataProvider>
+
           </PlayBarHeightContext.Provider>
         </SafeAreaProvider>
       </NativeInfoContext.Provider>

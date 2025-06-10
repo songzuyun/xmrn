@@ -12,14 +12,29 @@ import default_none_wifi from './src/appImages/default_none_wifi'
 import isEqual from 'lodash.isequal'
 import { ContainerSizeProvider } from './src/context/ContainerSizeContext'
 import GlobalStyleProvider from './src/context/GlobalStyleContext'
-import RNImageProvider from './src/context/RNImageProvider'
 import NativeLoadTime from './src/specs/NativeLoadTime'
-
-type RootViewProps = NativeInfo
-
-const App = (props: NativeInfo) => {
+import { ChannelProvider } from './src/context/ChannelContext'
+interface AppConfig {
+  appKey: string;
+  applicationId: string;
+  channelName: string;
+  enableAutoSize: boolean;
+  enableImmerseStatusBar: boolean;
+  enableVivid: boolean;
+  enableWaterMark: boolean;
+  enabledolby: boolean;
+  fixedTheme: number;
+  packageId: string;
+  versionCode: number;
+  versionName: string;
+  buildTime: string;
+  deviceId: string;
+  RNVersion: string;
+}
+// 使用Context Provider包裹的内部App组件
+const InnerApp = (props: NativeInfo) => {
   const { fetchTabsData } = useTabs()
-  console.log('props', props)
+
   const initialRouteNameIsHomePage = !(
     props.initData?.title &&
     props.initData?.cardid &&
@@ -78,19 +93,51 @@ const App = (props: NativeInfo) => {
   }
 
   return (
+    <AppPage
+      nativeInfo={props}
+      withoutStatusBarSetting
+      withoutFullScreenSetting>
+      {renderRootView()}
+    </AppPage>
+  )
+}
+
+// 应用主组件
+const App = (props: NativeInfo) => {
+  return (
     <GlobalStyleProvider>
       <ContainerSizeProvider>
-        <RNImageProvider>
-          <AppPage
-            nativeInfo={props}
-            withoutStatusBarSetting
-            withoutFullScreenSetting>
-            {renderRootView()}
-          </AppPage>
-        </RNImageProvider>
+        <ChannelProvider>
+          {/* <RNImageProvider> */}
+            <ChannelInitializer />
+            <InnerApp {...props} />
+          {/* </RNImageProvider> */}
+        </ChannelProvider>
       </ContainerSizeProvider>
     </GlobalStyleProvider>
   )
 }
+
+// 渠道初始化组件
+const ChannelInitializer = () => {
+  // const { setChannel } = useChannel();
+  
+  // useEffect(() => {
+  //   const initChannel = async () => {
+  //     try {
+  //       const env = await NativeModules.Env.getChannelConfig() as AppConfig
+  //       console.log('env', env);
+  //       await setChannel(env.channelName);
+  //       console.log('渠道设置成功');
+  //     } catch (e) {
+  //       console.error('设置渠道失败', e);
+  //     }
+  //   };
+    
+  //   initChannel();
+  // }, []);
+  
+  return null; // 这个组件不渲染任何内容
+};
 
 export default memo(App, isEqual)

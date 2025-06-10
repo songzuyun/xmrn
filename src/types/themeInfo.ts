@@ -74,6 +74,7 @@ export interface ThemeStyle {
   regularTextColor: string   // 次要信息
   lightTextColor: string     // 弱文字
   thinTextColor: string      // 空文本、占位符文本、禁用按钮
+  headerIconColor: string
 
   // AI频道相关颜色
   aichannel_banner_item_bg_color: string
@@ -85,11 +86,13 @@ export interface ThemeStyle {
   aichannel_player_list_title_color: string
   aichannel_player_overlay_bg_color: string
   aichannel_player_channel_list_text_color: string
+  aichannel_subscribe_dialog_bg_color: string
   //agent弹窗相关
   agent_dialog_bg_color: string,
   agent_dialog_btn_color:string,
   agent_dialog_card_bg_color:string,
   agent_dialog_superscript_bg_color:string
+  agent_dialog_text_color:string,
 
   select_tab_bg_color: string
   select_tab_btn_color: string

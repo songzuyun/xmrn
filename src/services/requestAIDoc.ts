@@ -1,7 +1,7 @@
 import NativeHttp from '../specs/NativeHttp'
 
 export default (doc_id: number) => {
-  let url = `customized/api/v2/ai-document/get?track_id=${doc_id}`
+  const url = `customized/api/v2/ai-document/get?track_id=${doc_id}`
 
   return NativeHttp.getRequest({
     url: url

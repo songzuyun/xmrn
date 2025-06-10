@@ -1,4 +1,4 @@
-import { Image, NativeModules, StyleSheet, View } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 import React, { memo, useContext } from 'react'
 import { IPItemData } from '../../../../types/tabContent'
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace } from '../../../../utils/bigScreen'

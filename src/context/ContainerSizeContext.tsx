@@ -44,8 +44,8 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
           isLoading: false,
         });
 
-        console.error('初始化容器尺寸失败', `width=${width}, height=${height}, orientation=${orientation}`);
-        NativeLog.e("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
+        console.log('初始化容器尺寸失败', `width=${width}, height=${height}, orientation=${orientation}`);
+        NativeLog.d("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
       } catch (error) {
         console.error('初始化容器尺寸失败', error);
         setContainerSize((prev) => ({ ...prev, isLoading: false }));

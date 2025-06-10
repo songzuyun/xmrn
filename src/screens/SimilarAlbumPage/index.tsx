@@ -3,11 +3,11 @@ import {
     StyleSheet,
     Text,
     SafeAreaView,
-    Image,
+    Image, NativeModules,
 } from 'react-native'
 import Header from '../../components/Header'
 import React, {useState, useEffect, useRef, useContext} from 'react'
-import {useRoute, RouteProp} from '@react-navigation/native'
+import {useRoute, RouteProp, useNavigation} from '@react-navigation/native'
 import {xmCarUIEle, xmCarUIFont, xmCarUIVSpace} from '../../utils/bigScreen'
 import {FetchStatus} from '../../types/fetchStatus'
 import {useContainerSize} from '../../context/ContainerSizeContext'
@@ -22,6 +22,10 @@ import AlbumItem from "./AlbumItem";
 import ListFooter from "../CategoryListPage/ListFooter";
 import {ThemeContext} from "../../context/themeContext";
 import {requestSimilarAlbum} from "../../services/requestSimilarAlbum";
+import {PageType} from "../../types/pageType";
+import {RootNavigationProps} from "../../routes/type";
+import StatusBarView from '../../components/StatusBarView';
+import NativePage from '../../specs/NativePage'
 
 interface RouteParams {
     albumId: string
@@ -34,6 +38,7 @@ const SimilarAlbumPage = () => {
     const route = useRoute<SimilarAlbumRouteProp>()
     const {albumId, title} = route.params
     const theme = useContext(ThemeContext)
+    const navigation = useNavigation<RootNavigationProps>()
     const [itemsPerRow, setItemsPerRow] = useState(2)
     const pageNo = useRef(1)
     const [contentList, setContentList] = useState<AlbumT[] | null>(null)
@@ -50,11 +55,20 @@ const SimilarAlbumPage = () => {
     }, [containerWidth])
 
     useEffect(() => {
+        NativePage.setPageType(PageType.PAGE_TYPE_OTHER)
         pageNo.current = 1
         setContentList(null)
         setHasMore(true)
         setFetchStatus(FetchStatus.loading)
         fetchSimilarAlbum()
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+        return () => {
+            console.log('🎵🎵🎵 移除事件监听器');
+            unsubscribeFocus()
+        };
     }, [])
 
     const fetchSimilarAlbum = async () => {
@@ -184,6 +198,7 @@ const SimilarAlbumPage = () => {
 
     return (
         <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <StatusBarView />
             <Header title={title || '相似专辑'}/>
             {renderSceneContent()}
         </SafeAreaView>
@@ -196,7 +211,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingHorizontal: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(56),
     },
     errorStatus: {
         flex: 1,

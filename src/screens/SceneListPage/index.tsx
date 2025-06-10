@@ -3,11 +3,11 @@ import {
     StyleSheet,
     Text,
     SafeAreaView,
-    Image,
+    Image, NativeModules,
 } from 'react-native'
 import Header from '../../components/Header'
 import React, {useState, useEffect, useRef, useContext} from 'react'
-import {useRoute, RouteProp} from '@react-navigation/native'
+import {useRoute, RouteProp, useNavigation} from '@react-navigation/native'
 import {xmCarUIEle, xmCarUIFont, xmCarUIVSpace} from '../../utils/bigScreen'
 import {FetchStatus} from '../../types/fetchStatus'
 import {useContainerSize} from '../../context/ContainerSizeContext'
@@ -23,6 +23,9 @@ import TrackItem from "./TrackItem";
 import AlbumItem from "./AlbumItem";
 import ListFooter from "../CategoryListPage/ListFooter";
 import {ThemeContext} from "../../context/themeContext";
+import {PageType} from "../../types/pageType";
+import StatusBarView from '../../components/StatusBarView';
+import NativePage from '../../specs/NativePage'
 
 interface RouteParams {
     sceneId: string
@@ -36,6 +39,7 @@ const SceneListPage = () => {
     const route = useRoute<SceneListRouteProp>()
     const {sceneId, sceneName, sceneNamespace} = route.params
     const theme = useContext(ThemeContext)
+    const navigation = useNavigation()
     const [itemsPerRow, setItemsPerRow] = useState(2)
     const [isAlbumItems, setIsAlbumItems] = useState<boolean>(true)
     const pageNo = useRef(1)
@@ -44,6 +48,7 @@ const SceneListPage = () => {
     const [hasMore, setHasMore] = useState(true)
     const {containerWidth} = useContainerSize()
     const [isLoadingMore, setIsLoadingMore] = useState(false)
+    const isFetchingRef = useRef(false)
 
     useEffect(() => {
         if (containerWidth) {
@@ -53,19 +58,39 @@ const SceneListPage = () => {
     }, [containerWidth, isAlbumItems])
 
     useEffect(() => {
+        NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
         pageNo.current = 1
         setContentList(null)
         setHasMore(true)
         setFetchStatus(FetchStatus.loading)
-        fetchSceneList()
+        initLoadPages()
+
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+        return () => {
+            console.log('🎵🎵🎵 移除事件监听器');
+            unsubscribeFocus()
+        };
     }, [])
 
+    const initLoadPages = async () => {
+        let loadCount = 0
+        let localHasMore = true
+        while (loadCount < 4 && localHasMore) {
+            localHasMore = await fetchSceneList()
+            loadCount++
+        }
+    }
+
     const fetchSceneList = async () => {
+        if (isFetchingRef.current) return false // 防止并发
+        isFetchingRef.current = true
         try {
             const currentPageNo = pageNo.current
             const response = await requestScene(sceneId, sceneNamespace, currentPageNo)
             const resParsed: SceneCardList = JSON.parse(response)
-
             if (resParsed.scene?.data) {
                 if (currentPageNo === 1) {
                     setContentList(resParsed)
@@ -95,11 +120,15 @@ const SceneListPage = () => {
                     setHasMore(false)
                 }
                 setFetchStatus(FetchStatus.finished)
+                return hasMoreData
             }
+            return false
         } catch (error) {
             console.error('获取场景列表失败:', error)
             setFetchStatus(FetchStatus.error)
-            throw error
+            return false
+        } finally {
+            isFetchingRef.current = false
         }
     }
 
@@ -178,7 +207,7 @@ const SceneListPage = () => {
     }
 
     const onEndReached = async () => {
-        if (!hasMore || isLoadingMore) return
+        if (!hasMore || isLoadingMore || isFetchingRef.current) return
         setIsLoadingMore(true)
         try {
             await fetchSceneList()
@@ -202,6 +231,7 @@ const SceneListPage = () => {
 
     return (
         <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <StatusBarView />
             <Header title={sceneName || '场景列表'}/>
             {renderSceneContent()}
         </SafeAreaView>
@@ -214,7 +244,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingHorizontal: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(56),
     },
     errorStatus: {
         flex: 1,

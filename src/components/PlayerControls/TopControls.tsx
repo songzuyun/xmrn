@@ -22,7 +22,7 @@ const TopControls: React.FC = () => {
   }), [pageInfo.speed, pageInfo.hasSoundEffect]);
   
   const formatSpeed = (speed: number) => {
-    return Number.isInteger(speed) ? `${speed}.0x` : `${speed}x`;
+    return `${speed.toFixed(1)}x`;
   };
   
   const handleSpeedPress = () => {
@@ -60,7 +60,7 @@ const TopControls: React.FC = () => {
               marginBottom: xmCarUIShortSpace(4)
             }]} 
           />
-          <Text style={[styles.speedText, { fontSize: xmCarUIShortFont(18) }]}>{formatSpeed(speed)}</Text>
+          <Text style={[styles.speedText, { fontSize: xmCarUIShortFont(16),lineHeight: xmCarUIShortFont(16) }]}>{formatSpeed(speed)}</Text>
         </View>
         <GlobalText style={[styles.controlText, { fontSize: xmCarUIShortFont(24) }]}>倍速</GlobalText>
       </TouchableOpacity>
@@ -68,7 +68,7 @@ const TopControls: React.FC = () => {
         <IconFont 
           iconName={hasSoundEffect ? IconMap.sound_effect_on : IconMap.sound_effect_off} 
           style={[styles.iconFontStyle, { 
-            fontSize: xmCarUIShortFont(48),
+            fontSize: xmCarUIShortFont(50),
             marginBottom: xmCarUIShortSpace(4)
           }]} 
         />

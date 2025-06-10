@@ -93,25 +93,22 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
       <View style={[styles.imageContainer, height ? { height } : {}]}>
         {/* 底层默认图片 */}
         <FastImage
-          source={defaultSource}
+          source={defaultSource as any}
           style={styles.backgroundImage}
           resizeMode="cover"
         />
         
         {/* 上层实际图片 */}
-        {imageUrl ? (
+        {imageUrl && (
           <FastImage
             source={{ uri: imageUrl }}
-            style={[
-              styles.backgroundImage,
-              { position: 'absolute' }
-            ]}
+            style={styles.backgroundImage}
             resizeMode="cover"
             onLoadEnd={handleLoadEnd}
             onLoadStart={handleLoadStart}
             onError={handleImageError}
           />
-        ) : null}
+        )}
         
         {/* 播放状态图标 */}
         <Image
@@ -125,7 +122,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
       <GlobalText
         style={[
           styles.title,
-          { color: theme.module_title_color }
+          { color: theme.listColor }
         ]}
         numberOfLines={2}
       >
@@ -159,7 +156,8 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   title: {
-    fontSize: xmCarUIFont(24),
+    fontSize: xmCarUIFont(28),
+    lineHeight: xmCarUIFont(36),
     marginTop: xmCarUIVSpace(16),
     width: xmCarUIEle(166),
   },

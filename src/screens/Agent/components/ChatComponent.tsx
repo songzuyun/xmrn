@@ -40,8 +40,8 @@ type ChatComponentProps = ListeningProps | ReplyingProps | ThinkingProps | Sugge
 const BAR_COUNT = 3;
 const BAR_ANIMATION_DURATION = 500;
 
-// 工具函数：截断字符串，超出10个字符加省略号
-const limitText = (text: string | undefined, maxLength = 6): string => {
+// 工具函数：截断字符串，超出8个字符加省略号
+const limitText = (text: string | undefined, maxLength = 8): string => {
   if (!text) return '';
   return text.length > maxLength ? text.slice(0, maxLength) + '…' : text;
 };
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     maxWidth: xmCarUIFix(800),
     paddingLeft: xmCarUIHSpace(40),
-    paddingRight: xmCarUIHSpace(70)
+    paddingRight: xmCarUIHSpace(24)
   },
 
   iconWaveContainer: {
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     zIndex: 1
   },
   text: {
-    fontSize: xmCarUIFont(34),
+    fontSize: xmCarUIFont(36),
     fontWeight: '500',
   },
 

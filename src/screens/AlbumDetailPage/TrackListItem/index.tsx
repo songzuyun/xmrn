@@ -3,23 +3,24 @@ import {View, StyleSheet, TouchableOpacity, Image, Text} from 'react-native'
 import GlobalText from '../../../components/GlobalText'
 import {
     xmCarUIEle, xmCarUIFont,
-    xmCarUIHSpace,
+    xmCarUIHSpace, xmCarUIShortFont,
     xmCarUIVSpace,
 } from '../../../utils/bigScreen'
 import {TrackItem} from '../../../context/AlbumListContext'
 import {ThemeContext} from '../../../context/themeContext'
 import listen_history_tag from "../../../appImages/listen_history_tag";
-import icon_play from "../../../appImages/icon_play";
 import player_list_current_icon from "../../../appImages/player_list_current_icon";
+import ic_play from "../../../appImages/ic_play";
 
 interface TrackListItemProps {
     item: TrackItem
     index: number
     isCurrentPlaying: boolean
+    isLandscape: boolean
     onPress?: () => void
 }
 
-const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlaying, onPress}) => {
+const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isLandscape, isCurrentPlaying, onPress}) => {
     const theme = useContext(ThemeContext)
 
     const TagImage: React.FC<{tagUrl: string, index: number}> = ({tagUrl, index}) => {
@@ -48,7 +49,7 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
     return (
         <TouchableOpacity
             activeOpacity={1}
-            style={styles.itemContainer}
+            style={isLandscape ? styles.itemLandscapeContainer : styles.itemPortraitContainer}
             onPress={onPress}
         >
             <View style={styles.leftIcon}>
@@ -59,7 +60,7 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
                 ) : <GlobalText style={[styles.indexText, {color: theme.textColor}]}>{item.playIndex}</GlobalText>}
             </View>
             <View style={styles.content}>
-                <GlobalText style={[styles.title, {color: theme.textColor}]}
+                <GlobalText style={[styles.title, {color: theme.listColor}]}
                             numberOfLines={1}>{item.title}</GlobalText>
                 <View style={styles.infoRow}>
                     {item.tagUrlList && item.tagUrlList.length > 0 && (
@@ -88,9 +89,9 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
                             style={[styles.durationContent, {color: theme.regularTextColor}]}>{item.duration}</GlobalText>
                     </View>
                     <GlobalText
-                        style={[styles.infoText, {color: theme.regularTextColor}]}>{item.updateTime}</GlobalText>
+                        style={[styles.infoText, {color: theme.regularTextColor}]}>{item.createTime}</GlobalText>
                     <View style={styles.playInfoContainer}>
-                        <Image source={icon_play} style={[styles.playIcon, {tintColor: theme.regularTextColor}]}/>
+                        <Image source={ic_play} style={[styles.playIcon, {tintColor: theme.regularTextColor}]}/>
                         <GlobalText
                             style={[styles.playCount, {color: theme.regularTextColor}]}>{item.playCount}</GlobalText>
                     </View>
@@ -100,21 +101,20 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isCurrentPlay
     )
 }
 
-// 格式化音频时长
-function formatDuration(seconds: number): string {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-    const finalMinutes = remainingSeconds >= 30 ? minutes + 1 : minutes;
-    return `${finalMinutes}分钟`;
-}
-
 const styles = StyleSheet.create({
-    itemContainer: {
+    itemLandscapeContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: xmCarUIVSpace(22),
-        paddingStart: xmCarUIHSpace(65),
+        height:  xmCarUIVSpace(136),
+        paddingStart: xmCarUIHSpace(35),
         paddingEnd: xmCarUIHSpace(24),
+    },
+    itemPortraitContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        height: xmCarUIVSpace(136),
+        paddingStart: xmCarUIHSpace(28),
+        paddingEnd: xmCarUIHSpace(48),
     },
     leftIcon: {
         alignItems: 'center',
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
         marginRight: xmCarUIHSpace(16),
     },
     playingIconContainer:{
-        width: xmCarUIEle(64),
+        width: xmCarUIEle(120),
         height: xmCarUIEle(64),
         alignItems: 'center',
         justifyContent: 'center',
@@ -133,10 +133,11 @@ const styles = StyleSheet.create({
     },
     indexText: {
         fontSize: xmCarUIEle(32),
-        width: xmCarUIEle(70),
+        width: xmCarUIEle(120),
         height: xmCarUIEle(64),
         textAlign: 'center',
         textAlignVertical: 'center',
+        lineHeight: xmCarUIShortFont(36),
     },
     waveIcon: {
         width: xmCarUIEle(24),
@@ -145,14 +146,13 @@ const styles = StyleSheet.create({
     content: {
         flex: 1,
         flexDirection: 'column',
-        marginStart: xmCarUIEle(16),
     },
     title: {
         fontSize: xmCarUIEle(28),
-        lineHeight: xmCarUIEle(32),
+        lineHeight: xmCarUIShortFont(32),
     },
     infoRow: {
-        marginTop: xmCarUIEle(11),
+        marginTop: xmCarUIEle(16),
         flexDirection: 'row',
         alignItems: 'center',
         height: xmCarUIEle(32),
@@ -171,11 +171,13 @@ const styles = StyleSheet.create({
     durationIcon: {
         width: xmCarUIEle(24),
         height: xmCarUIEle(24),
+        lineHeight: xmCarUIShortFont(28),
     },
     durationContent: {
         fontSize: xmCarUIEle(24),
         marginRight: xmCarUIHSpace(16),
         marginStart: xmCarUIEle(8),
+        lineHeight: xmCarUIShortFont(30),
     },
     playInfoContainer: {
         flexDirection: 'row',
@@ -185,18 +187,22 @@ const styles = StyleSheet.create({
     playIcon: {
         width: xmCarUIEle(24),
         height: xmCarUIEle(24),
+        lineHeight: xmCarUIShortFont(28),
     },
     playCount: {
         fontSize: xmCarUIEle(24),
         marginStart: xmCarUIEle(8),
+        lineHeight: xmCarUIShortFont(32),
     },
     infoIcon: {
         width: xmCarUIEle(24),
         height: xmCarUIEle(20),
+        lineHeight: xmCarUIShortFont(32),
     },
     infoText: {
         fontSize: xmCarUIEle(24),
         marginStart: xmCarUIEle(48),
+        lineHeight: xmCarUIShortFont(32),
     },
     tagList: {
         flexDirection: 'row',

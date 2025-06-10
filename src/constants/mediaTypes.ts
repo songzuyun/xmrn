@@ -7,6 +7,7 @@ export const MediaTypes = {
   TYPE_TRACK: 'vnd.android.cursor.item/audio',
   TYPE_RADIO: 'vnd.android.cursor.item/radio',
   TYPE_USERS: 'vnd.android.cursor.item/artist',
+  TYPE_AI: 'com.ximalaya.ting.android.car/ai',
 
   // 喜马拉雅特有类型
   TYPE_LIVE: 'com.ximalaya.ting.android.car/live',

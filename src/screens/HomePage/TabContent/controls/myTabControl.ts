@@ -1,7 +1,6 @@
 import { MY_TAB_USER_DATA, MY_TAB_CONTROL_DATA, SUBSCRIBE_AND_HISTORY_DATA } from '../../../../constants'
 import requestSubscribeList from '../../../../services/requestSubscribeList'
 import { requestHistoryList } from '../../../../services/requestHistoryList'
-import { CustomModuleType } from '../../../../types/moduleType'
 import { BaseControl, BaseControlOptions } from './baseControl'
 import { TabContentListItem } from '../../../../types/tabContent'
 
@@ -36,7 +35,7 @@ export default class MyTabControl extends BaseControl {
       ...SUBSCRIBE_AND_HISTORY_DATA,
       module_data: {
         subscribe: { title: '我的订阅', item_list: subscribeList },
-        history: { title: '历史播放', item_list: historyList },
+        history: { title: '播放历史', item_list: historyList },
       },
     } as unknown as TabContentListItem<any>;
   }

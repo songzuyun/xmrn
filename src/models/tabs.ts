@@ -18,6 +18,7 @@ export interface TabDetailItem {
 interface TabsState {
   tabs: TabItem[]
   tabDetails: { [key: string]: TabDetailItem }
+  initialIndex: number
   fetchTabsData: () => Promise<void>
   fetchTabDetail: (tabId: number, tabType: TabType) => Promise<void>
   updateUserTabDetail: () => Promise<void>
@@ -45,6 +46,7 @@ const fetchData = async (tabId: number, tabType: TabType) => {
 
 const useTabs = create<TabsState>((set, get) => ({
   tabs: [RECOMMEND_TAB_DATA, MY_TAB_DATA], //初始值：要么0个，要么至少两个
+  initialIndex: -1,
   tabDetails: {},
   fetchTabsData: async () => {
     try {
@@ -69,11 +71,14 @@ const useTabs = create<TabsState>((set, get) => ({
         set(() => ({ tabDetails }))
 
         // 默认选中推荐tab，并加载详情数据
-        const initialTab = resParsed.find(
+        const initialTabIndex = resParsed.findIndex(
           (tab) => tab.tab_type === TabType.Recommend,
         )
-
-        console.log({ initialTab })
+        const initialTab = initialTabIndex !== -1 ? resParsed[initialTabIndex] : undefined
+        set(() => ({ initialIndex: initialTabIndex }))
+      
+        console.log('initialTab index = ', initialTabIndex)
+        console.log('initialTab = ', initialTab?.tab_name, initialTab?.id)
 
         if (initialTab?.id && initialTab.tab_type) {
           await get().fetchTabDetail(initialTab.id, initialTab.tab_type)

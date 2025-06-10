@@ -11,6 +11,8 @@ import {
 import { xmCarUIFix, xmCarUIFont, xmCarUIHSpace, xmCarUIIcon, xmCarUIPic, xmCarUIShortFont, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
 import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer';
+import useRNImage from '../../../hooks/useRNImage';
+import GlobalText from '../../../components/GlobalText';
 
 export interface Item {
   itemType: string;
@@ -36,38 +38,23 @@ export interface OneKeyListenCompontProps {
   icon: any;
   title: string;
   items: Item[];
-  actions?: ItemActionButton[];
+  onItemPress?: (item: Item) => void;
 }
 
-const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, items, actions }) => {
+const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, items, onItemPress }) => {
   const theme = useContext(ThemeContext);
+  const themeImages = useRNImage()
   const { height: windowHeight } = useWindowDimensions();
-  const POPUP_WIDTH = 900;
-  const POPUP_HEIGHT = Math.round(windowHeight * 0.8);
+  // const POPUP_WIDTH = 1000;
+  const POPUP_HEIGHT = xmCarUIFix(126 + 32) * 4;
 
   // 播放逻辑：点击 item 时触发
   const handleItemPress = useCallback(
     (item: Item, index: number) => () => {
-      // TODO: 在这里实现播放逻辑
-      console.log('播放音频:', item, '索引:', index);
-      NativeRNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
-        console.log('playWithTrack success', res)
-      }).catch((err: any) => {
-        console.log('playWithTrack error', err)
-      })
+      onItemPress && onItemPress(item);
     },
     []
   );
-
-  // 性能优化: getItemLayout
-  const getItemLayout = useCallback((_: any, index: number) => ({
-    length: 160, // 增加高度以匹配实际内容
-    offset: 160 * index,
-    index,
-  }), []);
-
-  // 性能优化: keyExtractor
-  const keyExtractor = useCallback((item: Item) => String(item.id), []);
 
   // 渲染Track项
   const renderItem = useCallback(({ item, index }: { item: Item; index: number }) => (
@@ -78,7 +65,7 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
     >
       {/* 序号 */}
       <View style={styles.indexBox}>
-        <Text style={[styles.indexText, index < 3 && styles.indexTop, { color: theme.listColor }]}>{index + 1}</Text>
+        <Text style={[styles.indexText, index < 3 && styles.indexTop, { color: theme.agent_dialog_text_color }]}>{index + 1}</Text>
       </View>
       {/* 封面+角标+播放按钮 */}
       <View style={styles.coverWrapper}>
@@ -101,82 +88,54 @@ const OneKeyListenCompont: React.FC<OneKeyListenCompontProps> = ({ icon, title, 
       </View>
       {/* 信息区 */}
       <View style={styles.infoBox}>
-        <Text style={[styles.title, { color: theme.listColor }]} numberOfLines={1}>{item.title}</Text>
+        <GlobalText style={[styles.title,{ color: theme.agent_dialog_text_color }]} numberOfLines={1}>{item.title}</GlobalText>
         <View style={styles.metaRow}>
           <Text style={[styles.albumText, { color: theme.regularTextColor }]} numberOfLines={1}>专辑：{item.albumTitle}</Text>
           <Text style={[styles.timeRow, { color: theme.regularTextColor }]} numberOfLines={1}>
-            <Text style={[styles.clockIcon, { color: theme.regularTextColor }]}>⏱</Text> {item.duration}
+            <Text style={[styles.clockIcon]}>
+              <Image
+                style={styles.icon}
+                source={themeImages.ic_clock}
+              />
+            </Text>
+            {item.duration}
           </Text>
         </View>
       </View>
     </TouchableOpacity>
-  ), [handleItemPress]);
+  ), [handleItemPress,theme]);
 
   return (
-    <View style={[styles.container, { width: POPUP_WIDTH, maxHeight: POPUP_HEIGHT }]}>
-      <View style={{ paddingBottom: xmCarUIHSpace(110) }}>
-        <FlatList
-          data={items}
-          renderItem={renderItem}
-          keyExtractor={keyExtractor}
-          getItemLayout={getItemLayout}
-          showsVerticalScrollIndicator={false}
-          style={styles.list}
-          contentContainerStyle={styles.listContent}
-          removeClippedSubviews={true}
-          maxToRenderPerBatch={5}
-          windowSize={5}
-          initialNumToRender={5}
-          updateCellsBatchingPeriod={50}
-        />
-      </View>
-      {/* 底部操作按钮 */}
-      {actions && actions.length > 0 && (
-        <View style={[styles.actionsRow, { backgroundColor: theme.agent_dialog_bg_color }]}>
-          {actions.map((btn, idx) => (
-            <TouchableOpacity
-              key={btn.label + idx}
-              style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
-              activeOpacity={0.7}
-              onPress={btn.onPress}
-            >
-              <Text style={[styles.actionText, , { color: theme.listColor }]}>{btn.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
+    // POPUP_HEIGHT
+    <View style={[{ width: '95%', height: POPUP_HEIGHT, minWidth: '90%' }]}>
+      <FlatList
+        data={items}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+        removeClippedSubviews={true}
+        extraData={theme}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    alignSelf: 'center',
-  },
-  list: {
-    flexGrow: 0,
-    marginBottom: xmCarUIVSpace(12),
-  },
-  listContent: {
-    paddingBottom: xmCarUIVSpace(8),
-  },
+
   itemContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 0,
-    paddingVertical: xmCarUIVSpace(20),
-    paddingHorizontal: xmCarUIHSpace(22),
-    marginBottom: xmCarUIVSpace(8),
-    height: xmCarUIFix(160), // 固定高度以匹配getItemLayout
+    paddingRight: xmCarUIHSpace(40),
+    height: xmCarUIFix(126), // 固定高度以匹配getItemLayout
+    marginBottom: xmCarUIHSpace(32)
   },
   indexBox: {
     width: xmCarUIFix(48),
     alignItems: 'center',
-    marginRight: xmCarUIHSpace(24),
   },
   indexText: {
-    fontSize: xmCarUIShortFont(32),
-    fontWeight: 'bold',
+    fontSize: xmCarUIShortFont(30),
+    fontWeight: '600',
   },
   indexTop: {
     color: '#464652',
@@ -184,8 +143,7 @@ const styles = StyleSheet.create({
   coverWrapper: {
     width: xmCarUIPic(126),
     height: xmCarUIPic(126),
-    marginRight: xmCarUIHSpace(24),
-    position: 'relative',
+    marginHorizontal: xmCarUIHSpace(24),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -194,6 +152,7 @@ const styles = StyleSheet.create({
     height: xmCarUIPic(126),
     borderRadius: xmCarUIFix(6),
     backgroundColor: '#EEE',
+
   },
   vipCorner: {
     position: 'absolute',
@@ -216,8 +175,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: xmCarUIHSpace(8),
     bottom: xmCarUIVSpace(8),
-    width: xmCarUIIcon(36),
-    height: xmCarUIIcon(36),
+    width: xmCarUIIcon(40),
+    height: xmCarUIIcon(40),
     zIndex: 1,
   },
   playCircle: {
@@ -241,9 +200,8 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   title: {
-    fontSize: xmCarUIShortFont(26),
+    fontSize: xmCarUIShortFont(28),
     marginBottom: xmCarUIVSpace(8),
-    // maxWidth: xmCarUIFix(400),
   },
   metaRow: {
     flexDirection: 'row',
@@ -251,7 +209,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   albumText: {
-    width: xmCarUIFix(210),
     fontSize: xmCarUIFont(24),
     marginRight: xmCarUIHSpace(32),
     maxWidth: xmCarUIFix(260),
@@ -262,31 +219,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   clockIcon: {
-    fontSize: xmCarUIIcon(24),
     marginRight: xmCarUIHSpace(8),
   },
-  actionsRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    width: '100%',
-    position: 'absolute',
-    bottom: xmCarUIVSpace(1),
-    paddingVertical: xmCarUIFix(40),
-  },
-  actionBtn: {
-    borderRadius: 12,
-    elevation: 3,
-    paddingVertical: xmCarUIVSpace(16),
-    paddingHorizontal: xmCarUIVSpace(32),
-    marginRight: xmCarUIVSpace(32),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  actionText: {
-    fontSize: xmCarUIFont(22),
-    fontWeight: '600',
-    textAlign: 'center'
-  },
+  icon: {
+    width: xmCarUIFix(24),
+    height: xmCarUIFix(24),
+  }
 });
 // "找声音"意图的反馈的一键听声音列表组件
 export default React.memo(OneKeyListenCompont); 

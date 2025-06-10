@@ -9,7 +9,7 @@ import NativeRNAudioPlayer from '../../../../specs/NativeRNAudioPlayer'
 const PanoramicTryOut = () => {
   const handleTryOut = () => {
     // 直接播放全景声内容
-    NativeRNAudioPlayer.play(123456) // 替换为实际的全景声内容ID
+    // NativeRNAudioPlayer.play(123456) // 替换为实际的全景声内容ID
   }
 
   return (

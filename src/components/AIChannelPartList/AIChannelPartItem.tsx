@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   number: {
     fontSize: xmCarUIShortFont(28),
-    fontWeight: '500',
+    fontWeight: 'bold',
     color: '#2C2C3C',
     textAlign: 'center',
     lineHeight: xmCarUIShortSpace(48),
@@ -82,11 +82,12 @@ const styles = StyleSheet.create({
   },
   title: {
     marginLeft: xmCarUIShortSpace(16),
-    fontSize: xmCarUIShortFont(28),
+    fontSize: xmCarUIShortSpace(28),
     color: '#2C2C3C',
     flex: 1,
     lineHeight: xmCarUIShortSpace(120),
     textAlignVertical: 'center',
+    paddingRight: xmCarUIShortSpace(10),
   },
   selectedText: {
     color: '#FF4444',

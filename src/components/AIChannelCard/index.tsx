@@ -11,12 +11,13 @@ import UnsubscribeConfirmManager from '../../screens/Dialog/AIChannelUnsubscribe
 import banner_cover_mask from '../../appImages/banner_cover_mask';
 import { useNavigation } from '@react-navigation/native';
 import { RootNavigationProps } from '../../routes/type';
-import { useWebSocket } from '../../context/webSocketService';
+import { PLAYER_SOURCE, useCurrentRadioType, useWebSocket } from '../../context/webSocketService';
 import useRNImage from '../../hooks/useRNImage';
 import { PlaybackState } from '../../context/playStatusContext';
 import PlayStatusContext from '../../context/playStatusContext';
 import banner_icon_pause from '../../appImages/banner_icon_pause';
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
+import NativeLog from '../../specs/NativeLog';
 
 interface AIChannelCardProps {
   radioId: string;
@@ -27,6 +28,7 @@ interface AIChannelCardProps {
   description: string;
   /** 封面图片地址 */
   imageUrl: string;
+  radioType: string;
   type: string;
   /** 卡片宽度 */
   width?: number;
@@ -44,6 +46,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   title,
   description,
   imageUrl,
+  radioType,
   width,
   style,
   type,
@@ -59,6 +62,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   const playStatus = useContext(PlayStatusContext)
   const [playerId, setPlayerId] = useState('')
   const [isPlaying, setIsPlaying] = useState(false)
+  const {updateCurrentRadioType} = useWebSocket();
 
   useEffect(() => {
     if (radioId) {
@@ -108,15 +112,15 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
 
   const handleCardPress = () => {
     navigation.navigate('AIChannelPlayerPage', {
-      type: type as 'subscribe' | 'official',
-      source: "list",
-      radioId: radioId
+      source: PLAYER_SOURCE.AI_CHANNEL_LIST,
+      sourceRadioId: radioId,
+      radioType: radioType
     });
   };
 
   const handlePlayPress = () => {
     // TODO: Implement play functionality
-    if (isPlaying) {
+    if (isPlaying && playStatus.mediaInfo?.radio_id == radioId) {
       NativeLog.d("airadio_card", `pause radioId = ${radioId}`)
       NativeRNAudioPlayer.pause();
     } else {
@@ -125,6 +129,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
         NativeRNAudioPlayer.play();
       } else {
         NativeLog.d("airadio_card", `loadEpisodeListInfo radioId = ${radioId}`)
+        updateCurrentRadioType(radioType);
         loadEpisodeListInfo(radioId);
       }
     }
@@ -157,6 +162,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
               <GlobalText 
                 style={[styles.cardSubTitle]} 
                 numberOfLines={1} ellipsizeMode='tail'>
+                {/* {isPlaying ? playStatus.mediaInfo?.ai_title : description} */}
                 {description}
               </GlobalText>
             </View>
@@ -187,7 +193,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
             </TouchableOpacity>
             
             <Image
-              style={styles.coverMask}
+              style={[styles.coverMask, { width: xmCarUIEle(200), height: xmCarUIEle(91), bottom: xmCarUIEle(-10), right:xmCarUIEle(-18) }]}
               source={banner_cover_mask}
               resizeMode="cover"
             />

@@ -5,7 +5,6 @@ import { TabContentAllCategoryList } from '../../../../types/tabContent'
 import AllCategoryItem from './AllCategoryItem'
 import isEqual from 'lodash.isequal'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
-import { ListType, getItemsPerRow } from '../../../../utils/layoutUtils'
 import NativeActivityConfig from '../../../../specs/NativeActivityConfig'
 
 type Props = {

@@ -1,9 +1,11 @@
-import React, { memo } from 'react'
+import React, { memo, useContext } from 'react'
 import MoreSettingsDialog from '../../screens/Dialog/MoreSettings'
 import SkipSettingsDialog from '../../screens/Dialog/SkipSetting'
 import SpeedDialog from '../../screens/Dialog/Speed'
 import ChannelListDialog from '../../screens/Dialog/AIChannelPartListDialog'
 import UnsubscribeConfirmDialog from '../../screens/Dialog/AIChannelUnsubscribeDialog'
+import { ThemeContext } from '../../context/themeContext'
+import DarkModeContext from '../../context/darkModeContext'
 /**
  * 统一管理所有弹窗组件
  * 包含:

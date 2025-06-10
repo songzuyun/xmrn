@@ -6,11 +6,11 @@ import {
     TouchableOpacity,
     SafeAreaView,
     Image,
-    NativeSyntheticEvent, NativeScrollEvent
+    NativeSyntheticEvent, NativeScrollEvent, NativeModules
 } from 'react-native'
 import Header from '../../components/Header'
 import React, {useState, useEffect, useRef, useContext} from 'react'
-import {RouteProp, useRoute} from '@react-navigation/native'
+import {RouteProp, useNavigation, useRoute} from '@react-navigation/native'
 import {xmCarUIEle, xmCarUIFont, xmCarUIVSpace} from '../../utils/bigScreen'
 import {requestCategory, requestCategoryAlbum,} from "../../services/requestCategory";
 import {CategoryAlbumList, categoryDetails, SortList, TagList} from "../../types/categoryDetails";
@@ -29,6 +29,10 @@ import ListFooter from "./ListFooter";
 import {getItemsPerRow, ListType} from "../../utils/layoutUtils";
 import {ThemeContext} from "../../context/themeContext";
 import {safetyToString} from "@xmly/rn-utils";
+import {RootNavigationProps} from "../../routes/type";
+import {PageType} from "../../types/pageType";
+import StatusBarView from '../../components/StatusBarView';
+import NativePage from '../../specs/NativePage'
 
 interface RouteParams {
     categoryId: number
@@ -41,6 +45,7 @@ const CategoryListPage = () => {
     const route = useRoute<CategoryListRouteProp>()
     const {categoryId, categoryName} = route.params
     const theme = useContext(ThemeContext)
+    const navigation = useNavigation<RootNavigationProps>()
     const [activeTab, setActiveTab] = useState(0)
     const [activeSortOption, setActiveSortOption] = useState(0)
     const [sortOptions, setSortOptions] = useState<SortList[]>([])
@@ -139,7 +144,16 @@ const CategoryListPage = () => {
     }
 
     useEffect(() => {
+        NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
         fetchCategories()
+        const unsubscribeFocus = navigation.addListener('focus', () => {
+            // 页面获得焦点时重新设置全屏
+            NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
+        });
+        return () => {
+            console.log('🎵🎵🎵 移除事件监听器');
+            unsubscribeFocus()
+        };
     }, [])
 
     const renderSortOptions = () => {
@@ -353,6 +367,7 @@ const CategoryListPage = () => {
 
     return (
         <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+            <StatusBarView />
             <Header title={categoryName}/>
             {renderSortOptions()}
             {renderTabs()}
@@ -369,7 +384,8 @@ const styles = StyleSheet.create({
         height: xmCarUIEle(90),
         alignSelf: 'flex-start',
         justifyContent: 'center',
-        marginHorizontal: xmCarUIEle(56),
+        marginStart: xmCarUIEle(56),
+        marginEnd: xmCarUIEle(36),
         marginBottom: xmCarUIEle(16),
         padding: xmCarUIEle(8),
         borderRadius: xmCarUIEle(6),
@@ -401,7 +417,8 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingHorizontal: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(56),
+        marginTop: xmCarUIEle(20),
     },
     loadMore: {
         color: 'rgba(255, 255, 255, 0.6)',

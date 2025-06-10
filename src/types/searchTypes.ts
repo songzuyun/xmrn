@@ -1,3 +1,5 @@
+import { Tag } from "./tabContent"
+
 // 基础类型定义
 export enum SearchTab {
     FEATURED = '精选',
@@ -93,10 +95,12 @@ export interface UnifiedSearchItem {
     intro?: string | null
     tags?: string | null
     created_at?: number
+    imageUrl?: string
     updated_at?: number
+    subscript_configs?: Tag[] | null
 }
 
-export interface UnifiedSearchResponse extends PaginatedResponse<UnifiedSearchItem> {}
+export interface UnifiedSearchResponse extends PaginatedResponse<UnifiedSearchItem> { }
 
 // 专辑相关接口
 export interface AlbumV2 extends UnifiedSearchItem {
@@ -165,12 +169,7 @@ export interface LiveModel extends UnifiedSearchItem {
     category_name?: string
     nickname?: string
     avatar?: string
-    mode?: {
-        mode_type: number
-        mode_name: string
-        first_color: string
-        second_color: string
-    }
+    mode?: LiveModeModel
     start_at?: number
     end_at?: number
     actual_start_at?: number
@@ -186,6 +185,7 @@ export interface AlbumAnchorModuleItem extends UnifiedSearchItem {
     tracks_counts: number
     followers_counts: number
     small_pic?: string
+    smallPic?: string
 }
 
 export interface AnnouncerInfo {
@@ -250,6 +250,7 @@ export interface BestMatchItemType extends BaseSearchResult {
     playCount: string
     album_id?: number
     play_source?: string
+    subscript_configs?: Tag[] | null
 }
 
 export interface CommonItem extends BaseSearchResult {
@@ -259,6 +260,20 @@ export interface CommonItem extends BaseSearchResult {
     play_count: number
     album_id?: number
     play_source?: string
+    isUser?: boolean
+    subscript_configs?: Tag[] | null | undefined
 }
 
-export type FlatListItem = SectionHeader | BestMatchItemType | CommonItem 
+export type FlatListItem = SectionHeader | BestMatchItemType | CommonItem
+
+// 直播模式类型
+export interface LiveModeModel {
+    /** 直播模式类型 */
+    mode_type: number;
+    /** 直播模式名称 */
+    mode_name: string;
+    /** 主色 */
+    first_color: string;
+    /** 次色 */
+    second_color: string;
+}

@@ -4,7 +4,7 @@ import {
   StyleSheet,
   Image,
   SafeAreaView,
-  ActivityIndicator
+  ActivityIndicator, NativeModules
 } from 'react-native'
 import {
   xmCarUIEle,
@@ -28,6 +28,9 @@ import default_none_wifi from "../../appImages/default_none_wifi"
 import default_none_content from "../../appImages/default_none_content"
 import { FlashList } from "@shopify/flash-list"
 import { RootNavigationProps } from '../../routes/type'
+import { PageType } from "../../types/pageType";
+import StatusBarView from '../../components/StatusBarView';
+import NativePage from '../../specs/NativePage'
 
 interface RouteParams {
   title: string
@@ -58,10 +61,19 @@ const PurchasePage = () => {
   }, [containerWidth])
 
   useEffect(() => {
+    NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
     pageNo.current = 1
     setHasMore(true)
     setFetchStatus(FetchStatus.loading)
     fetchPurchaseList()
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      // 页面获得焦点时重新设置全屏
+      NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
+    });
+    return () => {
+      console.log('🎵🎵🎵 移除事件监听器');
+      unsubscribeFocus()
+    };
   }, [])
 
   const handleRetry = () => {
@@ -186,7 +198,8 @@ const PurchasePage = () => {
   }
 
   return (
-      <SafeAreaView style={[styles.container, {backgroundColor: theme.select_tab_bg_color}]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.select_tab_bg_color }]}>
+      <StatusBarView />
       <Header title={title} />
       {renderSubscribeContent()}
     </SafeAreaView>

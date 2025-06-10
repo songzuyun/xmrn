@@ -37,7 +37,7 @@ const TrackItem: React.FC<Props> = ({
     const playerId = String(track?.id || '');
     const position = played_secs || 0;
     const progress = track?.duration ? Math.floor((position / track.duration) * 100) : 0;
-    const progressText = progress >= 100 ? '已播完' : `已播${progress}%`;
+    const progressText = progress >= 100 ? '已播完' : `已播${Math.max(progress, 1)}%`;
     // 计算是否是当前播放的曲目
     const isCurrentMedia = playerId &&
         (playStatus.mediaInfo?.album_id === playerId.toString() ||
@@ -64,9 +64,8 @@ const TrackItem: React.FC<Props> = ({
     const handlePress = () => {
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
-            const trackId = String(track.id)
-            NativeRNAudioPlayer.playWithTrack(trackId, String(track.album_id), track.play_source || null)
-            navigation.navigate('PlayPage', {trackId: trackId})
+            NativeRNAudioPlayer.playWithTrack(track.id.toString(), track.album_id.toString(), track.play_source || null)
+            navigation.navigate('PlayPage', {albumId: track.album_id.toString()})
         }
     };
 
@@ -113,7 +112,7 @@ const TrackItem: React.FC<Props> = ({
                 <GlobalText
                     style={[
                         styles.title,
-                        {color: theme.titleColor}
+                        {color: theme.listColor}
                     ]}
                     numberOfLines={2}
                 >
@@ -143,7 +142,7 @@ const TrackItem: React.FC<Props> = ({
                     <GlobalText
                         style={[
                             styles.progress,
-                            {color: progress >= 100 ? theme.regularTextColor : '#FF7C3A'}
+                            {color: progress >= 100 ? theme.regularTextColor : '#FF7C3Ab3'}
                         ]}
                     >
                         {progressText}

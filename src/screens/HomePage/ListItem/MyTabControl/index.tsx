@@ -27,8 +27,14 @@ const MyTabControl = (props: Props) => {
   const { isDarkMode } = useApp()
   const navigation = useNavigation<RootNavigationProps>()
   const themeImages = useRNImage()
-
+  const { userInfo } = useApp()
   const handlePressPaid = () => {
+    if (!userInfo.detailInfo?.isLogin) {
+      NativePage.start(
+        `tingcar://open?msg_type=login`,
+      )
+      return
+    }
     navigation.navigate('PurchasePage', {title: '我的已购'})
   }
   
@@ -108,7 +114,7 @@ const styles = StyleSheet.create({
   },
   toolButtonWrapper: {
     height: xmCarUIEle(182),
-    borderRadius: xmCarUIEle(12),
+    borderRadius: xmCarUIEle(6),
     overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
