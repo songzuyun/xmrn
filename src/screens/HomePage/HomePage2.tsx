@@ -165,7 +165,7 @@ const HomePage2 = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: xmCarUIVSpace(44),
+    paddingTop: xmCarUIVSpace(30),
   },
   tabHeader: {
     height: xmCarUIEle(96),

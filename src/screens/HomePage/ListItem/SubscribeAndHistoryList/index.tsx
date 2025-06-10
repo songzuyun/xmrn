@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: xmCarUIEle(88),
     paddingHorizontal: xmCarUIHSpace(32),
-    paddingVertical: xmCarUIVSpace(32),
+    // paddingVertical: xmCarUIVSpace(32),
   },
   titleContainer: {
     flexDirection: 'row',

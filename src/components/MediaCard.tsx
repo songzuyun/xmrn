@@ -79,15 +79,15 @@ const MediaCard: React.FC<MediaCardProps> = ({
       {/* 封面图 */}
       <View style={styles.coverContainer}>
         {/* 底层默认图片 */}
-        <FastImage
+        {/* <FastImage
           source={defaultSource as any}
           style={styles.coverImage}
           resizeMode="cover"
-        />
+        /> */}
         
         {/* 上层实际图片 */}
         {imageUrl && (
-          <FastImage
+          <Image
             source={{ uri: imageUrl }}
             style={styles.coverImage}
             resizeMode="cover"

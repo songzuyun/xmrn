@@ -92,11 +92,11 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({
     >
       <View style={[styles.imageContainer, height ? { height } : {}]}>
         {/* 底层默认图片 */}
-        <FastImage
-          source={defaultSource as any}
+        {/* <Image
+          source={defaultSource}
           style={styles.backgroundImage}
           resizeMode="cover"
-        />
+        /> */}
         
         {/* 上层实际图片 */}
         {imageUrl && (
