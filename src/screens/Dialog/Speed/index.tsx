@@ -10,14 +10,75 @@ import useRNImage from '../../../hooks/useRNImage'
 /**
  * 倍速播放弹窗组件
  */
+
+// 速度显示组件
+const SpeedDisplay = memo(({ speed }: { speed: number }) => {
+  const { layoutOrientation } = useContainerSize()
+  const isPortrait = layoutOrientation === 1
+  const themeContext = useContext(ThemeContext)
+
+  return (
+    <GlobalText style={[styles.currentSpeed, { 
+      color: themeContext.titleColor,
+      width: isPortrait ? xmCarUIShortSpace(180) : xmCarUIEle(180),
+      fontSize: isPortrait ? xmCarUIShortSpace(80) : xmCarUIFont(80),
+      marginHorizontal: isPortrait ? xmCarUIShortSpace(40) : xmCarUIEle(40)
+    }]}>{speed.toFixed(1)}x</GlobalText>
+  )
+})
+
+// 滑块文本组件
+const SliderText = memo(({ speed }: { speed: number }) => {
+  const themeContext = useContext(ThemeContext)
+  
+  return (
+    <GlobalText style={[styles.sliderText, { 
+      color: themeContext.listColor,
+      fontSize: xmCarUIFont(32)
+    }]}>{speed.toFixed(1)}x</GlobalText>
+  )
+})
+
+// 刻度按钮组件
+const SpeedOption = memo(({ 
+  speed,
+  onPress 
+}: { 
+  speed: number
+  onPress: (speed: number) => void 
+}) => {
+  const themeContext = useContext(ThemeContext)
+
+  return (
+    <TouchableOpacity
+      style={[styles.speedOption, {
+        paddingVertical: xmCarUIEle(8),
+        paddingHorizontal: xmCarUIEle(2),
+        minWidth: xmCarUIEle(50),
+        height: xmCarUIEle(64)
+      }]}
+      onPress={() => onPress(speed)}
+    >
+      <GlobalText style={[
+        styles.speedText,
+        { 
+          color: themeContext.listColor,
+          fontSize: xmCarUIFont(32)
+        }
+      ]}>{speed.toFixed(1)}x</GlobalText>
+    </TouchableOpacity>
+  )
+})
+
 const SpeedDialog = () => {
   const [visible, setVisible] = useState(false)
   const [currentSpeed, setCurrentSpeed] = useState(1.0)
+  const speedRef = useRef(1.0)
   const cacheSpeed = useRef(1.0)
   const [onlyForAlbum, setOnlyForAlbum] = useState(false)
   const slideAnim = useMemo(() => new Animated.Value(0), [])
   const { layoutOrientation } = useContainerSize()
-  const [sliderWidth, setSliderWidth] = useState(xmCarUIEle(48))
+  const [sliderWidth] = useState(xmCarUIEle(48))
   const [trackWidth, setTrackWidth] = useState(0)
   const lastOffset = useRef(0)
   const initialDx = useRef(0)
@@ -27,18 +88,17 @@ const SpeedDialog = () => {
   const MIN_SPEED = 0.5
   const MAX_SPEED = 3.0
 
-
-  // 更新滑块位置的动画
-  const updateSlidePosition = useCallback((speed: number) => {
-    if (trackWidth === 0) return
-
-    const maxMove = trackWidth - sliderWidth
-    const percentage = ((speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * 100
-
-    // 直接设置值，不使用动画
-    slideAnim.setValue(percentage)
-    lastOffset.current = percentage
-  }, [slideAnim, trackWidth, sliderWidth])
+  // 更新速度显示
+  const updateSpeedDisplay = useCallback((speed: number) => {
+    speedRef.current = speed
+    // 强制更新显示组件
+    setCurrentSpeed(prev => {
+      if (prev !== speed) {
+        return speed
+      }
+      return prev
+    })
+  }, [])
 
   // 初始化时获取速度配置
   useEffect(() => {
@@ -55,9 +115,9 @@ const SpeedDialog = () => {
   // 监听 trackWidth 变化，在获取到宽度后更新滑块位置
   useEffect(() => {
     if (trackWidth > 0 && currentSpeed) {
-      updateSlidePosition(currentSpeed)
+      updateSpeedDisplay(currentSpeed)
     }
-  }, [trackWidth, currentSpeed, updateSlidePosition])
+  }, [trackWidth, currentSpeed, updateSpeedDisplay])
 
   useEffect(() => {
     const handleChange = ({ visible }: { visible: boolean }) => {
@@ -91,10 +151,10 @@ const SpeedDialog = () => {
     if (currentSpeed !== speed) {
       cacheSpeed.current = currentSpeed
       setCurrentSpeed(speed)
-      updateSlidePosition(speed)
+      updateSpeedDisplay(speed)
       saveConfig(onlyForAlbum, cacheSpeed.current, speed)
     }
-  }, [updateSlidePosition, currentSpeed, saveConfig, onlyForAlbum])
+  }, [updateSpeedDisplay, currentSpeed, saveConfig, onlyForAlbum])
 
   // 点击加减按钮-调整速度
   const handleSpeedAdjust = useCallback((increment: boolean) => {
@@ -103,12 +163,12 @@ const SpeedDialog = () => {
         ? Math.min(prevSpeed + 0.1, MAX_SPEED)
         : Math.max(prevSpeed - 0.1, MIN_SPEED)
       const roundedSpeed = Number(newSpeed.toFixed(1))
-      updateSlidePosition(roundedSpeed)
+      updateSpeedDisplay(roundedSpeed)
       cacheSpeed.current = prevSpeed
       saveConfig(onlyForAlbum, prevSpeed, roundedSpeed)
       return roundedSpeed
     })
-  }, [updateSlidePosition, saveConfig, onlyForAlbum])
+  }, [updateSpeedDisplay, saveConfig, onlyForAlbum])
 
   const handleOnlyForAlbumChange = useCallback((value: boolean) => {
     setOnlyForAlbum(value)
@@ -157,6 +217,7 @@ const SpeedDialog = () => {
       const currentValue = Number(JSON.stringify(slideAnim))
 
       cacheSpeed.current = currentSpeed
+      speedRef.current = currentSpeed
       console.log('🎨🎨🎨 手指按下时，缓存当前速度', cacheSpeed.current, currentSpeed)
       slideAnim.setOffset(0)
       slideAnim.setValue(currentValue)
@@ -204,7 +265,7 @@ const SpeedDialog = () => {
           willUpdate: currentSpeed !== roundedSpeed
         })
         if (currentSpeed !== roundedSpeed) {
-          setCurrentSpeed(Number(roundedSpeed.toFixed(1)))
+          updateSpeedDisplay(roundedSpeed)
           initialDx.current = gestureState.dx
           lastOffset.current = boundedX
           console.log('🎨🎨🎨 更新后：', {
@@ -221,7 +282,11 @@ const SpeedDialog = () => {
       const speedRange = MAX_SPEED - MIN_SPEED
       const finalSpeed = MIN_SPEED + (currentValue / 100) * speedRange
       const roundedFinalSpeed = Number(finalSpeed.toFixed(1))
-      setCurrentSpeed(roundedFinalSpeed)
+      
+      if (roundedFinalSpeed !== currentSpeed) {
+        updateSpeedDisplay(roundedFinalSpeed)
+      }
+      
       Animated.timing(slideAnim, {
         toValue: currentValue,
         duration: 200,
@@ -231,7 +296,7 @@ const SpeedDialog = () => {
       })
       lastOffset.current = currentValue
     }
-  }), [trackWidth])
+  }), [trackWidth, updateSpeedDisplay])
 
   const handleTrackLayout = useCallback((event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout
@@ -304,12 +369,7 @@ const SpeedDialog = () => {
                     }}
                   />
                 </TouchableOpacity>
-                <GlobalText style={[styles.currentSpeed, { 
-                  color: themeContext.titleColor,
-                  width: isPortrait ? xmCarUIShortSpace(180) : xmCarUIEle(180),
-                  fontSize: isPortrait ? xmCarUIShortSpace(80) : xmCarUIFont(80),
-                  marginHorizontal: isPortrait ? xmCarUIShortSpace(40) : xmCarUIEle(40)
-                }]}>{currentSpeed.toFixed(1)}x</GlobalText>
+                <SpeedDisplay speed={currentSpeed} />
                 <TouchableOpacity
                   style={[styles.speedButton, { 
                     justifyContent: 'center',
@@ -347,24 +407,10 @@ const SpeedDialog = () => {
                   >
                     {speeds.map((speed, index) => (
                       <React.Fragment key={speed}>
-                        <TouchableOpacity
-                          style={[styles.speedOption, {
-                            paddingVertical: xmCarUIEle(8),
-                            paddingHorizontal: xmCarUIEle(2),
-                            minWidth: xmCarUIEle(50),
-                            height: xmCarUIEle(64)
-                          }]}
-                          onPress={() => handleSpeedSelect(speed)}
-                        >
-                          <GlobalText style={[
-                            styles.speedText,
-                            { 
-                              color: themeContext.listColor,
-                              fontSize: xmCarUIFont(32)
-                            },
-                            Math.abs(currentSpeed - speed) < 0.05 && styles.speedTextActive
-                          ]}>{speed.toFixed(1)}x</GlobalText>
-                        </TouchableOpacity>
+                        <SpeedOption 
+                          speed={speed}
+                          onPress={handleSpeedSelect}
+                        />
                         {index < speeds.length - 1 && (
                           <View style={[styles.scaleContainer, {
                             height: xmCarUIEle(64)
@@ -390,10 +436,7 @@ const SpeedDialog = () => {
                         }
                       ]}
                     >
-                      <GlobalText style={[styles.sliderText, { 
-                        color: themeContext.listColor,
-                        fontSize: xmCarUIFont(32)
-                      }]}>{currentSpeed.toFixed(1)}x</GlobalText>
+                      <SliderText speed={currentSpeed} />
                     </Animated.View>
                   </View>
                 </View>

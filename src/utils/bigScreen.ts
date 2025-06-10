@@ -30,7 +30,7 @@ class XMUIScaleMng {
 function xmUI_FixedScale() {
   const screenWidth = Dimensions.get('window').width
   const screenHeight = Dimensions.get('window').height
-  return 1/1.75
+  return 1
   // if (screenWidth > screenHeight) {
   //   // return screenWidth / 1920
   //   return screenHeight / 1080
@@ -44,7 +44,7 @@ function xmUI_FixedScale() {
 function xmUI_FixedShortScale() {
   const screenWidth = Dimensions.get('window').width
   const screenHeight = Dimensions.get('window').height
-  return 1/1.75
+  return 1
   // if (screenWidth > screenHeight) {
   //   return screenHeight / 1080
   // } else {

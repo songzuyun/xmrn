@@ -284,15 +284,12 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     useEffect(() => {
         // 根据屏幕方向设置页面类型
         if (isLandscape) {
-            NativeModules.RNAudioPlayer.isEntryPlayer(false);
             NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
         } else {
-            NativeModules.RNAudioPlayer.isEntryPlayer(true);
             NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
         }
         console.log('屏幕方向变化:', isLandscape);
         return () => {
-            NativeModules.RNAudioPlayer.isEntryPlayer(false);
             NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
         };
     }, [isLandscape]);
