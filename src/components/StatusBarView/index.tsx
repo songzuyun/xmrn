@@ -12,6 +12,7 @@ const StatusBarView: React.FC = () => {
     const get_system_bar_height = async () => {
       try {
         const system_bar_height = await NativeModules.ActivityConfig.getSystemBarHeight();
+        NativeModules.Log.d("ai_player_page", "状态栏高度：" + system_bar_height.statusBarHeight);
         set_status_bar_height(system_bar_height.statusBarHeight);
       } catch (error) {
         console.log('获取状态栏高度失败:', error);
