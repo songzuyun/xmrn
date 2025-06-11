@@ -45,6 +45,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   });
 
   const isLandscape = useMemo(() => {
+    NativeModules.Log.d("ai_player_page", "width: " + width + ", height: " + height);
     return width > height;
   }, [width, height]);
 
@@ -123,6 +124,8 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
     return () => clearInterval(interval);
   }, []);
+
+  NativeModules.Log.d("ai_player_page", "进入 AIChannelPlayerPage 页面渲染。。。。");
 
   return (
     <View style={{ flex: 1 }}>
