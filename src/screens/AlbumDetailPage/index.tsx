@@ -36,6 +36,8 @@ import img_album_cover from '../../appImages/img_album_cover_shape'
 import StickyHeader from "react-native-stickyheader";
 import TitleHeader from "./TitleHeader";
 import StatusBarView from '../../components/StatusBarView';
+import { InViewPort } from '@xmly/rn-components/dist/InViewPort';
+import { ListFooterInViewPortGroupName } from '../../constants';
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -92,6 +94,17 @@ const AlbumDetailPage: React.FC = () => {
     const [hasMore, setHasMore] = useState(true);
     const scrollViewRef = useRef<ScrollView>(null);
     const [refreshing, setRefreshing] = React.useState(false);
+
+    // 添加InViewPort支持
+    const listFooterInViewChecker = useRef(
+        InViewPort.getCheckBatcher(ListFooterInViewPortGroupName),
+    ).current;
+
+    useEffect(() => {
+        return () => {
+            listFooterInViewChecker.dispose({ abort: true });
+        };
+    }, []);
 
     const onHeaderLayout = useCallback(() => {
         if (headerRef.current) {
@@ -440,50 +453,10 @@ const AlbumDetailPage: React.FC = () => {
         })
     };
 
-    const handleStickyStateChange = (sticky: boolean) => {
-        setIsSticky(sticky);
-    };
-
-    const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-        const offsetY = event.nativeEvent.contentOffset.y;
-        const contentHeight = event.nativeEvent.contentSize.height;
-        const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
-        const scrollOffset = event.nativeEvent.contentOffset.y;
-
-        // 是否滑动到底部
-        const isEndReached = scrollOffset + scrollViewHeight >= contentHeight;
-        // 内容高度是否大于列表高度
-        const isContentFillPage = contentHeight >= scrollViewHeight;
-
-        if (isContentFillPage && isEndReached) {
-            // 已滑动scrollview底部，触发加载分页请求
-            handleLoadMore()
-        }
-        // 处理 sticky header
-        // 处理 sticky header
-        const sticky = offsetY >= headerHeight;
-        handleStickyStateChange(sticky);
-    };
-
-    const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-        const offsetY = event.nativeEvent.contentOffset.y;
-        const contentHeight = event.nativeEvent.contentSize.height;
-        const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
-        const scrollOffset = event.nativeEvent.contentOffset.y;
-
-        // 是否滑动到底部
-        const isEndReached = scrollOffset + scrollViewHeight >= contentHeight;
-        // 内容高度是否大于列表高度
-        const isContentFillPage = contentHeight >= scrollViewHeight;
-
-        if (isContentFillPage && isEndReached) {
-            // 已滑动scrollview底部，触发加载分页请求
-            handleLoadMore()
-        }
-        // 处理 sticky header
-        // 处理 sticky header
-        const sticky = offsetY >= headerHeight;
-        handleStickyStateChange(sticky);
+    // 处理滚动事件
+    const handleScroll = (event: any) => {
+        listFooterInViewChecker.schedule();
+        event.persist();
     };
 
     if (fetchStatus === FetchStatus.loading) {
@@ -677,6 +650,12 @@ const AlbumDetailPage: React.FC = () => {
                     playingTrackId={playStatus.mediaInfo?.track_id}
                     onItemPress={handleTrackPress}
                     targetPosition={targetPosition}
+                    refreshing={refreshing}
+                    onRefresh={handleRefresh}
+                    hasMore={hasMore}
+                    onLoadMore={handleLoadMore}
+                    isLoadingMore={isLoadingMore}
+                    onScroll={handleScroll}
                 />
             </View>
         </>
@@ -685,55 +664,9 @@ const AlbumDetailPage: React.FC = () => {
     return (
         <View style={[styles.container, { backgroundColor: theme.album_detail_header_bg_color }]}>
             <StatusBarView />
-            <Animated.ScrollView
-                ref={scrollViewRef}
-                onScroll={Animated.event(
-                    [
-                        {
-                            nativeEvent: { contentOffset: { y: scrollY.current } },
-                        },
-                    ],
-                    {
-                        useNativeDriver: true,
-                        listener: handleScroll,
-                    },
-                )}
-                onMomentumScrollEnd={handleScrollEnd}
-                onScrollEndDrag={handleScrollEnd}
-                scrollEventThrottle={16}
-                refreshControl={
-                    <RefreshControl
-                        refreshing={refreshing}
-                        onRefresh={handleRefresh}
-                        colors={['#999999']}
-                        tintColor="#999999"
-                    />
-                }>
-                <Animated.View
-                    ref={headerRef}
-                    onLayout={onHeaderLayout}>
-                    {isLandscape ? LandscapeHeader : PortraitHeader}
-                </Animated.View>
-                <StickyHeader
-                    stickyHeaderY={headerHeight}
-                    stickyScrollY={scrollY.current}>
-                    <View
-                        style={[styles.headerPortrait, {
-                            backgroundColor: theme.album_detail_header_bg_color,
-                            display: isSticky ? 'flex' : 'none'
-                        }]}>
-                        <TitleHeader title={title} isSubscribed={isSubscribed} onSubscribeClick={handleSubscribe} />
-                    </View>
-                    {TrackListControl}
-                </StickyHeader>
-                {TrackListContainer}
-                {hasMore && isLoadingMore && (
-                    <View style={[styles.loadingMoreContainer, { backgroundColor: theme.album_detail_content_bg_color }]}>
-                        <Text
-                            style={[styles.loadingMoreText, { color: theme.album_page_sub_title_color }]}>加载中...</Text>
-                    </View>
-                )}
-            </Animated.ScrollView>
+            {isLandscape ? LandscapeHeader : PortraitHeader}
+            {TrackListControl}
+            {TrackListContainer}
         </View>
     );
 };
@@ -1021,17 +954,6 @@ const styles = StyleSheet.create({
         marginStart: xmCarUIEle(-50),
         marginBottom: xmCarUIEle(-40),
         zIndex: 1,
-    },
-    loadingMoreContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingVertical: xmCarUIEle(16),
-    },
-    loadingMoreText: {
-        fontSize: xmCarUIEle(24),
-        color: '#999999',
-        marginLeft: xmCarUIEle(8),
     },
 });
 
