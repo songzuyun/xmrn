@@ -650,6 +650,7 @@ const AlbumDetailPage: React.FC = () => {
                     playingTrackId={playStatus.mediaInfo?.track_id}
                     onItemPress={handleTrackPress}
                     targetPosition={targetPosition}
+                    hasPrevious={hasPrevious}
                     refreshing={refreshing}
                     onRefresh={handleRefresh}
                     hasMore={hasMore}

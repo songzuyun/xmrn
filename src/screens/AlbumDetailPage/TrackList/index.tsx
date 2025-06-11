@@ -17,6 +17,7 @@ interface TrackListProps {
   playingTrackId: string | undefined
   onItemPress?: (item: TrackItem) => void
   targetPosition?: number | null
+    hasPrevious?: boolean
   refreshing?: boolean
   onRefresh?: () => void
   hasMore?: boolean
@@ -31,7 +32,8 @@ const TrackList: React.FC<TrackListProps> = ({
     isLandscape,
     playingTrackId,
     onItemPress,
-    targetPosition,
+                                                 targetPosition,
+                                                 hasPrevious = false,
     refreshing = false,
     onRefresh,
     hasMore = false,
@@ -152,7 +154,7 @@ const TrackList: React.FC<TrackListProps> = ({
                 maxToRenderPerBatch={10}
                 windowSize={5}
                 refreshControl={
-                    onRefresh ? (
+                    (onRefresh && hasPrevious) ? (
                         <RefreshControl
                             refreshing={refreshing}
                             onRefresh={onRefresh}
