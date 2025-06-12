@@ -125,7 +125,8 @@ const HomePage = () => {
   if (currentPage === undefined) {
     return null
   }
-  const showSearchIcon = true
+  //这里分渠道设置
+  const showSearchIcon = false
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
