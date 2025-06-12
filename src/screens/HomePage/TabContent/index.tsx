@@ -214,6 +214,7 @@ const TabContent = (props: Props) => {
         height: containerHeight ? containerHeight - TAB_HEADER_MARGIN_BOTTOM : '100%',
         width: containerWidth || '100%',
         flex: containerHeight ? 0 : 1,
+        paddingBottom: 80
       }}>
       {renderContent()}
     </View>

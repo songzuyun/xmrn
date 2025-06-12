@@ -18,7 +18,7 @@ import {
 import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
-import { hitSlop, safetyToString, xmUIHSpace, xmUIEle } from '@xmly/rn-utils'
+import { hitSlop, safetyToString, xmUIHSpace } from '@xmly/rn-utils'
 import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
 import StatusBarView from '../../components/StatusBarView'
@@ -34,6 +34,7 @@ const HomePage = () => {
   const { tabs, tabDetails, initialIndex } = useTabs()
   const [currentPage, setCurrentPage] = useState<number | undefined>(undefined)
   const mainTabScrollValue = useValue(0)
+  const navigation = useNavigation()
   console.log('HomePage initialIndex = ', initialIndex)
 
 
@@ -117,7 +118,8 @@ const HomePage = () => {
   }
 
   const handleJumpSearch = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=search')
+    // NativeModules.Page.start('tingcar://open?msg_type=search')
+    navigation.navigate('SearchPage', {})
     eventReport.searchEntryClick()
   }
   if (currentPage === undefined) {
@@ -192,18 +194,18 @@ const styles = StyleSheet.create({
     marginBottom: xmCarUIVSpace(30),
   },
   searchWrapper: {
-    width: xmUIEle(96),
+    width: xmCarUIEle(104),
     height: '100%',
-    marginLeft: xmUIHSpace(SearchEntryMarginL),
-    marginRight: xmUIHSpace(SearchEntryMarginR),
+    marginLeft: xmCarUIHSpace(SearchEntryMarginL),
+    marginRight: xmCarUIHSpace(SearchEntryMarginR),
     backgroundColor: '#010A0A0A',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: xmUIEle(16),
+    borderRadius: xmCarUIEle(16),
   },
   searchIcon: {
-    width: xmUIEle(33),
-    height: xmUIEle(33),
+    width: xmCarUIEle(33),
+    height: xmCarUIEle(33),
     alignSelf: 'center',
     alignItems: 'center',
   },

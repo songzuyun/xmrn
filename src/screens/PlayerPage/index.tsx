@@ -48,10 +48,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     const getBarHeight = async () => {
       const barHeight = await NativeModules.ActivityConfig.getSystemBarHeight()
       console.log('PlayerPage barHeight', barHeight)
-      // setBarHeight(barHeight)
-      setBarHeight({ 
-        statusBarHeight: 50,
-        navigatorBarHeight: 0})
+      setBarHeight(barHeight)
       // console.log('PlayerPage barHeight', barHeight)
     }
     getBarHeight()
