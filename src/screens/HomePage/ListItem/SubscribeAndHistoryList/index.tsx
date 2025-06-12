@@ -48,7 +48,7 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
           <Image style={styles.iconArrow} source={icon_header_arrow} />
         </View>
       </View>
-    </View>
+      </View>
   )
 }
 

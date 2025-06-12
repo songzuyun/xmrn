@@ -18,10 +18,11 @@ import {
 import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
-import { hitSlop, safetyToString } from '@xmly/rn-utils'
+import { hitSlop, safetyToString, xmUIHSpace } from '@xmly/rn-utils'
 import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
 import StatusBarView from '../../components/StatusBarView'
+import { PageType } from '../../types/pageType';
 
 const contentProps: any = {
   bounces: false,
@@ -33,7 +34,16 @@ const HomePage = () => {
   const { tabs, tabDetails, initialIndex } = useTabs()
   const [currentPage, setCurrentPage] = useState<number | undefined>(undefined)
   const mainTabScrollValue = useValue(0)
+  const navigation = useNavigation()
   console.log('HomePage initialIndex = ', initialIndex)
+
+
+  useEffect(() => {
+    NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
+    return () => {
+      // unsubscribeFocus()
+    };
+  }, []);
 
   useEffect(() => {
     eventReport.pageViewExpo({
@@ -108,12 +118,14 @@ const HomePage = () => {
   }
 
   const handleJumpSearch = () => {
-    NativeModules.Page.start('tingcar://open?msg_type=search')
+    // NativeModules.Page.start('tingcar://open?msg_type=search')
+    navigation.navigate('SearchPage', {})
     eventReport.searchEntryClick()
   }
   if (currentPage === undefined) {
     return null
   }
+  const showSearchIcon = true
   return (
     <ContentTabContextNoEffect.Provider value={{ mainTabScrollValue }}>
       <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
@@ -124,19 +136,19 @@ const HomePage = () => {
             onTabBarItemPress={handleTabItemPress}
           />
 
-          {/* 搜索按钮暂时注释掉
-          <Touch
+          {/* 搜索按钮暂时注释掉 */}
+          {showSearchIcon && <Touch
             activeOpacity={1}
             hitSlop={hitSlop(5)}
             onPress={handleJumpSearch}>
-            <View style={styles.searchWrapper}>
+            <View style={[styles.searchWrapper, {backgroundColor: theme.search_icon_bg_color}]}>
               <Image
                 style={[styles.searchIcon, { tintColor: theme.tab_icon_color }]}
                 source={icon_search}
               />
             </View>
-          </Touch>
-          */}
+          </Touch>}
+         
 
         </View>
         <ScrollableTabView
@@ -174,21 +186,29 @@ const styles = StyleSheet.create({
     paddingTop: xmCarUIVSpace(44),
   },
   tabHeader: {
-    height: xmCarUIEle(96),
+    height: xmCarUIEle(104),
     flexDirection: 'row',
     alignItems: 'center',
-    paddingBottom: xmCarUIVSpace(45),
+    justifyContent: 'center',
+    // paddingBottom: xmCarUIVSpace(45),
     marginBottom: xmCarUIVSpace(30),
   },
-  // searchWrapper: {
-  //   width: xmUIEle(SearchEntryWidth),
-  //   marginLeft: xmUIHSpace(SearchEntryMarginL),
-  //   marginRight: xmUIHSpace(SearchEntryMarginR),
-  // },
-  // searchIcon: {
-  //   width: xmUIEle(33),
-  //   height: xmUIEle(33),
-  // },
+  searchWrapper: {
+    width: xmCarUIEle(104),
+    height: '100%',
+    marginLeft: xmCarUIHSpace(SearchEntryMarginL),
+    marginRight: xmCarUIHSpace(SearchEntryMarginR),
+    backgroundColor: '#010A0A0A',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: xmCarUIEle(16),
+  },
+  searchIcon: {
+    width: xmCarUIEle(33),
+    height: xmCarUIEle(33),
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
 })
 
 export default React.memo(HomePage, isEqual)

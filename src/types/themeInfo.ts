@@ -55,6 +55,7 @@ export interface ThemeStyle {
   search_item_subtitle_color: string
   search_tab_selected_color: string
   search_tab_unselected_color: string
+  search_icon_bg_color: string
 
   //弹窗相关
   dialog_mask_color: string

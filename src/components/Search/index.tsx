@@ -284,15 +284,12 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     useEffect(() => {
         // 根据屏幕方向设置页面类型
         if (isLandscape) {
-            NativeModules.RNAudioPlayer.isEntryPlayer(false);
             NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
         } else {
-            NativeModules.RNAudioPlayer.isEntryPlayer(true);
             NativeModules.Page.setPageType(PageType.PAGE_TYPE_PLAYER);
         }
         console.log('屏幕方向变化:', isLandscape);
         return () => {
-            NativeModules.RNAudioPlayer.isEntryPlayer(false);
             NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
         };
     }, [isLandscape]);
@@ -1551,7 +1548,7 @@ const styles = StyleSheet.create({
     searchBar: {
         flexDirection: 'row',
         alignItems: 'center',
-        height: xmCarUIEle(64),
+        height: xmCarUIEle(74),
         backgroundColor: '#fff',
         borderRadius: xmCarUIEle(100),
         paddingHorizontal: xmCarUIEle(16),
@@ -1568,8 +1565,8 @@ const styles = StyleSheet.create({
         zIndex: 100,
     },
     searchIcon: {
-        width: xmCarUIEle(32),
-        height: xmCarUIEle(32),
+        width: xmCarUIEle(42),
+        height: xmCarUIEle(42),
         marginRight: xmCarUIEle(16),
     },
     input: {
