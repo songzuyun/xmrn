@@ -225,7 +225,6 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
         // 非全屏模式下显示购买提示
         buyTipsResult && (
           <View style={[styles.tipsContainer, {
-            width: isLandscape? xmCarUIEle(856) : xmCarUIShortSpace(856),
             height: '100%',
             marginLeft: isLandscape? xmCarUIEle(40) : xmCarUIShortSpace(8),
             borderRadius: xmCarUIShortSpace(9),
@@ -277,6 +276,7 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
                     style={[
                       {
                         marginLeft: isLandscape ? xmCarUIEle(16) : xmCarUIShortSpace(16),
+                        marginRight: isLandscape ? xmCarUIEle(32) : xmCarUIShortSpace(32),
                         fontSize: xmCarUIShortSpace(26),
                         color: getBaseColor(buyTipsResult),
                         lineHeight: xmCarUIShortSpace(36),
@@ -312,6 +312,7 @@ const styles = StyleSheet.create({
   iconArrow: {},
   tipsContainer: {
     justifyContent: 'center',
+    flexShrink: 1,
   },
   tipsImage: {
     // width: 'auto', // 删除这个无效的width设置
