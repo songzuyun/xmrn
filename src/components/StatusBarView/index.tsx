@@ -11,16 +11,19 @@ const StatusBarView: React.FC = () => {
   useEffect(() => {
     const get_system_bar_height = async () => {
       try {
-        // const system_bar_height = await NativeModules.ActivityConfig.getSystemBarHeight();
-        // set_status_bar_height(system_bar_height.statusBarHeight - xmCarUIVSpace(34));
-        set_status_bar_height(50);
+        const system_bar_height = await NativeModules.ActivityConfig.getSystemBarHeight();
+        NativeModules.Log.d("ai_player_page", "状态栏高度：" + system_bar_height.statusBarHeight);
+        set_status_bar_height(system_bar_height.statusBarHeight  - xmCarUIVSpace(34));
       } catch (error) {
+        NativeModules.Log.d("ai_player_page", "获取状态栏高度抛出异常：" + error);
         console.log('获取状态栏高度失败:', error);
       }
     };
 
     get_system_bar_height();
   }, []);
+
+  NativeModules.Log.d("ai_player_page", "进入 StatusBarView 页面渲染。。。。");
 
   return (
     <View style={[styles.container, { height: status_bar_height }]} />

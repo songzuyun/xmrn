@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Image, DeviceEventEmitter, NativeModules } from 'react-native';
+import { View, Image, DeviceEventEmitter, NativeModules, TouchableOpacity } from 'react-native';
 import GlobalText from '../GlobalText';
 import play_loop from '../../appImages/play_loop';
 import useApp from '../../hooks/useApp';
@@ -80,16 +80,22 @@ const SyncInfoBar: React.FC = () => {
     });
   }, []);
 
-
+  const handlePress = () => {
+    console.log('SyncInfoBar clicked');
+    // TODO: 添加具体的点击处理逻辑
+    NativeModules.AudioTransfer.showTransferDialog()
+  };
 
   console.log('showTransfer', showTransfer);
    if (!showTransfer) return null;
 
   return (
-    <View style={containerStyle}>
+    <TouchableOpacity activeOpacity={1} onPress={handlePress}>
+      <View style={containerStyle}>
         <Image source={icon_transfer} style={iconStyle} />
         <GlobalText style={textStyle}>{displayMessage}</GlobalText>
       </View>
+    </TouchableOpacity>
   );
 };
 

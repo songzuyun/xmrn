@@ -33,13 +33,25 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
   const aiChannelInfoStatus = useAiChannelInfoStatus()
+  const containerRef = useRef<View>(null);
+  const [containerLayout, setContainerLayout] = useState<{
+    width: number;
+    height: number;
+    visible: boolean;
+  }>({
+    width: 0,
+    height: 0,
+    visible: true
+  });
 
   const isLandscape = useMemo(() => {
+    NativeModules.Log.d("ai_player_page", "width: " + width + ", height: " + height);
     return width > height;
   }, [width, height]);
 
   // 计算左侧部分的宽度
   const screenWidth = useMemo(() => {
+    NativeModules.Log.d("ai_player_page", "屏幕宽度：" + width);
     return isLandscape ? width * 0.73 : width;
   }, [isLandscape, width]);
 
@@ -82,10 +94,47 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
     navigation.navigate('AIChannelListPage')
   }, [navigation]);
 
+  const handleContainerLayout = useCallback((event: any) => {
+    const { width, height } = event.nativeEvent.layout;
+    NativeModules.Log.d("ai_player_page", `Container layout changed - Width: ${width}, Height: ${height}`);
+    setContainerLayout(prev => ({
+      ...prev,
+      width,
+      height
+    }));
+  }, []);
+
+  useEffect(() => {
+    const checkVisibility = () => {
+      if (containerRef.current) {
+        containerRef.current.measure((x, y, width, height, pageX, pageY) => {
+          const isVisible = width > 0 && height > 0;
+          NativeModules.Log.d("ai_player_page", `Container visibility changed - Visible: ${isVisible}, Width: ${width}, Height: ${height}`);
+          setContainerLayout(prev => ({
+            ...prev,
+            visible: isVisible
+          }));
+        });
+      }
+    };
+
+    // Check visibility initially and when dimensions change
+    checkVisibility();
+    const interval = setInterval(checkVisibility, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  NativeModules.Log.d("ai_player_page", "进入 AIChannelPlayerPage 页面渲染。。。。");
+
   return (
     <View style={{ flex: 1 }}>
       <StatusBarView />
-      <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
+      <View 
+        ref={containerRef}
+        onLayout={handleContainerLayout}
+        style={[styles.container, { backgroundColor: theme.bg_color }]}
+      >
         <View style={[styles.leftSection, { width: screenWidth, backgroundColor: theme.aichannel_player_leftseciton_bg_color }]}>
           <ImageBackground
             source={themeImages.bg_aichannel_player_header}

@@ -1,20 +1,29 @@
-import React, {useRef, useEffect, useMemo} from 'react'
+import React, { useRef, useEffect } from 'react'
 import {
-    View,
-    StyleSheet,
-    VirtualizedList,
+  View,
+  StyleSheet,
+  FlatList,
+  RefreshControl,
 } from 'react-native'
-import {xmCarUIEle} from '../../../utils/bigScreen'
-import TrackListItem from "../TrackListItem";
-import {TrackItem} from "../index";
+import { xmCarUIEle } from '../../../utils/bigScreen'
+import TrackListItem from '../TrackListItem'
+import { TrackItem } from '../index'
+import ListFooter from '../ListFooter'
 
 interface TrackListProps {
-    data: TrackItem[] | null | undefined
-    isCurrentPlaying: boolean
-    isLandscape: boolean
-    playingTrackId: string | undefined
-    onItemPress?: (item: TrackItem) => void
-    targetPosition?: number | null
+  data: TrackItem[] | null | undefined
+  isCurrentPlaying: boolean
+  isLandscape: boolean
+  playingTrackId: string | undefined
+  onItemPress?: (item: TrackItem) => void
+  targetPosition?: number | null
+    hasPrevious?: boolean
+  refreshing?: boolean
+  onRefresh?: () => void
+  hasMore?: boolean
+  onLoadMore?: () => void
+  isLoadingMore?: boolean
+  onScroll?: (event: any) => void
 }
 
 const TrackList: React.FC<TrackListProps> = ({
@@ -23,9 +32,16 @@ const TrackList: React.FC<TrackListProps> = ({
     isLandscape,
     playingTrackId,
     onItemPress,
-    targetPosition,
+                                                 targetPosition,
+                                                 hasPrevious = false,
+    refreshing = false,
+    onRefresh,
+    hasMore = false,
+    onLoadMore,
+    isLoadingMore = false,
+    onScroll,
 }) => {
-    const listRef = useRef<VirtualizedList<TrackItem>>(null)
+    const listRef = useRef<FlatList<TrackItem>>(null)
 
     // 追踪数据变化
     useEffect(() => {
@@ -90,6 +106,19 @@ const TrackList: React.FC<TrackListProps> = ({
         })
     }
 
+    // 处理上拉加载更多
+    const handleLoadMore = () => {
+        if (hasMore && !isLoadingMore && onLoadMore) {
+            console.log('🎵🎵🎵 TrackList 触发加载更多')
+            onLoadMore()
+        }
+    }
+
+    // 渲染列表底部组件
+    const renderListFooter = () => {
+        return <ListFooter onShow={handleLoadMore} hasMore={hasMore} />
+    }
+
     const getTrackId = (mediaId: string | undefined): string | null => {
         if (!mediaId) return null;
         // 尝试匹配两种可能的格式：/track?track_id=... 或 /track?album_id=...&track_id=...
@@ -113,7 +142,7 @@ const TrackList: React.FC<TrackListProps> = ({
 
     return (
         <View style={[styles.container]}>
-            <VirtualizedList
+            <FlatList
                 ref={listRef}
                 data={data}
                 renderItem={renderItem}
@@ -121,11 +150,21 @@ const TrackList: React.FC<TrackListProps> = ({
                 showsVerticalScrollIndicator={false}
                 getItemLayout={getItemLayout}
                 onScrollToIndexFailed={handleScrollToIndexFailed}
-                getItemCount={(data) => data.length}
-                getItem={(data, index) => data[index]}
                 initialNumToRender={10}
                 maxToRenderPerBatch={10}
                 windowSize={5}
+                refreshControl={
+                    (onRefresh && hasPrevious) ? (
+                        <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={onRefresh}
+                        />
+                    ) : undefined
+                }
+                onEndReached={handleLoadMore}
+                onEndReachedThreshold={0.1}
+                ListFooterComponent={renderListFooter}
+                onScroll={onScroll}
             />
         </View>
     )
