@@ -49,7 +49,6 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
         </View>
       </View>
       </View>
-    </View>
   )
 }
 
