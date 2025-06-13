@@ -43,7 +43,7 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
           isLoading: false,
         });
 
-        console.error('AndroidAutoSize', `width=${width}, height=${height}, orientation=${orientation}`);
+        console.log('AndroidAutoSize', `width=${width}, height=${height}, orientation=${orientation}`);
         NativeModules.Log.e("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
       } catch (error) {
         console.error('初始化容器尺寸失败', error);
@@ -68,14 +68,16 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
   }, [])
 
   //Native变更主动通知RN更新容器尺寸
-  const handleLayoutSizeChange = (containerSize: ContainerSizeContextType) => {
+  const handleLayoutSizeChange = async (containerSize: ContainerSizeContextType) => {
     try {
       console.log('🎨🎨🎨 布局大小或方向更新', containerSize)
       NativeModules.Log.e("AndroidAutoSize", `containerSize=${containerSize.containerWidth}`);
 
-      const width = containerSize.containerWidth;
-      const height = containerSize.containerHeight;
-      const orientation = containerSize.layoutOrientation;
+      
+      const width = await getContainerWidth();
+      const height = await getContainerHeight();
+      const orientation = await getLayoutOrientation();
+
 
       console.log("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
       NativeModules.Log.e("AndroidAutoSize", `width=${width}, height=${height}, orientation=${orientation}`);
