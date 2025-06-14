@@ -276,8 +276,13 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let context = createEventContext(itemsRef.current);
     let speechRecognizeEvent = JSON.stringify({ event, context });
     NativeModules.Agent.setCurrentDialogID(dialogId)
-    NativeModules.Log.d('airadio_create', "sendSpeechRecognizeEvent: " + speechRecognizeEvent);
-    NativeModules.Agent.sendTextMessage(speechRecognizeEvent)
+
+    if (NativeModules.Agent && typeof NativeModules.Agent.enqueueTextMessage == 'function') {
+        NativeModules.Agent.enqueueTextMessage(speechRecognizeEvent)
+    }else {
+        NativeModules.Agent.sendTextMessage(speechRecognizeEvent)
+    }
+
   }
 
   // 上传 SpeechRecognizeEnded Event
