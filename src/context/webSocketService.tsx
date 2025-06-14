@@ -384,7 +384,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
                   if (writtenAnswerDirective.payload.business == "part") {
                     console.log("airadio_create", "sdk 添加part: " + writtenAnswerDirective.payload.radioId + ", " + writtenAnswerDirective.payload.episodeId + ", " + writtenAnswerDirective.payload.id + ", " + writtenAnswerDirective.payload.text)
-                    let contentType = ""
+                    let contentType = null
                     if (directive.payload.contentType != null && directive.payload.contentType != '') {
                       contentType = directive.payload.contentType;
                     }
@@ -394,12 +394,12 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                         writtenAnswerDirective.payload.radioId,
                         writtenAnswerDirective.payload.episodeId,
                         writtenAnswerDirective.payload.id,
-                        null,
-                        null,
                         writtenAnswerDirective.payload.text,
                         null,
+                        null,
+                        null,
                         writtenAnswerDirective.messageId,
-                        contentType,
+                        "aiRadio",
                         aiTitle
                       )
                     }else {
@@ -548,7 +548,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     updateAIChannelStatus(AI_CHANNEL_STATUS.LOADING);
     const episodeInfo = await _getEpisodeInfo(radio_id);
     NativeModules.Log.d("airadio_create", "episodeInfo status : " + episodeInfo.status);
-    episodeInfo.status = 500
     if (episodeInfo.status == 3) {
       NativeModules.Log.d("airadio_create", "调用websocket event: " + radio_id);
       updateAiChannel(radio_id);
