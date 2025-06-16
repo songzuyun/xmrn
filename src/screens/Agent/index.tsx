@@ -273,7 +273,31 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     const messageId = Date.now().toString();
     messageTypeMap.current.set(messageId, 'SpeechRecognize');
     let event = createSpeechRecognizeEvent(dialogId, messageId);
-    let context = createEventContext(itemsRef.current);
+
+    let contextPlaylist: any[] = [];
+    if (itemsRef.current && itemsRef.current.length > 0) {
+      itemsRef.current.forEach(item => {
+        if (item.itemType === 'track' || item.itemType === 'fragment') {
+          contextPlaylist.push({
+            itemType: item.itemType,
+            id: item.id,
+            title: item.title,
+            albumId: item.albumId,
+            albumTitle: item.albumTitle
+          });
+        } else if (item.itemType === 'album') {
+          contextPlaylist.push({
+            itemType: item.itemType,
+            id: item.id,
+            title: item.title,
+            trackId: item.trackId,
+            trackTitle: item.trackTitle
+          });
+        }
+      });
+    }
+
+    let context = createEventContext(contextPlaylist);
     let speechRecognizeEvent = JSON.stringify({ event, context });
     NativeModules.Agent.setCurrentDialogID(dialogId)
 
