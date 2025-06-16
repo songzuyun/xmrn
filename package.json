@@ -10,7 +10,7 @@
     "build:android": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version android-rn78-test --bundle-name rn_car --reset-cache  --platform android --minify true --bundle-dir ./bundle --max-workers 1  --dev false --useBaseBundle false --rnVersion 0.78 --useHermesBundle true",
     "bundle-android1": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version android-kZwPlJhZjW --bundle-name rn_car --reset-cache  --platform android   --bundle-dir /Users/xmly/development/react_native/rn_ts_exec/rn_car_0.78/bundle --max-workers 1  --useBaseBundle false --dev false --supportCompile true",
     "bundle-android2": "react-native bundle --entry-file index.js --platform android --dev false --bundle-output ./bundle/android/index.android.bundle --assets-dest ./bundle/android",
-    "build:android:usebase": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version android-rn78-test --bundle-name rn_car --reset-cache  --platform android --minify true --bundle-dir ./bundle --max-workers 1  --dev false --useBaseBundle true --rnVersion 0.78 --useHermesBundle true --useJsBundle false --base-mapping ./base/mapping.base.4.4.0.json",
+    "build:android:usebase": "XM_ENV=prod  react-native bundle-xm --entry-file index.js --bundle-version android-rn78-test --bundle-name rn_car --reset-cache  --platform android --minify true --bundle-dir ./bundle --max-workers 1  --dev false --useBaseBundle true --rnVersion 0.78 --useHermesBundle true --useJsBundle false --base-mapping ./base/android/mapping.base.4.4.0.json",
     "build:base": "react-native bundle-xm --baseBundle --entry-file base.js --platform android --bundle-version 4.4.0 --localBase true"
   },
   "dependencies": {
@@ -22,7 +22,7 @@
     "@types/react": "19.0.0",
     "@types/react-native": "^0.72.0",
     "@xmly/react-native-launch-performance": "^0.1.13",
-    "@xmly/react-native-xmly": "0.78.1-alpha.7",
+    "@xmly/react-native-xmly": "0.78.1-alpha.9",
     "@xmly/rn-core": "1.0.14-alpha.13",
     "@xmly/rn-scrollable-tab-view": "latest",
     "@xmly/xm-rn-core": "2.0.0-alpha.7",
