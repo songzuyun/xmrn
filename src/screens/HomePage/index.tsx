@@ -136,8 +136,10 @@ const HomePage = () => {
           */}
 
         </View>
+        
         <ScrollableTabView
           ref={mainTabRef}
+          style={{ flex: 1 }}
           contentProps={contentProps}
           page={currentPage}
           prerenderingSiblingsNumber={Infinity}
@@ -148,7 +150,7 @@ const HomePage = () => {
           {tabs.map((tab, index) => {
             const tabDetail = tabDetails?.[tab.id] || null
             if (tabDetail === null) {
-              return <View key={tab.id} style={{ flex: 1, backgroundColor: 'red' }}></View>
+              return <View key={tab.id} style={{ flex: 1 }}></View>
             }
             return (
               <TabContent

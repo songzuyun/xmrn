@@ -44,7 +44,7 @@ const Router = ({
               <LazyScreen
                 {...props}
                 fallback={null}
-                factory={() => import('../screens/HomePage/HomePage2')}
+                factory={() => import('../screens/HomePage')}
               />
             )}
           </RootStack.Screen>
