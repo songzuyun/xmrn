@@ -598,9 +598,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 episodeInfo.episode_id + "",
                 part.part_id + "",
                 part.title + "",
-                part.play_url == "" ? null : part.play_url + "",
+                part.play_url,
                 part.text + "",
-                part.track_id == "" ? null : part.track_id + "",
+                part.track_id == null ? null : part.track_id + "",
                 null,
                 "aiRadio",
                 episodeInfo.title + "",
@@ -611,9 +611,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 episodeInfo.episode_id + "",
                 part.part_id + "",
                 part.title + "",
-                part.play_url == "" ? null : part.play_url + "",
+                part.play_url,
                 part.text + "",
-                part.track_id == "" ? null : part.track_id + "",
+                part.track_id == null ? null : part.track_id + "",
               );
           }
 
