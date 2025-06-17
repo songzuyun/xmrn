@@ -593,6 +593,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         try {
           let promise = null;
           if (NativeModules.RNAudioPlayer && typeof NativeModules.RNAudioPlayer.addAiRadioPart2 == 'function') {
+              NativeModules.Log.d("addAiRadioPart2", "play_url: " + part.play_url + ", type: " + (typeof part.play_url === 'string' ? 'string' : typeof part.play_url))
               promise = NativeModules.RNAudioPlayer.addAiRadioPart2(
                 episodeInfo.radio_id + "",
                 episodeInfo.episode_id + "",
