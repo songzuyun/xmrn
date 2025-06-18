@@ -33,7 +33,7 @@ import IconFont from '../../components/IconFont';
 import { IconMap } from '../../constants/iconMap';
 import { PageType } from "../../types/pageType";
 import img_album_cover from '../../appImages/img_album_cover_shape'
-import StickyHeader from "react-native-stickyheader";
+// import StickyHeader from "react-native-stickyheader";
 import TitleHeader from "./TitleHeader";
 import StatusBarView from '../../components/StatusBarView';
 import NativeToast from '../../specs/NativeToast';
@@ -112,7 +112,9 @@ const AlbumDetailPage: React.FC = () => {
 
     useEffect(() => {
         console.log('🎵🎵🎵 注册事件监听器');
-        NativeAlbumDetail.init(safetyToString(albumId), true);
+        NativeAlbumDetail.init(safetyToString(albumId), true).then((_) => {
+
+        });
         NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
 
         const trackDataChangeListener = GlobalEventEmitter.addListener(
@@ -714,24 +716,23 @@ const AlbumDetailPage: React.FC = () => {
                         colors={['#999999']}
                         tintColor="#999999"
                     />
-                }>
+                }
+                stickyHeaderIndices={[1, 2]} 
+                >
                 <Animated.View
                     ref={headerRef}
                     onLayout={onHeaderLayout}>
                     {isLandscape ? LandscapeHeader : PortraitHeader}
                 </Animated.View>
-                <StickyHeader
-                    stickyHeaderY={headerHeight}
-                    stickyScrollY={scrollY.current}>
-                    <View
-                        style={[styles.headerPortrait, {
-                            backgroundColor: theme.album_detail_header_bg_color,
-                            display: isSticky ? 'flex' : 'none'
-                        }]}>
-                        <TitleHeader title={title} isSubscribed={isSubscribed} onSubscribeClick={handleSubscribe} />
-                    </View>
-                    {TrackListControl}
-                </StickyHeader>
+                <View
+                    style={[styles.headerPortrait, {
+                        backgroundColor: theme.album_detail_header_bg_color,
+                        display: isSticky ? 'flex' : 'none'
+                    }]}>
+                    <TitleHeader title={title} isSubscribed={isSubscribed} onSubscribeClick={handleSubscribe} />
+                </View>
+                {TrackListControl}
+            
                 {TrackListContainer}
                 {hasMore && isLoadingMore && (
                     <View style={[styles.loadingMoreContainer, { backgroundColor: theme.album_detail_content_bg_color }]}>
