@@ -19,7 +19,7 @@ const StatusBarView: React.FC = () => {
           set_status_bar_height(system_bar_height.statusBarHeight);
         }
       } catch (error) {
-        NativeModules.Log.d("ai_player_page", "获取状态栏高度抛出异常：" + error);
+        NativeModules.Log.d("normal_page", "获取状态栏高度抛出异常：" + error);
         console.log('获取状态栏高度失败:', error);
       }
     };

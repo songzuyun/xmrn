@@ -82,18 +82,18 @@ const TabBarItem = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: xmCarUIVSpace(20),
+    // marginTop: xmCarUIVSpace(20),
   },
   label: {
     fontSize: xmCarUIEle(36),
     fontWeight: 'bold',
-    lineHeight: xmCarUIEle(42),
+    lineHeight: xmCarUIEle(60),
     fontFamily: 'PingFangSC-Medium',
   },
   inactiveLabel: {
     fontSize: xmCarUIEle(32),
     fontWeight: 'normal',
-    lineHeight: xmCarUIEle(42),
+    lineHeight: xmCarUIEle(60),
   },
 })
 

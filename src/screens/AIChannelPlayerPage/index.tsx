@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback, useContext } from 'react';
 import { View, StyleSheet, Animated, NativeModules, Dimensions, Text, Image, TouchableOpacity, ImageBackground, ScaledSize, useWindowDimensions } from 'react-native';
-import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
+import { xmCarUIEle, xmCarUIShortSpace, xmCarUIVSpace } from '../../utils/bigScreen';
 import Banner from '../../components/AIChannelBanner';
 import AIChannelPartList from '../../components/AIChannelPartList';
 import { useNavigation } from '@react-navigation/native';
@@ -34,6 +34,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   const themeImages = useRNImage()
   const aiChannelInfoStatus = useAiChannelInfoStatus()
   const containerRef = useRef<View>(null);
+  const [status_bar_height, set_status_bar_height] = useState(0);
   const [containerLayout, setContainerLayout] = useState<{
     width: number;
     height: number;
@@ -43,6 +44,25 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
     height: 0,
     visible: true
   });
+
+  useEffect(() => {
+    const get_system_bar_height = async () => {
+      try {
+        const system_bar_height = await NativeModules.ActivityConfig.getSystemBarHeight();
+        NativeModules.Log.d("ai_player_page", "状态栏高度：" + system_bar_height.statusBarHeight);
+        if (system_bar_height.statusBarHeight > 0) {
+          set_status_bar_height(system_bar_height.statusBarHeight - xmCarUIVSpace(34));
+        } else {
+          set_status_bar_height(system_bar_height.statusBarHeight);
+        }
+      } catch (error) {
+        NativeModules.Log.d("normai_player_pageal_page", "获取状态栏高度抛出异常：" + error);
+        console.log('获取状态栏高度失败:', error);
+      }
+    };
+
+    get_system_bar_height();
+  }, []);
 
   const isLandscape = useMemo(() => {
     NativeModules.Log.d("ai_player_page", "width: " + width + ", height: " + height);
@@ -128,14 +148,12 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   NativeModules.Log.d("ai_player_page", "进入 AIChannelPlayerPage 页面渲染。。。。");
 
   return (
-    <View style={{ flex: 1 }}>
-      <StatusBarView />
       <View 
         ref={containerRef}
         onLayout={handleContainerLayout}
         style={[styles.container, { backgroundColor: theme.bg_color }]}
       >
-        <View style={[styles.leftSection, { width: screenWidth, backgroundColor: theme.aichannel_player_leftseciton_bg_color }]}>
+        <View style={[styles.leftSection, { width: screenWidth, paddingTop: xmCarUIShortSpace(status_bar_height), backgroundColor: theme.aichannel_player_leftseciton_bg_color }]}>
           <ImageBackground
             source={themeImages.bg_aichannel_player_header}
             style={[styles.headerBackground, { width: screenWidth }]}
@@ -181,7 +199,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
           </View>
         </View>
 
-        <View style={[styles.rightSection, { display: isLandscape ? 'flex' : 'none' }, { backgroundColor: theme.aichannel_player_rightseciton_bg_color }]}>
+        <View style={[styles.rightSection, { display: isLandscape ? 'flex' : 'none' }, {paddingTop: xmCarUIShortSpace(status_bar_height), backgroundColor: theme.aichannel_player_rightseciton_bg_color }]}>
           <View style={styles.partListContainer}>
             <View style={styles.listWrapper}>
               <AIChannelPartList />
@@ -199,7 +217,6 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
         </View>
 
       </View>
-    </View>
   );
 };
 
