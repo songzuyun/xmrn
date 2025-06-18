@@ -14,6 +14,7 @@ export interface Spec extends TurboModule {
   showCreateAIChanelAgent(): void;
   setCurrentDialogID(dialogId: string): void;
   enqueuePlayAiRadio( radioId: string, episodeId: string): Promise<boolean>;
+  enqueuePlayAgentInteraction(): Promise<boolean>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('NativeAgent'); 
