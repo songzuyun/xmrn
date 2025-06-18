@@ -83,6 +83,7 @@ const SpeedDialog = () => {
   const [trackWidth, setTrackWidth] = useState(0)
   const lastOffset = useRef(0)
   const initialDx = useRef(0)
+  const prevTrackWidth = useRef(0)
   const { ic_speed_plus, ic_speed_minus } = useRNImage()
 
   const speeds = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
@@ -104,20 +105,20 @@ const SpeedDialog = () => {
   // 更新滑块位置的动画
   const updateSlidePosition = useCallback((speed: number) => {
     console.log('updateSlidePosition speed = ' + speed)
-    console.log('updateSlidePosition trackWidth = ',trackWidth)
-    if (trackWidth === 0) return
-
-    const sliderWidth = xmCarUIEle(48)
-    const maxMove = trackWidth - sliderWidth
+    console.log('updateSlidePosition trackWidth = ',prevTrackWidth.current)
+    if (prevTrackWidth.current === 0) return
     const percentage = ((speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * 100
 
-    Animated.timing(slideAnim, {
-      toValue: percentage,
-      duration: 200,
-      useNativeDriver: false
-    }).start()
+    // Animated.timing(slideAnim, {
+    //   toValue: percentage,
+    //   duration: 100,
+    //   useNativeDriver: true
+    // }).start()
+    slideAnim.setValue(percentage)
     lastOffset.current = percentage
-  }, [slideAnim, trackWidth, currentSpeed])
+  }, [slideAnim])
+
+  
 
   // 初始化时获取速度配置
   useEffect(() => {
@@ -127,7 +128,6 @@ const SpeedDialog = () => {
       setOnlyForAlbum(albumPlaySpeedInfo.applyCurrentAlbum)
       setCurrentSpeed(albumPlaySpeedInfo.speed)
       cacheSpeed.current = albumPlaySpeedInfo.speed
-      updateSlidePosition(cacheSpeed.current)
     }
     initializeSpeedConfig()
   }, [visible])
@@ -140,8 +140,21 @@ const SpeedDialog = () => {
   }, [trackWidth, currentSpeed, updateSpeedDisplay])
 
   useEffect(() => {
+    console.log("entry trackWidth = ", trackWidth)
+    console.log("entry prevTrackWidth = ", prevTrackWidth.current)
+    if (trackWidth > 0 && prevTrackWidth.current === 0) {
+      prevTrackWidth.current = trackWidth
+      updateSlidePosition(currentSpeed)
+    }
+  }, [trackWidth,updateSlidePosition])
+
+  useEffect(() => {
     const handleChange = ({ visible }: { visible: boolean }) => {
       setVisible(visible)
+      if (!visible) {
+        setTrackWidth(0)
+        prevTrackWidth.current = 0
+      }
     }
 
     SpeedManager.on('change', handleChange)
@@ -168,6 +181,7 @@ const SpeedDialog = () => {
 
   // 点击数字刻度-选择速度
   const handleSpeedSelect = useCallback((speed: number) => {
+    console.log('entry handleSpeedSelect')
     if (currentSpeed !== speed) {
       cacheSpeed.current = currentSpeed
       setCurrentSpeed(speed)
@@ -208,7 +222,8 @@ const SpeedDialog = () => {
         <TouchableOpacity
           key={scaleValue}
           style={styles.scaleOption}
-        // onPress={() => handleSpeedSelect(Number(scaleValue.toFixed(1)))}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => handleSpeedSelect(Number(scaleValue.toFixed(1)))}
         >
           <GlobalText style={[
             styles.scaleText,
@@ -306,23 +321,23 @@ const SpeedDialog = () => {
       const roundedFinalSpeed = Number(finalSpeed.toFixed(1))
       console.log('onPanResponderRelease currentValue = ', currentValue)
       console.log('roundedFinalSpeed = ',roundedFinalSpeed)
-      updateSpeedDisplay(roundedFinalSpeed)
-      Animated.timing(slideAnim, {
-        toValue: currentValue,
-        duration: 200,
-        useNativeDriver: false
-      }).start(() => {
-        saveConfig(onlyForAlbum, cacheSpeed.current, roundedFinalSpeed)
-      })
+      // updateSpeedDisplay(roundedFinalSpeed)
+      saveConfig(onlyForAlbum, cacheSpeed.current, roundedFinalSpeed)
       lastOffset.current = currentValue
     }
   }), [trackWidth, updateSpeedDisplay])
 
   const handleTrackLayout = useCallback((event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout
-    console.log('handleTrackLayout width = ',width)
-    setTrackWidth(width)
-  }, [])
+    console.log('handleTrackLayout called, width = ', width)
+    console.log('current trackWidth state = ', trackWidth)
+    if (width !== trackWidth) {
+      console.log('setting new trackWidth')
+      setTrackWidth(width)
+    } else {
+      console.log('width unchanged, not setting')
+    }
+  }, [trackWidth])
 
   return (
     <Modal
