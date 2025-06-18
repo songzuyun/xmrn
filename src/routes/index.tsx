@@ -1,7 +1,7 @@
 import React, { memo } from 'react'
 import LazyScreen from 'react-navigation-lazy-screen'
 import { NavigationContainer } from '@react-navigation/native'
-import { createStackNavigator } from '@react-navigation/stack'
+import { CardStyleInterpolators, createStackNavigator, StackNavigationOptions } from '@react-navigation/stack'
 import { RootStackParamList } from './type'
 import Theme from '../constants/theme'
 import useApp from '../hooks/useApp'
@@ -11,9 +11,40 @@ import AIChannelListPage from '../screens/AIChannelListPage'
 import AIChannelListDetailPage from '../screens/AIChannelListDetailPage'
 import SimilarAlbumPage from "../screens/SimilarAlbumPage";
 import AnnouncerAlbumPage from "../screens/AnnouncerAlbumPage";
+import { Easing } from 'react-native'
 
 let RootStack = createStackNavigator<RootStackParamList>()
-
+// const androidVerticalTransition: StackNavigationOptions = {
+//   gestureDirection: 'vertical',
+//   transitionSpec: {
+//     open: {
+//       animation: 'timing',
+//       config: {
+//         duration: 2000,
+//         easing: Easing.out(Easing.poly(5)),
+//       },
+//     },
+//     close: {
+//       animation: 'timing',
+//       config: {
+//         duration: 1000,
+//         easing: Easing.in(Easing.poly(5)),
+//       },
+//     },
+//   },
+//   cardStyleInterpolator: ({ current, layouts }: { current: any, layouts: any }) => ({
+//     cardStyle: {
+//       transform: [
+//         {
+//           translateY: current.progress.interpolate({
+//             inputRange: [0, 1],
+//             outputRange: [layouts.screen.height, 0],
+//           }),
+//         },
+//       ],
+//     },
+//   }),
+// }
 const Router = ({
   initialRouteNameIsHomePage,
 }: {
@@ -29,7 +60,6 @@ const Router = ({
     <NavigationContainer theme={Theme} ref={navigationRef}>
       <RootStack.Navigator
         screenOptions={{ 
-          animation: 'none',
           header: () => null,
           cardStyle: { 
             backgroundColor: 'transparent',
@@ -180,7 +210,10 @@ const Router = ({
 
         <RootStack.Screen
           name='PlayPage'
-          options={{ animation: 'none' }}>
+          options={{ 
+            cardStyleInterpolator: CardStyleInterpolators.forVerticalIOS,
+            animation: 'fade_from_bottom'
+          }}>
           {(props) => (
             <LazyScreen
               {...props}
