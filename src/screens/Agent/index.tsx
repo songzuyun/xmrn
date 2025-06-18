@@ -510,7 +510,6 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       transparent={true}
       visible={visible}
       animationType="fade"
-      statusBarTranslucent
       onRequestClose={() => handleCloseDialog()}
     >
       <View style={[styles.backdrop]}>
