@@ -713,7 +713,7 @@ const AlbumDetailPage: React.FC = () => {
     return (
         <View style={[styles.container, { backgroundColor: theme.album_detail_header_bg_color }]}>
             <StatusBarView />
-            <Animated.ScrollView
+            {/* <Animated.ScrollView
                 ref={scrollViewRef}
                 onScroll={Animated.event(
                     [
@@ -738,29 +738,29 @@ const AlbumDetailPage: React.FC = () => {
                     />
                 }
                 stickyHeaderIndices={[1, 2]} 
-                >
+                > */}
                 <Animated.View
                     ref={headerRef}
                     onLayout={onHeaderLayout}>
                     {isLandscape ? LandscapeHeader : PortraitHeader}
                 </Animated.View>
-                <View
+                {/* <View
                     style={[styles.headerPortrait, {
                         backgroundColor: theme.album_detail_header_bg_color,
                         display: isSticky ? 'flex' : 'none'
                     }]}>
                     <TitleHeader title={title} isSubscribed={isSubscribed} onSubscribeClick={handleSubscribe} />
-                </View>
+                </View> */}
                 {TrackListControl}
             
                 {TrackListContainer}
-                {hasMore && isLoadingMore && (
+                {/* {hasMore && isLoadingMore && (
                     <View style={[styles.loadingMoreContainer, { backgroundColor: theme.album_detail_content_bg_color }]}>
                         <Text
                             style={[styles.loadingMoreText, { color: theme.album_page_sub_title_color }]}>加载中...</Text>
                     </View>
-                )}
-            </Animated.ScrollView>
+                )} */}
+            {/* </Animated.ScrollView> */}
         </View>
     );
 };
@@ -993,17 +993,17 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         paddingStart: xmCarUIEle(72),
         paddingVertical: xmCarUIEle(48),
-        backgroundColor: 'white',
     },
     sortButtonsLandscapeContainer: {
+        display: 'flex',
         flexDirection: 'row',
         paddingStart: xmCarUIEle(88),
         paddingVertical: xmCarUIEle(32),
-        backgroundColor: 'white',
     },
     sortButton: {
         flexDirection: 'row',
         alignItems: 'center',
+        alignSelf: 'flex-start',
     },
     sortButtonActive: {
         backgroundColor: 'transparent',
@@ -1049,17 +1049,17 @@ const styles = StyleSheet.create({
         marginBottom: xmCarUIEle(-40),
         zIndex: 1,
     },
-    loadingMoreContainer: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingVertical: xmCarUIEle(16),
-    },
-    loadingMoreText: {
-        fontSize: xmCarUIEle(24),
-        color: '#999999',
-        marginLeft: xmCarUIEle(8),
-    },
+    // loadingMoreContainer: {
+    //     flexDirection: 'row',
+    //     justifyContent: 'center',
+    //     alignItems: 'center',
+    //     paddingVertical: xmCarUIEle(16),
+    // },
+    // loadingMoreText: {
+    //     fontSize: xmCarUIEle(24),
+    //     color: '#999999',
+    //     marginLeft: xmCarUIEle(8),
+    // },
 });
 
 export default AlbumDetailPage;
