@@ -29,6 +29,7 @@ const light: ThemeStyle = {
   vip_renew_btn_bg_color_3_middle: '#DBE7FA',
   vip_renew_btn_bg_color_3_end: '#CBDEFA',
   scene_listen_item_bg_color: '#FFFFFF',
+  search_icon_bg_color: '#010A0A0A',
 
   // 搜索组件特定颜色
   search_header_text_color: '#131313',

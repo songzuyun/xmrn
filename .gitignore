@@ -59,6 +59,7 @@ buck-out/
 .specstory/.what-is-this.md
 .yarn/install-state.gz
 yarn.lock
+node_modules
 
 bundle/
 base/

@@ -51,6 +51,7 @@ const dark: ThemeStyle = {
   search_item_subtitle_color: '#66666B',
   search_tab_selected_color: '#FFFFFF',
   search_tab_unselected_color: '#ACACAF',
+  search_icon_bg_color: '#282828',
 
   //弹窗相关
   dialog_mask_color: 'rgba(0, 0, 0, 0.8)',

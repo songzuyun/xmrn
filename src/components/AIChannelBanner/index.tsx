@@ -205,16 +205,32 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     const firstItemOffset = (offsetX - PARTIAL_ITEM_WIDTH - ITEM_SPACING) % itemFullWidth;
     const firstItemVisibleWidth = ITEM_WIDTH - firstItemOffset;
     
+    // Determine scroll direction by comparing with previous offset
+    const isScrollingForward = offsetX > (currentIndex * itemFullWidth);
+    
     let targetIndex = currentStartIndex;
     let scrollToX = 0;
 
-    if (firstItemVisibleWidth < HALF_ITEM_WIDTH) {
+    // Forward scroll threshold (3/4 of ITEM_WIDTH)
+    const forwardThreshold = ITEM_WIDTH * (3/4);
+    // Backward scroll threshold (1/3 of ITEM_WIDTH)
+    const backwardThreshold = ITEM_WIDTH * (1/3);
+
+    if (isScrollingForward && firstItemVisibleWidth < forwardThreshold) {
+      // Scrolling forward and visible width is less than 2/3
+      NativeModules.Log.d("airadio_banner_direction", "forward: " + firstItemVisibleWidth + " < " + forwardThreshold)
       targetIndex = currentStartIndex + 1;
       scrollToX = targetIndex * itemFullWidth;
+    } else if (!isScrollingForward && firstItemVisibleWidth > backwardThreshold) {
+      // Scrolling backward and visible width is more than 1/3
+      NativeModules.Log.d("airadio_banner_direction", "backward: " + firstItemVisibleWidth + " > " + backwardThreshold)
+      targetIndex = currentStartIndex;
+      scrollToX = targetIndex * itemFullWidth;
     } else {
-      if (targetIndex !== 0) {
-        scrollToX = targetIndex * itemFullWidth;
-      }
+      // Keep current item
+      NativeModules.Log.d("airadio_banner_direction", "keep current item")
+      scrollToX = currentIndex * itemFullWidth;
+      targetIndex = currentIndex;
     }
 
     NativeLog.d("airadio_banner", "targetIndex: " + targetIndex)
@@ -225,8 +241,10 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     NativeLog.d("airadio_banner", "channelData[targetIndex]:" + JSON.stringify(channelData[targetIndex]))
     if (channelData[targetIndex]) {
       updateCurrentRadioID(channelData[targetIndex].radio_id)
-      NativeLog.d("airadio_banner", "targetIndex:" + targetIndex + " channelData[targetIndex].radio_id:" + channelData[targetIndex].radio_id)
-      handleLoadEpisodeListInfo(channelData[targetIndex].radio_id);
+      NativeLog.d("airadio_banner", "targetIndex:" + targetIndex + " channelData[targetIndex].radio_id:" + channelData[targetIndex].radio_id + " playStatus.mediaInfo?.radio_id:" + playStatus.mediaInfo?.radio_id)
+      if (playStatus.mediaInfo?.radio_id != channelData[targetIndex].radio_id) {
+          handleLoadEpisodeListInfo(channelData[targetIndex].radio_id);
+      }
     }
 
     requestAnimationFrame(() => {
@@ -240,7 +258,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     if (targetIndex >= Math.floor(channelData.length / 2)) {
       handleLoadMore(type);
     }
-  }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, HALF_ITEM_WIDTH, channelData]);
+  }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, channelData, currentIndex, playStatus.mediaInfo?.radio_id]);
 
   const renderBannerItem = useCallback((item: AIChannelItem, index: number) => {
     return (

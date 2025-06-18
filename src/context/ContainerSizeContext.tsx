@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState, ReactNode } from
 import { getContainerWidth, getContainerHeight, getLayoutOrientation } from '../utils/containerSize';
 // import { useWindowDimensions } from "react-native";
 import { GlobalEventEmitter } from '@xmly/rn-sdk';
-import {NativeModules} from "react-native";
+import { NativeEventEmitter, NativeModules } from "react-native";
 import NativeLog from '../specs/NativeLog';
 
 interface ContainerSizeContextType {
@@ -56,9 +56,20 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
   }, []);
 
 
+  // 监听布局大小变化（屏幕旋转、切换分屏）
+  useEffect(() => {
+    const layoutSizeChangedListener = GlobalEventEmitter.addListener(
+      'CONFIG_LAYOUT_SIZE_CHANGED', (containerSize: ContainerSizeContextType) => {
+        console.log("HSM", containerSize)
+        handleLayoutSizeChange(containerSize);
+      })
+    return () => {
+      layoutSizeChangedListener.remove()
+    }
+  }, [])
 
   //Native变更主动通知RN更新容器尺寸
-  const handleLayoutSizeChange = async (containerSize: ContainerSizeContextType): Promise<void> => {
+  const handleLayoutSizeChange = async (containerSize: ContainerSizeContextType) => {
     try {
       console.log('🎨🎨🎨 布局大小或方向更新', containerSize)
       NativeLog.e("AndroidAutoSize", `containerSize=${containerSize.containerWidth}`);
@@ -81,17 +92,6 @@ export const ContainerSizeProvider = ({ children }: ContainerSizeProviderProps) 
       setContainerSize((prev) => ({ ...prev, isLoading: false }));
     }
   }
-
-  // 监听布局大小变化（屏幕旋转、切换分屏）
-  useEffect(() => {
-    const layoutSizeChangedListener = GlobalEventEmitter.addListener(
-      'CONFIG_LAYOUT_SIZE_CHANGED',
-      handleLayoutSizeChange,
-    )
-    return () => {
-      layoutSizeChangedListener.remove()
-    }
-  }, [])
 
 
   return (

@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: xmCarUIFont(28),
-        marginBottom: xmCarUIVSpace(12),
+        marginBottom: xmCarUIVSpace(24),
         fontWeight: '500',
     },
     bottomRow: {

@@ -33,8 +33,9 @@ function xmUI_FixedScale() {
   if (screenWidth > screenHeight) {
     return screenWidth / 1920
   } else {
-    return screenWidth / 1080
+    return screenHeight / 1920
   }
+
   // const pixelRatio = PixelRatio.get();
   // return 1 / pixelRatio
 }
@@ -42,6 +43,7 @@ function xmUI_FixedScale() {
 function xmUI_FixedShortScale() {
   const screenWidth = Dimensions.get('window').width
   const screenHeight = Dimensions.get('window').height
+  // return 1
   if (screenWidth > screenHeight) {
     return screenHeight / 1080
   } else {

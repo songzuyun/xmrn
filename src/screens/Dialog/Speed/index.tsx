@@ -1,5 +1,6 @@
 import React, { memo, useState, useCallback, useEffect, useMemo, useContext, useRef } from 'react'
 import { View, StyleSheet, Modal, Switch, TouchableOpacity, Animated, NativeModules, ToastAndroid, PanResponder, LayoutChangeEvent, Image, TouchableWithoutFeedback } from 'react-native'
+import { Touch } from '@xmly/rn-components'
 import { xmCarUIEle, xmCarUIFont, xmCarUIShortSpace } from '../../../utils/bigScreen'
 import SpeedManager from './SpeedManager'
 import { useContainerSize } from '../../../context/ContainerSizeContext'

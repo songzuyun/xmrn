@@ -75,13 +75,16 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const [recognizeResult, setRecognizeResult] = useState<string>('');
   const [reply, setReply] = useState<string>('');
   const [items, setItems] = useState<Item[]>([]);
+  const itemsRef = useRef<Item[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [sugTitles, setSugTitles] = useState<string[]>([]);
   const [contentType, setContentType] = useState<string>('');
+  const contentTypeRef = useRef<string>('');
 
   const { containerWidth } = useContainerSize();
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const stateRef = useRef(state);
+  const trackIds = useRef<string>("");
   const [isSuggestionsFetched, setIsSuggestionsFetched] = useState(false);
   const [showChatComponent, setShowChatComponent] = useState<boolean>(true);
   const [showContentComponent, setShowContentComponent] = useState<boolean>(false);
@@ -91,6 +94,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const aiChannelInfoStatus = useAiChannelInfoStatus();
   const isConnected = useIsConnected();
   const messageTypeMap = useRef<Map<string, string>>(new Map());
+  const replayMessageId = useRef<string>('');
 
   useEffect(() => {
     stateRef.current = state;
@@ -111,6 +115,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const handleActionPress = useCallback((label: string) => {
     // 处理点击逻辑
     console.log(`点击了: ${label}`);
+    NativeModules.Agent.startInteractive();
     currentLabelRef.current = label;
     sendSpeechTextQueryEvent(label)
     setRecognizeResult(label)
@@ -222,13 +227,17 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   useEffect(() => {
     const messageListener = DeviceEventEmitter.addListener(AI_AGENT_EVENTS.TEXT_MESSAGE, (message: string) => {
       // console.log('rn receive text message', message);
-      console.log('agent_create', "收到message1111: " + message)
       parseMessage(message)
     });
     return () => {
       messageListener.remove();
     };
   }, []);
+
+  // Add this effect to sync ref with state
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
   // 上传搜索场景事件
   const sendSearchScentEvent = () => {
@@ -265,11 +274,40 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     const messageId = Date.now().toString();
     messageTypeMap.current.set(messageId, 'SpeechRecognize');
     let event = createSpeechRecognizeEvent(dialogId, messageId);
-    let context = createEventContext(items);
+
+    let contextPlaylist: any[] = [];
+    if (itemsRef.current && itemsRef.current.length > 0) {
+      itemsRef.current.forEach(item => {
+        if (item.itemType === 'track' || item.itemType === 'fragment') {
+          contextPlaylist.push({
+            itemType: item.itemType,
+            id: item.id,
+            title: item.title,
+            albumId: item.albumId,
+            albumTitle: item.albumTitle
+          });
+        } else if (item.itemType === 'album') {
+          contextPlaylist.push({
+            itemType: item.itemType,
+            id: item.id,
+            title: item.title,
+            trackId: item.trackId,
+            trackTitle: item.trackTitle
+          });
+        }
+      });
+    }
+
+    let context = createEventContext(contextPlaylist);
     let speechRecognizeEvent = JSON.stringify({ event, context });
     NativeAgent.setCurrentDialogID(dialogId)
-    NativeLog.d('airadio_create', "sendSpeechRecognizeEvent: " + speechRecognizeEvent);
-    NativeAgent.sendTextMessage(speechRecognizeEvent)
+
+    if (NativeModules.Agent && typeof NativeModules.Agent.enqueueTextMessage == 'function') {
+        NativeAgent.enqueueTextMessage(speechRecognizeEvent)
+    }else {
+        NativeAgent.sendTextMessage(speechRecognizeEvent)
+    }
+
   }
 
   // 上传 SpeechRecognizeEnded Event
@@ -296,7 +334,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   // 开始录音
   const startRecord = (items: Item[]) => {
     console.log('1->开始录音');
-    sendSpeechRecognizeEvent(items)
+    sendSpeechRecognizeEvent(itemsRef.current)
     NativeAgent.startRecord();
     setRecognizeResult('')
   };
@@ -324,15 +362,29 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   // 处理播放逻辑
   const handlePlay = (item: Item) => {
-    if (item.itemType === 'album') {
-      NativeRNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+    NativeLog.d('airadio_create', "itemtype: " + item.itemType);
+    if (contentTypeRef.current === 'searchAlbum') {
+        NativeRNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+          NativeLog.d('airadio_create', "enqueuePlayAlbum: " + res);
         console.log('playWithAlbum success', res)
       })
-    } else if (item.itemType === 'track' || item.itemType === 'fragment') {
-      NativeRNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+    } else if (contentTypeRef.current === 'oneKeyListen') {
+      NativeRNAudioPlayer.playWidthTracks(item.id, item.albumId, trackIds.current, 'agent').then((res: any) => {
+        NativeLog.d('airadio_create', "playWidthTracks: " + res);
         console.log('playWithTrack success', res)
       })
+    } else if (contentTypeRef.current === 'aiSearch') {
+      if (item.itemType === 'album') {
+        NativeRNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
+          console.log('playWithAlbum success', res)
+        })
+      } else if (item.itemType === 'track' || item.itemType === 'fragment') {
+        NativeRNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+          console.log('playWithTrack success', res)
+        })
+      }
     } else {
+      NativeLog.d('airadio_create', "itemType is not album or track");
       console.log('itemType is not album or track', item)
     }
     handleCloseDialog()
@@ -352,9 +404,17 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         case 'PlayList':
           // 1.解析contentType
           setContentType(directive.payload.contentType)
+          contentTypeRef.current = directive.payload.contentType
           // 2.解析items
           if (directive.payload.items && directive.payload.items.length > 0) {
-            setItems(directive.payload.items)
+            setItems(directive.payload.items);
+            itemsRef.current = directive.payload.items; // Update ref immediately
+
+            let ids = ""
+            directive.payload.items.forEach((item: Item) => {
+              ids += item.id + ","
+            })
+            trackIds.current = ids.slice(0, -1)
           }
           // 3.解析command
           if (directive.payload.command.includes('play') && directive.payload.items && directive.payload.items.length > 0) {
@@ -366,7 +426,14 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           if (params?.scene === '2') {
             // AI搜索场景
             setIsShow(true)
-            setReply(prev => prev + directive.payload.text)
+
+            if (replayMessageId.current && replayMessageId.current == directive.messageId) {
+              setReply(prev => prev + directive.payload.text)
+            }else {
+              setReply(directive.payload.text)
+            }
+
+            replayMessageId.current = directive.messageId
             setShowContentComponent(true)
             setShowChatComponent(true)
             setShowCreateRadioComponent(false)
@@ -395,7 +462,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         case 'Select':
           const seq = directive.payload.seq
           console.log('Select====>', seq)
-          handlePlay(items[seq])
+          handlePlay(itemsRef.current[seq - 1])
           break
         case 'Intent':
           console.log('Intent')
@@ -423,7 +490,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
             // 
           } else if (type === 'SpeechRecognize') {
             setState('listening')
-            startRecord(items)
+            startRecord(itemsRef.current)
           } else if (type === 'SpeechTextQuery') {
             // console.log('SpeechTextQuery====>', currentLabelRef.current)
             // setRecognizeResult(currentLabelRef.current || '')
@@ -445,7 +512,6 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       transparent={true}
       visible={visible}
       animationType="fade"
-      statusBarTranslucent
       onRequestClose={() => handleCloseDialog()}
     >
       <View style={[styles.backdrop]}>

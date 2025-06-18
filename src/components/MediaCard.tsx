@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   title: {
-    fontSize: xmCarUIFont(24),
+    fontSize: xmCarUIFont(28),
     lineHeight: xmCarUIFont(34),
     fontWeight: '500',
   },

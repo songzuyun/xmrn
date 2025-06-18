@@ -34,8 +34,8 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
 
   return (
     <View style={styles.moduleHeader}>
-      <Touch
-        onPress={onPress}
+       <View
+        // onPress={onPress}
         style={styles.titleContainer}
         accessible={true}
         accessibilityLabel={title}
@@ -50,8 +50,8 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
         <View style={styles.iconContainer}>
           <Image style={styles.iconArrow} source={icon_header_arrow} />
         </View>
-      </Touch>
-    </View>
+      </View>
+      </View>
   )
 }
 
