@@ -15,6 +15,7 @@ import NativePage from '../../specs/NativePage';
 import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
 import LinearGradient from 'react-native-linear-gradient';
 import StatusBarView from '../../components/StatusBarView';
+import NativeLog from '../../specs/NativeLog';
 
 interface AIChannelPlayerPageProps {
   route: {
@@ -48,13 +49,13 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   });
 
   const isLandscape = useMemo(() => {
-    NativeModules.Log.d("ai_player_page", "width: " + width + ", height: " + height);
+    NativeLog.d("ai_player_page", "width: " + width + ", height: " + height);
     return width > height;
   }, [width, height]);
 
   // 计算左侧部分的宽度
   const screenWidth = useMemo(() => {
-    NativeModules.Log.d("ai_player_page", "屏幕宽度：" + width);
+    NativeLog.d("ai_player_page", "屏幕宽度：" + width);
     return isLandscape ? width * 0.73 : width;
   }, [isLandscape, width]);
 
@@ -99,7 +100,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   const handleContainerLayout = useCallback((event: any) => {
     const { width, height } = event.nativeEvent.layout;
-    NativeModules.Log.d("ai_player_page", `Container layout changed - Width: ${width}, Height: ${height}`);
+    NativeLog.d("ai_player_page", `Container layout changed - Width: ${width}, Height: ${height}`);
     setContainerLayout(prev => ({
       ...prev,
       width,
@@ -112,7 +113,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
       if (containerRef.current) {
         containerRef.current.measure((x, y, width, height, pageX, pageY) => {
           const isVisible = width > 0 && height > 0;
-          NativeModules.Log.d("ai_player_page", `Container visibility changed - Visible: ${isVisible}, Width: ${width}, Height: ${height}`);
+          NativeLog.d("ai_player_page", `Container visibility changed - Visible: ${isVisible}, Width: ${width}, Height: ${height}`);
           setContainerLayout(prev => ({
             ...prev,
             visible: isVisible
@@ -128,7 +129,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
     return () => clearInterval(interval);
   }, []);
 
-  NativeModules.Log.d("ai_player_page", "进入 AIChannelPlayerPage 页面渲染。。。。");
+  NativeLog.d("ai_player_page", "进入 AIChannelPlayerPage 页面渲染。。。。");
 
   return (
     <View style={{ flex: 1 }}>

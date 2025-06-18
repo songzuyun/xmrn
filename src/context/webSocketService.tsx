@@ -350,28 +350,20 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                   isSendPaly = true
                   console.log("airadio_create", "发送给 sdk , radioid: " + writtenAnswerDirective.payload.radioId + ", episodeid: " + writtenAnswerDirective.payload.episodeId)
                   
-                  let promise = null;
-                  if (NativeModules.Agent && typeof NativeModules.Agent.enqueuePlayAiRadio2 == 'function') {
-                    let sceneName = ""
-                    if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_CREATING) {
-                      sceneName = "IOVCreateAIRadio"
-                    } else if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDATING) {
-                      sceneName = "AiRadio"
-                    }
-                    promise = NativeModules.Agent.enqueuePlayAiRadio2(
+
+                  let sceneName = ""
+                  if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_CREATING) {
+                    sceneName = "IOVCreateAIRadio"
+                  } else if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDATING) {
+                    sceneName = "AiRadio"
+                  }
+                  const promise = NativeAgent.enqueuePlayAiRadio2(
                       writtenAnswerDirective.payload.radioId, 
                       writtenAnswerDirective.payload.episodeId,
                       "xiaoya",
                       null,
                       sceneName
                     )
-                  } else {
-                      promise = NativeModules.Agent.enqueuePlayAiRadio(
-                        writtenAnswerDirective.payload.radioId, 
-                        writtenAnswerDirective.payload.episodeId
-                      )
-                  }
-                  
                   answerRadioID = writtenAnswerDirective.payload.radioId
                   answerEpisodeID = writtenAnswerDirective.payload.episodeId
                   promise.then((res: any) => {
@@ -392,31 +384,18 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                     if (directive.payload.contentType != null && directive.payload.contentType != '') {
                       contentType = directive.payload.contentType;
                     }
-                    let promise2 = null;
-                    if (NativeModules.RNAudioPlayer && typeof NativeModules.RNAudioPlayer.addAiRadioPart2 == 'function') {
-                      promise2 = NativeModules.RNAudioPlayer.addAiRadioPart2(
-                        writtenAnswerDirective.payload.radioId,
-                        writtenAnswerDirective.payload.episodeId,
-                        writtenAnswerDirective.payload.id,
-                        writtenAnswerDirective.payload.text,
-                        null,
-                        null,
-                        null,
-                        writtenAnswerDirective.messageId,
-                        "aiRadio",
-                        aiTitle
-                      )
-                    }else {
-                      promise2 = NativeModules.RNAudioPlayer.addAiRadioPart(
-                        writtenAnswerDirective.payload.radioId,
-                        writtenAnswerDirective.payload.episodeId,
-                        writtenAnswerDirective.payload.id,
-                        writtenAnswerDirective.payload.text,
-                        null,
-                        null,
-                        null
-                      )
-                    }
+                    let promise2 = NativeRNAudioPlayer.addAiRadioPart2(
+                      writtenAnswerDirective.payload.radioId,
+                      writtenAnswerDirective.payload.episodeId,
+                      writtenAnswerDirective.payload.id,
+                      writtenAnswerDirective.payload.text,
+                      null,
+                      null,
+                      null,
+                      writtenAnswerDirective.messageId,
+                      "aiRadio",
+                      aiTitle
+                    )
                     promise2.then((res: any) => {
                       console.log("airadio_createsdk 添加part成功: " + res)
                     }).catch((err: any) => {
@@ -567,23 +546,14 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       NativeLog.d("airadio_create", "已经塞给SDK了， episodeInfo part_list: " + episodeInfo.part_list);
       // Add each part to the AI radio
 
-      let promise = null;
-      if (NativeModules.RNAudioPlayer && typeof NativeModules.RNAudioPlayer.playWithAiRadio2 == 'function') {
-          promise = NativeModules.RNAudioPlayer.playWithAiRadio2(
-            episodeInfo.radio_id + "",
-            episodeInfo.episode_id + "",
-            "",
-            "xiaoya",
-            episodeInfo.title + "",
-            "AiRadio"
-          )
-      }else {
-          promise = NativeModules.RNAudioPlayer.playWithAiRadio(
-            episodeInfo.radio_id + "",
-            episodeInfo.episode_id + "",
-            null
-          )
-      }
+      let promise = NativeRNAudioPlayer.playWithAiRadio2(
+        episodeInfo.radio_id + "",
+        episodeInfo.episode_id + "",
+        "",
+        "xiaoya",
+        episodeInfo.title + "",
+        "AiRadio"
+      )
 
       NativeLog.d("airadio_create", "episodeInfo List完整数据： " + JSON.stringify(episodeInfo))
 
@@ -595,32 +565,18 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
       for (const part of episodeInfo.part_list) {
         try {
-          let promise = null;
-          if (NativeModules.RNAudioPlayer && typeof NativeModules.RNAudioPlayer.addAiRadioPart2 == 'function') {
-              NativeModules.Log.d("addAiRadioPart2", "play_url: " + part.play_url + ", type: " + (typeof part.play_url === 'string' ? 'string' : typeof part.play_url))
-              promise = NativeModules.RNAudioPlayer.addAiRadioPart2(
-                episodeInfo.radio_id + "",
-                episodeInfo.episode_id + "",
-                part.part_id + "",
-                part.title + "",
-                part.play_url,
-                part.text + "",
-                part.track_id == null ? null : part.track_id + "",
-                null,
-                "aiRadio",
-                episodeInfo.title + "",
-              )
-          }else {
-              promise = NativeModules.RNAudioPlayer.addAiRadioPart(
-                episodeInfo.radio_id + "",
-                episodeInfo.episode_id + "",
-                part.part_id + "",
-                part.title + "",
-                part.play_url,
-                part.text + "",
-                part.track_id == null ? null : part.track_id + "",
-              );
-          }
+          let promise = NativeRNAudioPlayer.addAiRadioPart2(
+            episodeInfo.radio_id + "",
+            episodeInfo.episode_id + "",
+            part.part_id + "",
+            part.title + "",
+            part.play_url,
+            part.text + "",
+            part.track_id == null ? null : part.track_id + "",
+            null,
+            "aiRadio",
+            episodeInfo.title + "",
+          )
 
           promise.then((res: any) => {
             console.log("airadio_create sdk 添加part成功: ")

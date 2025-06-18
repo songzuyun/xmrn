@@ -20,6 +20,8 @@ import NativeLoadTime from '../../specs/NativeLoadTime'
 import NativePage from '../../specs/NativePage'
 import ScrollableTabView from '@xmly/rn-scrollable-tab-view'
 import { PageType } from '../../types/pageType';
+import { SearchEntryMarginL, SearchEntryMarginR } from '../../constants'
+import icon_search from '../../appImages/icon_search'
 
 const contentProps: any = {
   bounces: false,
@@ -31,12 +33,12 @@ const HomePage = () => {
   const { tabs, tabDetails, initialIndex } = useTabs()
   const [currentPage, setCurrentPage] = useState<number | undefined>(undefined)
   const mainTabScrollValue = useSharedValue(0)
-  const navigation = useNavigation()
+  const navigation = useNavigation<RootNavigationProps>()
   console.log('HomePage initialIndex = ', initialIndex)
 
 
   useEffect(() => {
-    NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
+    NativePage.setPageType(PageType.PAGE_TYPE_HOME);
     return () => {
       // unsubscribeFocus()
     };

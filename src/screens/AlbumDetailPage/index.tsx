@@ -460,10 +460,50 @@ const AlbumDetailPage: React.FC = () => {
         })
     };
 
-    // 处理滚动事件
-    const handleScroll = (event: any) => {
-        listFooterInViewChecker.schedule();
-        event.persist();
+    const handleStickyStateChange = (sticky: boolean) => {
+        setIsSticky(sticky);
+    };
+
+    const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const offsetY = event.nativeEvent.contentOffset.y;
+        const contentHeight = event.nativeEvent.contentSize.height;
+        const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
+        const scrollOffset = event.nativeEvent.contentOffset.y;
+
+        // 是否滑动到底部
+        const isEndReached = scrollOffset + scrollViewHeight >= contentHeight;
+        // 内容高度是否大于列表高度
+        const isContentFillPage = contentHeight >= scrollViewHeight;
+
+        if (isContentFillPage && isEndReached) {
+            // 已滑动scrollview底部，触发加载分页请求
+            handleLoadMore()
+        }
+        // 处理 sticky header
+        // 处理 sticky header
+        const sticky = offsetY >= headerHeight;
+        handleStickyStateChange(sticky);
+    };
+
+    const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const offsetY = event.nativeEvent.contentOffset.y;
+        const contentHeight = event.nativeEvent.contentSize.height;
+        const scrollViewHeight = event.nativeEvent.layoutMeasurement.height;
+        const scrollOffset = event.nativeEvent.contentOffset.y;
+
+        // 是否滑动到底部
+        const isEndReached = scrollOffset + scrollViewHeight >= contentHeight;
+        // 内容高度是否大于列表高度
+        const isContentFillPage = contentHeight >= scrollViewHeight;
+
+        if (isContentFillPage && isEndReached) {
+            // 已滑动scrollview底部，触发加载分页请求
+            handleLoadMore()
+        }
+        // 处理 sticky header
+        // 处理 sticky header
+        const sticky = offsetY >= headerHeight;
+        handleStickyStateChange(sticky);
     };
 
     
@@ -1008,6 +1048,17 @@ const styles = StyleSheet.create({
         marginStart: xmCarUIEle(-50),
         marginBottom: xmCarUIEle(-40),
         zIndex: 1,
+    },
+    loadingMoreContainer: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: xmCarUIEle(16),
+    },
+    loadingMoreText: {
+        fontSize: xmCarUIEle(24),
+        color: '#999999',
+        marginLeft: xmCarUIEle(8),
     },
 });
 

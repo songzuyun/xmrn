@@ -51,7 +51,9 @@ export interface Spec extends TurboModule {
     ttsText?: string | null,
     trackId?: string | null): Promise<any>;
   playWithAiRadio(radioId: string | null, episodeId: string | null, partId: string | null): Promise<any>;
-
+  playWidthTracks(trackId: string, albumId: string, trackIds: string, playSource?: string | null): Promise<any>;
+  playWithAiRadio2(radioId: string | null, episodeId: string | null, partId: string | null, playSource?: string | null, title?: string | null, contentType?: string | null): Promise<any>;
+  addAiRadioPart2(radioId: string | null, episodeId: string | null, partId: string | null, title: string | null, ttsUrl?: string | null, ttsText?: string | null, trackId?: string | null, messageId?: string | null, contentType?: string | null, aiTitle?: string | null): Promise<any>;
   // NativeModule 接口要求
   addListener(eventType: string): void;
   removeListeners(count: number): void;

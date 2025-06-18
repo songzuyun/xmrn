@@ -5,7 +5,6 @@ import useApp from '../../hooks/useApp';
 import { useWindowDimensions } from 'react-native';
 import { xmCarUIEle, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import icon_transfer from '../../appImages/icon_transfer';
-import { pow } from 'react-native-reanimated';
 import NativeAudioTransfer from '../../specs/NativeAudioTransfer';
 
 interface AudioTransferVisibilityParams {
@@ -72,7 +71,7 @@ const SyncInfoBar: React.FC = () => {
   useEffect(() => {
     // 获取初始可见性
     console.log('NativeModules.AudioTransfer.checkTransferComponentVisibility()');
-    NativeAudioTransfer.checkTransferComponentVisibility().then((result: { isVisible: boolean; displayMessage: string }) => {
+    NativeAudioTransfer.checkTransferComponentVisibility().then((result: { isVisible: boolean; displayMessage: string; isTransferring: boolean }) => {
       console.log('checkTransferComponentVisibility result:', result);
       console.log('checkTransferComponentVisibility result.isVisibile:', result.isVisible);
       console.log('checkTransferComponentVisibility result.isTransferring:', result.isTransferring);
@@ -113,7 +112,7 @@ const SyncInfoBar: React.FC = () => {
   const handlePress = () => {
     console.log('SyncInfoBar clicked');
     // TODO: 添加具体的点击处理逻辑
-    NativeModules.AudioTransfer.showTransferDialog()
+    NativeAudioTransfer.showTransferDialog()
   };
 
   console.log('showTransfer', showTransfer);

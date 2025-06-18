@@ -115,7 +115,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const handleActionPress = useCallback((label: string) => {
     // 处理点击逻辑
     console.log(`点击了: ${label}`);
-    NativeModules.Agent.startInteractive();
+    NativeAgent.startInteractive();
     currentLabelRef.current = label;
     sendSpeechTextQueryEvent(label)
     setRecognizeResult(label)
@@ -302,11 +302,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let speechRecognizeEvent = JSON.stringify({ event, context });
     NativeAgent.setCurrentDialogID(dialogId)
 
-    if (NativeModules.Agent && typeof NativeModules.Agent.enqueueTextMessage == 'function') {
-        NativeAgent.enqueueTextMessage(speechRecognizeEvent)
-    }else {
-        NativeAgent.sendTextMessage(speechRecognizeEvent)
-    }
+    NativeAgent.enqueueTextMessage(speechRecognizeEvent)
 
   }
 

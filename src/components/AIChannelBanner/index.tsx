@@ -218,17 +218,17 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
 
     if (isScrollingForward && firstItemVisibleWidth < forwardThreshold) {
       // Scrolling forward and visible width is less than 2/3
-      NativeModules.Log.d("airadio_banner_direction", "forward: " + firstItemVisibleWidth + " < " + forwardThreshold)
+      NativeLog.d("airadio_banner_direction", "forward: " + firstItemVisibleWidth + " < " + forwardThreshold)
       targetIndex = currentStartIndex + 1;
       scrollToX = targetIndex * itemFullWidth;
     } else if (!isScrollingForward && firstItemVisibleWidth > backwardThreshold) {
       // Scrolling backward and visible width is more than 1/3
-      NativeModules.Log.d("airadio_banner_direction", "backward: " + firstItemVisibleWidth + " > " + backwardThreshold)
+      NativeLog.d("airadio_banner_direction", "backward: " + firstItemVisibleWidth + " > " + backwardThreshold)
       targetIndex = currentStartIndex;
       scrollToX = targetIndex * itemFullWidth;
     } else {
       // Keep current item
-      NativeModules.Log.d("airadio_banner_direction", "keep current item")
+      NativeLog.d("airadio_banner_direction", "keep current item")
       scrollToX = currentIndex * itemFullWidth;
       targetIndex = currentIndex;
     }
