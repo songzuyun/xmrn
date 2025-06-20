@@ -1397,6 +1397,7 @@ const PlayList = () => {
     }).start(() => {
       // 动画开始时就隐藏刷新头部文字，不等到动画结束
       setShowRefreshHeader(false);
+      pullDownAnim.setValue(0);
     });
     
   }, [pullDownAnim]);
@@ -1893,6 +1894,8 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     flex: 1,
+    marginBottom: xmCarUIShortSpace(1),
+    overflow: 'hidden'
   },
   listContainer: {
     flex: 1,
