@@ -54,9 +54,9 @@ const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item, currentMed
     <TouchableOpacity onPress={handlePress} activeOpacity={1}>
       <View style={[styles.container, { height: xmCarUIShortSpace(120) }]}>
         <View style={[styles.orderNumber, { 
-          width: xmCarUIEle(64), 
+          width: xmCarUIEle(96), 
           height: xmCarUIEle(64), 
-          marginLeft: xmCarUIEle(32) 
+          marginLeft: xmCarUIEle(16) 
         }]}>
           {isCurrentPlaying ? (
             <Image source={player_list_current_icon} style={{ 
@@ -64,17 +64,20 @@ const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item, currentMed
               height: xmCarUIShortFont(32) 
             }} />
           ) : (
-            <GlobalText style={[styles.orderNumberText, { 
-              color: textColor,
-              fontSize: xmCarUIShortFont(28),
-              lineHeight: xmCarUIShortFont(30),
-            }]}>
+            <GlobalText 
+              style={[styles.orderNumberText, { 
+                color: textColor,
+                fontSize: xmCarUIShortFont(28),
+                lineHeight: xmCarUIShortFont(30),
+              }]}
+              numberOfLines={1}
+            >
               {(parseInt(item.orderNum) + 1).toString()}
             </GlobalText>
           )}
         </View>
         <View style={[styles.contentContainer, { 
-          marginLeft: xmCarUIEle(16), 
+          // marginLeft: xmCarUIEle(16), 
           marginRight: xmCarUIEle(32) 
         }]}>
           <GlobalText 
