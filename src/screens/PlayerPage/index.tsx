@@ -129,14 +129,21 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     
     const unsubscribeBlur = navigation.addListener('blur', () => {
       // 页面失去焦点时退出全屏
+      console.log('PlayerPage blur event - cleaning up');
       NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
       NativeModules.RNAudioPlayer.isEntryPlayer(false);
+      
+      // 确保在这里完成所有清理工作，强制同步执行
+      // 这样可以确保在AlbumDetailPage的focus事件触发前完成清理
     });
+    
     return () => {
-      NativeModules.Page.setPageType(PageType.PAGE_TYPE_HOME);
-      NativeModules.RNAudioPlayer.isEntryPlayer(false);
-      unsubscribeFocus()
-      unsubscribeBlur()
+      console.log('PlayerPage unsubscribeFocus');
+      // 组件卸载时的清理工作
+      // 注意：由于我们已经在blur事件中处理了大部分清理逻辑
+      // 这里只需要取消事件监听
+      unsubscribeFocus();
+      unsubscribeBlur();
     };
   }, []);
 
