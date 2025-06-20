@@ -722,7 +722,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       flex: 1,
       width: '100%',
       position: 'relative',
-      marginTop: xmCarUIEle(48)
+      marginTop: xmCarUIEle(10)
     } as ViewStyle,
     // 歌词底部渐变
     lyricsGradient: {
