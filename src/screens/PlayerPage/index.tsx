@@ -252,7 +252,8 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
         <View style={[styles.content, {
           backgroundColor,
           flex: isLandscape ? (docfullscreen ? 0 : 0.27) : 0,
-          display: isLandscape ? (docfullscreen ? 'none' : 'flex') : 'none',
+          width: isLandscape ? (docfullscreen ? 0 : 'auto') : 0,
+          overflow: 'hidden',
           position: 'relative',
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />
