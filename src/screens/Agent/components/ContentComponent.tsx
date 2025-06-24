@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View, ScrollView } from 'react-native';
 import SearchAlbumComponent, { ActionButton } from './SearchAlbumComponent';
 import OneKeyListenComponent, { ItemActionButton } from './OneKeyListenCompont';
 import AiSearchComponent from './AiSearchComponent';
@@ -50,10 +50,10 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
 
   return (
 
-    <View>
+    <ScrollView style={[{maxHeight: xmCarUIFix(900)}]} showsVerticalScrollIndicator={false}>
       {/* 文本区域 */}
       < View style={[styles.infoBox, { width: infoBoxWidth }, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]} >
-        <Text style={[styles.infoText, { color: theme.agent_dialog_text_color }]} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
+        <Text style={[styles.infoText, { color: theme.agent_dialog_text_color }]}>{reply}</Text>
       </View >
       <View style={[styles.content]}>
         {/* 内容 */}
@@ -106,7 +106,7 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
           )
         }
       </View>
-    </View>
+    </ScrollView>
 
   )
 };

@@ -495,7 +495,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           if (type === 'ChatXmlyAgentScene') {
             // 
           } else if (type === 'SpeechRecognize') {
-            // setState('listening')
+            setState('listening')
             // startRecord(itemsRef.current)
           } else if (type === 'SpeechTextQuery') {
             // console.log('SpeechTextQuery====>', currentLabelRef.current)
