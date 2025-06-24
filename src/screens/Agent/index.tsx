@@ -92,6 +92,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const isConnected = useIsConnected();
   const messageTypeMap = useRef<Map<string, string>>(new Map());
   const replayMessageId = useRef<string>('');
+  const isRecording = useRef<boolean>(false);
 
   useEffect(() => {
     stateRef.current = state;
@@ -333,29 +334,28 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   // 开始录音
   const startRecord = (items: Item[]) => {
     console.log('1->开始录音');
+    if (isRecording.current) {
+      console.log('1->正在录音，不重复录音');
+      return;
+    }
+    isRecording.current = true;
     sendSpeechRecognizeEvent(itemsRef.current)
     NativeModules.Agent.startRecord();
     setRecognizeResult('')
   };
 
-  const handleCloseDialog = () => {
-    if (params?.scene === '1' && showCreateRadioComponent) {
-      return;
-    }
-    NativeModules.Agent.stopInteractive();
-    AgentDialogManager.hide()
-  }
-
-  const closeCreateAiRadioDialog = () => {
-    NativeModules.Agent.stopInteractive();
-    AgentDialogManager.hide()
-  }
 
   // 结束录音
   const stopRecord = () => {
+    if (!isRecording.current) {
+      console.log('已经结束录音，不重复结束录音');
+      return;
+    }
+    isRecording.current = false;
     console.log('结束录音');
-    sendSpeechRecognizeEndedEvent()
+    NativeModules.Log.d('airadio_create', "结束录音");
     NativeModules.Agent.stopRecord();
+
   };
 
 
@@ -418,6 +418,10 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           if (directive.payload.command.includes('play') && directive.payload.items && directive.payload.items.length > 0) {
             handlePlay(directive.payload.items[0])
           }
+
+          setState('listening')
+          startRecord(itemsRef.current)
+          
           break
         case 'WrittenAnswer':
           setState('replying')
@@ -451,6 +455,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           break;
         case 'StartCapture':
           console.log('StartCapture')
+          startRecord(itemsRef.current)
           break
         case 'StopCapture':
           console.log('StopCapture')
@@ -482,13 +487,16 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           console.log('Noop')
           const messageId = directive.messageId;
           const type = messageTypeMap.current.get(messageId);
+
+          NativeModules.Log.d('airadio_create', "Noop, messageId:" + messageId + ", type:" + type);
+
           console.log('Noop, messageId:', messageId, 'type:', type);
           messageTypeMap.current.delete(messageId);
           if (type === 'ChatXmlyAgentScene') {
             // 
           } else if (type === 'SpeechRecognize') {
-            setState('listening')
-            startRecord(itemsRef.current)
+            // setState('listening')
+            // startRecord(itemsRef.current)
           } else if (type === 'SpeechTextQuery') {
             // console.log('SpeechTextQuery====>', currentLabelRef.current)
             // setRecognizeResult(currentLabelRef.current || '')
@@ -503,6 +511,19 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       console.error('Failed to parse message:', error);
     }
   };
+
+  const handleCloseDialog = () => {
+    if (params?.scene === '1' && showCreateRadioComponent) {
+      return;
+    }
+    NativeModules.Agent.stopInteractive();
+    AgentDialogManager.hide()
+  }
+
+  const closeCreateAiRadioDialog = () => {
+    NativeModules.Agent.stopInteractive();
+    AgentDialogManager.hide()
+  }
 
   // 渲染 UI
   return (
