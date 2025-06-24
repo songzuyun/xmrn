@@ -415,9 +415,9 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
       textColors={{
         active: isDarkMode ? '#FFFFFF' : '#000000',      // 作为当前行颜色
         played: isDarkMode ? '#FFFFFF' : '#000000',     // 作为已播放颜色
-        unplayed: isDarkMode ? '#ccFFFFFF' : '#4D2C2C3C',  // 半透明灰色作为未播放颜色
+        unplayed: isDarkMode ? 'rgba(255, 255, 255, 0.3)' : 'rgba(77, 44, 44, 0.3)',  // 半透明灰色作为未播放颜色
         ktvActive: isDarkMode ? '#FFFFFF' : '#000000',   // 红色作为KTV激活颜色
-        ktvInactive: isDarkMode ? '#ccFFFFFF' : '#4D2C2C3C' // 半透明黑色作为KTV未激活颜色
+        ktvInactive: isDarkMode ? 'rgba(255, 255, 255, 0.3)' : 'rgba(77, 44, 44, 0.3)' // 半透明黑色作为KTV未激活颜色
       }}
       lyricsData={lyricsDatas}
       docfullscreen={false}
