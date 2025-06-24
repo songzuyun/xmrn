@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: xmCarUIEle(28),
-        lineHeight: xmCarUIShortFont(36),
+        lineHeight: xmCarUIShortFont(40),
     },
     infoRow: {
         marginTop: xmCarUIEle(16),
