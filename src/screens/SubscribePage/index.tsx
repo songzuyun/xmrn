@@ -20,7 +20,7 @@ import {ThemeContext} from '../../context/themeContext'
 import CommonView from "../../components/CommonView"
 import {requestMySubscribeList} from "../../services/requestSubscribeList"
 import AlbumItem from "./AlbumItem"
-import ListFooter from "../CategoryListPage/ListFooter"
+import ListFooter from "../../components/ListFooter"
 import {FetchStatus} from "../../types/fetchStatus"
 import Header from "../../components/Header"
 import {RouteProp, useRoute, useNavigation} from "@react-navigation/native"

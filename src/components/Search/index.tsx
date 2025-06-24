@@ -535,6 +535,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             SearchTab.FEATURED,
             SearchTab.ALBUM,
             SearchTab.TRACK,
+            SearchTab.RADIO,
             SearchTab.ANCHOR
         ];
         return (

@@ -13,7 +13,7 @@ import CommonView from "../../components/CommonView"
 import {requestPlayHistory} from "../../services/requestHistoryList"
 import {PlayHistoryInfo} from "../../types/HistoryInfo"
 import TrackItem from "./TrackItem"
-import ListFooter from "../CategoryListPage/ListFooter"
+import ListFooter from "../../components/ListFooter"
 import {FetchStatus} from "../../types/fetchStatus"
 import Header from "../../components/Header";
 import {RouteProp, useNavigation, useRoute} from "@react-navigation/native";

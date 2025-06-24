@@ -51,10 +51,6 @@ const CoverImage = ({
   style,
 }: Props) => {
   const imageRef = useRef<any>(null)
-  const [viewNode, setViewNode] = useState<any>(null)
-  const [isLoaded, setIsLoaded] = useState(false)
-  const theme = useContext(ThemeContext)
-  const { isDarkMode } = useApp()
   const playStatus = useContext(PlayStatusContext)
   const { albumItemWidth } = useAlbumLayout()
   const { default_album_cover: defaultSource } = useRNImage()
@@ -62,8 +58,10 @@ const CoverImage = ({
   // 计算是否是当前播放的曲目或专辑
   const isCurrentMedia = playerId &&
     (playStatus.mediaInfo?.album_id === playerId.toString() ||
-     playStatus.mediaInfo?.track_id === playerId.toString())
-
+     playStatus.mediaInfo?.track_id === playerId.toString() ||
+     playStatus.mediaInfo?.normal_radio_id === playerId.toString()) 
+  console.log('playStatus.mediaInfo', playStatus.mediaInfo)
+  console.log('playerId', playerId)
   const [mainColor, setMainColor] = useState<string>('')
 
   const picSize = Number((style as ViewStyle)?.height) || albumItemWidth * 0.9

@@ -25,7 +25,7 @@ import default_none_wifi from "../../appImages/default_none_wifi";
 import default_none_content from "../../appImages/default_none_content";
 import {FlashList} from "@shopify/flash-list";
 import AlbumItem from "./AlbumItem";
-import ListFooter from "./ListFooter";
+import ListFooter from "../../components/ListFooter";
 import {getItemsPerRow, ListType} from "../../utils/layoutUtils";
 import {ThemeContext} from "../../context/themeContext";
 import {safetyToString} from "@xmly/rn-utils";

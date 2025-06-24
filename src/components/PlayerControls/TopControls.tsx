@@ -9,6 +9,7 @@ import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { IconMap } from '../../constants/iconMap';
 import MoreSettingsManager from '../../screens/Dialog/MoreSettings/MoreSettingsManager';
 import SpeedManager from '../../screens/Dialog/Speed/SpeedManager';
+import PlayStatusContext from '../../context/playStatusContext';
 
 const TopControls: React.FC = () => {
   const { pageInfo } = useContext(PlayerPageInfoContext);
@@ -19,24 +20,30 @@ const TopControls: React.FC = () => {
     speed: pageInfo.speed,
     hasSoundEffect: pageInfo.hasSoundEffect
   }), [pageInfo.speed, pageInfo.hasSoundEffect]);
-  
+  const playStatus = useContext(PlayStatusContext);
+  const { radio_id } = useMemo(() => ({
+    radio_id: playStatus.mediaInfo?.normal_radio_id
+  }), [playStatus.mediaInfo?.normal_radio_id]);
   const formatSpeed = (speed: number) => {
     return `${speed.toFixed(1)}x`;
   };
   
   const handleSpeedPress = () => {
     // TODO: 实现倍速点击逻辑
+    if (!!radio_id) return;
     console.log('Speed pressed');
     SpeedManager.show();
   };
   
   const handleSoundEffectPress = () => {
     // TODO: 实现音效点击逻辑
+    if (!!radio_id) return;
     console.log('Sound effect pressed');
     NativeModules.RNAudioPlayer.showSoundEffectDialog()
   };
   
   const handleMorePress = () => {
+    if (!!radio_id) return;
     console.log('More pressed');
     MoreSettingsManager.show();
   };
@@ -49,7 +56,7 @@ const TopControls: React.FC = () => {
   
   return (
     <View style={[styles.topControls, { marginBottom: xmCarUIEle(40) }]}>
-      <TouchableOpacity style={styles.controlItem} onPress={handleSpeedPress} activeOpacity={0.7}>
+      <TouchableOpacity style={[styles.controlItem, !!radio_id && styles.disabledButton]} onPress={handleSpeedPress} activeOpacity={!!radio_id ? 0.4 : 0.7}>
         <View style={styles.speedContainer}>
           <Image 
             source={player_page_speed_bg} 
@@ -63,7 +70,7 @@ const TopControls: React.FC = () => {
         </View>
         <GlobalText style={[styles.controlText, { fontSize: xmCarUIShortFont(24) }]}>倍速</GlobalText>
       </TouchableOpacity>
-      <TouchableOpacity style={styles.controlItem} onPress={handleSoundEffectPress} activeOpacity={0.7}>
+      <TouchableOpacity style={[styles.controlItem, !!radio_id && styles.disabledButton]} onPress={handleSoundEffectPress} activeOpacity={!!radio_id ? 0.4 : 0.7}>
         <IconFont 
           iconName={hasSoundEffect ? IconMap.sound_effect_on : IconMap.sound_effect_off} 
           style={[styles.iconFontStyle, { 
@@ -73,7 +80,7 @@ const TopControls: React.FC = () => {
         />
         <GlobalText style={[styles.controlText, { fontSize: xmCarUIShortFont(24) }]}>音效</GlobalText>
       </TouchableOpacity>
-      <TouchableOpacity style={styles.controlItem} onPress={handleMorePress} activeOpacity={0.7}>
+      <TouchableOpacity style={[styles.controlItem, !!radio_id && styles.disabledButton]} onPress={handleMorePress} activeOpacity={!!radio_id ? 0.4 : 0.7}>
         <Image 
           source={player_page_more} 
           style={[styles.imageIcon, { 
@@ -128,6 +135,9 @@ const styles = StyleSheet.create({
     fontFamily: 'xmly_number',
     color: '#FFFFFF',
     fontWeight: 'bold',
+  },
+  disabledButton: {
+    opacity: 0.4,
   },
 });
 

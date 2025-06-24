@@ -165,11 +165,13 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   let albumId = playStatus.mediaInfo?.album_id;
   let trackId = playStatus.mediaInfo?.track_id;
   let cardId = playStatus.mediaInfo?.card_id;
-  if ((!albumId || !trackId || !cardId) && playStatus.mediaId) {
+  let radioId = playStatus.mediaInfo?.radio_id;
+  if ((!albumId || !trackId || !cardId || !radioId) && playStatus.mediaId) {
     const params = getParamsFromMediaId(playStatus.mediaId);
     if (!albumId) albumId = params['album_id'];
     if (!trackId) trackId = params['track_id'];
     if (!cardId) cardId = params['card_id'];
+    if (!radioId) radioId = params['radio_id'];
   }
   let originMargintop = isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44)
   if (originMargintop - (barHeight?.statusBarHeight ?? 0) < 30) {
@@ -182,14 +184,16 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   console.log('PlayerPage albumId is equal ', (route.params?.albumId && String(route.params.albumId) === String(albumId)));
   console.log('PlayerPage result =  ', !((route.params?.albumId && String(route.params.albumId) === String(albumId)) ||
     (route.params?.trackId && route.params.trackId === trackId) ||
-    (route.params?.cardId && route.params.cardId === cardId)))
+    (route.params?.cardId && route.params.cardId === cardId)) ||
+    (route.params?.radioId && route.params.radioId === radioId))
   // 参数一致性校验
   if (
     route.params &&
     !(
       (route.params.albumId && String(route.params.albumId) === String(albumId)) ||
       (route.params.trackId && String(route.params.trackId) === String(trackId)) ||
-      (route.params.cardId && String(route.params.cardId) === String(cardId))
+      (route.params.cardId && String(route.params.cardId) === String(cardId)) ||
+      (route.params.radioId && String(route.params.radioId) === String(radioId))
     )
   ) {
     return (

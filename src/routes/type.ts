@@ -22,6 +22,11 @@ export type RootStackParamList = {
     CategoryListPage: {
         categoryId: number
         categoryName: string
+        categoryType: number
+    }
+    RadioListPage: {
+        categoryName: string
+        categoryType: number
     }
     SceneListPage: {
         sceneName?: string
@@ -59,6 +64,7 @@ export type RootStackParamList = {
         playSource?: string
         cardId?: string
         trackId?: string
+        radioId?: string
     }
     SearchPage: {
         showTwoColumns?: boolean,

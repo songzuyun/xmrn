@@ -23,7 +23,7 @@ const PlayListControl = () => {
   
   // 如果不是专辑类型，不展示UI
   if (playStatus.mediaInfo?.kind !== MediaTypes.TYPE_ALBUM) {
-    return <View style={{ height: xmCarUIShortSpace(40) }}></View>;
+    return <View style={{ height: xmCarUIShortSpace(0) }}></View>;
   }
 
   const { isAsc, recordDesc, isRandom } = useMemo(() => ({

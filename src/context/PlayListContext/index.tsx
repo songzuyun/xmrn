@@ -12,6 +12,9 @@ export interface PlayItem {
   title: string
   orderNum: string
   duration: string
+  radio_id: string
+  start_at: string
+  end_at: string
 }
 
 export interface PlayListContextType {

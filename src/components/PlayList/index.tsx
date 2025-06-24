@@ -190,6 +190,8 @@ const PlayList = () => {
   
   // 为不同播放需求添加ref
   const playListRef = useRef(playList);
+  const lastOrderChangeTime = useRef(0);
+
   // const currentMediaIdRef = useRef(currentTrackId);
   const currentTrackIdRef = useRef<string | null>(null);
   // const lastPlayedMediaIdRef = useRef<string | null>(null);
@@ -417,6 +419,7 @@ const PlayList = () => {
 
   useEffect(() => {
     currentAscRef.current = pageInfo.isAsc;
+    lastOrderChangeTime.current = new Date().getTime();
   },[pageInfo.isAsc])
   useEffect(() => {
     if (playListRefreshContext?.hasNext === false && isMounted.current) {
@@ -1281,7 +1284,7 @@ const PlayList = () => {
       // 如果当前播放项是最后一个，强制设置为可见
       if (playList && currentMediaId) {
         // const currentTrackId = getTrackId(currentMediaId);
-        const currentIndex = playList.findIndex(item => item.track_id === currentTrackId && currentTrackId !== null);
+        const currentIndex = playList.findIndex(item => item.radio_id ? item.mediaId === currentMediaId : item.track_id === currentTrackId && currentTrackId !== null);
         if (currentIndex === playList.length - 1) {
           // 不需要设置visible状态，只需确保hasScrolledToCurrentItem标记正确
           hasScrolledToCurrentItem.current = true;
@@ -1529,7 +1532,7 @@ const PlayList = () => {
     // 使用校正后的可见项列表
     // const correctedViewableItems = getCorrectedViewableItems(viewableItems);
     // 获取当前项的索引和orderNum
-    const currentIndex = playList.findIndex(item => item.track_id === currentTrackIdRef.current) ?? -1;
+    const currentIndex = playList.findIndex(item => item.radio_id ? item.mediaId === currentMediaId : item.track_id === currentTrackIdRef.current) ?? -1;
     console.log('【播放ID变化】当前索引:', currentIndex);
     const visibleItems = viewableItems || [];
     console.log('【播放ID变化】可见项数量:', visibleItems.length);
@@ -1780,10 +1783,19 @@ const PlayList = () => {
             renderHeader={() => <View />}
             onEndReached={(info: any) => {
               // 添加防抖，避免在定位后立即触发加载
+              const now = new Date().getTime();
+              console.log('【onEndReached】触发加载更多',{
+                isPositioning: isPositioning.current,
+                lastPositioningTime: now - lastPositioningTime.current,
+                lastOrderChangeTime: now - lastOrderChangeTime.current
+              });
               if (
                 isPositioning.current || 
-                (new Date().getTime() - lastPositioningTime.current < 1000) // 定位后3秒内不触发
+                (now - lastPositioningTime.current < 1000) // 定位后3秒内不触发
               ) {
+                return;
+              }
+              if (now - lastOrderChangeTime.current < 1000) {
                 return;
               }
               handleLoadMore();
@@ -1809,7 +1821,7 @@ const PlayList = () => {
               if (!hasScrolledToCurrentItem.current && playList && playList.length > 0 && currentMediaId) {
                 // 判断当前播放的item是否是在前VISIBLE_ITEM_COUNT个
                 playListRef.current = playList;
-                const currentIndex = playList.findIndex(item => item.track_id === currentTrackId) ?? -1;
+                const currentIndex = playList.findIndex(item => item.radio_id ? item.mediaId === currentMediaId : item.track_id === currentTrackId) ?? -1;
                 if (currentIndex) {
                   currentTrackIdRef.current = currentTrackId;
                   // 如果当前播放项在前VISIBLE_ITEM_COUNT个，就不需要定位
@@ -1863,7 +1875,7 @@ const PlayList = () => {
                   console.log('【定位按钮】滚动中，忽略点击');
                   return;
                 }
-                const currentIndex = playListRef?.current?.findIndex(item => item.track_id === currentTrackIdRef.current) ?? -1;
+                const currentIndex = playListRef?.current?.findIndex(item => item.radio_id ? item.mediaId === currentMediaId : item.track_id === currentTrackIdRef.current && currentTrackIdRef.current !== null) ?? -1;
                 console.log('【定位按钮】当前索引:', currentIndex);
                 forceScrollToIndex(currentIndex)
               }}

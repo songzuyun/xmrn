@@ -113,7 +113,6 @@ const CoverContext = createContext<{
   coverUri?: string;
   defaultSource: any;
 }>({ defaultSource: null });
-
 // 修改MemoCoverImage组件的接口
 const MemoCoverImage = React.memo(({ 
   style, 
@@ -323,6 +322,10 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   const theme = useContext(ThemeContext);
   const { default_album_cover: defaultSource } = useRNImage();
   const { status } = useMediaPlaybackStatus();
+  
+  const { radio_id } = useMemo(() => ({
+    radio_id: playStatus.mediaInfo?.normal_radio_id
+  }), [playStatus.mediaInfo?.normal_radio_id]);
   // 添加歌词数据状态
   const [lyricsData, setLyricsData] = useState<LyricsData>([]);
   const isMounted = useRef(true);
@@ -516,6 +519,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   const isLoggedIn = useMemo(() => !!userInfo.detailInfo?.isLogin, [userInfo.detailInfo?.isLogin]);
 
   const handleSubscribe = useCallback(() => {
+    if (!!radio_id) return;
     if (!isLoggedIn) {
       // Navigate to login page
       NativeModules.Page.start(`tingcar://open?msg_type=login`);
@@ -523,7 +527,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       // Call subscribe function
       NativeModules.RNAudioPlayer.subscribe();
     }
-  }, [isLoggedIn]);
+  }, [isLoggedIn, radio_id]);
 
   // // 添加回imgLoaded状态
   // const [imgLoaded, setImgLoaded] = useState(false);
@@ -819,14 +823,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                         </GlobalText>
                       </Touch>
                     ) : null}
-                    <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                    {!radio_id && <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                       <View style={dynamicStyles.subscribeButtonInner}>
                         {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                         <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                           {isSubscribe ? '已订阅' : '免费订阅'}
                         </GlobalText>
                       </View>
-                    </Touch>
+                    </Touch>}
                   </View>
                 </View>
               </View>
@@ -893,7 +897,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                         </GlobalText>
                       </Touch>
                     ) : null}
-                    <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                    {!radio_id && <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                       <View style={dynamicStyles.subscribeButtonInner}>
                         {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                         <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
@@ -901,6 +905,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                         </GlobalText>
                       </View>
                     </Touch>
+                    }
                   </View>
                   {isAISubtitleEnabled && hasDocument && (
                     <View style={dynamicStyles.lyricsContainer}>
@@ -952,14 +957,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                       </GlobalText>
                     </Touch>
                   ) : null}
-                  <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                  {!radio_id && <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                     <View style={dynamicStyles.subscribeButtonInner}>
                       {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                       <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                         {isSubscribe ? '已订阅' : '免费订阅'}
                       </GlobalText>
                     </View>
-                  </Touch>
+                  </Touch>}
                 </View>
               </View>
               {isAISubtitleEnabled && hasDocument && (
@@ -1029,14 +1034,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                       </GlobalText>
                     </Touch>
                   ) : null}
-                  <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                  {!radio_id && <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                     <View style={dynamicStyles.subscribeButtonInner}>
                       {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                       <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                         {isSubscribe ? '已订阅' : '免费订阅'}
                       </GlobalText>
                     </View>
-                  </Touch>
+                  </Touch>}
                 </View>
               </View>
               

@@ -21,7 +21,7 @@ import {requestSceneList} from "../../services/requestScene";
 import {SceneBodyItem, SceneCardList, SceneCardT} from "../../types/tabContent";
 import TrackItem from "./TrackItem";
 import AlbumItem from "./AlbumItem";
-import ListFooter from "../CategoryListPage/ListFooter";
+import ListFooter from "../../components/ListFooter";
 import {ThemeContext} from "../../context/themeContext";
 import {PageType} from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';

@@ -19,7 +19,7 @@ import {FlashList} from '@shopify/flash-list'
 import {getItemsPerRow, ListType} from '../../utils/layoutUtils'
 import {AlbumT, AnnouncerAlbumItemList} from "../../types/tabContent";
 import AlbumItem from "./AlbumItem";
-import ListFooter from "../CategoryListPage/ListFooter";
+import ListFooter from "../../components/ListFooter";
 import {ThemeContext} from "../../context/themeContext";
 import {requestAnnouncersAlbum} from "../../services/requestAnnouncerAlbum";
 import {PageType} from "../../types/pageType";
