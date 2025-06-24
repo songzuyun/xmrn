@@ -363,24 +363,51 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const handlePlay = (item: Item) => {
     NativeModules.Log.d('airadio_create', "itemtype: " + item.itemType);
     if (contentTypeRef.current === 'searchAlbum') {
-        NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
-        NativeModules.Log.d('airadio_create', "enqueuePlayAlbum: " + res);
-        console.log('playWithAlbum success', res)
-      })
+      if (NativeModules.RNAudioPlayer && typeof NativeModules.RNAudioPlayer.playWithAlbum2 == 'function') {
+          NativeModules.RNAudioPlayer.playWithAlbum2(item.id, null, true).then((res: any) => {
+            NativeModules.Log.d('airadio_create', "enqueuePlayAlbum: " + res);
+            console.log('playWithAlbum success', res)
+          })
+      } else {
+          NativeModules.RNAudioPlayer.playWithAlbum(item.id, null).then((res: any) => {
+            NativeModules.Log.d('airadio_create', "enqueuePlayAlbum: " + res);
+            console.log('playWithAlbum success', res)
+          })
+      }
     } else if (contentTypeRef.current === 'oneKeyListen') {
-      NativeModules.RNAudioPlayer.playWidthTracks(item.id, item.albumId, trackIds.current, 'agent').then((res: any) => {
-        NativeModules.Log.d('airadio_create', "playWidthTracks: " + res);
-        console.log('playWithTrack success', res)
-      })
-    } else if (contentTypeRef.current === 'aiSearch') {
-      if (item.itemType === 'album') {
-        NativeModules.RNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
-          console.log('playWithAlbum success', res)
-        })
-      } else if (item.itemType === 'track' || item.itemType === 'fragment') {
-        NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+      if (NativeModules.RNAudioPlayer && typeof NativeModules.RNAudioPlayer.playWidthTracks2 == 'function') {
+        NativeModules.RNAudioPlayer.playWidthTracks2(item.id, item.albumId, trackIds.current, null, true).then((res: any) => {
+          NativeModules.Log.d('airadio_create', "playWidthTracks: " + res);
           console.log('playWithTrack success', res)
         })
+      } else {
+        NativeModules.RNAudioPlayer.playWidthTracks(item.id, item.albumId, trackIds.current, null).then((res: any) => {
+          NativeModules.Log.d('airadio_create', "playWidthTracks: " + res);
+          console.log('playWithTrack success', res)
+        })
+      }
+    } else if (contentTypeRef.current === 'aiSearch') {
+      if (item.itemType === 'album') {
+        if (NativeModules.RNAudioPlayer && typeof NativeModules.RNAudioPlayer.playWithAlbum2 == 'function') {
+            NativeModules.RNAudioPlayer.playWithAlbum2(item.id, null, true).then((res: any) => {
+              console.log('playWithAlbum success', res)
+            })
+        }else {
+            NativeModules.RNAudioPlayer.playWithAlbum(item.id, null).then((res: any) => {
+              console.log('playWithAlbum success', res)
+            })
+        }
+      } else if (item.itemType === 'track' || item.itemType === 'fragment') {
+        if (NativeModules.RNAudioPlayer && typeof NativeModules.RNAudioPlayer.playWithTrack2 == 'function') {
+            NativeModules.RNAudioPlayer.playWithTrack2(item.id, item.albumId, null, true).then((res: any) => {
+              console.log('playWithTrack success', res)
+            })
+        } else {
+            NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, null).then((res: any) => {
+              console.log('playWithTrack success', res)
+            })
+        }
+
       }
     } else {
       NativeModules.Log.d('airadio_create', "itemType is not album or track");
