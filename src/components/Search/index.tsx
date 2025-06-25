@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, FlatList, Dimensions, ActivityIndicator, ToastAndroid, NativeModules } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, FlatList, Dimensions, ActivityIndicator, ToastAndroid, NativeModules, ScrollView, Keyboard } from 'react-native'
 import { xmCarUIEle } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import { useContext } from 'react'
@@ -1018,7 +1018,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     </TouchableOpacity>
                 </View>
                 <View style={styles.historyList}>
-                    {historySearchList.map((item, index) => (
+                    {historySearchList.slice(0, 10).map((item: string, index: number) => (
                         <TouchableOpacity
                             key={`history_${index}`}
                             style={[styles.tag, { backgroundColor: theme.search_tag_bg_color }]}
@@ -1509,17 +1509,21 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     return (
         <View style={{ flex: 1, backgroundColor: theme.bg_color }}>
             <StatusBarView />
-            <TouchableOpacity
-                style={styles.container}
-                activeOpacity={1}
-                onPress={() => {
-                    inputRef.current?.blur();
+            {/* 绝对定位的搜索建议弹窗 */}
+            
+            {/* 主体内容可滚动，点击空白收起键盘 */}
+            <ScrollView
+                style={{ flex: 1 }}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ flexGrow: 1 }}
+                onTouchStart={() => {
+                    Keyboard.dismiss();
                 }}
             >
                 {renderSearchInput()}
                 {renderSearchSuggestions()}
                 {renderMainContent()}
-            </TouchableOpacity>
+            </ScrollView>
         </View>
     )
 }
