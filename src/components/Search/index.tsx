@@ -1044,7 +1044,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     <Text style={[styles.sectionTitle, { color: theme.search_suggestions_text_color }]}>推荐搜索</Text>
                 </View>
                 <View style={styles.tagContainer}>
-                    {recommendData.map((item, index) => (
+                    {recommendData.slice(0, 10).map((item, index) => (
                         <TouchableOpacity
                             key={`recommend_${index}_${item.search_word}`}
                             style={[styles.tag, { backgroundColor: theme.search_tag_bg_color }]}
@@ -1513,7 +1513,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             
             {/* 主体内容可滚动，点击空白收起键盘 */}
             <ScrollView
-                style={{ flex: 1 }}
+                style={styles.container}
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ flexGrow: 1 }}
                 onTouchStart={() => {
