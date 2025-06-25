@@ -93,9 +93,15 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const messageTypeMap = useRef<Map<string, string>>(new Map());
   const replayMessageId = useRef<string>('');
   const isRecording = useRef<boolean>(false);
+  const recordTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isRecorded = useRef<boolean>(false);
+  const playListRecordMessageId = useRef("");
 
   useEffect(() => {
     stateRef.current = state;
+
+    NativeModules.Log.d('airadio_create', "Agent component state changed:" + state);
+
   }, [state]);
 
   // Add logging for createRadioID changes
@@ -207,6 +213,9 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       connectErrorListener.remove();
       if (timerRef.current) {
         clearTimeout(timerRef.current);
+      }
+      if (recordTimeoutRef.current) {
+        clearTimeout(recordTimeoutRef.current);
       }
     };
   }, []);
@@ -339,6 +348,22 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       return;
     }
     isRecording.current = true;
+    
+    // 清除之前的定时任务
+    if (recordTimeoutRef.current) {
+      clearTimeout(recordTimeoutRef.current);
+      recordTimeoutRef.current = null;
+    }
+
+    if (!isRecorded.current) {
+        NativeModules.Log.d('airadio_create', "开启定时任务");
+        // 创建15秒定时任务
+        recordTimeoutRef.current = setTimeout(() => {
+          NativeModules.Log.d('airadio_create', "录音超时15秒，自动关闭对话框");
+          handleCloseDialog();
+        }, 18000);
+    }
+    
     sendSpeechRecognizeEvent(itemsRef.current)
     NativeModules.Agent.startRecord();
     setRecognizeResult('')
@@ -427,6 +452,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       }
       switch (directive.name) {
         case 'PlayList':
+          NativeModules.Log.d('airadio_create', "触发 PlayList");
           // 1.解析contentType
           setContentType(directive.payload.contentType)
           contentTypeRef.current = directive.payload.contentType
@@ -446,8 +472,18 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
             handlePlay(directive.payload.items[0])
           }
 
-          setState('listening')
-          startRecord(itemsRef.current)
+          // setState('listening')
+          // startRecord(itemsRef.current)
+
+          playListRecordMessageId.current = directive.messageId;
+
+          // 清除录音超时定时任务
+          if (recordTimeoutRef.current) {
+            clearTimeout(recordTimeoutRef.current);
+            recordTimeoutRef.current = null;
+            NativeModules.Log.d('airadio_create', "收到识别结果，清除录音超时定时任务");
+          }
+          isRecorded.current = true;
           
           break
         case 'WrittenAnswer':
@@ -479,9 +515,18 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         case 'RecognizeResult':
           setState('listening')
           setRecognizeResult(directive.payload.text);
-          break;
+          
+          // 清除录音超时定时任务
+          if (recordTimeoutRef.current) {
+            clearTimeout(recordTimeoutRef.current);
+            recordTimeoutRef.current = null;
+            NativeModules.Log.d('airadio_create', "收到识别结果，清除录音超时定时任务");
+          }
+          isRecorded.current = true;
+          break
         case 'StartCapture':
           console.log('StartCapture')
+          setState('listening')
           startRecord(itemsRef.current)
           break
         case 'StopCapture':
@@ -519,15 +564,23 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
           console.log('Noop, messageId:', messageId, 'type:', type);
           messageTypeMap.current.delete(messageId);
-          if (type === 'ChatXmlyAgentScene') {
-            // 
-          } else if (type === 'SpeechRecognize') {
+
+          if (playListRecordMessageId.current && playListRecordMessageId.current == messageId) {
+            NativeModules.Log.d('airadio_create', "多轮对话命中。。。");
             setState('listening')
-            // startRecord(itemsRef.current)
-          } else if (type === 'SpeechTextQuery') {
-            // console.log('SpeechTextQuery====>', currentLabelRef.current)
-            // setRecognizeResult(currentLabelRef.current || '')
-            // setState('thinking')
+            startRecord(itemsRef.current)
+          } else {
+            if (type === 'ChatXmlyAgentScene') {
+              // 
+            } else if (type === 'SpeechRecognize') {
+              setState('replying')
+              setRecognizeResult('')
+              // startRecord(itemsRef.current)
+            } else if (type === 'SpeechTextQuery') {
+              // console.log('SpeechTextQuery====>', currentLabelRef.current)
+              // setRecognizeResult(currentLabelRef.current || '')
+              // setState('thinking')
+            }
           }
           break
         default:
