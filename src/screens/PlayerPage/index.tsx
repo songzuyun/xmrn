@@ -31,15 +31,14 @@ interface BarHeight {
 
 const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
-  const { nativeInfo, isDarkMode, userInfo } = useApp();
   const [docfullscreen, setDocfullscreen] = useState(false);
   const albumInfoRef = useRef<AlbumInfo | null>(null)
   const [barHeight, setBarHeight] = useState<BarHeight | null>(null)
   // 添加旋转动画值
   const spinValue = useRef(new Animated.Value(0)).current;
+  const [hasCheckedParamsOnce, setHasCheckedParamsOnce] = useState(false);
   
   useEffect(() => {
     if (screenWidth === 0 || screenHeight === 0) {
@@ -177,25 +176,40 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   if (originMargintop - (barHeight?.statusBarHeight ?? 0) < 30) {
     originMargintop = (barHeight?.statusBarHeight ?? 0) + 30
   }
-  console.log('PlayerPage albumId', albumId);
-  console.log('PlayerPage trackId', trackId);
-  console.log('PlayerPage cardId', cardId);
-  console.log('PlayerPage route.params', route.params);
-  console.log('PlayerPage albumId is equal ', (route.params?.albumId && String(route.params.albumId) === String(albumId)));
-  console.log('PlayerPage result =  ', !((route.params?.albumId && String(route.params.albumId) === String(albumId)) ||
-    (route.params?.trackId && route.params.trackId === trackId) ||
-    (route.params?.cardId && route.params.cardId === cardId)) ||
-    (route.params?.radioId && route.params.radioId === radioId))
-  // 参数一致性校验
-  if (
-    route.params &&
-    !(
-      (route.params.albumId && String(route.params.albumId) === String(albumId)) ||
-      (route.params.trackId && String(route.params.trackId) === String(trackId)) ||
-      (route.params.cardId && String(route.params.cardId) === String(cardId)) ||
-      (route.params.radioId && String(route.params.radioId) === String(radioId))
-    )
-  ) {
+  NativeModules.Log.d("PlayerPage","PlayerPage albumId = " + albumId);
+  NativeModules.Log.d("PlayerPage","PlayerPage trackId = " + trackId);
+  NativeModules.Log.d("PlayerPage","PlayerPage cardId = " + cardId);
+  NativeModules.Log.d("PlayerPage","PlayerPage route.params  = " + JSON.stringify(route.params));
+
+  useEffect(() => {
+    return () => {
+      setHasCheckedParamsOnce(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // 只在首次挂载时做参数一致性校验
+    NativeModules.Log.d("PlayerPage","PlayerPage hasCheckedParamsOnce = " + hasCheckedParamsOnce);
+    if (!route.params) {
+      setHasCheckedParamsOnce(true);
+    }
+    else if (!hasCheckedParamsOnce) {
+      const isParamsMatch =
+        (route.params.albumId && String(route.params.albumId) === String(albumId)) ||
+        (route.params.trackId && String(route.params.trackId) === String(trackId)) ||
+        (route.params.cardId && String(route.params.cardId) === String(cardId)) ||
+        (route.params.radioId && String(route.params.radioId) === String(radioId));
+        NativeModules.Log.d("PlayerPage","PlayerPage isParamsMatch = " + isParamsMatch);
+      if (isParamsMatch) {
+        setHasCheckedParamsOnce(true);
+      }
+    }
+    
+  }, [route.params, albumId, trackId, cardId, radioId, hasCheckedParamsOnce]);
+
+  // 渲染时判断
+  if (!hasCheckedParamsOnce) {
+    // 渲染 loading
     return (
       <View style={{ flex: 1, backgroundColor: '#666574' }}>
         <HeaderRow
