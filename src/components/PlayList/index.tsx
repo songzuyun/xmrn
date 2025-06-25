@@ -93,23 +93,30 @@ const getTrackId = (mediaId: string | undefined): string | null => {
   return match ? match[1] : null;
 };
 // 修改防抖工具函数确保事件持久化
-const debounce = (func: Function, wait: number) => {
-  let timeout: NodeJS.Timeout | null = null;
-  return (...args: any[]) => {
-    // 处理React合成事件
-    if (args[0] && args[0].persist && args[0].nativeEvent) {
-      args[0].persist(); // 防止React回收事件对象
-    }
-    
-    if (timeout) clearTimeout(timeout);
-    timeout = setTimeout(() => {
-      func(...args);
-      timeout = null;
-    }, wait);
-  };
-};
+
 
 const PlayList = () => {
+  // ====== 定时器ref最上方声明 ======
+  const fromLoadMoreTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const onLayoutTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const manualScrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const debounce = useCallback((func: Function, wait: number) => {
+    return (...args: any[]) => {
+      // 处理React合成事件
+      if (args[0] && args[0].persist && args[0].nativeEvent) {
+        args[0].persist(); // 防止React回收事件对象
+      }
+      
+      if (debounceTimeoutRef.current) clearTimeout(debounceTimeoutRef.current);
+      debounceTimeoutRef.current = setTimeout(() => {
+        func(...args);
+        debounceTimeoutRef.current = null;
+      }, wait);
+    };
+  }, []);
+  // ====== 其它 useRef/useState 声明 ======
   // 获取上下文
   const theme = useContext(ThemeContext);
   const { playList } = useContext(PlayListContext);
@@ -126,7 +133,7 @@ const PlayList = () => {
   const [isPositionVisible, setIsPositionVisible] = useState(true);
   const currentMediaId = pageInfo?.mediaId;
   const currentTrackId = getTrackId(currentMediaId);
-  
+  const refreshLockTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   // 添加渐变色状态
   const [gradientColors, setGradientColors] = useState(['transparent', 'rgba(0, 0, 0, 0.5)']);
 
@@ -184,7 +191,8 @@ const PlayList = () => {
   const handleRefreshRef = useRef<((...args: any[]) => any) | null>(null);
   const handleScrollRef = useRef<((...args: any[]) => any) | null>(null);
   // const scrollToCurrentItemRef = useRef<(() => void) | null>(null);
-  
+  const isFromLoadMoreRef = useRef(false);
+
   // 提前进行空数据检查
   // const emptyPlayList = !playList;
   
@@ -382,6 +390,7 @@ const PlayList = () => {
     // }, [playList, shouldExecutePositioning]);
   // 创建可靠的强制定位函数（直接替换原有的scrollToCurrentItem逻辑）
   const forceScrollToIndex = useCallback((currentIndex: number) => {
+    console.log('【forceScrollToIndex调用】', { currentIndex });
     // const currentIndex = playListRef?.current?.findIndex(item => item.track_id === currentTrackId) ?? -1;
     if (currentIndex > -1) {
     try {
@@ -397,8 +406,10 @@ const PlayList = () => {
           console.log('【接口调用后】scrollToIndex - 当前索引');
           
           // 延迟重置标记
-          setTimeout(() => {
+          if (manualScrollTimeoutRef.current) clearTimeout(manualScrollTimeoutRef.current);
+          manualScrollTimeoutRef.current = setTimeout(() => {
             isManualScrolling.current = false;
+            manualScrollTimeoutRef.current = null;
           }, 500);
         } catch (e) {
           console.log('【接口错误】scrollToIndex失败:', e);
@@ -422,7 +433,8 @@ const PlayList = () => {
     lastOrderChangeTime.current = new Date().getTime();
   },[pageInfo.isAsc])
   useEffect(() => {
-    if (playListRefreshContext?.hasNext === false && isMounted.current) {
+    if (playListRefreshContext?.hasNext === false && isMounted.current && isFromLoadMoreRef.current) {
+      console.log('【已经是最后一页了】 2222 isFromLoadMoreRef.current = ', isFromLoadMoreRef.current);
       NativeModules.XMToast.showToast("已经是最后一页了")
     }
   },[playListRefreshContext?.hasNext])
@@ -468,6 +480,22 @@ const PlayList = () => {
       if (scrollingStateTimeoutRef.current) {
         clearTimeout(scrollingStateTimeoutRef.current);
         scrollingStateTimeoutRef.current = null;
+      }
+      if (fromLoadMoreTimeoutRef.current) {
+        clearTimeout(fromLoadMoreTimeoutRef.current);
+        fromLoadMoreTimeoutRef.current = null;
+      }
+      if (onLayoutTimeoutRef.current) {
+        clearTimeout(onLayoutTimeoutRef.current);
+        onLayoutTimeoutRef.current = null;
+      }
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+        debounceTimeoutRef.current = null;
+      }
+      if (manualScrollTimeoutRef.current) {
+        clearTimeout(manualScrollTimeoutRef.current);
+        manualScrollTimeoutRef.current = null;
       }
     };
   }, []);
@@ -1251,6 +1279,7 @@ const PlayList = () => {
     
     // 判断是否已经是最后一页
     if (playListRefreshContext?.hasNext === false) {
+      console.log('【已经是最后一页了】 1111');
       NativeModules.XMToast.showToast("已经是最后一页了");
       return;
     }
@@ -1260,7 +1289,7 @@ const PlayList = () => {
     try {
       loadingMoreRef.current = true;
       setLoadingMore(true);
-      
+      isFromLoadMoreRef.current = true;
       // 锁定第一个可见项，防止加载过程中更新
       isLockingFirstVisibleMediaId.current = true;
       
@@ -1274,7 +1303,10 @@ const PlayList = () => {
       
       // 调用加载API
       await NativeModules.RNAudioPlayer.refreshList(true);
-      
+      // 用ref保存timeout
+      fromLoadMoreTimeoutRef.current = setTimeout(() => {
+        isFromLoadMoreRef.current = false;
+      }, 1000);
       // 数据返回后立即重置状态
       loadingMoreRef.current = false;
       setLoadingMore(false);
@@ -1475,7 +1507,8 @@ const PlayList = () => {
       // }
       
       // 延迟解锁刷新功能
-      setTimeout(() => {
+      refreshLockTimeoutRef.current = setTimeout(() => {
+        if (!isMounted.current) return;
         setIsRefreshLocked(false);
         setCanTriggerRefresh(true);
         setShowRefreshHeader(false);
@@ -1493,7 +1526,8 @@ const PlayList = () => {
       performSnapbackAnimation();
       
       // 失败后延迟解锁
-      setTimeout(() => {
+      refreshLockTimeoutRef.current = setTimeout(() => {
+        if (!isMounted.current) return;
         setIsRefreshLocked(false);
         setCanTriggerRefresh(true);
         setShowRefreshHeader(false);
@@ -1782,22 +1816,29 @@ const PlayList = () => {
             headerHeight={0}
             renderHeader={() => <View />}
             onEndReached={(info: any) => {
-              // 添加防抖，避免在定位后立即触发加载
               const now = new Date().getTime();
-              console.log('【onEndReached】触发加载更多',{
+              console.log('【onEndReached触发】', {
+                info,
                 isPositioning: isPositioning.current,
                 lastPositioningTime: now - lastPositioningTime.current,
-                lastOrderChangeTime: now - lastOrderChangeTime.current
+                lastOrderChangeTime: now - lastOrderChangeTime.current,
+                playListLength: playList?.length,
+                isManualScrolling: isManualScrolling.current
               });
               if (
                 isPositioning.current || 
-                (now - lastPositioningTime.current < 1000) // 定位后3秒内不触发
+                (now - lastPositioningTime.current < 1000)
               ) {
                 return;
               }
               if (now - lastOrderChangeTime.current < 1000) {
                 return;
               }
+
+              if (isManualScrolling.current) {
+                return;
+              }
+
               handleLoadMore();
             }}
             onEndReachedThreshold={0.2}
@@ -1850,8 +1891,8 @@ const PlayList = () => {
                 }
                 
                 // 延迟执行定位，确保UI已渲染完成
-                setTimeout(() => {
-                  if (!hasScrolledToCurrentItem.current) {
+                onLayoutTimeoutRef.current = setTimeout(() => {
+                  if (!hasScrolledToCurrentItem.current && isMounted.current) {
                     forceScrollToIndex(currentIndex)
                   }
                 }, 500);
