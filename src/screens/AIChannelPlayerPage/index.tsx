@@ -161,17 +161,27 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
           />
           <View style={styles.mainContent}>
             <View style={styles.header}>
-              <TouchableOpacity
-                style={styles.backButton}
-                onPress={handleBackPress}
-                activeOpacity={0.7}
-              >
-                <Image
-                  source={themeImages.ic_aichannel_player_back}
-                  style={styles.backIcon}
-                  resizeMode="stretch"
-                />
-              </TouchableOpacity>
+
+              <View style={{flexDirection: 'row'}}>
+
+                <TouchableOpacity
+                  style={styles.backButton}
+                  onPress={handleBackPress}
+                  activeOpacity={0.7}
+                >
+                  <Image
+                    source={themeImages.ic_aichannel_player_back}
+                    style={styles.backIcon}
+                    resizeMode="stretch"
+                  />
+                </TouchableOpacity>
+
+                <GlobalText style={[styles.aiGeneratedText, { color: theme.aichannel_player_channel_list_text_color }]}>
+                   {"以下内容由AI编排和生成"}
+                </GlobalText>
+
+              </View>
+
               <TouchableOpacity
                 style={styles.channelListContainer}
                 activeOpacity={0.7}
@@ -277,6 +287,11 @@ const styles = StyleSheet.create({
     color: '#2C2C3C',
     marginLeft: xmCarUIEle(8),
     paddingTop: xmCarUIEle(1.5),
+  },
+  aiGeneratedText: {
+    fontSize: xmCarUIShortSpace(24),
+    textAlignVertical: 'center',
+    marginLeft: xmCarUIEle(16),
   },
   playerInfoContainer: {
     flex: 1,
