@@ -179,6 +179,16 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     }
   }, [aiChannelInfoStatus, createRadioID, visible])
 
+  useEffect(() => {
+    const lostAudioFocusListener = DeviceEventEmitter.addListener('audioFocusLost', () => {
+        NativeModules.Log.d('airadio_create', "RN 失去焦点，关闭 agent 对话框");
+        handleCloseDialog();
+    })
+    return () => {
+      lostAudioFocusListener.remove();
+    }
+  }, [])
+
   // 初始化连接层SDK，监听连接状态
   useEffect(() => {
     if (params?.scene === '1') {
