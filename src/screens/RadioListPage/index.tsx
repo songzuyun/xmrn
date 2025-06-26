@@ -271,10 +271,13 @@ const RadioListPage = () => {
                 if (resParsed.items.length > 0) {
                     pageNo.current = currentPageNo + 1
                 }
+            } else {
+                setHasMore(false)
+                setFetchStatus(FetchStatus.finished)
             }
         } catch (error) {
-            // console.log('fetchRadioList 错误:', error)
-            // setFetchStatus(FetchStatus.error)
+            console.log('fetchRadioList 错误:', error)
+            setFetchStatus(FetchStatus.error)
         }
     }
 
