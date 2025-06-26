@@ -689,6 +689,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
     // 处理搜索建议/历史/推荐点击
     const handleSuggestItemClick = async (title: string) => {
         console.log('点击搜索结果项:', title);
+        Keyboard.dismiss();
         const tab = isRadio ? SearchTab.RADIO : SearchTab.FEATURED;
         setSearchText(title);
         setShowTabs(true);
@@ -1505,18 +1506,12 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
             {/* 绝对定位的搜索建议弹窗 */}
             
             {/* 主体内容可滚动，点击空白收起键盘 */}
-            <ScrollView
-                style={styles.container}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ flexGrow: 1 }}
-                onTouchStart={() => {
-                    Keyboard.dismiss();
-                }}
-            >
-                {renderSearchInput()}
-                {renderSearchSuggestions()}
-                {renderMainContent()}
-            </ScrollView>
+            <View style={styles.container}>
+            {renderSearchInput()}
+            {renderSearchSuggestions()}
+            {renderMainContent()}
+            </View>
+            
         </View>
     )
 }

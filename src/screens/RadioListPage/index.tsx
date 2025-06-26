@@ -265,7 +265,7 @@ const RadioListPage = () => {
                 } else {
                     setContentList(prev => [...prev, ...resParsed.items])
                 }
-                setHasMore(resParsed.page_no < 10)
+                setHasMore(resParsed.page_no < resParsed.pages)
                 setFetchStatus(FetchStatus.finished)
                 // 只有在成功加载数据后才增加页码
                 if (resParsed.items.length > 0) {
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingStart: xmCarUIEle(50),
+        paddingStart: xmCarUIEle(45),
         marginTop: xmCarUIEle(20),
     },
     loadMore: {
