@@ -35,7 +35,7 @@ import {
 } from '../../types/searchTypes'
 import CoverImage from '../CoverImage'
 import { formatPlayCount } from '../../utils'
-import { playTrack, navigateToPlayPage } from '../../utils/player'
+import { playTrack, navigateToPlayPage, playRadio } from '../../utils/player'
 import GlobalText from '../../components/GlobalText'
 import useRNImage from '../../hooks/useRNImage'
 import { PageType } from '../../types/pageType'
@@ -873,6 +873,9 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                 break;
             case SearchTab.ANCHOR:
                 navigateToUserList(item);
+                break;
+            case SearchTab.RADIO:
+                playRadio(navigation, item.id)
                 break;
         }
     };

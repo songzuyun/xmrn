@@ -13,6 +13,7 @@ import GlobalText from "../../../components/GlobalText";
 import {useNavigation} from '@react-navigation/native'
 import {RootNavigationProps} from '../../../routes/type'
 import { RadioDataItem } from '../../../types/radioDetails'
+import { playRadio } from '../../../utils/player'
 
 type Props = {
     radio: RadioDataItem
@@ -26,9 +27,7 @@ const RadioItem = ({
     const navigation = useNavigation<RootNavigationProps>()
 
     const handleJumpAlbumPage = () => {
-        const mediaId = "radio?radio_id=" + radio.id
-        NativeModules.RNAudioPlayer.playWithMediaId(mediaId)
-        navigation.navigate('PlayPage',{radioId: radio.id.toString()})
+        playRadio(navigation, radio.id)
     }
     
     return (
