@@ -222,6 +222,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
             style={[styles.fadeOverlay, { height: xmCarUIShortSpace(250) }]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
+            pointerEvents="none"
           />
 
         </View>
