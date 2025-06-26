@@ -43,7 +43,9 @@ const Header = ({ title, hasSearch = false }: Props) => {
           bottom: xmCarUIVSpace(20),
           left: xmCarUIHSpace(20),
           right: xmCarUIHSpace(20),
-        }}>
+        }}
+        accessibilityLabel="返回"
+        >
         <Image
           source={icon_arrow_right}
           style={[styles.iconArrow, { tintColor: theme.headerIconColor }]}

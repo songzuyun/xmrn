@@ -195,6 +195,7 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
           left: xmCarUIShortSpace(5),
           right: xmCarUIShortSpace(5),
         }}
+        accessibilityLabel="返回"
         style={[styles.backButton, {
           height: xmCarUIShortSpace(48),
           marginLeft: isLandscape ? xmCarUIEle(56) : xmCarUIShortSpace(56),
