@@ -69,6 +69,9 @@ export type RootStackParamList = {
     SearchPage: {
         showTwoColumns?: boolean,
         defaultKeyword?: string
+        showHistory?: boolean
+        showRecommend?: boolean
+        isRadio?: boolean
     }
     AlbumDetailPage: {
         title: string
@@ -107,6 +110,11 @@ export type AnnouncerAlbumPageNavigationProp = StackScreenProps<
 export type RankListPageNavigationProp = StackScreenProps<
     RootStackParamList,
     'RankListPage'
+>
+
+export type SearchPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'SearchPage'
 >
 
 export type RankAllPageNavigationProp = StackScreenProps<

@@ -32,7 +32,8 @@ const Header = ({ title, hasSearch = false }: Props) => {
   }
 
   const handleSearch = () => {
-    navigation.navigate('SearchPage')
+    console.log('handleSearch')
+    navigation.navigate('SearchPage',{isRadio: true,showHistory: false,showRecommend: false})
   }
   return (
     <View style={styles.container}>

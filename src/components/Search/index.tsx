@@ -45,6 +45,7 @@ import album_icon_play from '../../appImages/album_icon_play'
 import album_icon_pause from '../../appImages/album_icon_pause'
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext'
 import StatusBarView from '../StatusBarView'
+import { SearchPageNavigationProp } from '../../routes/type'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -223,10 +224,13 @@ const getImageUrlByType = (item: SearchTypeItem, lastItem: UnifiedSearchItem): S
     return imageUrl;
 }
 
-interface SearchPageProps {
-    showTwoColumns?: boolean;  // 是否显示两列
-    defaultKeyword?: string;   // 默认搜索文
-}
+// interface SearchPageProps {
+//     showTwoColumns?: boolean;  // 是否显示两列
+//     defaultKeyword?: string;   // 默认搜索文
+//     showHistory?: boolean; // 是否显示历史搜索
+//     showRecommend?: boolean; // 是否显示推荐搜索
+//     isRadio?: boolean; // 是否是电台搜索
+// }
 
 // 判断是否为专辑相关类型
 const isAlumnType = (type: string): boolean => {
@@ -239,10 +243,9 @@ const isAnchorType = (type: string): boolean => {
 };
 
 // 搜索页面组件
-const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps) => {
+const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) => {
+    const { showTwoColumns = false, defaultKeyword, showHistory = true, showRecommend = true, isRadio = false } = route.params || {};
     const theme = useContext(ThemeContext)
-    const navigation = useNavigation()
-    const route = useRoute()
     const {
         icon_back: backIcon,
         icon_search: searchIcon,
@@ -294,22 +297,9 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         };
     }, [isLandscape]);
 
-    // 打印路由参数
-    useEffect(() => {
-        console.log('SearchPage route params:', route.params);
-        console.log('SearchPage props:', {
-            showTwoColumns,
-            defaultKeyword,
-            searchBarWidth: showTwoColumns
-                ? SCREEN_WIDTH - xmCarUIEle(56) * 2
-                : xmCarUIEle(640)
-        });
-    }, [route.params, showTwoColumns, defaultKeyword]);
-
     // 从路由参数中获取值
-    const routeParams = route.params as SearchPageProps | undefined;
-    const finalDefaultKeyword = defaultKeyword || routeParams?.defaultKeyword;
-    const finalShowTwoColumns = showTwoColumns || routeParams?.showTwoColumns;
+    const finalDefaultKeyword = defaultKeyword 
+    const finalShowTwoColumns = showTwoColumns
 
     // 搜索输入框内容
     const [searchText, setSearchText] = useState(finalDefaultKeyword || '')
@@ -320,7 +310,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     // 推荐搜索词数据
     const [recommendData, setRecommendData] = useState<HotWordItem[]>([])
     // 当前选中的tab名称
-    const [selectedTab, setSelectedTab] = useState(SearchTab.FEATURED)
+    const [selectedTab, setSelectedTab] = useState(isRadio? SearchTab.RADIO : SearchTab.FEATURED)
     // tab下的正式搜索结果数据
     const [searchListData, setSearchListData] = useState<UnifiedSearchItem[]>([])
     // 精选tab下的分组数据（带header）
@@ -379,11 +369,11 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         const fetchRecommendData = async () => {
             try {
                 const response = await requestHotWords()
-                console.log('获取推荐搜索原始响应:', response)
+                // console.log('获取推荐搜索原始响应:', response)
 
                 // 确保 response 是对象类型
                 const responseData = typeof response === 'string' ? JSON.parse(response) : response
-                console.log('解析后的响应数据:', responseData, typeof responseData)
+                // console.log('解析后的响应数据:', responseData, typeof responseData)
 
                 if (responseData && responseData.items) {
                     setRecommendData(responseData.items)
@@ -531,13 +521,12 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
 
     // 渲染类型tab
     const renderTabs = () => {
-        const tabs = [
-            SearchTab.FEATURED,
-            SearchTab.ALBUM,
-            SearchTab.TRACK,
-            SearchTab.RADIO,
-            SearchTab.ANCHOR
-        ];
+        let tabs = []
+        if (isRadio) {
+            tabs = [SearchTab.RADIO]
+        } else {
+            tabs = [SearchTab.FEATURED, SearchTab.ALBUM, SearchTab.TRACK, SearchTab.ANCHOR]
+        }
         return (
             <View style={styles.tabContainer}>
                 {tabs.map((tab) => (
@@ -577,14 +566,14 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             switch (tabToUse) {
                 case SearchTab.FEATURED: {
                     const result = await handleFeaturedSearch(keyword, 1)
-                    console.log("精选搜索结果数量:", result)
+                    // console.log("精选搜索结果数量:", result)
                     setFeaturedList(result)
                     updateTabCache(tabToUse, result, 1, false, 1, keyword)
                     return;
                 }
                 case SearchTab.ALBUM: {
                     const response = await requestSearchAlbums(keyword, page, PAGE_SIZE);
-                    console.log('专辑搜索初始数据:', response)
+                    // console.log('专辑搜索初始数据:', response)
                     const albumsResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
                     unifiedResults = albumsResponse.items.map((item: AlbumV2) => ({
                         ...item,
@@ -599,7 +588,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                 }
                 case SearchTab.TRACK: {
                     const response = await requestSearchTracks(keyword, page, PAGE_SIZE);
-                    console.log('声音搜索初始数据:', response)
+                    // console.log('声音搜索初始数据:', response)
                     const tracksResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
                     unifiedResults = tracksResponse.items.map((item: TrackV2) => ({
                         ...item,
@@ -611,7 +600,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                 }
                 case SearchTab.RADIO: {
                     const response = await requestSearchRadios(keyword, page, PAGE_SIZE);
-                    console.log('广播搜索初始数据:', response)
+                    // console.log('广播搜索初始数据:', response)
                     const radiosResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
                     unifiedResults = radiosResponse.items.map((item: Radio) => ({
                         ...item,
@@ -627,7 +616,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                 }
                 case SearchTab.ANCHOR: {
                     const response = await requestSearchUsers(keyword, page, PAGE_SIZE);
-                    console.log('主播搜索初始数据:', response)
+                    // console.log('主播搜索初始数据:', response)
                     const usersResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
                     const userItems = usersResponse.items as AlbumAnchorModuleItem[];
                     unifiedResults = userItems.map((item: AlbumAnchorModuleItem) => ({
@@ -650,7 +639,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                 }
             }
 
-            console.log('搜索结果数量:', unifiedResults.length)
+            // console.log('搜索结果数量:', unifiedResults.length)
 
             // 更新分页状态
             const hasMoreData = page < totalPages;
@@ -700,9 +689,10 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
     // 处理搜索建议/历史/推荐点击
     const handleSuggestItemClick = async (title: string) => {
         console.log('点击搜索结果项:', title);
+        const tab = isRadio ? SearchTab.RADIO : SearchTab.FEATURED;
         setSearchText(title);
         setShowTabs(true);
-        setSelectedTab(SearchTab.FEATURED);
+        setSelectedTab(tab);
         setSearchResults([]); // 清空搜索结果列表数据
 
         // 保存到历史搜索
@@ -714,18 +704,18 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         setHasMore(true)
         setTabDataCache({}) // 清空缓存，因为搜索关键词改变了
 
-        await fetchSearchData(title, SearchTab.FEATURED, 1, false)
+        await fetchSearchData(title, tab, 1, false)
     };
 
     // 精选tab专用搜索，组装分组数据（带header）
     const handleFeaturedSearch = async (keyword: string, page: number = 1): Promise<FlatListItem[]> => {
-        console.log('开始精选搜索:', keyword, '页码:', page)
+        // console.log('开始精选搜索:', keyword, '页码:', page)
 
         const listResponse = await requestSearchList(keyword);
-        console.log('精选搜索初始数据:', listResponse)
+        // console.log('精选搜索初始数据:', listResponse)
 
         const response = typeof listResponse === 'string' ? JSON.parse(listResponse) as SearchListResponse : listResponse as SearchListResponse;
-        console.log('精选搜索解析后数据:', response)
+        // console.log('精选搜索解析后数据:', response)
 
         let unifiedResults: FlatListItem[] = [];
 
@@ -745,7 +735,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                             type: 'header',
                             title: sectionTitle
                         } as SectionHeader);
-                        console.log('精选unifiedResults0:', sectionTitle, filteredData.length)
+                        // console.log('精选unifiedResults0:', sectionTitle, filteredData.length)
                     }
 
                     filteredData.forEach((dataItem, dataIndex) => {
@@ -756,7 +746,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                                 type: 'header',
                                 title: sectionTitle
                             } as SectionHeader);
-                            console.log('精选unifiedResults1:', sectionTitle, filteredData.length)
+                            // console.log('精选unifiedResults1:', sectionTitle, filteredData.length)
                         }
 
                         if (moduleIndex == 0) {
@@ -811,7 +801,7 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
                     })
                 }
             });
-            console.log('精选:', unifiedResults)
+            // console.log('精选:', unifiedResults)
         }
 
         // 更新分页状态
@@ -821,19 +811,19 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
             setHasMore(true)
         }
 
-        console.log('精选搜索完成，结果数量:', unifiedResults.length)
+        // console.log('精选搜索完成，结果数量:', unifiedResults.length)
         return unifiedResults;
     };
     const navigateToAlbumDetail = (item: { title: string; id: string | number }) => {
         navigation.navigate('AlbumDetailPage', {
             title: item.title,
-            albumId: item.id,
+            albumId: Number(item.id),
         });
     };
 
     const navigateToUserList = (item: { title: string; id: string | number }) => {
         navigation.navigate('AnnouncerAlbumPage', {
-            announcerId: item?.id,
+            announcerId: item?.id.toString(),
             title: item.title
         })
     };
@@ -1075,8 +1065,8 @@ const SearchPage = ({ showTwoColumns = false, defaultKeyword }: SearchPageProps)
         } else if (!isInputFocused || !searchText) {
             return (
                 <>
-                    {renderHistorySearch()}
-                    {renderRecommendSearch()}
+                    {showHistory && renderHistorySearch()}
+                    {showRecommend && renderRecommendSearch()}
                 </>
             );
         }
