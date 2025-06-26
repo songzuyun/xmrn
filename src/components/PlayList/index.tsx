@@ -1369,6 +1369,9 @@ const PlayList = () => {
       
       // 如果下拉距离超过阈值（非常小的阈值，刚好能显示刷新头部），显示刷新头部并立即触发刷新
       if (pullDistance > 5 && !showRefreshHeader && !isRefreshing && !loadingMore && !isRefreshLocked) {
+        if (playListRef.current?.[0]?.radio_id) {
+          return;
+        }
         console.log('【调试日志】触摸移动满足刷新条件', {
           pullDistance,
           showRefreshHeader,
