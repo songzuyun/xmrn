@@ -10,7 +10,6 @@ import MediaTypes from '../../constants/mediaTypes';
 import { IconMap } from '../../constants/iconMap';
 
 const PlayListControl = () => {
-  const theme = useContext(ThemeContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
   const playStatus = useContext(PlayStatusContext);
   const [isOrderButtonDisabled, setIsOrderButtonDisabled] = useState(false);
@@ -20,11 +19,9 @@ const PlayListControl = () => {
     iconName: IconMap.order_play,
     text: '顺序播放'
   });
-  
+
   // 如果不是专辑类型，不展示UI
-  if (playStatus.mediaInfo?.kind !== MediaTypes.TYPE_ALBUM) {
-    return <View style={{ height: xmCarUIShortSpace(0) }}></View>;
-  }
+  
 
   const { isAsc, recordDesc, isRandom } = useMemo(() => ({
     isAsc: pageInfo.isAsc ?? true,
@@ -131,7 +128,9 @@ const PlayListControl = () => {
   useEffect(() => {
     setIsOrderButtonDisabled(false);
   }, [isAsc]);
-
+  if (playStatus.mediaInfo?.kind !== MediaTypes.TYPE_ALBUM) {
+    return <View style={{ height: xmCarUIShortSpace(0) }}></View>;
+  }
   return (
     <View style={[styles.container]}>
       <View style={[styles.buttonContainer, { height: xmCarUIShortSpace(40) }]}>
