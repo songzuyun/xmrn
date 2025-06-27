@@ -52,15 +52,17 @@ const CoverImage = ({
 }: Props) => {
   const imageRef = useRef<any>(null)
   const playStatus = useContext(PlayStatusContext)
+  const playState = React.useMemo(() => playStatus.state, [playStatus.state])
+  const playMediaInfo = React.useMemo(() => playStatus.mediaInfo, [playStatus.mediaInfo])
   const { albumItemWidth } = useAlbumLayout()
   const { default_album_cover: defaultSource } = useRNImage()
 
   // 计算是否是当前播放的曲目或专辑
   const isCurrentMedia = playerId &&
-    (playStatus.mediaInfo?.album_id === playerId.toString() ||
-     playStatus.mediaInfo?.track_id === playerId.toString() ||
-     playStatus.mediaInfo?.normal_radio_id === playerId.toString()) 
-  console.log('playStatus.mediaInfo', playStatus.mediaInfo)
+    (playMediaInfo?.album_id === playerId.toString() ||
+     playMediaInfo?.track_id === playerId.toString() ||
+     playMediaInfo?.normal_radio_id === playerId.toString()) 
+  console.log('playMediaInfo', playMediaInfo)
   console.log('playerId', playerId)
   const [mainColor, setMainColor] = useState<string>('')
 
@@ -70,10 +72,10 @@ const CoverImage = ({
   // 添加调试用的useEffect，监控状态变化
   useEffect(() => {
     if (playerId) {
-      const isPlaying = playStatus.state === PlaybackState.STATE_PLAYING && isCurrentMedia
+      const isPlaying = playState === PlaybackState.STATE_PLAYING && isCurrentMedia
       // console.log(`专辑ID: ${playerId}, 当前状态: ${isPlaying ? '暂停' : '播放'}, isCurrentMedia: ${isCurrentMedia}`)
     }
-  }, [playerId, playStatus.state, isCurrentMedia])
+  }, [playerId, playState, isCurrentMedia])
 
   useEffect(() => {
     let isMounted = true;
@@ -242,7 +244,7 @@ const CoverImage = ({
         <View style={styles.playerIconWrapper}>
           <Image
             source={
-              playStatus.state === PlaybackState.STATE_PLAYING && isCurrentMedia
+              playState === PlaybackState.STATE_PLAYING && isCurrentMedia
                 ? album_icon_pause
                 : album_icon_play
             }

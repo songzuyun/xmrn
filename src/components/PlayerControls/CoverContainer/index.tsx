@@ -317,17 +317,13 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
 }) => {
   const playStatus = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
-  const { isDarkMode, userInfo } = useApp();
+  const { userInfo } = useApp();
   const { width, height } = useWindowDimensions();
-  const theme = useContext(ThemeContext);
   const { default_album_cover: defaultSource } = useRNImage();
-  const { status } = useMediaPlaybackStatus();
-  
-  const { radio_id } = useMemo(() => ({
+    const { radio_id } = useMemo(() => ({
     radio_id: playStatus.mediaInfo?.normal_radio_id
   }), [playStatus.mediaInfo?.normal_radio_id]);
   // 添加歌词数据状态
-  const [lyricsData, setLyricsData] = useState<LyricsData>([]);
   const isMounted = useRef(true);
   // 恢复renderKey状态，用于强制重新渲染
   const [renderKey, setRenderKey] = useState(0);
@@ -837,7 +833,6 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               {isAISubtitleEnabled && hasDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
                   <DocLyricPlayer
-                    currentTime={status.position}
                     style={{ flex: 1, width: '100%', paddingTop: xmCarUIShortSpace(48) }} 
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
@@ -910,7 +905,6 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   {isAISubtitleEnabled && hasDocument && (
                     <View style={dynamicStyles.lyricsContainer}>
                       <DocLyricPlayer 
-                        currentTime={status.position}
                         style={{ width: '100%', height: '100%' }} 
                         lyricsData={currentLyricsData}
                         docfullscreen={docfullscreen}
@@ -970,7 +964,6 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               {isAISubtitleEnabled && hasDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
                   <DocLyricPlayer 
-                    currentTime={status.position}
                     style={{ flex: 1, width: '100%' }} 
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
@@ -1057,7 +1050,6 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                       height: '100%', 
                       width: '100%'
                     }}
-                    currentTime={status.position}
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
                     onDocFullscreenToggle={onDocFullscreenToggle}
