@@ -291,6 +291,7 @@ const MoreSettingsDialog = () => {
                         <GlobalText style={{
                           marginTop: xmCarUIEle(8),
                           fontSize: xmCarUIFont(24),
+                          lineHeight: xmCarUIFont(32),
                           color: '#999999',
                           fontWeight: '500'
                         }}>当前声音无AI文稿</GlobalText>
@@ -393,6 +394,7 @@ const styles = StyleSheet.create({
   },
   settingLabel: {
     fontSize: xmCarUIFont(28),
+    lineHeight: xmCarUIFont(40),
     color: '#444444',
     fontWeight: 'bold',
     marginRight: xmCarUIEle(16),
