@@ -10,7 +10,7 @@ import {
 import React, { memo, useEffect, useCallback } from 'react'
 import { TabItem } from '../../../types/tab'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
-import { xmCarUIEle } from '../../../utils/bigScreen'
+import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
 import { FetchStatus } from '../../../types/fetchStatus'
 import { TabContentListItem } from '../../../types/tabContent'
 import ListItem from '../ListItem'
@@ -138,7 +138,7 @@ const TabContent = (props: Props) => {
         viewStyle={{ flex: 1 }}>
         {fetchStatus === FetchStatus.loading && (
           <View style={styles.content}>
-            <Text style={{ textAlign: 'center', textAlignVertical: 'center' }}>
+            <Text style={{ textAlign: 'center', textAlignVertical: 'center', fontSize: xmCarUIFont(32), fontWeight: '500', lineHeight: xmCarUIFont(40) }}>
               加载中...
             </Text>
           </View>
