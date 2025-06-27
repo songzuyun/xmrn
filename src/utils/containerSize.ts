@@ -7,8 +7,8 @@ import { NativeModules, Dimensions } from 'react-native';
 export const getContainerWidth = async (): Promise<number> => {
   try {
     const width = await NativeModules.ActivityConfig.getContainerWidth();
-    NativeModules.Log.d("contanerSize","rn getContainerWidth = ", width);
-    NativeModules.Log.d("contanerSize","screen width = ", Dimensions.get('window').width);
+    NativeModules.Log.d("contanerSize","rn getContainerWidth = " + width);
+    NativeModules.Log.d("contanerSize","screen width = " + Dimensions.get('window').width);
     return width;
   } catch (error) {
     console.log('getContainerWidth error', error);
@@ -24,8 +24,8 @@ export const getContainerWidth = async (): Promise<number> => {
 export const getContainerHeight = async (): Promise<number> => {
   try {
     const height = await NativeModules.ActivityConfig.getContainerHeight();
-    NativeModules.Log.d("contanerSize","rn getContainerHeight = ", height);
-    NativeModules.Log.d("contanerSize","screen height = ", Dimensions.get('window').height);
+    NativeModules.Log.d("contanerSize","rn getContainerHeight = " + height);
+    NativeModules.Log.d("contanerSize","screen height = " + Dimensions.get('window').height);
     return height;
   } catch (error) {
     console.log('getContainerHeight error', error);
