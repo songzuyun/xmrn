@@ -1,4 +1,4 @@
-import { Image, NativeModules, StyleSheet, View, Text } from 'react-native'
+import { Image, NativeModules, StyleSheet, View, Text, Dimensions, PixelRatio } from 'react-native'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
@@ -23,6 +23,7 @@ import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
 import StatusBarView from '../../components/StatusBarView'
 import { PageType } from '../../types/pageType';
+import { getContainerHeight, getContainerWidth } from '../../utils/containerSize'
 
 const contentProps: any = {
   bounces: false,
@@ -50,6 +51,18 @@ const HomePage = () => {
       tabType: safetyToString(TabType.Recommend),
     })
     NativeModules.LoadTime.trace('HomePage init')
+  }, [])
+
+  useEffect(() => {
+    getContainerWidth().then((width) => {
+      NativeModules.LoadTime.trace('【HomePage】getContainerWidth = ' + width)
+    })
+    getContainerHeight().then((height) => {
+      NativeModules.LoadTime.trace('【HomePage】getContainerHeight = ' + height)
+    })
+    NativeModules.LoadTime.trace(' 屏幕宽度 = ' + Dimensions.get('window').width)
+    NativeModules.LoadTime.trace(' 屏幕高度 = ' + Dimensions.get('window').height)
+    NativeModules.LoadTime.trace(' 屏幕像素密度 = ' + PixelRatio.get())
   }, [])
 
   useEffect(() => {
