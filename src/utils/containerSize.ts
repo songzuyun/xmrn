@@ -1,4 +1,4 @@
-import { NativeModules, Dimensions } from 'react-native';
+import { NativeModules, Dimensions, PixelRatio } from 'react-native';
 
 /**
  * 从原生端获取容器宽度
@@ -7,8 +7,8 @@ import { NativeModules, Dimensions } from 'react-native';
 export const getContainerWidth = async (): Promise<number> => {
   try {
     const width = await NativeModules.ActivityConfig.getContainerWidth();
-    NativeModules.Log.d("contanerSize","rn getContainerWidth = " + width);
-    NativeModules.Log.d("contanerSize","screen width = " + Dimensions.get('window').width);
+    NativeModules.Log.i("contanerSize","rn getContainerWidth = " + width);
+    NativeModules.Log.i("contanerSize","screen width = " + Dimensions.get('window').width);
     return width;
   } catch (error) {
     console.log('getContainerWidth error', error);
@@ -24,8 +24,9 @@ export const getContainerWidth = async (): Promise<number> => {
 export const getContainerHeight = async (): Promise<number> => {
   try {
     const height = await NativeModules.ActivityConfig.getContainerHeight();
-    NativeModules.Log.d("contanerSize","rn getContainerHeight = " + height);
-    NativeModules.Log.d("contanerSize","screen height = " + Dimensions.get('window').height);
+    NativeModules.Log.i("contanerSize","rn getContainerHeight = " + height);
+    NativeModules.Log.i("contanerSize","density = " + PixelRatio.get());
+    NativeModules.Log.i("contanerSize","screen height = " + Dimensions.get('window').height);
     return height;
   } catch (error) {
     console.log('getContainerHeight error', error);
