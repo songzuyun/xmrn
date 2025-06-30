@@ -4,7 +4,7 @@ import SearchAlbumComponent, { ActionButton } from './SearchAlbumComponent';
 import OneKeyListenComponent, { ItemActionButton } from './OneKeyListenCompont';
 import AiSearchComponent from './AiSearchComponent';
 import type { Item } from '../index';
-import { xmCarUIFix, xmCarUIFont, xmCarUIVSpace } from '../../../utils/bigScreen';
+import { xmCarUIFix, xmCarUIFont, xmCarUIShortSpace, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
 import iconImage from '@xmly/rn-components/dist/common/images';
 import useRNImage from '../../../hooks/useRNImage';
@@ -50,7 +50,7 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
 
   return (
 
-    <ScrollView style={[{maxHeight: xmCarUIFix(900)}]} showsVerticalScrollIndicator={false}>
+    <ScrollView style={[{maxHeight: xmCarUIShortSpace(750)}]} showsVerticalScrollIndicator={false}>
       {/* 文本区域 */}
       < View style={[styles.infoBox, { width: infoBoxWidth }, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]} >
         <Text style={[styles.infoText, { color: theme.agent_dialog_text_color }]}>{reply}</Text>
