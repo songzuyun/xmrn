@@ -253,23 +253,24 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     }
   }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, channelData, currentIndex, playStatus.mediaInfo?.radio_id]);
 
-  const renderBannerItem = useCallback((item: AIChannelItem, index: number) => {
-    return (
+  const bannerItems = useMemo(() => {
+    NativeModules.Log.d("airadio_banner_kkk", "bannerItems 开始绘制界面。。。。")
+    return channelData.map((item, index) => (
       <View
         key={index}
-        style={{ 
+        style={{
           width: ITEM_WIDTH,
-          marginRight: index === channelData.length - 1 ? 0 : ITEM_SPACING 
+          marginRight: index === channelData.length - 1 ? 0 : ITEM_SPACING
         }}
       >
-        <ChannelItem 
+        <ChannelItem
           item={item}
           onAddPress={() => handleAddPress(item)}
           backgroundImage={index === currentIndex ? themeImages.bg_aichannel_banner_item : undefined}
         />
       </View>
-    );
-  }, [ITEM_WIDTH, ITEM_SPACING, currentIndex]);
+    ));
+  }, [channelData, ITEM_WIDTH, ITEM_SPACING, currentIndex, handleAddPress, themeImages.bg_aichannel_banner_item]);
 
   const memoizedBannerView = useMemo(() => {
     if (!currentRadioID || channelData.length == 0) {
@@ -297,11 +298,11 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
           ]}
           onMomentumScrollEnd={handleScrollEnd}
         >
-          {channelData.map(renderBannerItem)}
+          {bannerItems}
         </ScrollView>
       </View>
     );
-  }, [channelData, renderBannerItem, handleScrollEnd, PARTIAL_ITEM_WIDTH, ITEM_SPACING, scrollViewRef]);
+  }, [channelData, bannerItems, handleScrollEnd, PARTIAL_ITEM_WIDTH, ITEM_SPACING, scrollViewRef]);
 
   return memoizedBannerView;
 };
