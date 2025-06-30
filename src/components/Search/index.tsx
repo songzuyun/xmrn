@@ -525,7 +525,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
         if (isRadio) {
             tabs = [SearchTab.RADIO]
         } else {
-            tabs = [SearchTab.FEATURED, SearchTab.ALBUM, SearchTab.TRACK, SearchTab.ANCHOR]
+            tabs = [SearchTab.FEATURED, SearchTab.ALBUM, SearchTab.TRACK, SearchTab.RADIO,SearchTab.ANCHOR]
         }
         return (
             <View style={styles.tabContainer}>
