@@ -19,6 +19,7 @@ import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 import NativePage from '../../specs/NativePage';
 import NativeAlbumConfig from '../../specs/NativeAlbumConfig'
 import NativeActivityConfig from '../../specs/NativeActivityConfig';
+import NativeLog from '../../specs/NativeLog';
 
 
 interface AlbumInfo {
@@ -180,10 +181,10 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   if (originMargintop - (barHeight?.statusBarHeight ?? 0) < 30) {
     originMargintop = (barHeight?.statusBarHeight ?? 0) + 30
   }
-  NativeModules.Log.d("PlayerPage","PlayerPage albumId = " + albumId);
-  NativeModules.Log.d("PlayerPage","PlayerPage trackId = " + trackId);
-  NativeModules.Log.d("PlayerPage","PlayerPage cardId = " + cardId);
-  NativeModules.Log.d("PlayerPage","PlayerPage route.params  = " + JSON.stringify(route.params));
+  NativeLog.d("PlayerPage","PlayerPage albumId = " + albumId);
+  NativeLog.d("PlayerPage","PlayerPage trackId = " + trackId);
+  NativeLog.d("PlayerPage","PlayerPage cardId = " + cardId);
+  NativeLog.d("PlayerPage","PlayerPage route.params  = " + JSON.stringify(route.params));
 
   useEffect(() => {
     return () => {
@@ -193,7 +194,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
 
   useEffect(() => {
     // 只在首次挂载时做参数一致性校验
-    NativeModules.Log.d("PlayerPage","PlayerPage hasCheckedParamsOnce = " + hasCheckedParamsOnce);
+    NativeLog.d("PlayerPage","PlayerPage hasCheckedParamsOnce = " + hasCheckedParamsOnce);
     if (!route.params) {
       setHasCheckedParamsOnce(true);
     }
@@ -203,7 +204,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
         (route.params.trackId && String(route.params.trackId) === String(trackId)) ||
         (route.params.cardId && String(route.params.cardId) === String(cardId)) ||
         (route.params.radioId && String(route.params.radioId) === String(radioId));
-        NativeModules.Log.d("PlayerPage","PlayerPage isParamsMatch = " + isParamsMatch);
+        NativeLog.d("PlayerPage","PlayerPage isParamsMatch = " + isParamsMatch);
       if (isParamsMatch) {
         setHasCheckedParamsOnce(true);
       }

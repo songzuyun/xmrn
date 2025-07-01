@@ -6,8 +6,7 @@ import {
   StyleSheet,
   Platform,
   DeviceEventEmitter,
-  TouchableWithoutFeedback,
-  NativeModules
+  TouchableWithoutFeedback
 } from 'react-native';
 import { useContainerSize } from '../../context/ContainerSizeContext';
 import ai_icon from '../../appImages/ai_icon';
@@ -103,7 +102,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   useEffect(() => {
     stateRef.current = state;
 
-    NativeModules.Log.d('airadio_create', "Agent component state changed:" + state);
+    NativeLog.d('airadio_create', "Agent component state changed:" + state);
 
   }, [state]);
 
@@ -184,7 +183,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   useEffect(() => {
     const lostAudioFocusListener = DeviceEventEmitter.addListener('audioFocusLost', () => {
-        NativeModules.Log.d('airadio_create', "RN 失去焦点，关闭 agent 对话框");
+      NativeLog.d('airadio_create', "RN 失去焦点，关闭 agent 对话框");
         handleCloseDialog();
     })
     return () => {
@@ -363,10 +362,10 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     }
 
     if (!isRecorded.current) {
-        NativeModules.Log.d('airadio_create', "开启定时任务");
+        NativeLog.d('airadio_create', "开启定时任务");
         // 创建15秒定时任务
         recordTimeoutRef.current = setTimeout(() => {
-          NativeModules.Log.d('airadio_create', "录音超时15秒，自动关闭对话框");
+          NativeLog.d('airadio_create', "录音超时15秒，自动关闭对话框");
           handleCloseDialog();
         }, 18000);
     }
@@ -412,38 +411,19 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         console.log('playWithAlbum success', res)
       })
     } else if (contentTypeRef.current === 'oneKeyListen') {
-      if (NativeModules.RNAudioPlayer && typeof NativeRNAudioPlayer.playWidthTracks2 == 'function') {
-        NativeModules.RNAudioPlayer.playWidthTracks2(item.id, item.albumId, trackIds.current, null, true).then((res: any) => {
-          NativeModules.Log.d('airadio_create', "playWidthTracks: " + res);
-          console.log('playWithTrack success', res)
-        })
-      } else {
-        NativeModules.RNAudioPlayer.playWidthTracks(item.id, item.albumId, trackIds.current, null).then((res: any) => {
-          NativeLog.d('airadio_create', "playWidthTracks: " + res);
-          console.log('playWithTrack success', res)
-        })
-      }
+      NativeRNAudioPlayer.playWidthTracks2(item.id, item.albumId, trackIds.current, null, true).then((res: any) => {
+      NativeLog.d('airadio_create', "playWidthTracks: " + res);
+      console.log('playWithTrack success', res)
+      })
     } else if (contentTypeRef.current === 'aiSearch') {
       if (item.itemType === 'album') {
-        if (NativeModules.RNAudioPlayer && typeof NativeModules.RNAudioPlayer.playWithAlbum2 == 'function') {
-            NativeModules.RNAudioPlayer.playWithAlbum2(item.id, null, true).then((res: any) => {
-              console.log('playWithAlbum success', res)
-            })
-        }else {
-            NativeRNAudioPlayer.playWithAlbum(item.id, null).then((res: any) => {
-              console.log('playWithAlbum success', res)
-            })
-        }
+        NativeRNAudioPlayer.playWithAlbum2(item.id, null, true).then((res: any) => {
+          console.log('playWithAlbum success', res)
+        })
       } else if (item.itemType === 'track' || item.itemType === 'fragment') {
-        if (NativeModules.RNAudioPlayer && typeof NativeRNAudioPlayer.playWithTrack2 == 'function') {
-            NativeModules.RNAudioPlayer.playWithTrack2(item.id, item.albumId, null, true).then((res: any) => {
-              console.log('playWithTrack success', res)
-            })
-        } else {
-            NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, null).then((res: any) => {
-              console.log('playWithTrack success', res)
-            })
-        }
+        NativeRNAudioPlayer.playWithTrack2(item.id, item.albumId, null, true).then((res: any) => {
+          console.log('playWithTrack success', res)
+        })
 
       }
     } else {
@@ -465,7 +445,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       }
       switch (directive.name) {
         case 'PlayList':
-          NativeModules.Log.d('airadio_create', "触发 PlayList");
+          NativeLog.d('airadio_create', "触发 PlayList");
           // 1.解析contentType
           setContentType(directive.payload.contentType)
           contentTypeRef.current = directive.payload.contentType
@@ -494,7 +474,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           if (recordTimeoutRef.current) {
             clearTimeout(recordTimeoutRef.current);
             recordTimeoutRef.current = null;
-            NativeModules.Log.d('airadio_create', "收到识别结果，清除录音超时定时任务");
+            NativeLog.d('airadio_create', "收到识别结果，清除录音超时定时任务");
           }
           isRecorded.current = true;
           
@@ -533,7 +513,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           if (recordTimeoutRef.current) {
             clearTimeout(recordTimeoutRef.current);
             recordTimeoutRef.current = null;
-            NativeModules.Log.d('airadio_create', "收到识别结果，清除录音超时定时任务");
+            NativeLog.d('airadio_create', "收到识别结果，清除录音超时定时任务");
           }
           isRecorded.current = true;
           break
@@ -573,13 +553,13 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           const messageId = directive.messageId;
           const type = messageTypeMap.current.get(messageId);
 
-          NativeModules.Log.d('airadio_create', "Noop, messageId:" + messageId + ", type:" + type);
+          NativeLog.d('airadio_create', "Noop, messageId:" + messageId + ", type:" + type);
 
           console.log('Noop, messageId:', messageId, 'type:', type);
           messageTypeMap.current.delete(messageId);
 
           if (playListRecordMessageId.current && playListRecordMessageId.current == messageId) {
-            NativeModules.Log.d('airadio_create', "多轮对话命中。。。");
+            NativeLog.d('airadio_create', "多轮对话命中。。。");
             setState('listening')
             startRecord(itemsRef.current)
           } else {
@@ -605,18 +585,18 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     }
   };
 
-  const handleCloseDialog = () => {
-    if (params?.scene === '1' && showCreateRadioComponent) {
-      return;
-    }
-    NativeModules.Agent.stopInteractive();
-    AgentDialogManager.hide()
-  }
+  // const handleCloseDialog = () => {
+  //   if (params?.scene === '1' && showCreateRadioComponent) {
+  //     return;
+  //   }
+  //   NativeModules.Agent.stopInteractive();
+  //   AgentDialogManager.hide()
+  // }
 
-  const closeCreateAiRadioDialog = () => {
-    NativeModules.Agent.stopInteractive();
-    AgentDialogManager.hide()
-  }
+  // const closeCreateAiRadioDialog = () => {
+  //   NativeModules.Agent.stopInteractive();
+  //   AgentDialogManager.hide()
+  // }
 
   // 渲染 UI
   return (

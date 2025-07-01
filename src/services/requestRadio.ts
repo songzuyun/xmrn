@@ -1,9 +1,9 @@
-import { NativeModules } from "react-native";
+import NativeHttp from "../specs/NativeHttp";
 
 export function requestRadioCategory() {
-    return NativeModules.Http.get({url: `api/v2/browse/radio-categories`})
+    return NativeHttp.getRequest({url: `api/v2/browse/radio-categories`})
 }
 
 export function requestCategoryRadios(category_id: string, page_no: number = 1) {
-    return NativeModules.Http.get({url: `api/v2/radio-categories/${category_id}/radios?page_no=${page_no}`})
+    return NativeHttp.getRequest({url: `api/v2/radio-categories/${category_id}/radios?page_no=${page_no}`})
 }

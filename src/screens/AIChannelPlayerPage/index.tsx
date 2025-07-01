@@ -16,6 +16,7 @@ import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSock
 import LinearGradient from 'react-native-linear-gradient';
 import StatusBarView from '../../components/StatusBarView';
 import NativeLog from '../../specs/NativeLog';
+import NativeActivityConfig from '../../specs/NativeActivityConfig';
 
 interface AIChannelPlayerPageProps {
   route: {
@@ -52,15 +53,15 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   useEffect(() => {
     const get_system_bar_height = async () => {
       try {
-        const system_bar_height = await NativeModules.ActivityConfig.getSystemBarHeight();
-        NativeModules.Log.d("ai_player_page", "状态栏高度：" + system_bar_height.statusBarHeight);
+        const system_bar_height = await NativeActivityConfig.getSystemBarHeight();
+        NativeLog.d("ai_player_page", "状态栏高度：" + system_bar_height.statusBarHeight);
         if (system_bar_height.statusBarHeight > 0) {
           set_status_bar_height(system_bar_height.statusBarHeight - xmCarUIVSpace(34));
         } else {
           set_status_bar_height(system_bar_height.statusBarHeight);
         }
       } catch (error) {
-        NativeModules.Log.d("normai_player_pageal_page", "获取状态栏高度抛出异常：" + error);
+        NativeLog.d("normai_player_pageal_page", "获取状态栏高度抛出异常：" + error);
         console.log('获取状态栏高度失败:', error);
       }
     };

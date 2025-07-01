@@ -124,7 +124,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
         console.log(`Banner item ${index}:`, item);
       });
       const targetIndex = channelData.findIndex(item => String(item.radio_id) === String(currentRadioID));
-      NativeModules.Log.d("airadio_banner_kkk", "自动滚动 targetIndex = " + targetIndex)
+      NativeLog.d("airadio_banner_kkk", "自动滚动 targetIndex = " + targetIndex)
       if (targetIndex >= 0) {
         const scrollToX = targetIndex * (ITEM_WIDTH + ITEM_SPACING);
         console.log('自动滚动 scrollToX = ' + scrollToX)
@@ -254,7 +254,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
   }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, channelData, currentIndex, playStatus.mediaInfo?.radio_id]);
 
   const bannerItems = useMemo(() => {
-    NativeModules.Log.d("airadio_banner_kkk", "bannerItems 开始绘制界面。。。。")
+    NativeLog.d("airadio_banner_kkk", "bannerItems 开始绘制界面。。。。")
     return channelData.map((item, index) => (
       <View
         key={index}
@@ -278,7 +278,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
         <View style={{ height: xmCarUIShortSpace(336) }} />
       );
     }
-    NativeModules.Log.d("airadio_banner_kkk", "开始绘制界面。。。。")
+    NativeLog.d("airadio_banner_kkk", "开始绘制界面。。。。")
     return (
       <View style={styles.container}>
         <ScrollView

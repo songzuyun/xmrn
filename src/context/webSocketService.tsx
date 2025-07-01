@@ -360,26 +360,19 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                       NativeLog.d("airadio_create", "发送给 sdk , radioid: " + writtenAnswerDirective.payload.radioId + ", episodeid: " + writtenAnswerDirective.payload.episodeId)
                       
                       let promise = null;
-                      if (NativeModules.Agent && typeof NativeModules.Agent.enqueuePlayAiRadio2 == 'function') {
-                        let sceneName = ""
+                      let sceneName = ""
                         if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_CREATING) {
                           sceneName = "IOVCreateAIRadio"
                         } else if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDATING) {
                           sceneName = "AiRadio"
                         }
-                        promise = NativeModules.Agent.enqueuePlayAiRadio2(
+                        promise = NativeAgent.enqueuePlayAiRadio2(
                           writtenAnswerDirective.payload.radioId, 
                           writtenAnswerDirective.payload.episodeId,
                           "xiaoya",
                           null,
                           sceneName
                         )
-                      } else {
-                          promise = NativeModules.Agent.enqueuePlayAiRadio(
-                            writtenAnswerDirective.payload.radioId, 
-                            writtenAnswerDirective.payload.episodeId
-                          )
-                      }
                       
                       answerRadioID = writtenAnswerDirective.payload.radioId
                       answerEpisodeID = writtenAnswerDirective.payload.episodeId

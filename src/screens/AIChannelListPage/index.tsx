@@ -151,7 +151,7 @@ const AIChannelListPage: React.FC = () => {
       const calculatedItemWidth = (containerInnerWidth - totalMargin) / count
       setItemWidth(calculatedItemWidth)
 
-      NativeModules.Log.d("aichannel_list", 'BANNERSPACE = ' + LAYOUT_CONSTANTS.BANNERSPACE + ", ")
+      NativeLog.d("aichannel_list", 'BANNERSPACE = ' + LAYOUT_CONSTANTS.BANNERSPACE + ", ")
 
     }
   }, [containerWidth, LAYOUT_CONSTANTS.BANNERSPACE]);

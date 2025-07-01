@@ -31,6 +31,7 @@ import StatusBarView from '../../components/StatusBarView';
 import { requestCategoryRadios, requestRadioCategory } from '../../services/requestRadio'
 import { RadioCategoryList, RadioDetails, RadioDataItem, RadioItemList } from '../../types/radioDetails'
 import RadioItem from './RadioItem'
+import NativePage from '../../specs/NativePage'
 
 interface RouteParams {
     categoryName: string
@@ -121,11 +122,11 @@ const RadioListPage = () => {
     }
 
     useEffect(() => {
-        NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+        NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
         fetchCategories()
         const unsubscribeFocus = navigation.addListener('focus', () => {
             // 页面获得焦点时重新设置全屏
-            NativeModules.Page.setPageType(PageType.PAGE_TYPE_OTHER);
+            NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
         });
         return () => {
             console.log('🎵🎵🎵 移除事件监听器');

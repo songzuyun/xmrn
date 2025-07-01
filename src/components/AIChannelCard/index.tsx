@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View, StyleSheet, Image, TouchableOpacity, ViewStyle, NativeModules } from 'react-native';
+import { View, StyleSheet, Image, TouchableOpacity, ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortSpace, xmCarUIVSpace } from '../../utils/bigScreen';
 import banner_icon_play from '../../appImages/banner_icon_play';
