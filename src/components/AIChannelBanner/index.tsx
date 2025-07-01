@@ -182,6 +182,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
   const scrollViewRef = useRef<ScrollView>(null);
 
   const handleScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const startTime = performance.now();
     const offsetX = event.nativeEvent.contentOffset.x;
     const itemFullWidth = ITEM_WIDTH + ITEM_SPACING;
 
@@ -194,6 +195,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     if (currentStartIndex < 0) {
       currentStartIndex = 0;
     }
+    NativeModules.Log.d("airadio_banner", "beforecurrentStartIndex: " + currentStartIndex)
     
     const firstItemOffset = (offsetX - PARTIAL_ITEM_WIDTH - ITEM_SPACING) % itemFullWidth;
     const firstItemVisibleWidth = ITEM_WIDTH - firstItemOffset;
@@ -209,21 +211,42 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     // Backward scroll threshold (1/3 of ITEM_WIDTH)
     const backwardThreshold = ITEM_WIDTH * (1/3);
 
-    if (isScrollingForward && firstItemVisibleWidth < forwardThreshold) {
-      // Scrolling forward and visible width is less than 2/3
+
+    if (isScrollingForward) {
       NativeModules.Log.d("airadio_banner_direction", "forward: " + firstItemVisibleWidth + " < " + forwardThreshold)
-      targetIndex = currentStartIndex + 1;
-      scrollToX = targetIndex * itemFullWidth;
-    } else if (!isScrollingForward && firstItemVisibleWidth > backwardThreshold) {
-      // Scrolling backward and visible width is more than 1/3
+      if (firstItemVisibleWidth < forwardThreshold) {
+        targetIndex = currentStartIndex + 1;
+        scrollToX = targetIndex * itemFullWidth;
+      } else {
+        scrollToX = currentStartIndex * itemFullWidth;
+        targetIndex = currentStartIndex;
+
+        requestAnimationFrame(() => {
+          scrollViewRef.current?.scrollTo({
+            x: scrollToX,
+            animated: true,
+          });
+        });
+
+      }
+    }else {
       NativeModules.Log.d("airadio_banner_direction", "backward: " + firstItemVisibleWidth + " > " + backwardThreshold)
-      targetIndex = currentStartIndex;
-      scrollToX = targetIndex * itemFullWidth;
-    } else {
-      // Keep current item
-      NativeModules.Log.d("airadio_banner_direction", "keep current item")
-      scrollToX = currentIndex * itemFullWidth;
-      targetIndex = currentIndex;
+      if (firstItemVisibleWidth > backwardThreshold) {
+        targetIndex = currentStartIndex;
+        scrollToX = targetIndex * itemFullWidth;
+      } else {
+        targetIndex = currentStartIndex + 1;
+        scrollToX = targetIndex * itemFullWidth;
+
+        requestAnimationFrame(() => {
+          scrollViewRef.current?.scrollTo({
+            x: scrollToX,
+            animated: true,
+          });
+        });
+
+       
+      }
     }
 
     NativeModules.Log.d("airadio_banner", "targetIndex: " + targetIndex)
@@ -240,17 +263,16 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
       }
     }
 
-    requestAnimationFrame(() => {
-      scrollViewRef.current?.scrollTo({
-        x: scrollToX,
-        animated: true,
-      });
-    });
 
     // Check if the last visible item's index exceeds half of the total data length
     if (targetIndex >= Math.floor(channelData.length / 2)) {
       handleLoadMore(type);
     }
+
+    const endTime = performance.now();
+    const duration = endTime - startTime;
+    NativeModules.Log.d("airadio_banner_kkk", "handleScrollEnd 方法执行时间: " + duration + "ms")
+
   }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, channelData, currentIndex, playStatus.mediaInfo?.radio_id]);
 
   const bannerItems = useMemo(() => {
