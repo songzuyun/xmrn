@@ -35,15 +35,14 @@ interface BarHeight {
 
 const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
-  const { nativeInfo, isDarkMode, userInfo } = useApp();
   const [docfullscreen, setDocfullscreen] = useState(false);
   const albumInfoRef = useRef<AlbumInfo | null>(null)
   const [barHeight, setBarHeight] = useState<BarHeight | null>(null)
   // 添加旋转动画值
   const spinValue = useRef(new Animated.Value(0)).current;
+  const [hasCheckedParamsOnce, setHasCheckedParamsOnce] = useState(false);
   
   useEffect(() => {
     if (screenWidth === 0 || screenHeight === 0) {
@@ -133,14 +132,21 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     
     const unsubscribeBlur = navigation.addListener('blur', () => {
       // 页面失去焦点时退出全屏
+      console.log('PlayerPage blur event - cleaning up');
       NativePage.setPageType(PageType.PAGE_TYPE_HOME);
       NativeRNAudioPlayer.isEntryPlayer(false);
+      
+      // 确保在这里完成所有清理工作，强制同步执行
+      // 这样可以确保在AlbumDetailPage的focus事件触发前完成清理
     });
+    
     return () => {
-      NativePage.setPageType(PageType.PAGE_TYPE_HOME);
-      NativeRNAudioPlayer.isEntryPlayer(false);
-      unsubscribeFocus()
-      unsubscribeBlur()
+      console.log('PlayerPage unsubscribeFocus');
+      // 组件卸载时的清理工作
+      // 注意：由于我们已经在blur事件中处理了大部分清理逻辑
+      // 这里只需要取消事件监听
+      unsubscribeFocus();
+      unsubscribeBlur();
     };
   }, []);
 
@@ -162,33 +168,52 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   let albumId = playStatus.mediaInfo?.album_id;
   let trackId = playStatus.mediaInfo?.track_id;
   let cardId = playStatus.mediaInfo?.card_id;
-  if ((!albumId || !trackId || !cardId) && playStatus.mediaId) {
+  let radioId = playStatus.mediaInfo?.radio_id;
+  if ((!albumId || !trackId || !cardId || !radioId) && playStatus.mediaId) {
     const params = getParamsFromMediaId(playStatus.mediaId);
     if (!albumId) albumId = params['album_id'];
     if (!trackId) trackId = params['track_id'];
     if (!cardId) cardId = params['card_id'];
+    if (!radioId) radioId = params['radio_id'];
   }
   let originMargintop = isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44)
   if (originMargintop - (barHeight?.statusBarHeight ?? 0) < 30) {
     originMargintop = (barHeight?.statusBarHeight ?? 0) + 30
   }
-  console.log('PlayerPage albumId', albumId);
-  console.log('PlayerPage trackId', trackId);
-  console.log('PlayerPage cardId', cardId);
-  console.log('PlayerPage route.params', route.params);
-  console.log('PlayerPage albumId is equal ', (route.params?.albumId && String(route.params.albumId) === String(albumId)));
-  console.log('PlayerPage result =  ', !((route.params?.albumId && String(route.params.albumId) === String(albumId)) ||
-    (route.params?.trackId && route.params.trackId === trackId) ||
-    (route.params?.cardId && route.params.cardId === cardId)))
-  // 参数一致性校验
-  if (
-    route.params &&
-    !(
-      (route.params.albumId && String(route.params.albumId) === String(albumId)) ||
-      (route.params.trackId && String(route.params.trackId) === String(trackId)) ||
-      (route.params.cardId && String(route.params.cardId) === String(cardId))
-    )
-  ) {
+  NativeModules.Log.d("PlayerPage","PlayerPage albumId = " + albumId);
+  NativeModules.Log.d("PlayerPage","PlayerPage trackId = " + trackId);
+  NativeModules.Log.d("PlayerPage","PlayerPage cardId = " + cardId);
+  NativeModules.Log.d("PlayerPage","PlayerPage route.params  = " + JSON.stringify(route.params));
+
+  useEffect(() => {
+    return () => {
+      setHasCheckedParamsOnce(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // 只在首次挂载时做参数一致性校验
+    NativeModules.Log.d("PlayerPage","PlayerPage hasCheckedParamsOnce = " + hasCheckedParamsOnce);
+    if (!route.params) {
+      setHasCheckedParamsOnce(true);
+    }
+    else if (!hasCheckedParamsOnce) {
+      const isParamsMatch =
+        (route.params.albumId && String(route.params.albumId) === String(albumId)) ||
+        (route.params.trackId && String(route.params.trackId) === String(trackId)) ||
+        (route.params.cardId && String(route.params.cardId) === String(cardId)) ||
+        (route.params.radioId && String(route.params.radioId) === String(radioId));
+        NativeModules.Log.d("PlayerPage","PlayerPage isParamsMatch = " + isParamsMatch);
+      if (isParamsMatch) {
+        setHasCheckedParamsOnce(true);
+      }
+    }
+    
+  }, [route.params, albumId, trackId, cardId, radioId, hasCheckedParamsOnce]);
+
+  // 渲染时判断
+  if (!hasCheckedParamsOnce) {
+    // 渲染 loading
     return (
       <View style={{ flex: 1, backgroundColor: '#666574' }}>
         <HeaderRow
@@ -249,7 +274,8 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
         <View style={[styles.content, {
           backgroundColor,
           flex: isLandscape ? (docfullscreen ? 0 : 0.27) : 0,
-          display: isLandscape ? (docfullscreen ? 'none' : 'flex') : 'none',
+          width: isLandscape ? (docfullscreen ? 0 : 'auto') : 0,
+          overflow: 'hidden',
           position: 'relative',
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />

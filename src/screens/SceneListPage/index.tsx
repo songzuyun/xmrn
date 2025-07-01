@@ -21,7 +21,7 @@ import requestScene from "../../services/requestScene";
 import {SceneBodyItem, SceneCardList, SceneCardT} from "../../types/tabContent";
 import TrackItem from "./TrackItem";
 import AlbumItem from "./AlbumItem";
-import ListFooter from "../CategoryListPage/ListFooter";
+import ListFooter from "../../components/ListFooter";
 import {ThemeContext} from "../../context/themeContext";
 import {PageType} from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingStart: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(50),
     },
     errorStatus: {
         flex: 1,

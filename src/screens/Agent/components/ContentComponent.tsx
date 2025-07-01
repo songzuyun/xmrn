@@ -1,10 +1,10 @@
 import React, { useContext } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View, ScrollView } from 'react-native';
 import SearchAlbumComponent, { ActionButton } from './SearchAlbumComponent';
 import OneKeyListenComponent, { ItemActionButton } from './OneKeyListenCompont';
 import AiSearchComponent from './AiSearchComponent';
 import type { Item } from '../index';
-import { xmCarUIFix, xmCarUIFont, xmCarUIVSpace } from '../../../utils/bigScreen';
+import { xmCarUIFix, xmCarUIFont, xmCarUIShortSpace, xmCarUIVSpace } from '../../../utils/bigScreen';
 import { ThemeContext } from '../../../context/themeContext';
 import iconImage from '@xmly/rn-components/dist/common/images';
 import useRNImage from '../../../hooks/useRNImage';
@@ -50,10 +50,10 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
 
   return (
 
-    <View>
+    <ScrollView style={[{maxHeight: xmCarUIShortSpace(750)}]} showsVerticalScrollIndicator={false}>
       {/* 文本区域 */}
       < View style={[styles.infoBox, { width: infoBoxWidth }, { backgroundColor: theme.agent_dialog_recommendText_bg_color }]} >
-        <Text style={[styles.infoText, { color: theme.agent_dialog_text_color }]} numberOfLines={getNumberOfLines(contentType)} >{reply}</Text>
+        <Text style={[styles.infoText, { color: theme.agent_dialog_text_color }]}>{reply}</Text>
       </View >
       <View style={[styles.content]}>
         {/* 内容 */}
@@ -106,7 +106,7 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
           )
         }
       </View>
-    </View>
+    </ScrollView>
 
   )
 };

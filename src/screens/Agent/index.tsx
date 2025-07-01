@@ -95,9 +95,16 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const isConnected = useIsConnected();
   const messageTypeMap = useRef<Map<string, string>>(new Map());
   const replayMessageId = useRef<string>('');
+  const isRecording = useRef<boolean>(false);
+  const recordTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isRecorded = useRef<boolean>(false);
+  const playListRecordMessageId = useRef("");
 
   useEffect(() => {
     stateRef.current = state;
+
+    NativeModules.Log.d('airadio_create', "Agent component state changed:" + state);
+
   }, [state]);
 
   // Add logging for createRadioID changes
@@ -175,6 +182,16 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     }
   }, [aiChannelInfoStatus, createRadioID, visible])
 
+  useEffect(() => {
+    const lostAudioFocusListener = DeviceEventEmitter.addListener('audioFocusLost', () => {
+        NativeModules.Log.d('airadio_create', "RN 失去焦点，关闭 agent 对话框");
+        handleCloseDialog();
+    })
+    return () => {
+      lostAudioFocusListener.remove();
+    }
+  }, [])
+
   // 初始化连接层SDK，监听连接状态
   useEffect(() => {
     if (params?.scene === '1') {
@@ -209,6 +226,9 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       connectErrorListener.remove();
       if (timerRef.current) {
         clearTimeout(timerRef.current);
+      }
+      if (recordTimeoutRef.current) {
+        clearTimeout(recordTimeoutRef.current);
       }
     };
   }, []);
@@ -330,6 +350,27 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   // 开始录音
   const startRecord = (items: Item[]) => {
     console.log('1->开始录音');
+    if (isRecording.current) {
+      console.log('1->正在录音，不重复录音');
+      return;
+    }
+    isRecording.current = true;
+    
+    // 清除之前的定时任务
+    if (recordTimeoutRef.current) {
+      clearTimeout(recordTimeoutRef.current);
+      recordTimeoutRef.current = null;
+    }
+
+    if (!isRecorded.current) {
+        NativeModules.Log.d('airadio_create', "开启定时任务");
+        // 创建15秒定时任务
+        recordTimeoutRef.current = setTimeout(() => {
+          NativeModules.Log.d('airadio_create', "录音超时15秒，自动关闭对话框");
+          handleCloseDialog();
+        }, 18000);
+    }
+    
     sendSpeechRecognizeEvent(itemsRef.current)
     NativeAgent.startRecord();
     setRecognizeResult('')
@@ -350,9 +391,15 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
   // 结束录音
   const stopRecord = () => {
+    if (!isRecording.current) {
+      console.log('已经结束录音，不重复结束录音');
+      return;
+    }
+    isRecording.current = false;
     console.log('结束录音');
-    sendSpeechRecognizeEndedEvent()
+    NativeLog.d('airadio_create', "结束录音");
     NativeAgent.stopRecord();
+
   };
 
 
@@ -360,24 +407,44 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const handlePlay = (item: Item) => {
     NativeLog.d('airadio_create', "itemtype: " + item.itemType);
     if (contentTypeRef.current === 'searchAlbum') {
-        NativeRNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
-          NativeLog.d('airadio_create', "enqueuePlayAlbum: " + res);
+        NativeRNAudioPlayer.playWithAlbum2(item.id, 'agent').then((res: any) => {
+        NativeLog.d('airadio_create', "enqueuePlayAlbum: " + res);
         console.log('playWithAlbum success', res)
       })
     } else if (contentTypeRef.current === 'oneKeyListen') {
-      NativeRNAudioPlayer.playWidthTracks(item.id, item.albumId, trackIds.current, 'agent').then((res: any) => {
-        NativeLog.d('airadio_create', "playWidthTracks: " + res);
-        console.log('playWithTrack success', res)
-      })
-    } else if (contentTypeRef.current === 'aiSearch') {
-      if (item.itemType === 'album') {
-        NativeRNAudioPlayer.playWithAlbum(item.id, 'agent').then((res: any) => {
-          console.log('playWithAlbum success', res)
-        })
-      } else if (item.itemType === 'track' || item.itemType === 'fragment') {
-        NativeRNAudioPlayer.playWithTrack(item.id, item.albumId, 'agent').then((res: any) => {
+      if (NativeModules.RNAudioPlayer && typeof NativeRNAudioPlayer.playWidthTracks2 == 'function') {
+        NativeModules.RNAudioPlayer.playWidthTracks2(item.id, item.albumId, trackIds.current, null, true).then((res: any) => {
+          NativeModules.Log.d('airadio_create', "playWidthTracks: " + res);
           console.log('playWithTrack success', res)
         })
+      } else {
+        NativeModules.RNAudioPlayer.playWidthTracks(item.id, item.albumId, trackIds.current, null).then((res: any) => {
+          NativeLog.d('airadio_create', "playWidthTracks: " + res);
+          console.log('playWithTrack success', res)
+        })
+      }
+    } else if (contentTypeRef.current === 'aiSearch') {
+      if (item.itemType === 'album') {
+        if (NativeModules.RNAudioPlayer && typeof NativeModules.RNAudioPlayer.playWithAlbum2 == 'function') {
+            NativeModules.RNAudioPlayer.playWithAlbum2(item.id, null, true).then((res: any) => {
+              console.log('playWithAlbum success', res)
+            })
+        }else {
+            NativeRNAudioPlayer.playWithAlbum(item.id, null).then((res: any) => {
+              console.log('playWithAlbum success', res)
+            })
+        }
+      } else if (item.itemType === 'track' || item.itemType === 'fragment') {
+        if (NativeModules.RNAudioPlayer && typeof NativeRNAudioPlayer.playWithTrack2 == 'function') {
+            NativeModules.RNAudioPlayer.playWithTrack2(item.id, item.albumId, null, true).then((res: any) => {
+              console.log('playWithTrack success', res)
+            })
+        } else {
+            NativeModules.RNAudioPlayer.playWithTrack(item.id, item.albumId, null).then((res: any) => {
+              console.log('playWithTrack success', res)
+            })
+        }
+
       }
     } else {
       NativeLog.d('airadio_create', "itemType is not album or track");
@@ -398,6 +465,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       }
       switch (directive.name) {
         case 'PlayList':
+          NativeModules.Log.d('airadio_create', "触发 PlayList");
           // 1.解析contentType
           setContentType(directive.payload.contentType)
           contentTypeRef.current = directive.payload.contentType
@@ -416,6 +484,20 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           if (directive.payload.command.includes('play') && directive.payload.items && directive.payload.items.length > 0) {
             handlePlay(directive.payload.items[0])
           }
+
+          // setState('listening')
+          // startRecord(itemsRef.current)
+
+          playListRecordMessageId.current = directive.messageId;
+
+          // 清除录音超时定时任务
+          if (recordTimeoutRef.current) {
+            clearTimeout(recordTimeoutRef.current);
+            recordTimeoutRef.current = null;
+            NativeModules.Log.d('airadio_create', "收到识别结果，清除录音超时定时任务");
+          }
+          isRecorded.current = true;
+          
           break
         case 'WrittenAnswer':
           setState('replying')
@@ -446,9 +528,19 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
         case 'RecognizeResult':
           setState('listening')
           setRecognizeResult(directive.payload.text);
-          break;
+          
+          // 清除录音超时定时任务
+          if (recordTimeoutRef.current) {
+            clearTimeout(recordTimeoutRef.current);
+            recordTimeoutRef.current = null;
+            NativeModules.Log.d('airadio_create', "收到识别结果，清除录音超时定时任务");
+          }
+          isRecorded.current = true;
+          break
         case 'StartCapture':
           console.log('StartCapture')
+          setState('listening')
+          startRecord(itemsRef.current)
           break
         case 'StopCapture':
           console.log('StopCapture')
@@ -480,17 +572,28 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           console.log('Noop')
           const messageId = directive.messageId;
           const type = messageTypeMap.current.get(messageId);
+
+          NativeModules.Log.d('airadio_create', "Noop, messageId:" + messageId + ", type:" + type);
+
           console.log('Noop, messageId:', messageId, 'type:', type);
           messageTypeMap.current.delete(messageId);
-          if (type === 'ChatXmlyAgentScene') {
-            // 
-          } else if (type === 'SpeechRecognize') {
+
+          if (playListRecordMessageId.current && playListRecordMessageId.current == messageId) {
+            NativeModules.Log.d('airadio_create', "多轮对话命中。。。");
             setState('listening')
             startRecord(itemsRef.current)
-          } else if (type === 'SpeechTextQuery') {
-            // console.log('SpeechTextQuery====>', currentLabelRef.current)
-            // setRecognizeResult(currentLabelRef.current || '')
-            // setState('thinking')
+          } else {
+            if (type === 'ChatXmlyAgentScene') {
+              // 
+            } else if (type === 'SpeechRecognize') {
+              setState('replying')
+              setRecognizeResult('')
+              // startRecord(itemsRef.current)
+            } else if (type === 'SpeechTextQuery') {
+              // console.log('SpeechTextQuery====>', currentLabelRef.current)
+              // setRecognizeResult(currentLabelRef.current || '')
+              // setState('thinking')
+            }
           }
           break
         default:
@@ -501,6 +604,19 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
       console.error('Failed to parse message:', error);
     }
   };
+
+  const handleCloseDialog = () => {
+    if (params?.scene === '1' && showCreateRadioComponent) {
+      return;
+    }
+    NativeModules.Agent.stopInteractive();
+    AgentDialogManager.hide()
+  }
+
+  const closeCreateAiRadioDialog = () => {
+    NativeModules.Agent.stopInteractive();
+    AgentDialogManager.hide()
+  }
 
   // 渲染 UI
   return (

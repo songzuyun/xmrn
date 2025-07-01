@@ -125,10 +125,8 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
     }
   }
   React.useEffect(() => {
-    if (!docfullscreen) {
-      getBuyTips(Number(albumId), Number(trackId), userInfo?.detailInfo?.isLogin || false)
-    }
-  }, [albumId, trackId, userInfo?.detailInfo?.isLogin, docfullscreen]);
+    getBuyTips(Number(albumId), Number(trackId), userInfo?.detailInfo?.isLogin || false)
+  }, [albumId, trackId, userInfo?.detailInfo?.isLogin]);
 
   const getColors = () => {
     if (!buyTipsResult) return {};
@@ -176,6 +174,7 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
     }
   };
   const tipsImageWidth = getTipsImageWidth(buyTipsResult);
+  console.log('tipsImageWidth 参数打印:', tipsImageWidth);
   return (
     <View style={[styles.headerRow, {
       height: xmCarUIShortSpace(72),
@@ -188,6 +187,7 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
           left: xmCarUIShortSpace(5),
           right: xmCarUIShortSpace(5),
         }}
+        accessibilityLabel="返回"
         style={[styles.backButton, {
           height: xmCarUIShortSpace(48),
           marginLeft: isLandscape ? xmCarUIEle(56) : xmCarUIShortSpace(56),
@@ -216,7 +216,7 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
         </GlobalText>
       ) : (
         // 非全屏模式下显示购买提示
-        buyTipsResult && (
+        (buyTipsResult?.buy_album_desc || buyTipsResult?.buy_vip_desc) && (
           <View style={[styles.tipsContainer, {
             height: '100%',
             marginLeft: isLandscape? xmCarUIEle(40) : xmCarUIShortSpace(8),

@@ -5,9 +5,9 @@ import {
 } from '@xmly/rn-components/dist/InViewPort'
 import {Text, View, StyleSheet} from 'react-native'
 import isEqual from 'lodash.isequal'
-import {xmCarUIFont, xmCarUIVSpace} from '../../../utils/bigScreen'
-import {ListFooterInViewPortGroupName} from '../../../constants'
-import {ThemeContext} from '../../../context/themeContext'
+import {xmCarUIFont, xmCarUIVSpace} from '../../utils/bigScreen'
+import {ListFooterInViewPortGroupName} from '../../constants'
+import {ThemeContext} from '../../context/themeContext'
 
 type Props = {
     hasMore: boolean

@@ -19,7 +19,9 @@ const PlayControls: React.FC = () => {
     hasPrevious: pageInfo.hasPrevious,
     hasNext: pageInfo.hasNext
   }), [pageInfo.hasPrevious, pageInfo.hasNext]);
-
+  const { radio_id } = useMemo(() => ({
+    radio_id: playStatus.mediaInfo?.normal_radio_id
+  }), [playStatus.mediaInfo?.normal_radio_id]);
   const handlePlayPause = () => {
     NativeRNAudioPlayer.playPause();
   };
@@ -35,10 +37,12 @@ const PlayControls: React.FC = () => {
   };
 
   const handleBackward = () => {
+    if (!!radio_id) return;
     NativeRNAudioPlayer.playBack15();
   };
 
   const handleForward = () => {
+    if (!!radio_id) return;
     NativeRNAudioPlayer.playForward15();
   };
 
@@ -57,7 +61,7 @@ const PlayControls: React.FC = () => {
       >
         <Image
           source={playerPageBack15}
-          style={{ width: xmCarUIShortFont(40), height: xmCarUIShortFont(40) }}
+          style={[!!radio_id && styles.disabledButton, { width: xmCarUIShortFont(40), height: xmCarUIShortFont(40) }]}
         />
       </Pressable>
       <View style={styles.centerControls}>
@@ -108,7 +112,7 @@ const PlayControls: React.FC = () => {
       >
         <Image
           source={playerPageForward15}
-          style={{ width: xmCarUIShortFont(40), height: xmCarUIShortFont(40) }}
+          style={[!!radio_id && styles.disabledButton, { width: xmCarUIShortFont(40), height: xmCarUIShortFont(40) }]}
         />
       </Pressable>
     </View>

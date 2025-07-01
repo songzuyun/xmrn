@@ -57,17 +57,16 @@ const TabBarItem = ({
           ? { marginLeft: xmCarUIHSpace(58), marginRight: xmCarUIHSpace(48) }
           : { marginLeft: xmCarUIHSpace(37), marginRight: xmCarUIHSpace(45) }
       ]} 
-      accessible={true}
-      accessibilityLabel={tab.tab_name}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: isCurrent }}
-      accessibilityHint="点击切换到该标签页"
       onLayout={handleLayout}>
       <TouchableOpacity
         hitSlop={{
           left: xmCarUIHSpace(45),
           right: xmCarUIHSpace(45),
         }}
+        accessible={true}
+        accessibilityLabel={tab.tab_name}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: isCurrent }}
         activeOpacity={1}
         onPress={handlePress}>
         <GlobalText
@@ -82,18 +81,18 @@ const TabBarItem = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: xmCarUIVSpace(20),
+    // marginTop: xmCarUIVSpace(20),
   },
   label: {
     fontSize: xmCarUIEle(36),
     fontWeight: 'bold',
-    lineHeight: xmCarUIEle(42),
+    lineHeight: xmCarUIEle(60),
     fontFamily: 'PingFangSC-Medium',
   },
   inactiveLabel: {
     fontSize: xmCarUIEle(32),
     fontWeight: 'normal',
-    lineHeight: xmCarUIEle(42),
+    lineHeight: xmCarUIEle(60),
   },
 })
 

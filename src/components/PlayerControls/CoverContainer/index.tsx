@@ -117,7 +117,6 @@ const CoverContext = createContext<{
   coverUri?: string;
   defaultSource: any;
 }>({ defaultSource: null });
-
 // 修改MemoCoverImage组件的接口
 const MemoCoverImage = React.memo(({ 
   style, 
@@ -319,13 +318,13 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
 }) => {
   const playStatus = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
-  const { isDarkMode, userInfo } = useApp();
+  const { userInfo } = useApp();
   const { width, height } = useWindowDimensions();
-  const theme = useContext(ThemeContext);
   const { default_album_cover: defaultSource } = useRNImage();
-  const { status } = useMediaPlaybackStatus();
+    const { radio_id } = useMemo(() => ({
+    radio_id: playStatus.mediaInfo?.normal_radio_id
+  }), [playStatus.mediaInfo?.normal_radio_id]);
   // 添加歌词数据状态
-  const [lyricsData, setLyricsData] = useState<LyricsData>([]);
   const isMounted = useRef(true);
   // 恢复renderKey状态，用于强制重新渲染
   const [renderKey, setRenderKey] = useState(0);
@@ -517,6 +516,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   const isLoggedIn = useMemo(() => !!userInfo.detailInfo?.isLogin, [userInfo.detailInfo?.isLogin]);
 
   const handleSubscribe = useCallback(() => {
+    if (!!radio_id) return;
     if (!isLoggedIn) {
       // Navigate to login page
       NativePage.start(`tingcar://open?msg_type=login`);
@@ -524,7 +524,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       // Call subscribe function
       NativeRNAudioPlayer.subscribe();
     }
-  }, [isLoggedIn]);
+  }, [isLoggedIn, radio_id]);
 
   // // 添加回imgLoaded状态
   // const [imgLoaded, setImgLoaded] = useState(false);
@@ -723,7 +723,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       flex: 1,
       width: '100%',
       position: 'relative',
-      marginTop: xmCarUIEle(48)
+      marginTop: xmCarUIEle(10)
     } as ViewStyle,
     // 歌词底部渐变
     lyricsGradient: {
@@ -820,21 +820,20 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                         </GlobalText>
                       </Touch>
                     ) : null}
-                    <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                    {!radio_id && <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                       <View style={dynamicStyles.subscribeButtonInner}>
                         {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                         <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                           {isSubscribe ? '已订阅' : '免费订阅'}
                         </GlobalText>
                       </View>
-                    </Touch>
+                    </Touch>}
                   </View>
                 </View>
               </View>
               {isAISubtitleEnabled && hasDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
                   <DocLyricPlayer
-                    currentTime={status.position}
                     style={{ flex: 1, width: '100%', paddingTop: xmCarUIShortSpace(48) }} 
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
@@ -894,7 +893,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                         </GlobalText>
                       </Touch>
                     ) : null}
-                    <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                    {!radio_id && <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                       <View style={dynamicStyles.subscribeButtonInner}>
                         {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                         <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
@@ -902,11 +901,11 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                         </GlobalText>
                       </View>
                     </Touch>
+                    }
                   </View>
                   {isAISubtitleEnabled && hasDocument && (
                     <View style={dynamicStyles.lyricsContainer}>
                       <DocLyricPlayer 
-                        currentTime={status.position}
                         style={{ width: '100%', height: '100%' }} 
                         lyricsData={currentLyricsData}
                         docfullscreen={docfullscreen}
@@ -953,20 +952,19 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                       </GlobalText>
                     </Touch>
                   ) : null}
-                  <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                  {!radio_id && <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                     <View style={dynamicStyles.subscribeButtonInner}>
                       {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                       <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                         {isSubscribe ? '已订阅' : '免费订阅'}
                       </GlobalText>
                     </View>
-                  </Touch>
+                  </Touch>}
                 </View>
               </View>
               {isAISubtitleEnabled && hasDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
                   <DocLyricPlayer 
-                    currentTime={status.position}
                     style={{ flex: 1, width: '100%' }} 
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
@@ -1030,14 +1028,14 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                       </GlobalText>
                     </Touch>
                   ) : null}
-                  <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
+                  {!radio_id && <Touch style={[styles.subscribeButton, dynamicStyles.subscribeButton]} onPress={handleSubscribe} activeOpacity={1}>
                     <View style={dynamicStyles.subscribeButtonInner}>
                       {!isSubscribe && <Image source={icon_subscribe} style={dynamicStyles.subscribeIcon} />}
                       <GlobalText style={[styles.subscribeText, dynamicStyles.subscribeText]}>
                         {isSubscribe ? '已订阅' : '免费订阅'}
                       </GlobalText>
                     </View>
-                  </Touch>
+                  </Touch>}
                 </View>
               </View>
               
@@ -1053,7 +1051,6 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                       height: '100%', 
                       width: '100%'
                     }}
-                    currentTime={status.position}
                     lyricsData={currentLyricsData}
                     docfullscreen={docfullscreen}
                     onDocFullscreenToggle={onDocFullscreenToggle}

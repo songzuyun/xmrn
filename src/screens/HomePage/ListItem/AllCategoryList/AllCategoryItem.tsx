@@ -30,6 +30,13 @@ const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4, totalIte
   const imageMaxWidth = Math.min(xmCarUIEle(184), width - xmCarUIEle(64));
 
   const handleJumpCategoryPage = () => {
+    if (item.type === 2) {
+      navigation.navigate('RadioListPage', {
+        categoryName: item.title,
+        categoryType: item.type,
+      })
+      return
+    }
     // 跳转到分类详情页面
     navigation.navigate('CategoryListPage', {
       categoryId: item.id,

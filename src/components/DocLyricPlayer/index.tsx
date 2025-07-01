@@ -17,6 +17,7 @@ import GlobalText from '../GlobalText';
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import { useNavigation } from '@react-navigation/native';
 import { RootNavigationProps } from '../../routes/type';
+import { useMediaPlaybackStatus } from '../../context/MediaPlaybackStatusContext';
 
 // 歌词片段接口，与现有LyricPlayerAdvanced保持一致
 interface WordPiece {
@@ -36,7 +37,6 @@ type LyricsData = LyricsSegment[];
 
 interface DocLyricPlayerProps {
   lyricsData: LyricsData;
-  currentTime: number;
   style?: any;
   onFullScreenChanged?: (isFullScreen: boolean) => void;
   docType?: string;
@@ -530,7 +530,6 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
 const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   lyricsData = [],
   style,
-  currentTime = 0,
   onFullScreenChanged,
   docType = 'AI文稿',
   albumId = 0,
@@ -540,10 +539,9 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   lineHeight,
   textColors,
 }) => {
-  const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
   const { width, height } = useWindowDimensions();
-  // const { currentTime } = usePlayProgress();
+  const { status } = useMediaPlaybackStatus();
   const lyricRef = useRef<any>(null);
   const isPlaying = playStatus.isPlaying;
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -558,7 +556,7 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   const isPortrait = height > width;
   const navigation = useNavigation<RootNavigationProps>();
   const isMountedRef = useRef<boolean>(true);
-  
+  const currentTime = status.position;  
   // 根据当前屏幕方向获取动态样式
   const dynamicStyles = getDynamicStyles(isPortrait);
 
@@ -711,7 +709,7 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   };
 
   // 歌词行切换回调
-  const onCurrentLineChange = useCallback(({ lrcLine, index }) => {
+  const onCurrentLineChange = useCallback(({ lrcLine, index }: { lrcLine: { content: string }, index: number }) => {
     setCurrentLyricIndex(index);
   }, []);
 

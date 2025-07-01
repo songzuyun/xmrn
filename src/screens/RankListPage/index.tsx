@@ -123,6 +123,7 @@ const RankListPage = () => {
       <View style={styles.header}>
         <Touch
           style={styles.backButton}
+          accessibilityLabel="返回"
           onPress={() => navigation.goBack()}
           activeOpacity={0.8}>
           <IconFont iconName={IconMap.back} style={[styles.backIcon, { color: theme.item_title_color }]} />

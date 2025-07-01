@@ -129,10 +129,7 @@ export const MediaPlaybackStatusProvider: React.FC<{ children: React.ReactNode }
                                 return;
                             }
 
-                            set_status(prev_status => ({
-                                ...prev_status,
-                                ...new_status
-                            }));
+                            set_status(new_status);
                         } catch (err) {
                             console.error('Error updating playback status:', err);
                             set_error('Failed to update playback status: ' + err);

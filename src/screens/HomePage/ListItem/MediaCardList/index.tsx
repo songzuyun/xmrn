@@ -149,7 +149,7 @@ const MediaCardList = ({ data, tabData }: Props) => {
           .map((item, index) => (
             <AlbumItem
               key={`album-${index}-${item.album?.id || index}`}
-              album={item.album}
+              album={item.album || undefined}
               index={index}
               handleClickEventReport={() => handleAlbumClickEventReport(item.album)}
             />

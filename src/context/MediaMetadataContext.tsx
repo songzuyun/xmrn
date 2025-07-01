@@ -70,15 +70,8 @@ export const MediaMetadataProvider: React.FC<{ children: React.ReactNode }> = ({
                                 return;
                             }
 
-                            set_metadata(prev_metadata => ({
-                                ...prev_metadata,
-                                ...new_metadata,
-                                // 确保bundle字段的合并
-                                album_bundle: {
-                                    ...prev_metadata.album_bundle,
-                                    ...(new_metadata.album_bundle || {})
-                                }
-                            }));
+                            set_metadata(new_metadata);
+                            console.log('tag_metadata', 'HSM', metadata);
                         } catch (err) {
                             console.error('Error updating metadata:', err);
                             set_error('Failed to update metadata: ' + err);

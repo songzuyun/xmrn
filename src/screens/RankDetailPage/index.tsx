@@ -8,7 +8,7 @@ import {requestRankDetailList} from "../../services/requestRankList";
 import {RankDetailItem, RankDetailList} from "../../types/rankInfo";
 import Header from "../../components/Header";
 import {FlashList} from "@shopify/flash-list";
-import ListFooter from "../CategoryListPage/ListFooter";
+import ListFooter from "../../components/ListFooter";
 import {FetchStatus} from '../../types/fetchStatus'
 import RankDetail from "./RankDetail";
 import {PageType} from "../../types/pageType";

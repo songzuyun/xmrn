@@ -19,7 +19,7 @@ import {FlashList} from '@shopify/flash-list'
 import {getItemsPerRow, ListType} from '../../utils/layoutUtils'
 import {AlbumT, SimilarAlbumItemList} from "../../types/tabContent";
 import AlbumItem from "./AlbumItem";
-import ListFooter from "../CategoryListPage/ListFooter";
+import ListFooter from "../../components/ListFooter";
 import {ThemeContext} from "../../context/themeContext";
 import {requestSimilarAlbum} from "../../services/requestSimilarAlbum";
 import {PageType} from "../../types/pageType";
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingStart: xmCarUIEle(56),
+        paddingStart: xmCarUIEle(50),
     },
     errorStatus: {
         flex: 1,

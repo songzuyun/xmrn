@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback, useContext } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, NativeModules } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIEle, xmCarUIShortFont } from '../../utils/bigScreen';
 import CryptoJS from 'crypto-js';
 import DocLyricPlayer, { LyricsSegment } from '../DocLyricPlayer';
@@ -77,7 +77,7 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
    */
   const concatAiSubtitle = useCallback((ttsText: string, startTime: number, endTime: number): LyricsSegment => {
     // 确保文本和时长存在, 去重
-    if (!ttsText || !endTime || ttsTextRef.current === ttsText) {
+    if (!ttsText || !endTime) {
       console.log('ttsText-concatAiSubtitle', ttsText, endTime);
       return {
         start: 0,
@@ -86,7 +86,6 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
         wordPieces: []
       };
     }
-    ttsTextRef.current = ttsText;
 
     // 计算每个字符的持续时间
     const word_count = ttsText.length;
@@ -120,6 +119,20 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
         console.log('tag-tts', '离线电台');
         // step1: 编辑离线电台的TTS文本       //直接显示一整段， 歌词的控件有问题，不会换行
         const ttsTextArray = metadata?.album_bundle?.tts_text.split('，');
+
+        if (metadata?.album_bundle?.tts_duration === 0) {
+          console.log('tag-tts:(offline)', 'tts_duration为0，不处理');
+          // NativeModules.Log.log('tag-tts:(offline)', 'tts_duration为0，不处理');
+          return;
+        } else {
+          console.log('tag-tts:(offline)', 'tts_duration :', metadata?.album_bundle?.tts_duration);
+        }
+
+        if (ttsTextRef.current === metadata?.album_bundle?.tts_text) {
+          console.log('tag-tts:(offline)',  'tts_text 相同，不处理');
+          return;
+        }
+        ttsTextRef.current = metadata?.album_bundle?.tts_text;
 
         //每个字的时间长度
         const duration_per_word = Number((metadata?.album_bundle?.tts_duration / metadata?.album_bundle?.tts_text.length).toFixed(3));
@@ -198,20 +211,7 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
       }
     }
     console.log('ttsText', metadata?.album_bundle?.tts_text);
-  }, [metadata?.album_bundle?.ai_radio_track_id, metadata?.album_bundle?.tts_text, metadata?.album_bundle?.tts_id]);
-
-  // 播放完tts 后，需要更新歌词数据
-  useEffect(() => {
-    console.log('isPlayingTTSRef', isPlayingTTSRef);
-    if (!isPlayingTTSRef.current) {
-      ttsTextRef.current = '';
-      onlineTTSArrayRef.current = [];
-
-      setLyricsDatas(docData.lyricsData);
-    } else {
-      console.log('ttsTextRef', ttsTextRef.current);
-    }
-  }, [isPlayingTTSRef.current]);
+  }, [metadata?.album_bundle]);
 
 
   /********************* 上边是TTS 文稿处理， 下边是声音文稿处理 ********************* */
@@ -317,7 +317,7 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
               try {
                 const parsedData = JSON.parse(decryptedContent) as LyricsData;
                 console.log('成功解析歌词数据，长度:', parsedData.length);
-                console.log('tag_hsm', '成功解析歌词数据', parsedData);
+                console.log('tag_parsedData', '成功解析歌词数据', parsedData);
 
                 if (isMounted.current) {
                   // 更新文档数据状态
@@ -393,6 +393,19 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
     };
   }, [metadata.album_bundle.ai_radio_track_id, docData.trackId]);
 
+    // 播放完tts 后，需要更新歌词数据
+    useEffect(() => {
+      console.log('isPlayingTTSRef', isPlayingTTSRef);
+      if (!isPlayingTTSRef.current) {
+        ttsTextRef.current = '';
+        onlineTTSArrayRef.current = [];
+
+        setLyricsDatas(docData.lyricsData);
+      } else {
+        console.log('ttsTextRef', ttsTextRef.current);
+      }
+    }, [isPlayingTTSRef.current, docData]);
+
   return (
     <DocLyricPlayer
       style={[styles.docFullscreenLyricsContainer, style]}
@@ -400,9 +413,9 @@ const AIDocLyricPlayer: React.FC<AIDocLyricPlayerProps> = ({ style }) => {
       textColors={{
         active: isDarkMode ? '#FFFFFF' : '#000000',      // 作为当前行颜色
         played: isDarkMode ? '#FFFFFF' : '#000000',     // 作为已播放颜色
-        unplayed: isDarkMode ? '#ccFFFFFF' : '#4D2C2C3C',  // 半透明灰色作为未播放颜色
+        unplayed: isDarkMode ? 'rgba(255, 255, 255, 0.3)' : 'rgba(77, 44, 44, 0.3)',  // 半透明灰色作为未播放颜色
         ktvActive: isDarkMode ? '#FFFFFF' : '#000000',   // 红色作为KTV激活颜色
-        ktvInactive: isDarkMode ? '#ccFFFFFF' : '#4D2C2C3C' // 半透明黑色作为KTV未激活颜色
+        ktvInactive: isDarkMode ? 'rgba(255, 255, 255, 0.3)' : 'rgba(77, 44, 44, 0.3)' // 半透明黑色作为KTV未激活颜色
       }}
       lyricsData={lyricsDatas}
       docfullscreen={false}

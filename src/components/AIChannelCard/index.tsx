@@ -111,6 +111,7 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
   };
 
   const handleCardPress = () => {
+    updateCurrentRadioType(radioType);
     navigation.navigate('AIChannelPlayerPage', {
       source: PLAYER_SOURCE.AI_CHANNEL_LIST,
       sourceRadioId: radioId,

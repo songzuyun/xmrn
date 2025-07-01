@@ -150,6 +150,9 @@ const AIChannelListPage: React.FC = () => {
       const containerInnerWidth = containerWidth - xmCarUIHSpace(LAYOUT_CONSTANTS.SIDE_PADDING) * 2 // 容器内部宽度（减去左右边距）
       const calculatedItemWidth = (containerInnerWidth - totalMargin) / count
       setItemWidth(calculatedItemWidth)
+
+      NativeModules.Log.d("aichannel_list", 'BANNERSPACE = ' + LAYOUT_CONSTANTS.BANNERSPACE + ", ")
+
     }
   }, [containerWidth, LAYOUT_CONSTANTS.BANNERSPACE]);
 
@@ -296,9 +299,8 @@ const styles = StyleSheet.create({
   },
   sectionTitleContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: xmCarUIHSpace(52),
-    paddingRight: xmCarUIHSpace(52),
+    paddingLeft: LAYOUT_CONSTANTS.SIDE_PADDING,
+    paddingRight: LAYOUT_CONSTANTS.SIDE_PADDING,
     marginBottom: xmCarUIShortSpace(28),
     height: xmCarUIEle(56),
   },

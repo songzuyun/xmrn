@@ -124,7 +124,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
         console.log(`Banner item ${index}:`, item);
       });
       const targetIndex = channelData.findIndex(item => String(item.radio_id) === String(currentRadioID));
-      console.log('自动滚动 targetIndex = ' + targetIndex)
+      NativeModules.Log.d("airadio_banner_kkk", "自动滚动 targetIndex = " + targetIndex)
       if (targetIndex >= 0) {
         const scrollToX = targetIndex * (ITEM_WIDTH + ITEM_SPACING);
         console.log('自动滚动 scrollToX = ' + scrollToX)
@@ -178,13 +178,6 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
       }
     }
   }, [fetchMyChannels, fetchRecommendChannels]);
-
-  console.log('banner 数据发生变化，重新绘制', {
-    screenWidth,
-    currentRadioID,
-    dataLength: channelData.length,
-    currentIndex
-  });
 
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -260,53 +253,58 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     }
   }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, channelData, currentIndex, playStatus.mediaInfo?.radio_id]);
 
-  const renderBannerItem = useCallback((item: AIChannelItem, index: number) => {
-    return (
+  const bannerItems = useMemo(() => {
+    NativeModules.Log.d("airadio_banner_kkk", "bannerItems 开始绘制界面。。。。")
+    return channelData.map((item, index) => (
       <View
         key={index}
-        style={{ 
+        style={{
           width: ITEM_WIDTH,
-          marginRight: index === channelData.length - 1 ? 0 : ITEM_SPACING 
+          marginRight: index === channelData.length - 1 ? 0 : ITEM_SPACING
         }}
       >
-        <ChannelItem 
+        <ChannelItem
           item={item}
           onAddPress={() => handleAddPress(item)}
           backgroundImage={index === currentIndex ? themeImages.bg_aichannel_banner_item : undefined}
         />
       </View>
-    );
-  }, [ITEM_WIDTH, ITEM_SPACING, currentIndex]);
+    ));
+  }, [channelData, ITEM_WIDTH, ITEM_SPACING, currentIndex, handleAddPress, themeImages.bg_aichannel_banner_item]);
 
-  if (!currentRadioID || channelData.length == 0) {
+  const memoizedBannerView = useMemo(() => {
+    if (!currentRadioID || channelData.length == 0) {
+      return (
+        <View style={{ height: xmCarUIShortSpace(336) }} />
+      );
+    }
+    NativeModules.Log.d("airadio_banner_kkk", "开始绘制界面。。。。")
     return (
-      <View style={{ height: xmCarUIShortSpace(336) }} />
+      <View style={styles.container}>
+        <ScrollView
+          ref={scrollViewRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          decelerationRate={0.95}
+          scrollEventThrottle={16}
+          bounces={false}
+          overScrollMode='never'
+          contentContainerStyle={[
+            styles.scrollContent,
+            {
+              paddingLeft: PARTIAL_ITEM_WIDTH + ITEM_SPACING,
+              paddingRight: PARTIAL_ITEM_WIDTH + ITEM_SPACING,
+            }
+          ]}
+          onMomentumScrollEnd={handleScrollEnd}
+        >
+          {bannerItems}
+        </ScrollView>
+      </View>
     );
-  }
+  }, [channelData, bannerItems, handleScrollEnd, PARTIAL_ITEM_WIDTH, ITEM_SPACING, scrollViewRef]);
 
-  return (
-    <View style={styles.container}>
-      <ScrollView
-        ref={scrollViewRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        decelerationRate={0.95}
-        scrollEventThrottle={16}
-        bounces={false}
-        overScrollMode='never'
-        contentContainerStyle={[
-          styles.scrollContent,
-          {
-            paddingLeft: PARTIAL_ITEM_WIDTH + ITEM_SPACING,
-            paddingRight: PARTIAL_ITEM_WIDTH + ITEM_SPACING,
-          }
-        ]}
-        onMomentumScrollEnd={handleScrollEnd}
-      >
-        {channelData.map(renderBannerItem)}
-      </ScrollView>
-    </View>
-  );
+  return memoizedBannerView;
 };
 
 const styles = StyleSheet.create({

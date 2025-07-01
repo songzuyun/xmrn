@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useContext } from 'react';
 import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
+import { xmCarUIFont, xmCarUIShortFont, xmCarUIShortSpace } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import { ThemeContext } from '../../context/themeContext';
 import useRNImage from '../../hooks/useRNImage';
@@ -59,35 +59,35 @@ const AIChannelPartItem: React.FC<AIChannelPartItemProps> = memo(({ item, index 
 const styles = StyleSheet.create({
   itemContainer: {
     flexDirection: 'row',
-    height: xmCarUIShortSpace(120),
+    height: xmCarUIFont(120),
     alignItems: 'center',
   },
   itemIndex: {
-    width: xmCarUIShortSpace(48),
-    height: xmCarUIShortSpace(48),
+    width: xmCarUIFont(48),
+    height: xmCarUIFont(48),
     alignItems: 'center',
     justifyContent: 'center',
   },
   number: {
-    fontSize: xmCarUIShortFont(28),
+    fontSize: xmCarUIFont(28),
     fontWeight: 'bold',
     color: '#2C2C3C',
     textAlign: 'center',
-    lineHeight: xmCarUIShortSpace(48),
+    lineHeight: xmCarUIFont(48),
   },
   playingIcon: {
-    width: xmCarUIShortSpace(32),
-    height: xmCarUIShortSpace(24),
+    width: xmCarUIFont(32),
+    height: xmCarUIFont(24),
     alignSelf: 'center',
   },
   title: {
-    marginLeft: xmCarUIShortSpace(16),
-    fontSize: xmCarUIShortSpace(28),
+    marginLeft: xmCarUIFont(16),
+    fontSize: xmCarUIFont(28),
     color: '#2C2C3C',
     flex: 1,
-    lineHeight: xmCarUIShortSpace(120),
+    lineHeight: xmCarUIFont(120),
     textAlignVertical: 'center',
-    paddingRight: xmCarUIShortSpace(10),
+    paddingRight: xmCarUIFont(10),
   },
   selectedText: {
     color: '#FF4444',

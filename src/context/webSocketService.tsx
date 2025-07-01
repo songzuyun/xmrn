@@ -346,39 +346,52 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
                 const writtenAnswerDirective = directive as WrittenAnswerDirective;
 
-                if (!isSendPaly && writtenAnswerDirective.payload.radioId != null && writtenAnswerDirective.payload.episodeId != null) {
-                  isSendPaly = true
-                  console.log("airadio_create", "发送给 sdk , radioid: " + writtenAnswerDirective.payload.radioId + ", episodeid: " + writtenAnswerDirective.payload.episodeId)
-                  
 
-                  let sceneName = ""
-                  if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_CREATING) {
-                    sceneName = "IOVCreateAIRadio"
-                  } else if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDATING) {
-                    sceneName = "AiRadio"
-                  }
-                  const promise = NativeAgent.enqueuePlayAiRadio2(
-                      writtenAnswerDirective.payload.radioId, 
-                      writtenAnswerDirective.payload.episodeId,
-                      "xiaoya",
-                      null,
-                      sceneName
-                    )
-                  answerRadioID = writtenAnswerDirective.payload.radioId
-                  answerEpisodeID = writtenAnswerDirective.payload.episodeId
-                  promise.then((res: any) => {
-                    console.log("airadio_create", "sdk 播放成功: " + res)
-                  }).catch((err: any) => {
-                    console.log("airadio_create", "sdk 播放失败: " + err)
-                  })
-                  
-                }
 
                   if (writtenAnswerDirective.payload.business == "title") {
                       aiTitle = writtenAnswerDirective.payload.text
                   }
 
                   if (writtenAnswerDirective.payload.business == "part") {
+
+
+                    if (!isSendPaly && writtenAnswerDirective.payload.radioId != null && writtenAnswerDirective.payload.episodeId != null) {
+                      isSendPaly = true
+                      NativeLog.d("airadio_create", "发送给 sdk , radioid: " + writtenAnswerDirective.payload.radioId + ", episodeid: " + writtenAnswerDirective.payload.episodeId)
+                      
+                      let promise = null;
+                      if (NativeModules.Agent && typeof NativeModules.Agent.enqueuePlayAiRadio2 == 'function') {
+                        let sceneName = ""
+                        if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_CREATING) {
+                          sceneName = "IOVCreateAIRadio"
+                        } else if (aiChannelState === FRAMEWORK_STATUS.AICHANNEL_UPDATING) {
+                          sceneName = "AiRadio"
+                        }
+                        promise = NativeModules.Agent.enqueuePlayAiRadio2(
+                          writtenAnswerDirective.payload.radioId, 
+                          writtenAnswerDirective.payload.episodeId,
+                          "xiaoya",
+                          null,
+                          sceneName
+                        )
+                      } else {
+                          promise = NativeModules.Agent.enqueuePlayAiRadio(
+                            writtenAnswerDirective.payload.radioId, 
+                            writtenAnswerDirective.payload.episodeId
+                          )
+                      }
+                      
+                      answerRadioID = writtenAnswerDirective.payload.radioId
+                      answerEpisodeID = writtenAnswerDirective.payload.episodeId
+                      promise.then((res: any) => {
+                        console.log("airadio_create", "sdk 播放成功: " + res)
+                      }).catch((err: any) => {
+                        console.log("airadio_create", "sdk 播放失败: " + err)
+                      })
+                      
+                    }
+
+
                     console.log("airadio_create", "sdk 添加part: " + writtenAnswerDirective.payload.radioId + ", " + writtenAnswerDirective.payload.episodeId + ", " + writtenAnswerDirective.payload.id + ", " + writtenAnswerDirective.payload.text)
                     let contentType = null
                     if (directive.payload.contentType != null && directive.payload.contentType != '') {

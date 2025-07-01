@@ -95,23 +95,30 @@ const getTrackId = (mediaId: string | undefined): string | null => {
   return match ? match[1] : null;
 };
 // 修改防抖工具函数确保事件持久化
-const debounce = (func: Function, wait: number) => {
-  let timeout: NodeJS.Timeout | null = null;
-  return (...args: any[]) => {
-    // 处理React合成事件
-    if (args[0] && args[0].persist && args[0].nativeEvent) {
-      args[0].persist(); // 防止React回收事件对象
-    }
-    
-    if (timeout) clearTimeout(timeout);
-    timeout = setTimeout(() => {
-      func(...args);
-      timeout = null;
-    }, wait);
-  };
-};
+
 
 const PlayList = () => {
+  // ====== 定时器ref最上方声明 ======
+  const fromLoadMoreTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const onLayoutTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const manualScrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const debounce = useCallback((func: Function, wait: number) => {
+    return (...args: any[]) => {
+      // 处理React合成事件
+      if (args[0] && args[0].persist && args[0].nativeEvent) {
+        args[0].persist(); // 防止React回收事件对象
+      }
+      
+      if (debounceTimeoutRef.current) clearTimeout(debounceTimeoutRef.current);
+      debounceTimeoutRef.current = setTimeout(() => {
+        func(...args);
+        debounceTimeoutRef.current = null;
+      }, wait);
+    };
+  }, []);
+  // ====== 其它 useRef/useState 声明 ======
   // 获取上下文
   const theme = useContext(ThemeContext);
   const { playList } = useContext(PlayListContext);
@@ -128,7 +135,7 @@ const PlayList = () => {
   const [isPositionVisible, setIsPositionVisible] = useState(true);
   const currentMediaId = pageInfo?.mediaId;
   const currentTrackId = getTrackId(currentMediaId);
-  
+  const refreshLockTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   // 添加渐变色状态
   const [gradientColors, setGradientColors] = useState(['transparent', 'rgba(0, 0, 0, 0.5)']);
 
@@ -186,12 +193,15 @@ const PlayList = () => {
   const handleRefreshRef = useRef<((...args: any[]) => any) | null>(null);
   const handleScrollRef = useRef<((...args: any[]) => any) | null>(null);
   // const scrollToCurrentItemRef = useRef<(() => void) | null>(null);
-  
+  const isFromLoadMoreRef = useRef(false);
+
   // 提前进行空数据检查
   // const emptyPlayList = !playList;
   
   // 为不同播放需求添加ref
   const playListRef = useRef(playList);
+  const lastOrderChangeTime = useRef(0);
+
   // const currentMediaIdRef = useRef(currentTrackId);
   const currentTrackIdRef = useRef<string | null>(null);
   // const lastPlayedMediaIdRef = useRef<string | null>(null);
@@ -382,6 +392,7 @@ const PlayList = () => {
     // }, [playList, shouldExecutePositioning]);
   // 创建可靠的强制定位函数（直接替换原有的scrollToCurrentItem逻辑）
   const forceScrollToIndex = useCallback((currentIndex: number) => {
+    console.log('【forceScrollToIndex调用】', { currentIndex });
     // const currentIndex = playListRef?.current?.findIndex(item => item.track_id === currentTrackId) ?? -1;
     if (currentIndex > -1) {
     try {
@@ -397,8 +408,10 @@ const PlayList = () => {
           console.log('【接口调用后】scrollToIndex - 当前索引');
           
           // 延迟重置标记
-          setTimeout(() => {
+          if (manualScrollTimeoutRef.current) clearTimeout(manualScrollTimeoutRef.current);
+          manualScrollTimeoutRef.current = setTimeout(() => {
             isManualScrolling.current = false;
+            manualScrollTimeoutRef.current = null;
           }, 500);
         } catch (e) {
           console.log('【接口错误】scrollToIndex失败:', e);
@@ -419,9 +432,11 @@ const PlayList = () => {
 
   useEffect(() => {
     currentAscRef.current = pageInfo.isAsc;
+    lastOrderChangeTime.current = new Date().getTime();
   },[pageInfo.isAsc])
   useEffect(() => {
-    if (playListRefreshContext?.hasNext === false && isMounted.current) {
+    if (playListRefreshContext?.hasNext === false && isMounted.current && isFromLoadMoreRef.current) {
+      console.log('【已经是最后一页了】 2222 isFromLoadMoreRef.current = ', isFromLoadMoreRef.current);
       NativeToast.showToast("已经是最后一页了")
     }
   },[playListRefreshContext?.hasNext])
@@ -467,6 +482,22 @@ const PlayList = () => {
       if (scrollingStateTimeoutRef.current) {
         clearTimeout(scrollingStateTimeoutRef.current);
         scrollingStateTimeoutRef.current = null;
+      }
+      if (fromLoadMoreTimeoutRef.current) {
+        clearTimeout(fromLoadMoreTimeoutRef.current);
+        fromLoadMoreTimeoutRef.current = null;
+      }
+      if (onLayoutTimeoutRef.current) {
+        clearTimeout(onLayoutTimeoutRef.current);
+        onLayoutTimeoutRef.current = null;
+      }
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+        debounceTimeoutRef.current = null;
+      }
+      if (manualScrollTimeoutRef.current) {
+        clearTimeout(manualScrollTimeoutRef.current);
+        manualScrollTimeoutRef.current = null;
       }
     };
   }, []);
@@ -1251,6 +1282,7 @@ const PlayList = () => {
     // 判断是否已经是最后一页
     if (playListRefreshContext?.hasNext === false) {
       console.log('【上拉加载】已经是最后一页，退出');
+      console.log('【已经是最后一页了】 1111');
       NativeToast.showToast("已经是最后一页了");
       return;
     }
@@ -1260,7 +1292,7 @@ const PlayList = () => {
     try {
       loadingMoreRef.current = true;
       setLoadingMore(true);
-      
+      isFromLoadMoreRef.current = true;
       // 锁定第一个可见项，防止加载过程中更新
       isLockingFirstVisibleMediaId.current = true;
       
@@ -1274,7 +1306,10 @@ const PlayList = () => {
       
       // 调用加载API
       await NativeRNAudioPlayer.refreshList(true);
-      
+      // 用ref保存timeout
+      fromLoadMoreTimeoutRef.current = setTimeout(() => {
+        isFromLoadMoreRef.current = false;
+      }, 1000);
       // 数据返回后立即重置状态
       loadingMoreRef.current = false;
       setLoadingMore(false);
@@ -1284,7 +1319,7 @@ const PlayList = () => {
       // 如果当前播放项是最后一个，强制设置为可见
       if (playList && currentMediaId) {
         // const currentTrackId = getTrackId(currentMediaId);
-        const currentIndex = playList.findIndex(item => item.track_id === currentTrackId && currentTrackId !== null);
+        const currentIndex = playList.findIndex(item => item.radio_id ? item.mediaId === currentMediaId : item.track_id === currentTrackId && currentTrackId !== null);
         if (currentIndex === playList.length - 1) {
           // 不需要设置visible状态，只需确保hasScrolledToCurrentItem标记正确
           hasScrolledToCurrentItem.current = true;
@@ -1337,6 +1372,9 @@ const PlayList = () => {
       
       // 如果下拉距离超过阈值（非常小的阈值，刚好能显示刷新头部），显示刷新头部并立即触发刷新
       if (pullDistance > 5 && !showRefreshHeader && !isRefreshing && !loadingMore && !isRefreshLocked) {
+        if (playListRef.current?.[0]?.radio_id) {
+          return;
+        }
         console.log('【调试日志】触摸移动满足刷新条件', {
           pullDistance,
           showRefreshHeader,
@@ -1400,6 +1438,7 @@ const PlayList = () => {
     }).start(() => {
       // 动画开始时就隐藏刷新头部文字，不等到动画结束
       setShowRefreshHeader(false);
+      pullDownAnim.setValue(0);
     });
     
   }, [pullDownAnim]);
@@ -1477,7 +1516,8 @@ const PlayList = () => {
       // }
       
       // 延迟解锁刷新功能
-      setTimeout(() => {
+      refreshLockTimeoutRef.current = setTimeout(() => {
+        if (!isMounted.current) return;
         setIsRefreshLocked(false);
         setCanTriggerRefresh(true);
         setShowRefreshHeader(false);
@@ -1495,7 +1535,8 @@ const PlayList = () => {
       performSnapbackAnimation();
       
       // 失败后延迟解锁
-      setTimeout(() => {
+      refreshLockTimeoutRef.current = setTimeout(() => {
+        if (!isMounted.current) return;
         setIsRefreshLocked(false);
         setCanTriggerRefresh(true);
         setShowRefreshHeader(false);
@@ -1534,7 +1575,7 @@ const PlayList = () => {
     // 使用校正后的可见项列表
     // const correctedViewableItems = getCorrectedViewableItems(viewableItems);
     // 获取当前项的索引和orderNum
-    const currentIndex = playList.findIndex(item => item.track_id === currentTrackIdRef.current) ?? -1;
+    const currentIndex = playList.findIndex(item => item.radio_id ? item.mediaId === currentMediaId : item.track_id === currentTrackIdRef.current) ?? -1;
     console.log('【播放ID变化】当前索引:', currentIndex);
     const visibleItems = viewableItems || [];
     console.log('【播放ID变化】可见项数量:', visibleItems.length);
@@ -1784,13 +1825,29 @@ const PlayList = () => {
             headerHeight={0}
             renderHeader={() => <View />}
             onEndReached={(info: any) => {
-              // 添加防抖，避免在定位后立即触发加载
+              const now = new Date().getTime();
+              console.log('【onEndReached触发】', {
+                info,
+                isPositioning: isPositioning.current,
+                lastPositioningTime: now - lastPositioningTime.current,
+                lastOrderChangeTime: now - lastOrderChangeTime.current,
+                playListLength: playList?.length,
+                isManualScrolling: isManualScrolling.current
+              });
               if (
                 isPositioning.current || 
-                (new Date().getTime() - lastPositioningTime.current < 1000) // 定位后3秒内不触发
+                (now - lastPositioningTime.current < 1000)
               ) {
                 return;
               }
+              if (now - lastOrderChangeTime.current < 1000) {
+                return;
+              }
+
+              if (isManualScrolling.current) {
+                return;
+              }
+
               handleLoadMore();
             }}
             onEndReachedThreshold={0.2}
@@ -1814,7 +1871,7 @@ const PlayList = () => {
               if (!hasScrolledToCurrentItem.current && playList && playList.length > 0 && currentMediaId) {
                 // 判断当前播放的item是否是在前VISIBLE_ITEM_COUNT个
                 playListRef.current = playList;
-                const currentIndex = playList.findIndex(item => item.track_id === currentTrackId) ?? -1;
+                const currentIndex = playList.findIndex(item => item.radio_id ? item.mediaId === currentMediaId : item.track_id === currentTrackId) ?? -1;
                 if (currentIndex) {
                   currentTrackIdRef.current = currentTrackId;
                   // 如果当前播放项在前VISIBLE_ITEM_COUNT个，就不需要定位
@@ -1843,8 +1900,8 @@ const PlayList = () => {
                 }
                 
                 // 延迟执行定位，确保UI已渲染完成
-                setTimeout(() => {
-                  if (!hasScrolledToCurrentItem.current) {
+                onLayoutTimeoutRef.current = setTimeout(() => {
+                  if (!hasScrolledToCurrentItem.current && isMounted.current) {
                     forceScrollToIndex(currentIndex)
                   }
                 }, 500);
@@ -1868,7 +1925,7 @@ const PlayList = () => {
                   console.log('【定位按钮】滚动中，忽略点击');
                   return;
                 }
-                const currentIndex = playListRef?.current?.findIndex(item => item.track_id === currentTrackIdRef.current) ?? -1;
+                const currentIndex = playListRef?.current?.findIndex(item => item.radio_id ? item.mediaId === currentMediaId : item.track_id === currentTrackIdRef.current && currentTrackIdRef.current !== null) ?? -1;
                 console.log('【定位按钮】当前索引:', currentIndex);
                 forceScrollToIndex(currentIndex)
               }}
@@ -1899,6 +1956,8 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     flex: 1,
+    marginBottom: xmCarUIShortSpace(1),
+    overflow: 'hidden'
   },
   listContainer: {
     flex: 1,

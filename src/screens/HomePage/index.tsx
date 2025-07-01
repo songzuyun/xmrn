@@ -1,4 +1,4 @@
-import { Image, StyleSheet, View, Text } from 'react-native'
+import { Image, StyleSheet, View, Text, Dimensions, PixelRatio } from 'react-native'
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
@@ -22,6 +22,7 @@ import ScrollableTabView from '@xmly/rn-scrollable-tab-view'
 import { PageType } from '../../types/pageType';
 import { SearchEntryMarginL, SearchEntryMarginR } from '../../constants'
 import icon_search from '../../appImages/icon_search'
+import { getContainerHeight, getContainerWidth } from '../../utils/containerSize'
 
 const contentProps: any = {
   bounces: false,
@@ -50,6 +51,19 @@ const HomePage = () => {
     })
     NativeLoadTime.trace('HomePage init')
   }, [])
+
+  useEffect(() => {
+    getContainerWidth().then((width) => {
+      NativeLoadTime.trace('【HomePage】getContainerWidth = ' + width)
+    })
+    getContainerHeight().then((height) => {
+      NativeLoadTime.trace('【HomePage】getContainerHeight = ' + height)
+    })
+    NativeLoadTime.trace(' 屏幕宽度 = ' + Dimensions.get('window').width)
+    NativeLoadTime.trace(' 屏幕高度 = ' + Dimensions.get('window').height)
+    NativeLoadTime.trace(' 屏幕像素密度 = ' + PixelRatio.get())
+  }, [])
+
 
   useEffect(() => {
     if (currentPage === undefined && initialIndex >= 0) {

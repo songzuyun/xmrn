@@ -16,7 +16,7 @@ import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
 import {RootStackParamList, RootNavigationProps} from '../../routes/type';
 import Header from '../../components/Header';
 import { ThemeContext } from '../../context/themeContext';
-import { xmCarUIEle, xmCarUIShortFont } from "../../utils/bigScreen";
+import { xmCarUIEle, xmCarUIFont, xmCarUIShortFont } from "../../utils/bigScreen";
 import CoverImage from "./CoverImage";
 import { FetchStatus } from '../../types/fetchStatus';
 import CommonView from '../../components/CommonView';
@@ -511,7 +511,7 @@ const AlbumDetailPage: React.FC = () => {
         return (
             <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
                 <View style={styles.loadingContainer}>
-                    <Text style={{ textAlign: 'center' }}>加载中...</Text>
+                    <Text style={{ textAlign: 'center', fontSize: xmCarUIFont(32), fontWeight: '500', lineHeight: xmCarUIFont(40) }}>加载中...</Text>
                 </View>
             </View>
         );
