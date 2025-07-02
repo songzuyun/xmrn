@@ -22,8 +22,6 @@ const getTrackId = (mediaId: string | undefined): string | null => {
 
 // 使用 React.memo 包裹组件以优化性能
 const PlayListItem: React.FC<PlayListItemProps> = React.memo(({ item, currentMediaId, currentTrackId }) => {
-  const theme = useContext(ThemeContext);
-  
   const itemTrackId = getTrackId(item.mediaId);
   const isCurrentPlaying = item.radio_id ? item.mediaId === currentMediaId : itemTrackId === currentTrackId;
   

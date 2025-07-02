@@ -36,8 +36,7 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
         style={styles.titleContainer}
         accessible={true}
         accessibilityLabel={title}
-        accessibilityRole="button"
-        accessibilityHint={`查看全部${title}`}>
+        accessibilityRole="button">
         <GlobalText
           style={[
             styles.moduleTitle,
@@ -153,8 +152,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
             }}
             accessible={true}
             accessibilityLabel={historyData.title}
-            accessibilityRole="button"
-            accessibilityHint={`播放历史`}>
+            accessibilityRole="button">
             <View
               style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color }]}
               onLayout={handleContainerLayout}
@@ -210,8 +208,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
             }}
             accessible={true}
             accessibilityLabel={historyData.title}
-            accessibilityRole="button"
-            accessibilityHint={`播放历史`}>
+            accessibilityRole="button">
           <View
             style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color }]}
             onLayout={handleContainerLayout}

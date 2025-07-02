@@ -62,7 +62,7 @@ const CoverImage = ({
     (playMediaInfo?.album_id === playerId.toString() ||
      playMediaInfo?.track_id === playerId.toString() ||
      playMediaInfo?.normal_radio_id === playerId.toString()) 
-  console.log('playMediaInfo', playMediaInfo)
+  // console.log('playMediaInfo', playMediaInfo)
   console.log('playerId', playerId)
   const [mainColor, setMainColor] = useState<string>('')
 

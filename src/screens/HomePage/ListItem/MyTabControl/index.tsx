@@ -51,8 +51,7 @@ const MyTabControl = (props: Props) => {
           style={styles.touchButton}
           accessible={true}
           accessibilityLabel="已购"
-          accessibilityRole="button"
-          accessibilityHint="查看已购内容">
+          accessibilityRole="button">
           <View
             style={[
               styles.toolButtonWrapper,
@@ -74,8 +73,7 @@ const MyTabControl = (props: Props) => {
           style={styles.touchButton}
           accessible={true}
           accessibilityLabel="设置"
-          accessibilityRole="button"
-          accessibilityHint="进入应用设置">
+          accessibilityRole="button">
           <View
             style={[
               styles.toolButtonWrapper,
