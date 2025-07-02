@@ -320,6 +320,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
     let context = createEventContext(contextPlaylist);
     let speechRecognizeEvent = JSON.stringify({ event, context });
+    NativeModules.Log.d('airadio_create', "sendSpeechTextQueryEvent: " + speechRecognizeEvent);
     NativeModules.Agent.setCurrentDialogID(dialogId)
 
     if (NativeModules.Agent && typeof NativeModules.Agent.enqueueTextMessage == 'function') {
@@ -345,10 +346,33 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     const messageId = Date.now().toString();
     messageTypeMap.current.set(messageId, 'SpeechTextQuery');
     let event = createSpeechTextQueryEvent(dialogId, messageId, text);
-    let context = createEventContext();
+    let contextPlaylist: any[] = [];
+    if (itemsRef.current && itemsRef.current.length > 0) {
+      itemsRef.current.forEach(item => {
+        if (item.itemType === 'track' || item.itemType === 'fragment') {
+          contextPlaylist.push({
+            itemType: item.itemType,
+            id: item.id,
+            title: item.title,
+            albumId: item.albumId,
+            albumTitle: item.albumTitle
+          });
+        } else if (item.itemType === 'album') {
+          contextPlaylist.push({
+            itemType: item.itemType,
+            id: item.id,
+            title: item.title,
+            trackId: item.trackId,
+            trackTitle: item.trackTitle
+          });
+        }
+      });
+    }
+    let context = createEventContext(contextPlaylist);
     let speechTextQueryEvent = JSON.stringify({ event, context });
     console.log('sendSpeechTextQueryEvent', speechTextQueryEvent);
     NativeModules.Agent.setCurrentDialogID(dialogId)
+    NativeModules.Log.d('airadio_create', "sendSpeechTextQueryEvent: " + speechTextQueryEvent);
     NativeModules.Agent.sendTextMessage(speechTextQueryEvent)
   }
   // 开始录音
