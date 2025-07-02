@@ -114,43 +114,11 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
     navigation.navigate('AIChannelListPage')
   }, [navigation]);
 
-  const handleContainerLayout = useCallback((event: any) => {
-    const { width, height } = event.nativeEvent.layout;
-    NativeModules.Log.d("ai_player_page", `Container layout changed - Width: ${width}, Height: ${height}`);
-    setContainerLayout(prev => ({
-      ...prev,
-      width,
-      height
-    }));
-  }, []);
-
-  useEffect(() => {
-    const checkVisibility = () => {
-      if (containerRef.current) {
-        containerRef.current.measure((x, y, width, height, pageX, pageY) => {
-          const isVisible = width > 0 && height > 0;
-          NativeModules.Log.d("ai_player_page", `Container visibility changed - Visible: ${isVisible}, Width: ${width}, Height: ${height}`);
-          setContainerLayout(prev => ({
-            ...prev,
-            visible: isVisible
-          }));
-        });
-      }
-    };
-
-    // Check visibility initially and when dimensions change
-    checkVisibility();
-    const interval = setInterval(checkVisibility, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
   NativeModules.Log.d("ai_player_page", "进入 AIChannelPlayerPage 页面渲染。。。。");
 
   return (
       <View 
         ref={containerRef}
-        onLayout={handleContainerLayout}
         style={[styles.container, { backgroundColor: theme.bg_color }]}
       >
         <View style={[styles.leftSection, { width: screenWidth, paddingTop: xmCarUIShortSpace(status_bar_height), backgroundColor: theme.aichannel_player_leftseciton_bg_color }]}>

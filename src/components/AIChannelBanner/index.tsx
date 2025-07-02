@@ -125,7 +125,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
         console.log(`Banner item ${index}:`, item);
       });
       const targetIndex = channelData.findIndex(item => String(item.radio_id) === String(currentRadioID));
-      console.log('自动滚动 targetIndex = ' + targetIndex)
+      NativeModules.Log.d("airadio_banner_kkk", "自动滚动 targetIndex = " + targetIndex)
       if (targetIndex >= 0) {
         const scrollToX = targetIndex * (ITEM_WIDTH + ITEM_SPACING);
         console.log('自动滚动 scrollToX = ' + scrollToX)
@@ -179,16 +179,10 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     }
   }, [fetchMyChannels, fetchRecommendChannels]);
 
-  console.log('banner 数据发生变化，重新绘制', {
-    screenWidth,
-    currentRadioID,
-    dataLength: channelData.length,
-    currentIndex
-  });
-
   const scrollViewRef = useRef<ScrollView>(null);
 
   const handleScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const startTime = performance.now();
     const offsetX = event.nativeEvent.contentOffset.x;
     const itemFullWidth = ITEM_WIDTH + ITEM_SPACING;
 
@@ -201,6 +195,7 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     if (currentStartIndex < 0) {
       currentStartIndex = 0;
     }
+    NativeModules.Log.d("airadio_banner", "beforecurrentStartIndex: " + currentStartIndex)
     
     const firstItemOffset = (offsetX - PARTIAL_ITEM_WIDTH - ITEM_SPACING) % itemFullWidth;
     const firstItemVisibleWidth = ITEM_WIDTH - firstItemOffset;
@@ -216,21 +211,42 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
     // Backward scroll threshold (1/3 of ITEM_WIDTH)
     const backwardThreshold = ITEM_WIDTH * (1/3);
 
-    if (isScrollingForward && firstItemVisibleWidth < forwardThreshold) {
-      // Scrolling forward and visible width is less than 2/3
+
+    if (isScrollingForward) {
       NativeModules.Log.d("airadio_banner_direction", "forward: " + firstItemVisibleWidth + " < " + forwardThreshold)
-      targetIndex = currentStartIndex + 1;
-      scrollToX = targetIndex * itemFullWidth;
-    } else if (!isScrollingForward && firstItemVisibleWidth > backwardThreshold) {
-      // Scrolling backward and visible width is more than 1/3
+      if (firstItemVisibleWidth < forwardThreshold) {
+        targetIndex = currentStartIndex + 1;
+        scrollToX = targetIndex * itemFullWidth;
+      } else {
+        scrollToX = currentStartIndex * itemFullWidth;
+        targetIndex = currentStartIndex;
+
+        requestAnimationFrame(() => {
+          scrollViewRef.current?.scrollTo({
+            x: scrollToX,
+            animated: true,
+          });
+        });
+
+      }
+    }else {
       NativeModules.Log.d("airadio_banner_direction", "backward: " + firstItemVisibleWidth + " > " + backwardThreshold)
-      targetIndex = currentStartIndex;
-      scrollToX = targetIndex * itemFullWidth;
-    } else {
-      // Keep current item
-      NativeModules.Log.d("airadio_banner_direction", "keep current item")
-      scrollToX = currentIndex * itemFullWidth;
-      targetIndex = currentIndex;
+      if (firstItemVisibleWidth > backwardThreshold) {
+        targetIndex = currentStartIndex;
+        scrollToX = targetIndex * itemFullWidth;
+      } else {
+        targetIndex = currentStartIndex + 1;
+        scrollToX = targetIndex * itemFullWidth;
+
+        requestAnimationFrame(() => {
+          scrollViewRef.current?.scrollTo({
+            x: scrollToX,
+            animated: true,
+          });
+        });
+
+       
+      }
     }
 
     NativeModules.Log.d("airadio_banner", "targetIndex: " + targetIndex)
@@ -247,66 +263,70 @@ const Banner: React.FC<BannerProps> = ({ screenWidth, source, sourceRadioId, rad
       }
     }
 
-    requestAnimationFrame(() => {
-      scrollViewRef.current?.scrollTo({
-        x: scrollToX,
-        animated: true,
-      });
-    });
 
     // Check if the last visible item's index exceeds half of the total data length
     if (targetIndex >= Math.floor(channelData.length / 2)) {
       handleLoadMore(type);
     }
+
+    const endTime = performance.now();
+    const duration = endTime - startTime;
+    NativeModules.Log.d("airadio_banner_kkk", "handleScrollEnd 方法执行时间: " + duration + "ms")
+
   }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, channelData, currentIndex, playStatus.mediaInfo?.radio_id]);
 
-  const renderBannerItem = useCallback((item: AIChannelItem, index: number) => {
-    return (
+  const bannerItems = useMemo(() => {
+    NativeModules.Log.d("airadio_banner_kkk", "bannerItems 开始绘制界面。。。。")
+    return channelData.map((item, index) => (
       <View
         key={index}
-        style={{ 
+        style={{
           width: ITEM_WIDTH,
-          marginRight: index === channelData.length - 1 ? 0 : ITEM_SPACING 
+          marginRight: index === channelData.length - 1 ? 0 : ITEM_SPACING
         }}
       >
-        <ChannelItem 
+        <ChannelItem
           item={item}
           onAddPress={() => handleAddPress(item)}
           backgroundImage={index === currentIndex ? themeImages.bg_aichannel_banner_item : undefined}
         />
       </View>
-    );
-  }, [ITEM_WIDTH, ITEM_SPACING, currentIndex]);
+    ));
+  }, [channelData, ITEM_WIDTH, ITEM_SPACING, currentIndex, handleAddPress, themeImages.bg_aichannel_banner_item]);
 
-  if (!currentRadioID || channelData.length == 0) {
+  const memoizedBannerView = useMemo(() => {
+    if (!currentRadioID || channelData.length == 0) {
+      return (
+        <View style={{ height: xmCarUIShortSpace(336) }} />
+      );
+    }
+    NativeModules.Log.d("airadio_banner_kkk", "开始绘制界面。。。。")
     return (
-      <View style={{ height: xmCarUIShortSpace(336) }} />
+      <View style={styles.container}>
+        <ScrollView
+          ref={scrollViewRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          decelerationRate={0.95}
+          scrollEventThrottle={16}
+          bounces={false}
+          overScrollMode='never'
+          contentContainerStyle={[
+            styles.scrollContent,
+            {
+              paddingLeft: PARTIAL_ITEM_WIDTH + ITEM_SPACING,
+              paddingRight: PARTIAL_ITEM_WIDTH + ITEM_SPACING,
+            }
+          ]}
+          onMomentumScrollEnd={handleScrollEnd}
+        >
+          {bannerItems}
+        </ScrollView>
+      </View>
     );
-  }
+  }, [channelData, bannerItems, handleScrollEnd, PARTIAL_ITEM_WIDTH, ITEM_SPACING, scrollViewRef]);
 
-  return (
-    <View style={styles.container}>
-      <ScrollView
-        ref={scrollViewRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        decelerationRate={0.95}
-        scrollEventThrottle={16}
-        bounces={false}
-        overScrollMode='never'
-        contentContainerStyle={[
-          styles.scrollContent,
-          {
-            paddingLeft: PARTIAL_ITEM_WIDTH + ITEM_SPACING,
-            paddingRight: PARTIAL_ITEM_WIDTH + ITEM_SPACING,
-          }
-        ]}
-        onMomentumScrollEnd={handleScrollEnd}
-      >
-        {channelData.map(renderBannerItem)}
-      </ScrollView>
-    </View>
-  );
+  return memoizedBannerView;
 };
 
 const styles = StyleSheet.create({
