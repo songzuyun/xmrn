@@ -268,7 +268,8 @@ const MoreSettingsDialog = () => {
                       activeOpacity={0.7}
                     >
                       <View style={{ flexDirection: 'row', justifyContent: "space-between", alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36)}}>
-                        <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过方式</GlobalText>
+                        <GlobalText style={[styles.settingLabel, { color: themeContext.listColor,    flex: 1,
+    flexShrink: 1, }]}>跳过方式</GlobalText>
                         <View style={styles.settingRight}>
                           <GlobalText style={[styles.settingValue,{fontSize: isPortrait ? xmCarUIFont(28) : xmCarUIShortFont(28), color: '#ACACAF', textAlignVertical: 'center'}]}>{skipMethod}</GlobalText>
                           {/* <GlobalText style={styles.arrow}>›</GlobalText> */}
@@ -400,8 +401,6 @@ const styles = StyleSheet.create({
     color: '#444444',
     fontWeight: 'bold',
     marginRight: xmCarUIEle(16),
-    // flex: 1,
-    // flexShrink: 1,
   },
   settingRight: {
     flexDirection: 'row',
