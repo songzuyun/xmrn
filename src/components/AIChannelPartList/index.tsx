@@ -47,6 +47,7 @@ const AIChannelPartList: React.FC = () => {
           source={require('../../assets/animations/aichannel_partlist.json')}
           autoPlay
           loop
+          style={styles.loadingAnimation}
           resizeMode="contain"
         />
       </View>
@@ -76,6 +77,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  loadingAnimation: {
+    width: xmCarUIShortSpace(120),
+    height: xmCarUIShortSpace(120),
   },
   loadingText: {
     fontSize: xmCarUIShortSpace(35),
