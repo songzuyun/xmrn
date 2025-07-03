@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View, ScrollView } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View, ScrollView, FlatList } from 'react-native';
 import SearchAlbumComponent, { ActionButton } from './SearchAlbumComponent';
 import OneKeyListenComponent, { ItemActionButton } from './OneKeyListenCompont';
 import AiSearchComponent from './AiSearchComponent';
@@ -87,10 +87,13 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
       <View style={[styles.operatingButton, { backgroundColor: theme.agent_dialog_bg_color }]} >
         {
           actionButtons && actionButtons.length > 0 && (
-            <View style={styles.actionsRow}>
-              {actionButtons.map((btn, idx) => (
+            <FlatList
+              data={actionButtons}
+              horizontal={true}
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(item, index) => item.label + index}
+              renderItem={({ item: btn, index: idx }) => (
                 <TouchableOpacity
-                  key={btn.label + idx}
                   style={[styles.actionBtn, { backgroundColor: theme.agent_dialog_btn_color }]}
                   activeOpacity={0.7}
                   onPress={btn.onPress}
@@ -101,8 +104,9 @@ const ContentComponent: React.FC<ContentComponentProps> = ({
                     source={themeImages.ic_rightArrow}
                   />
                 </TouchableOpacity>
-              ))}
-            </View>
+              )}
+              contentContainerStyle={styles.actionsRow}
+            />
           )
         }
       </View>
@@ -137,9 +141,8 @@ const styles = StyleSheet.create({
   },
   actionsRow: {
     height: xmCarUIFix(100),
-    flexDirection: 'row',
-    // flexWrap:'wrap',
-    // justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingHorizontal: xmCarUIFix(20),
   },
   actionBtn: {
     borderRadius: 12,
