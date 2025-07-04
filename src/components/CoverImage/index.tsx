@@ -57,6 +57,21 @@ const CoverImage = ({
   const { albumItemWidth } = useAlbumLayout()
   const { default_album_cover: defaultSource } = useRNImage()
 
+  // 检查默认封面是否可用（resolveAssetSource 可能返回 { uri: '' }，这种情况不可用）
+  const hasValidDefaultSource = React.useMemo(() => {
+    if (!defaultSource) return false
+    const resolved = Image.resolveAssetSource(defaultSource as any)
+    return !!resolved && typeof resolved.uri === 'string' && resolved.uri.length > 0
+  }, [defaultSource])
+
+  // 将本地资源转换为 { uri } 形式，FastImage 对数字资源可能会转换出空 uri
+  const defaultSourceObj = React.useMemo(() => {
+    if (!hasValidDefaultSource) return undefined
+    const resolved = Image.resolveAssetSource(defaultSource as any)
+    console.log('resolved', resolved)
+    return { uri: resolved.uri } as const
+  }, [hasValidDefaultSource, defaultSource])
+
   // 计算是否是当前播放的曲目或专辑
   const isCurrentMedia = playerId &&
     (playMediaInfo?.album_id === playerId.toString() ||
@@ -70,12 +85,12 @@ const CoverImage = ({
   const picWidth = Number((style as ViewStyle)?.width) || picSize
   const picSmallSide = Math.min(picSize, picWidth)
   // 添加调试用的useEffect，监控状态变化
-  useEffect(() => {
-    if (playerId) {
-      const isPlaying = playState === PlaybackState.STATE_PLAYING && isCurrentMedia
-      // console.log(`专辑ID: ${playerId}, 当前状态: ${isPlaying ? '暂停' : '播放'}, isCurrentMedia: ${isCurrentMedia}`)
-    }
-  }, [playerId, playState, isCurrentMedia])
+  // useEffect(() => {
+  //   if (playerId) {
+  //     const isPlaying = playState === PlaybackState.STATE_PLAYING && isCurrentMedia
+  //     // console.log(`专辑ID: ${playerId}, 当前状态: ${isPlaying ? '暂停' : '播放'}, isCurrentMedia: ${isCurrentMedia}`)
+  //   }
+  // }, [playerId, playState, isCurrentMedia])
 
   useEffect(() => {
     let isMounted = true;
@@ -99,13 +114,13 @@ const CoverImage = ({
       const height = xmCarUIEle(30)
       return (
         <View style={styles.tagWrapper}>
-          <FastImage
+          {tags[0].url &&<FastImage
             key={tags[0].url}
             style={[styles.tagCover, { width, height }]}
             source={{ uri: tags[0].url }}
             imgWidth={width}
             imgHeight={height}
-          />
+          />}
         </View>
       )
     } else {
@@ -170,11 +185,13 @@ const CoverImage = ({
         <LinearGradient style={styles.cover} colors={colors} />
       ) : (
         <View style={[styles.cover, { width: picWidth, height: picSize }]}>
-          <FastImage
-            style={[styles.cover, { width: picSmallSide, height: picSmallSide, position: 'absolute' }]}
-            source={defaultSource}
-            resizeMode="cover"
-          />
+          {defaultSourceObj && (
+            <FastImage
+              style={[styles.cover, { width: picSmallSide, height: picSmallSide, position: 'absolute' }]}
+              source={defaultSourceObj}
+              resizeMode="cover"
+            />
+          )}
 
             {cover ? (
             <FastImage
