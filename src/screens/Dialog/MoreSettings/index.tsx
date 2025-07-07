@@ -277,7 +277,8 @@ const MoreSettingsDialog = () => {
                       activeOpacity={0.7}
                     >
                       <View style={{ flexDirection: 'row', justifyContent: "space-between", alignItems: 'center', width: '100%', paddingVertical: xmCarUIEle(36)}}>
-                        <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>跳过方式</GlobalText>
+                        <GlobalText style={[styles.settingLabel, { color: themeContext.listColor,    flex: 1,
+    flexShrink: 1, }]}>跳过方式</GlobalText>
                         <View style={styles.settingRight}>
                           <GlobalText style={[styles.settingValue,{fontSize: isPortrait ? xmCarUIFont(28) : xmCarUIShortFont(28), color: '#ACACAF', textAlignVertical: 'center'}]}>{skipMethod}</GlobalText>
                           <IconFont 
@@ -292,7 +293,7 @@ const MoreSettingsDialog = () => {
 
                 {/* AI文稿 */}
                   <View style={[styles.settingItem, dynamicSettingItemStyle, { backgroundColor: themeContext.dialog_setting_item_color,height: itemHeight }]}>
-                    <View style={{ width: '50%' }}>
+                    <View style={{ width: '50%',height: '100%', flexDirection: 'column', justifyContent: 'center' }}>
                       <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]}>AI文稿</GlobalText>
                       {!metadata.album_bundle?.has_doc && (
                         <GlobalText style={{
@@ -300,7 +301,9 @@ const MoreSettingsDialog = () => {
                           fontSize: xmCarUIFont(24),
                           lineHeight: xmCarUIFont(32),
                           color: '#999999',
-                          fontWeight: '500'
+                          fontWeight: '500',
+                          // flex: 1,
+                          // flexShrink: 1,
                         }}>当前声音无AI文稿</GlobalText>
                       )}
                     </View>
@@ -339,7 +342,8 @@ const MoreSettingsDialog = () => {
                   activeOpacity={0.7}
                 >
                   <View style={[styles.settingItem, dynamicSettingItemStyle, { backgroundColor: themeContext.dialog_setting_item_color,height: itemHeight }]}>
-                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor }]} numberOfLines={1} ellipsizeMode="tail">专辑：{metadata.album_bundle?.album_name}</GlobalText>
+                    <GlobalText style={[styles.settingLabel, { color: themeContext.listColor,width: '80%' }]} numberOfLines={1} ellipsizeMode="tail">专辑：{metadata.album_bundle?.album_name}</GlobalText>
+                    {/* <GlobalText style={styles.arrow}>›</GlobalText> */}
                     <IconFont 
                       iconName={IconMap.icon_right} 
                       style={[styles.arrow,{color: isDarkMode ? '#ACACAF' : '#AAAAAA'}]}
@@ -407,8 +411,6 @@ const styles = StyleSheet.create({
     color: '#444444',
     fontWeight: 'bold',
     marginRight: xmCarUIEle(16),
-    flex: 1,
-    flexShrink: 1,
   },
   settingRight: {
     flexDirection: 'row',

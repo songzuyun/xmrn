@@ -244,116 +244,76 @@ const Banner: React.FC<BannerProps> = ({
   const handleScrollEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
       const startTime = performance.now();
-      const offsetX = event.nativeEvent.contentOffset.x;
+    const offsetX = event.nativeEvent.contentOffset.x;
       const itemFullWidth = ITEM_WIDTH + ITEM_SPACING;
 
-      NativeLog.d('aichannel_banner', 'enter handleScrollEnd');
-
-      let currentStartIndex = Math.floor(
-        (offsetX - PARTIAL_ITEM_WIDTH - ITEM_SPACING) / itemFullWidth,
-      );
-      if (currentStartIndex < 0) {
-        currentStartIndex = 0;
-      }
-      NativeLog.d('airadio_banner', 'beforecurrentStartIndex: ' + currentStartIndex);
-
-      const firstItemOffset =
-        (offsetX - PARTIAL_ITEM_WIDTH - ITEM_SPACING) % itemFullWidth;
-      const firstItemVisibleWidth = itemFullWidth - firstItemOffset;
-
-      // Determine scroll direction by comparing with previous offset
-      const isScrollingForward = offsetX > currentIndex * itemFullWidth;
-
-      let targetIndex = currentStartIndex;
-      let scrollToX = 0;
+    NativeLog.d("airadio_banner", "handleScrollEnd 方法执行。。。。。")
+    NativeLog.d("airadio_banner", "channelData length: " + channelData.length)
+    NativeLog.d("airadio_banner", "offsetX: " + offsetX)
+    NativeLog.d("airadio_banner", "itemFullWidth: " + itemFullWidth)
+    
+    let currentStartIndex = Math.floor((offsetX - PARTIAL_ITEM_WIDTH - ITEM_SPACING) / itemFullWidth);
+    if (currentStartIndex < 0) {
+      currentStartIndex = 0;
+    }
+    NativeLog.d("airadio_banner", "beforecurrentStartIndex: " + currentStartIndex)
+    
+    const firstItemOffset = (offsetX - PARTIAL_ITEM_WIDTH - ITEM_SPACING) % itemFullWidth;
+    const firstItemVisibleWidth = ITEM_WIDTH - firstItemOffset;
+    
+    // Determine scroll direction by comparing with previous offset
+    const isScrollingForward = offsetX > (currentIndex * itemFullWidth);
+    
+    let targetIndex = currentStartIndex;
+    let scrollToX = 0;
 
       NativeLog.d('airadio_banner', 'banner itemwidth = ' + ITEM_WIDTH);
 
       const forwardThreshold = ITEM_WIDTH;
       const backwardThreshold = PARTIAL_ITEM_WIDTH * 2;
 
-      if (isScrollingForward) {
-        NativeLog.d(
-          'airadio_banner',
-          'forward, firstItemVisibleWidth = ' +
-            firstItemVisibleWidth +
-            ', forwardThreshold = ' +
-            forwardThreshold,
-        );
-        if (firstItemVisibleWidth < forwardThreshold) {
-          targetIndex = currentStartIndex + 1;
-          scrollToX = targetIndex * itemFullWidth;
-        } else {
-          targetIndex = currentStartIndex;
-          scrollToX = targetIndex * itemFullWidth;
-        }
-      } else {
-        NativeLog.d(
-          'airadio_banner',
-          'backward, firstItemVisibleWidth = ' +
-            firstItemVisibleWidth +
-            ', backwardThreshold = ' +
-            backwardThreshold,
-        );
-        if (firstItemVisibleWidth > backwardThreshold) {
-          targetIndex = currentStartIndex;
-          scrollToX = targetIndex * itemFullWidth;
-        } else {
-          targetIndex = currentStartIndex + 1;
-          scrollToX = targetIndex * itemFullWidth;
-        }
-      }
+    if (isScrollingForward && firstItemVisibleWidth < forwardThreshold) {
+      // Scrolling forward and visible width is less than 2/3
+      NativeLog.d("airadio_banner_direction", "forward: " + firstItemVisibleWidth + " < " + forwardThreshold)
+      targetIndex = currentStartIndex + 1;
+      scrollToX = targetIndex * itemFullWidth;
+    } else if (!isScrollingForward && firstItemVisibleWidth > backwardThreshold) {
+      // Scrolling backward and visible width is more than 1/3
+      NativeLog.d("airadio_banner_direction", "backward: " + firstItemVisibleWidth + " > " + backwardThreshold)
+      targetIndex = currentStartIndex;
+      scrollToX = targetIndex * itemFullWidth;
+    } else {
+      // Keep current item
+      NativeLog.d("airadio_banner_direction", "keep current item")
+      scrollToX = currentIndex * itemFullWidth;
+      targetIndex = currentIndex;
+    }
 
-      requestAnimationFrame(() => {
-        scrollViewRef.current?.scrollTo({
-          x: scrollToX,
-          animated: true,
-        });
-      });
+    NativeLog.d("airadio_banner", "targetIndex: " + targetIndex)
+    NativeLog.d("airadio_banner", "currentStartIndex: " + currentStartIndex)
+    NativeLog.d("airadio_banner", "firstItemVisibleWidth: " + firstItemVisibleWidth)
 
-      setCurrentIndex(targetIndex);
-      NativeLog.d(
-        'airadio_banner',
-        'channelData[targetIndex]:' + JSON.stringify(channelData[targetIndex]),
-      );
-      if (channelData[targetIndex]) {
-        updateCurrentRadioID(channelData[targetIndex].radio_id);
-        NativeLog.d(
-          'airadio_banner',
-          'targetIndex:' +
-            targetIndex +
-            ' channelData[targetIndex].radio_id:' +
-            channelData[targetIndex].radio_id +
-            ' playStatus.mediaInfo?.radio_id:' +
-            playStatus.mediaInfo?.radio_id,
-        );
-        if (playStatus.mediaInfo?.radio_id !== channelData[targetIndex].radio_id) {
-          NativeLog.d('airadio_banner', 'Scroll the banner and trigger loading data.');
+    setCurrentIndex(targetIndex);
+    NativeLog.d("airadio_banner", "channelData[targetIndex]:" + JSON.stringify(channelData[targetIndex]))
+    if (channelData[targetIndex]) {
+      updateCurrentRadioID(channelData[targetIndex].radio_id)
+      NativeLog.d("airadio_banner", "targetIndex:" + targetIndex + " channelData[targetIndex].radio_id:" + channelData[targetIndex].radio_id + " playStatus.mediaInfo?.radio_id:" + playStatus.mediaInfo?.radio_id)
+      if (playStatus.mediaInfo?.radio_id != channelData[targetIndex].radio_id) {
           handleLoadEpisodeListInfo(channelData[targetIndex].radio_id);
-        }
       }
+    }
 
-      // Check if the last visible item's index exceeds half of the total data length
-      if (targetIndex >= Math.floor(channelData.length / 2)) {
-        handleLoadMore(type);
-      }
 
-      const endTime = performance.now();
-      const duration = endTime - startTime;
-      NativeLog.d(
-        'airadio_banner',
-        'The handleScrollEnd method\'s duration is: ' + duration + 'ms',
-      );
-    },
-    [
-      ITEM_WIDTH,
-      ITEM_SPACING,
-      PARTIAL_ITEM_WIDTH,
-      channelData,
-      currentIndex,
-      playStatus.mediaInfo?.radio_id,
-    ],
-  );
+    // Check if the last visible item's index exceeds half of the total data length
+    if (targetIndex >= Math.floor(channelData.length / 2)) {
+      handleLoadMore(type);
+    }
+
+    const endTime = performance.now();
+    const duration = endTime - startTime;
+    NativeLog.d("airadio_banner_kkk", "handleScrollEnd 方法执行时间: " + duration + "ms")
+
+  }, [ITEM_WIDTH, ITEM_SPACING, PARTIAL_ITEM_WIDTH, channelData, currentIndex, playStatus.mediaInfo?.radio_id]);
 
   const bannerItems = useMemo(() => {
     NativeLog.d('airadio_banner', 'bannerItems begin rendering.');

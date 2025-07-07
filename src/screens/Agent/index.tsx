@@ -93,6 +93,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
   const aiChannelInfoStatus = useAiChannelInfoStatus();
   const isConnected = useIsConnected();
   const messageTypeMap = useRef<Map<string, string>>(new Map());
+  const writeMessageMap = useRef<Map<string, string>>(new Map());
   const replayMessageId = useRef<string>('');
   const isRecording = useRef<boolean>(false);
   const recordTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -319,6 +320,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
 
     let context = createEventContext(contextPlaylist);
     let speechRecognizeEvent = JSON.stringify({ event, context });
+    NativeLog.d('airadio_create', "sendSpeechTextQueryEvent: " + speechRecognizeEvent);
     NativeAgent.setCurrentDialogID(dialogId)
 
     NativeAgent.enqueueTextMessage(speechRecognizeEvent)
@@ -340,7 +342,29 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     const messageId = Date.now().toString();
     messageTypeMap.current.set(messageId, 'SpeechTextQuery');
     let event = createSpeechTextQueryEvent(dialogId, messageId, text);
-    let context = createEventContext();
+    let contextPlaylist: any[] = [];
+    if (itemsRef.current && itemsRef.current.length > 0) {
+      itemsRef.current.forEach(item => {
+        if (item.itemType === 'track' || item.itemType === 'fragment') {
+          contextPlaylist.push({
+            itemType: item.itemType,
+            id: item.id,
+            title: item.title,
+            albumId: item.albumId,
+            albumTitle: item.albumTitle
+          });
+        } else if (item.itemType === 'album') {
+          contextPlaylist.push({
+            itemType: item.itemType,
+            id: item.id,
+            title: item.title,
+            trackId: item.trackId,
+            trackTitle: item.trackTitle
+          });
+        }
+      });
+    }
+    let context = createEventContext(contextPlaylist);
     let speechTextQueryEvent = JSON.stringify({ event, context });
     console.log('sendSpeechTextQueryEvent', speechTextQueryEvent);
     NativeAgent.setCurrentDialogID(dialogId)
@@ -484,7 +508,6 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           if (params?.scene === '2') {
             // AI搜索场景
             setIsShow(true)
-
             if (replayMessageId.current && replayMessageId.current == directive.messageId) {
               setReply(prev => prev + directive.payload.text)
             }else {
@@ -496,6 +519,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
             setShowChatComponent(true)
             setShowCreateRadioComponent(false)
           } else if (params?.scene === '1') {
+            writeMessageMap.current.set(directive.messageId, "WrittenAnswer")
             // 创建电台场景
             // setShowChatComponent(false)
             // setShowContentComponent(false)
@@ -515,7 +539,9 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
             recordTimeoutRef.current = null;
             NativeLog.d('airadio_create', "收到识别结果，清除录音超时定时任务");
           }
-          isRecorded.current = true;
+          if (params?.scene === '2') {
+            isRecorded.current = true;
+          }
           break
         case 'StartCapture':
           console.log('StartCapture')
@@ -552,11 +578,13 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
           console.log('Noop')
           const messageId = directive.messageId;
           const type = messageTypeMap.current.get(messageId);
+          const writtenAnswerType = writeMessageMap.current.get(messageId);
 
           NativeLog.d('airadio_create', "Noop, messageId:" + messageId + ", type:" + type);
 
           console.log('Noop, messageId:', messageId, 'type:', type);
           messageTypeMap.current.delete(messageId);
+          writeMessageMap.current.delete(messageId);
 
           if (playListRecordMessageId.current && playListRecordMessageId.current == messageId) {
             NativeLog.d('airadio_create', "多轮对话命中。。。");
@@ -566,8 +594,13 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
             if (type === 'ChatXmlyAgentScene') {
               // 
             } else if (type === 'SpeechRecognize') {
-              setState('replying')
-              setRecognizeResult('')
+              if (writtenAnswerType === 'WrittenAnswer' && params?.scene === '1') {
+                setState('listening')
+                startRecord(itemsRef.current)
+              }else {
+                setState('replying')
+                setRecognizeResult('')
+              }
               // startRecord(itemsRef.current)
             } else if (type === 'SpeechTextQuery') {
               // console.log('SpeechTextQuery====>', currentLabelRef.current)

@@ -347,8 +347,7 @@ const MyTabUser = (props: Props) => {
                onPress={handleLogin}
                accessible={true}
                accessibilityLabel="立即登录"
-               accessibilityRole="button"
-               accessibilityHint="点击去登录账号">
+               accessibilityRole="button">
               <View style={styles.titleRow}>
                 <GlobalText
                   style={[
@@ -380,8 +379,7 @@ const MyTabUser = (props: Props) => {
                       onPress={handlePressOpenRecord}
                       accessible={true}
                       accessibilityLabel="开通记录"
-                      accessibilityRole="button"
-                      accessibilityHint="点击查看开通记录">
+                      accessibilityRole="button">
                       <View style={styles.openRecordWrapper}>
                         <GlobalText style={[styles.openRecordText, { color: theme.my_tab_user_sub_name_color }]}>开通记录 </GlobalText>
                         <Image
@@ -409,8 +407,7 @@ const MyTabUser = (props: Props) => {
                 onPress={handleButton}
                 accessible={true}
                 accessibilityLabel={vipType > 0 ? '续费会员' : '开通会员'}
-                accessibilityRole="button"
-                accessibilityHint={vipType > 0 ? "点击续费会员" : "点击开通会员"}>
+                accessibilityRole="button">
                 {vipType === 3 ? (
                   <LinearGradient
                     colors={[
@@ -445,8 +442,7 @@ const MyTabUser = (props: Props) => {
                 onPress={handleLogout}
                 accessible={true}
                 accessibilityLabel="退出登录"
-                accessibilityRole="button"
-                accessibilityHint="点击退出当前账号">
+                accessibilityRole="button">
                 <View style={[
                   styles.logoutButtonView, 
                   { backgroundColor: vipType > 0 ? 'rgba(255, 255, 255, 0.8)' : theme.login_btn_bg_color }
@@ -469,8 +465,7 @@ const MyTabUser = (props: Props) => {
               onPress={handleLogin}
               accessible={true}
               accessibilityLabel="立即登录"
-              accessibilityRole="button"
-              accessibilityHint="点击去登录账号">
+              accessibilityRole="button">
               <View style={[styles.loginButtonView, { backgroundColor: theme.login_btn_bg_color }]}>
                 <GlobalText style={[styles.logoutButtonLabel, { color: theme.titleColor }]}>立即登录</GlobalText>
               </View>

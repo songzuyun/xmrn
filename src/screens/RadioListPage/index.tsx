@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        paddingStart: xmCarUIEle(45),
+        paddingStart: xmCarUIEle(40),
         marginTop: xmCarUIEle(20),
     },
     loadMore: {

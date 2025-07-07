@@ -172,6 +172,8 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
                   style={styles.backButton}
                   onPress={handleBackPress}
                   activeOpacity={0.7}
+                  accessible={true}
+                  accessibilityLabel="返回"
                 >
                   <Image
                     source={themeImages.ic_aichannel_player_back}
