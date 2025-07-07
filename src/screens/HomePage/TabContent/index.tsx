@@ -7,7 +7,7 @@ import {
   StyleSheet,
   FlatList,
 } from 'react-native'
-import React, { memo, useEffect, useCallback } from 'react'
+import React, { memo, useEffect, useCallback, useState } from 'react'
 import { TabItem } from '../../../types/tab'
 import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
 import { xmCarUIEle, xmCarUIFont } from '../../../utils/bigScreen'
@@ -22,8 +22,9 @@ import useTabs, { TabDetailItem } from '../../../models/tabs'
 import { GlobalEventEmitter } from '@xmly/rn-sdk'
 import { TAB_HEADER_HEIGHT, TAB_HEADER_MARGIN_BOTTOM, RECOMMEND_TAB_DATA, MY_TAB_DATA } from '../../../constants'
 import { useContainerSize } from '../../../context/ContainerSizeContext'
-import PullToRefresh from '../../../components/PullToRefresh'
 import NativeLoadTime from '../../../specs/NativeLoadTime'
+import PullToRefresh2 from '../../../components/PulltoRefresh2'
+import RefreshHeader from '../../../components/RefreshHeader'
 
 const ScrollAnalyticWapperId = 'TabContentWapper'
 
@@ -43,7 +44,7 @@ const TabContent = (props: Props) => {
   const fetchStatus = tabDetail?.fetchStatus || FetchStatus.loading
   const contentList = tabDetail?.contentList || []
   const { containerWidth, containerHeight } = useContainerSize()
-
+  const [refreshing, setRefreshing] = useState(false)
   useEffect(() => {
     const listener = GlobalEventEmitter.addListener(
       'appStateDidChange',
@@ -78,7 +79,9 @@ const TabContent = (props: Props) => {
   }, [currentPage, isInit, isCurrent, tab?.id, tab?.tab_type]);
 
   const handleRefresh = useCallback(async () => {
-    return fetchTabDetail(tab.id, tab.tab_type);
+    setRefreshing(true)
+    await fetchTabDetail(tab.id, tab.tab_type);
+    setRefreshing(false)
   }, [tab?.id, tab?.tab_type, fetchTabDetail]);
 
   const handleRetry = async () => {
@@ -186,24 +189,31 @@ const TabContent = (props: Props) => {
         )}
 
         {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
-          <PullToRefresh
+          <PullToRefresh2
+            refreshing={refreshing}
             onRefresh={handleRefresh}
-            data={contentList}
-            renderItem={renderItem}
-            keyExtractor={(_) => `${_.title}_${_.id}`}
-            flatListProps={{
-              bounces: false,
-              removeClippedSubviews: true,
-              scrollEventThrottle: 16,
-              windowSize: 10,
-              getItemLayout: (data:any, index:any) => ({
-                length: xmCarUIEle(387),
-                offset: xmCarUIEle(387) * index,
-                index,
-              }),
-              ListFooterComponent: () => <View style={{ height: xmCarUIEle(100) }} />
-            }}
-          />
+            HeaderComponent={() => <RefreshHeader refreshing={refreshing} />}
+            headerHeight={xmCarUIEle(100)}
+            refreshTriggerHeight={xmCarUIEle(100)}
+            refreshingHoldHeight={xmCarUIEle(100)}
+          >
+            <FlatList
+                data={contentList}
+                renderItem={renderItem}
+                keyExtractor={(_) => `${_.title}_${_.id}`}
+                bounces={false}
+                removeClippedSubviews={true}
+                scrollEventThrottle={16}
+                windowSize={10}
+                getItemLayout={(data:any, index:any) => ({
+                  length: xmCarUIEle(387),
+                  offset: xmCarUIEle(387) * index,
+                  index,
+                })}
+                ListFooterComponent={() => <View style={{ height: xmCarUIEle(100) }} />}
+              />
+          </PullToRefresh2>
+          
         )}
       </ScrollAnalyticWapper>
     )

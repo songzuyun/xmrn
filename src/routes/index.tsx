@@ -138,7 +138,7 @@ const Router = ({
         </RootStack.Screen>
         <RootStack.Screen
           name='RadioListPage'
-          options={{ animationEnabled: false }}>
+          options={{ animation: 'none'}}>
           {(props) => (
             <LazyScreen
               {...props}
