@@ -32,6 +32,7 @@ import {PageType} from "../../types/pageType";
 import {useNavigation} from "@react-navigation/native";
 import StatusBarView from '../../components/StatusBarView'
 import NativePage from '../../specs/NativePage'
+import DefaultLoading from '../../components/DefaultLoading'
 
 type Props = AlbumListPageNavigationProp
 
@@ -132,71 +133,27 @@ const AlbumListPage = ({ route }: Props) => {
         <ScrollAnalyticWapper
           id={`${ScrollAnalyticWapperId}`}
           viewStyle={{ flex: 1 }}>
-          {fetchStatus === FetchStatus.loading && (
-            <View style={styles.content}>
-              <Text style={{ textAlign: 'center', textAlignVertical: 'center' }}>
-                加载中...
-              </Text>
-            </View>
-          )}
-          {fetchStatus === FetchStatus.error && (
-            <View style={styles.content}>
-              <CommonView
-                label='噢，你的网络出国旅游了'
-                renderImage={() => {
-                  return (
-                    <Image
-                      style={{
-                        width: xmCarUIEle(360),
-                        height: xmCarUIEle(360),
-                      }}
-                      source={default_none_wifi}
-                    />
-                  )
+            <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={contentList.length}>
+              <FlashList
+                data={contentList}
+                numColumns={2}
+                horizontal={false}
+                bounces={false}
+                keyExtractor={(_, index) => `${index}_${_.id}`}
+                renderItem={renderItem}
+                estimatedItemSize={xmCarUIEle(240)}
+                getItemType={(_) => 'Album'}
+                contentContainerStyle={{
+                  paddingHorizontal: xmCarUIEle(30),
                 }}
-                handlePress={handleRetry}
-              />
-            </View>
-          )}
-          {fetchStatus === FetchStatus.finished && contentList.length === 0 && (
-            <View style={styles.content}>
-              <CommonView
-                label='这里什么都没有，要不咱们看看别的'
-                renderImage={() => {
-                  return (
-                    <Image
-                      style={{
-                        width: xmCarUIEle(360),
-                        height: xmCarUIEle(360),
-                      }}
-                      source={default_none_content}
-                    />
-                  )
+                onScroll={handleScroll}
+                ListFooterComponent={renderListFooter}
+                estimatedListSize={{
+                  width: containerWidth || 300,
+                  height: Math.max(100, (containerHeight - TAB_HEADER_MARGIN_BOTTOM) || 500),
                 }}
               />
-            </View>
-          )}
-          {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
-            <FlashList
-              data={contentList}
-              numColumns={2}
-              horizontal={false}
-              bounces={false}
-              keyExtractor={(_, index) => `${index}_${_.id}`}
-              renderItem={renderItem}
-              estimatedItemSize={xmCarUIEle(240)}
-              getItemType={(_) => 'Album'}
-              contentContainerStyle={{
-                paddingHorizontal: xmCarUIEle(30),
-              }}
-              onScroll={handleScroll}
-              ListFooterComponent={renderListFooter}
-              estimatedListSize={{
-                width: containerWidth || 300,
-                height: Math.max(100, (containerHeight - TAB_HEADER_MARGIN_BOTTOM) || 500),
-              }}
-            />
-          )}
+            </DefaultLoading>
         </ScrollAnalyticWapper>
       </View>
     </View>

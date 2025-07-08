@@ -31,6 +31,7 @@ import { RootNavigationProps } from '../../routes/type'
 import { PageType } from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage'
+import DefaultLoading from '../../components/DefaultLoading'
 
 interface RouteParams {
   title: string
@@ -131,47 +132,9 @@ const PurchasePage = () => {
   const renderSubscribeContent = () => {
     return (
       <ScrollAnalyticWapper viewStyle={{ flex: 1 }}>
-        {fetchStatus === FetchStatus.loading && (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#FF4F4F" />
-          </View>
-        )}
-        {fetchStatus === FetchStatus.error && (
-          <View style={styles.errorStatus}>
-            <CommonView
-              label='噢，你的网络出国旅游了'
-              renderImage={() => (
-                <Image
-                  style={{
-                    width: xmCarUIEle(360),
-                    height: xmCarUIEle(360),
-                  }}
-                  source={default_none_wifi}
-                />
-              )}
-              handlePress={handleRetry}
-            />
-          </View>
-        )}
-        {fetchStatus === FetchStatus.finished && purchaseList.length === 0 && (
-          <View style={styles.errorStatus}>
-            <CommonView
-              label='这里什么都没有，要不咱们看看别的'
-              renderImage={() => (
-                <Image
-                  style={{
-                    width: xmCarUIEle(360),
-                    height: xmCarUIEle(360),
-                  }}
-                  source={default_none_content}
-                />
-              )}
-            />
-          </View>
-        )}
-        {fetchStatus === FetchStatus.finished && purchaseList.length > 0 && (
-          renderItemList()
-        )}
+        <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={purchaseList.length}>
+          {renderItemList()}
+        </DefaultLoading>
       </ScrollAnalyticWapper>
     )
   }

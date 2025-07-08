@@ -43,6 +43,7 @@ import NativePage from '../../specs/NativePage';
 import NativeAlbumDetail from '../../specs/NativeAlbumDetail';
 import { InViewPort } from '@xmly/rn-components/dist/InViewPort';
 import { ListFooterInViewPortGroupName } from '../../constants';
+import DefaultLoading from '../../components/DefaultLoading';
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -506,39 +507,6 @@ const AlbumDetailPage: React.FC = () => {
         handleStickyStateChange(sticky);
     };
 
-    
-    if (fetchStatus === FetchStatus.loading) {
-        return (
-            <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
-                <View style={styles.loadingContainer}>
-                    <Text style={{ textAlign: 'center', fontSize: xmCarUIFont(32), fontWeight: '500', lineHeight: xmCarUIFont(40) }}>加载中...</Text>
-                </View>
-            </View>
-        );
-    }
-
-    if (fetchStatus === FetchStatus.error) {
-        return (
-            <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
-                <CommonView
-                    label='噢，你的网络出国旅游了'
-                    renderImage={() => {
-                        return (
-                            <Image
-                                style={{
-                                    width: xmCarUIEle(240),
-                                    height: xmCarUIEle(240),
-                                }}
-                                source={default_none_wifi}
-                            />
-                        )
-                    }}
-                    handlePress={handleRetry}
-                />
-            </View>
-        );
-    }
-
     if (!albumDetail) {
         return null;
     }
@@ -739,28 +707,15 @@ const AlbumDetailPage: React.FC = () => {
                 }
                 stickyHeaderIndices={[1, 2]} 
                 > */}
-                <Animated.View
-                    ref={headerRef}
-                    onLayout={onHeaderLayout}>
-                    {isLandscape ? LandscapeHeader : PortraitHeader}
-                </Animated.View>
-                {/* <View
-                    style={[styles.headerPortrait, {
-                        backgroundColor: theme.album_detail_header_bg_color,
-                        display: isSticky ? 'flex' : 'none'
-                    }]}>
-                    <TitleHeader title={title} isSubscribed={isSubscribed} onSubscribeClick={handleSubscribe} />
-                </View> */}
-                {TrackListControl}
-            
-                {TrackListContainer}
-                {/* {hasMore && isLoadingMore && (
-                    <View style={[styles.loadingMoreContainer, { backgroundColor: theme.album_detail_content_bg_color }]}>
-                        <Text
-                            style={[styles.loadingMoreText, { color: theme.album_page_sub_title_color }]}>加载中...</Text>
-                    </View>
-                )} */}
-            {/* </Animated.ScrollView> */}
+                <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={albumDetail == null ? 0 : 1}>
+                    <Animated.View
+                        ref={headerRef}
+                        onLayout={onHeaderLayout}>
+                        {isLandscape ? LandscapeHeader : PortraitHeader}
+                    </Animated.View>
+                    {TrackListControl}
+                    {TrackListContainer}
+                </DefaultLoading>
         </View>
     );
 };

@@ -49,6 +49,7 @@ import { RootNavigationProps } from '../../routes/type'
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer'
 import NativePage from '../../specs/NativePage'
 import { SearchPageNavigationProp } from '../../routes/type'
+import { EmptyContentView, NetworkErrorView } from '../DefaultLoading'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -1081,28 +1082,12 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
 
     // 渲染空数据提示
     const renderEmptyComponent = () => (
-        <View style={styles.emptyContainer}>
-            <Image
-                source={emptyImage}
-                style={styles.emptyImage}
-            />
-            <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
-                这里什么都没有，要不咱们看看别的
-            </Text>
-        </View>
+        <EmptyContentView style={styles.emptyContainer} />
     );
 
     // 渲染网络异常提示
     const renderNetworkError = () => (
-        <View style={styles.emptyContainer}>
-            <Image
-                source={wifiImage}
-                style={styles.emptyImage}
-            />
-            <Text style={[styles.emptyText, { color: theme.search_empty_text_color }]}>
-                网络异常啦，请检查你的网络哦！
-            </Text>
-        </View>
+        <NetworkErrorView  style={styles.emptyContainer} />
     );
 
     // 高亮显示搜索文本

@@ -14,6 +14,7 @@ import { ContainerSizeProvider } from './src/context/ContainerSizeContext'
 import GlobalStyleProvider from './src/context/GlobalStyleContext'
 import NativeLoadTime from './src/specs/NativeLoadTime'
 import { ChannelProvider } from './src/context/ChannelContext'
+import { NetworkErrorView } from './src/components/DefaultLoading'
 interface AppConfig {
   appKey: string;
   applicationId: string;
@@ -65,21 +66,7 @@ const InnerApp = (props: NativeInfo) => {
         ErrorViewComponent={() => (
           <View
             style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <CommonView
-              label='噢，你的网络出国旅游了'
-              renderImage={() => {
-                return (
-                  <Image
-                    style={{
-                      width: xmCarUIEle(240),
-                      height: xmCarUIEle(240),
-                    }}
-                    source={default_none_wifi}
-                  />
-                )
-              }}
-              handlePress={handleRetry}
-            />
+            <NetworkErrorView handlePress={handleRetry} />
           </View>
         )}
         catchCallback={({ error }) => {

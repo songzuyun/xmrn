@@ -264,11 +264,11 @@ const MemoCoverImage = React.memo(({
   if (!coverUri) {
     return (
       <View style={defaultImageContainerStyle}>
-        <FastImage
+        {defaultSource && <FastImage
           style={defaultImageStyle}
           source={defaultSource}
           resizeMode="contain"
-        />
+        />}
       </View>
     );
   }
@@ -283,7 +283,7 @@ const MemoCoverImage = React.memo(({
         resizeMode="cover"
       /> */}
       {/* 只渲染实际封面 */}
-      <FastImage
+      {currentImageSource && <FastImage
         key={coverUri}
         style={imageStyle}
         source={currentImageSource}
@@ -291,7 +291,7 @@ const MemoCoverImage = React.memo(({
         onLoadStart={() => console.log('开始加载封面:', coverUri?.substring(0, 20))}
         onLoad={() => console.log('封面加载完成:', coverUri?.substring(0, 20))}
         onError={() => console.log('封面加载失败:', coverUri?.substring(0, 20))}
-      />
+      />}
       {maskImage && (
         <Image
           source={maskImage}

@@ -25,7 +25,7 @@ import { useContainerSize } from '../../../context/ContainerSizeContext'
 import NativeLoadTime from '../../../specs/NativeLoadTime'
 import PullToRefresh2 from '../../../components/PulltoRefresh2'
 import RefreshHeader from '../../../components/RefreshHeader'
-
+import DefaultLoading from '../../../components/DefaultLoading'
 const ScrollAnalyticWapperId = 'TabContentWapper'
 
 type Props = {
@@ -140,81 +140,33 @@ const TabContent = (props: Props) => {
       <ScrollAnalyticWapper
         id={`${ScrollAnalyticWapperId}_${props.tab.id}`}
         viewStyle={{ flex: 1 }}>
-        {fetchStatus === FetchStatus.loading && (
-          <View style={styles.content}>
-            <Text style={{ textAlign: 'center', textAlignVertical: 'center', fontSize: xmCarUIFont(32), fontWeight: '500', lineHeight: xmCarUIFont(40) }}>
-              加载中...
-            </Text>
-          </View>
-        )}
-
-        {fetchStatus === FetchStatus.error && (
-          <View style={styles.content}>
-            <CommonView
-              label='噢，你的网络出国旅游了'
-              renderImage={() => {
-                return (
-                  <Image
-                    style={{
-                      width: xmCarUIEle(360),
-                      height: xmCarUIEle(360),
-                    }}
-                    source={default_none_wifi}
-                  />
-                )
-              }}
-              handlePress={handleRetry}
-            />
-          </View>
-        )}
-
-        {fetchStatus === FetchStatus.finished && contentList.length === 0 && (
-          <View style={styles.content}>
-            <CommonView
-              label='这里什么都没有，要不咱们看看别的'
-              renderImage={() => {
-                return (
-                  <Image
-                    style={{
-                      width: xmCarUIEle(360),
-                      height: xmCarUIEle(360),
-                    }}
-                    source={default_none_content}
-                    resizeMode="contain"
-                  />
-                )
-              }}
-            />
-          </View>
-        )}
-
-        {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
-          <PullToRefresh2
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            HeaderComponent={() => <RefreshHeader refreshing={refreshing} />}
-            headerHeight={xmCarUIEle(100)}
-            refreshTriggerHeight={xmCarUIEle(100)}
-            refreshingHoldHeight={xmCarUIEle(100)}
-          >
-            <FlatList
-                data={contentList}
-                renderItem={renderItem}
-                keyExtractor={(_) => `${_.title}_${_.id}`}
-                bounces={false}
-                removeClippedSubviews={true}
-                scrollEventThrottle={16}
-                windowSize={10}
-                getItemLayout={(data:any, index:any) => ({
-                  length: xmCarUIEle(387),
-                  offset: xmCarUIEle(387) * index,
-                  index,
-                })}
-                ListFooterComponent={() => <View style={{ height: xmCarUIEle(100) }} />}
-              />
-          </PullToRefresh2>
-          
-        )}
+          <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={contentList.length}>
+            <PullToRefresh2
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              HeaderComponent={() => <RefreshHeader refreshing={refreshing} />}
+              headerHeight={xmCarUIEle(100)}
+              refreshTriggerHeight={xmCarUIEle(100)}
+              refreshingHoldHeight={xmCarUIEle(100)}
+            >
+              <FlatList
+                  data={contentList}
+                  renderItem={renderItem}
+                  keyExtractor={(_) => `${_.title}_${_.id}`}
+                  bounces={false}
+                  removeClippedSubviews={true}
+                  scrollEventThrottle={16}
+                  windowSize={10}
+                  getItemLayout={(data:any, index:any) => ({
+                    length: xmCarUIEle(387),
+                    offset: xmCarUIEle(387) * index,
+                    index,
+                  })}
+                  ListFooterComponent={() => <View style={{ height: xmCarUIEle(100) }} />}
+                />
+            </PullToRefresh2>
+          </DefaultLoading>
+        
       </ScrollAnalyticWapper>
     )
   }

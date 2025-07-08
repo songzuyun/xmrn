@@ -26,6 +26,7 @@ import {ThemeContext} from "../../context/themeContext";
 import {PageType} from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage'
+import DefaultLoading from '../../components/DefaultLoading'
 
 interface RouteParams {
     sceneId: string
@@ -135,49 +136,9 @@ const SceneListPage = () => {
     const renderSceneContent = () => {
         return (
             <ScrollAnalyticWapper viewStyle={{flex: 1}}>
-                {fetchStatus === FetchStatus.loading && (
-                    <View style={styles.loadWrapper}>
-                        <Text style={[styles.loadMore, {color: theme.album_page_sub_title_color}]}>
-                            加载中...
-                        </Text>
-                    </View>
-                )}
-                {fetchStatus === FetchStatus.error && (
-                    <View style={styles.errorStatus}>
-                        <CommonView
-                            label='噢，你的网络出国旅游了'
-                            renderImage={() => (
-                                <Image
-                                    style={{
-                                        width: xmCarUIEle(360),
-                                        height: xmCarUIEle(360),
-                                    }}
-                                    source={default_none_wifi}
-                                />
-                            )}
-                            handlePress={handleRetry}
-                        />
-                    </View>
-                )}
-                {fetchStatus === FetchStatus.finished && (!contentList?.scene?.data || contentList.scene.data.body.length === 0) && (
-                    <View style={styles.errorStatus}>
-                        <CommonView
-                            label='这里什么都没有，要不咱们看看别的'
-                            renderImage={() => (
-                                <Image
-                                    style={{
-                                        width: xmCarUIEle(360),
-                                        height: xmCarUIEle(360),
-                                    }}
-                                    source={default_none_content}
-                                />
-                            )}
-                        />
-                    </View>
-                )}
-                {fetchStatus === FetchStatus.finished && contentList?.scene?.data && contentList.scene.data.body.length > 0 && (
-                    renderItemList()
-                )}
+                <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={contentList?.scene?.data?.body.length || 0}>
+                    {renderItemList()}
+                </DefaultLoading>
             </ScrollAnalyticWapper>
         )
     }
