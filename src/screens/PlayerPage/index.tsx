@@ -1,20 +1,20 @@
 import React, { useContext, useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { StyleSheet, View, useWindowDimensions, Text, ActivityIndicator, DeviceEventEmitter, Animated, Image, Easing } from 'react-native';
 import { PlayPageNavigationProp } from '../../routes/type';
-import { ThemeContext } from '../../context/themeContext';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import PlayStatusContext from '../../context/playStatusContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { NativeModules } from 'react-native';
-import useApp from '../../hooks/useApp';
 import PlayerControls from '../../components/PlayerControls';
 import CoverContainer from '../../components/PlayerControls/CoverContainer';
 import HeaderRow from '../../components/HeaderRow';
 import PlayListContainer from '../../components/PlayListContainer';
 import SyncInfoBar from '../../components/PlayerControls/SyncInfoBar';
 import { getParamsFromMediaId } from '../../utils';
-import GlobalText from '../../components/GlobalText';
 import { PageType } from '../../types/pageType';
+import { requestAlbumDetail } from '../../services/requestAlbumList';
+import { AlbumDetailData } from '../../types/tabContent';
+import pageView from '@xmly/xmlog-rn/types/ubt_logger/ubt/pageView';
 
 
 interface AlbumInfo {
@@ -190,7 +190,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   useEffect(() => {
     // 只在首次挂载时做参数一致性校验
     NativeModules.Log.d("PlayerPage","PlayerPage hasCheckedParamsOnce = " + hasCheckedParamsOnce);
-    if (!route.params) {
+    if ((!(route.params.albumId || route.params.trackId || route.params.cardId || route.params.radioId))) {
       setHasCheckedParamsOnce(true);
     }
     else if (!hasCheckedParamsOnce) {
@@ -207,6 +207,30 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     
   }, [route.params, albumId, trackId, cardId, radioId, hasCheckedParamsOnce]);
 
+  useEffect(() => {
+    if (hasCheckedParamsOnce) {
+      const fetchData = async () => {
+        let props = {} 
+        if (albumId) {
+          const res = await requestAlbumDetail(albumId)
+          const data: AlbumDetailData = JSON.parse(res);
+          props = {
+            albumId: data.id.toString(),
+            albumTitle: data.title,
+            trackId: trackId?.toString() || '',
+            categoryName: data.category_id.toString() || '',
+            trackTitle: playStatus.mediaInfo?.title || '',
+            currPageContentType: "track",
+            currPageContentId: trackId?.toString() || '',
+            from: route.params.from || '',
+          }
+        }
+        console.log('PlayerPage props', props);
+        pageView(60731,'声音播放页',{...props});
+      };
+      fetchData();
+    }
+  }, [hasCheckedParamsOnce]);
   // 渲染时判断
   if (!hasCheckedParamsOnce) {
     // 渲染 loading

@@ -17,6 +17,7 @@ import { useAISubtitle } from '../../../context/AISubtitleContext';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useMediaPlaybackStatus } from '../../../context/MediaPlaybackStatusContext';
+import { click } from '@xmly/xmlog-rn/types/ubt_logger/ubt/click';
 
 // AI文档返回结果接口
 export interface AIDocResult {
@@ -366,7 +367,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         albumId = match[1];
       }
     }
-    
+    click(60739,'声音播放页',{albumId: albumId, albumName: displayAlbumTitle,trackId: playStatus.mediaInfo?.track_id,trackName: playStatus.mediaInfo?.title,categoryName: ''})
     if (albumId && displayAlbumTitle) {
       navigation.navigate('AlbumDetailPage', {
         title: displayAlbumTitle,

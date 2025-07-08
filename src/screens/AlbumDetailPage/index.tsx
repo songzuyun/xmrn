@@ -38,6 +38,7 @@ import TitleHeader from "./TitleHeader";
 import StatusBarView from '../../components/StatusBarView';
 import { InViewPort } from '@xmly/rn-components/dist/InViewPort';
 import { ListFooterInViewPortGroupName } from '../../constants';
+import { EntryPlayPageFrom } from '../../utils/traceUtil';
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -207,7 +208,7 @@ const AlbumDetailPage: React.FC = () => {
     const fetchAlbumDetail = async () => {
         try {
             setFetchStatus(FetchStatus.loading);
-            const res = await requestAlbumDetail(albumId);
+            const res = await requestAlbumDetail(albumId.toString());
             const data: AlbumDetailData = JSON.parse(res);
             setAlbumDetail(data);
             setFetchStatus(FetchStatus.finished);
@@ -250,7 +251,7 @@ const AlbumDetailPage: React.FC = () => {
 
     const handleTrackPress = (track: TrackItem) => {
         NativeModules.RNAudioPlayer.playWithMediaId(track.mediaId);
-        navigation.navigate('PlayPage', { albumId: albumId })
+        navigation.navigate('PlayPage', { albumId: albumId,from: EntryPlayPageFrom.ALBUM_DETAIL })
     }
 
     const handleRetry = () => {
@@ -325,14 +326,14 @@ const AlbumDetailPage: React.FC = () => {
                 NativeModules.RNAudioPlayer.pause();
             } else if (isPaused) {
                 NativeModules.RNAudioPlayer.play();
-                navigation.navigate('PlayPage', { albumId: albumId })
+                navigation.navigate('PlayPage', { albumId: albumId , from: EntryPlayPageFrom.ALBUM_DETAIL})
             } else {
                 NativeModules.RNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
-                navigation.navigate('PlayPage', { albumId: albumId })
+                navigation.navigate('PlayPage', { albumId: albumId , from: EntryPlayPageFrom.ALBUM_DETAIL})
             }
         } else {
             NativeModules.RNAudioPlayer.playWithAlbum(albumId, albumDetail?.play_source);
-            navigation.navigate('PlayPage', { albumId: albumId })
+            navigation.navigate('PlayPage', { albumId: albumId , from: EntryPlayPageFrom.ALBUM_DETAIL})
         }
     };
 

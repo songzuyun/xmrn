@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect, useContext, ReactNode } from
 import { NativeEventEmitter, NativeModules } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { navigationRef } from '../utils/navigationService';
+import { EntryPlayPageFrom } from '../utils/traceUtil';
 
 export interface OnJumpToPageChangedData {
   page: number;
@@ -58,6 +59,9 @@ export const OnJumpToPageChangedProvider: React.FC<OnJumpToPageChangedProviderPr
             page: event.page,
             fullEvent: event
         });
+        if (event.page === 2 && (event.params === null || event.params === undefined)) {
+          event.params = {from: EntryPlayPageFrom.PLAY_BAR}
+        }
         if (routeName && navigationRef.current) {
           navigationRef.current.navigate(routeName, event.params || undefined);
         }
