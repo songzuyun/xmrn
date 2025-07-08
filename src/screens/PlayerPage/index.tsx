@@ -14,7 +14,7 @@ import { getParamsFromMediaId } from '../../utils';
 import { PageType } from '../../types/pageType';
 import { requestAlbumDetail } from '../../services/requestAlbumList';
 import { AlbumDetailData } from '../../types/tabContent';
-import pageView from '@xmly/xmlog-rn/types/ubt_logger/ubt/pageView';
+import { pageView } from '@xmly/xmlog-rn'
 
 
 interface AlbumInfo {
