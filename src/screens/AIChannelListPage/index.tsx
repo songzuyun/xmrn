@@ -105,7 +105,7 @@ const AIChannelListPage: React.FC = () => {
 
 
   useEffect(() => {
-    NativeModules.Log.d("aichannel_list", '页面被重新挂载了。。。。。');
+    NativeLog.d("aichannel_list", '页面被重新挂载了。。。。。');
   }, []);
 
   useEffect(() => {
@@ -163,7 +163,7 @@ const AIChannelListPage: React.FC = () => {
 
   // 如果宽度未计算完成，不渲染组件
   if (itemWidth <= 0) {
-    NativeModules.Log.d("aichannel_list", 'itemWidth <= 0, 不渲染组件');
+    NativeLog.d("aichannel_list", 'itemWidth <= 0, 不渲染组件');
     return null;
   }
 
