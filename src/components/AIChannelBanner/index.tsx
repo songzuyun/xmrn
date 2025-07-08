@@ -61,10 +61,8 @@ const Banner: React.FC<BannerProps> = ({
   const currentRadioID = useCurrentRadioID();
   const { userInfo } = useApp();
 
-  // 使用 useRef 来存储最新的 userInfo
   const userInfoRef = useRef(userInfo);
   
-  // 当 userInfo 更新时，同步更新 ref
   useEffect(() => {
     userInfoRef.current = userInfo;
     NativeLog.d('airadio_banner', 'userInfo changed');
@@ -209,30 +207,30 @@ const Banner: React.FC<BannerProps> = ({
         const result =
           typeof response === 'string' ? JSON.parse(response) : response;
         NativeLog.d(
-          'aichannel_list',
-          '当前取消关注状态码, status = ' + result.status,
+          'aichannel_banner',
+          'The current status code for un-following is' + result.status,
         );
         if (result.status === 200) {
-          NativeLog.d('aichannel_list', '取消关注成功，重新刷新电台列表');
+          NativeLog.d('aichannel_banner', 'unfollow succeed, refresh the radio list');
           fetchMyChannels(true);
           fetchRecommendChannels(true);
         } else {
-          NativeLog.d('airadio_create', 'Modal: 取消关注失败');
+          NativeLog.d('aichannel_banner', 'Unfollowing failed');
         }
       } else {
         const response = await requestAIChannelSubscribe(item.radio_id);
         const result =
           typeof response === 'string' ? JSON.parse(response) : response;
         NativeLog.d(
-          'aichannel_list',
-          '当前关注状态码, status = ' + result.status,
+          'aichannel_banner',
+          'The current status code for following is ' + result.status,
         );
         if (result.status === 200) {
-          NativeLog.d('aichannel_list', '关注成功，重新刷新电台列表');
+          NativeLog.d('aichannel_list', 'follow succeed, refresh the radio list');
           fetchMyChannels(true);
           fetchRecommendChannels(true);
         } else {
-          NativeLog.d('airadio_create', 'Modal: 关注失败');
+          NativeLog.d('airadio_create', 'following succeed');
         }
       }
     },
