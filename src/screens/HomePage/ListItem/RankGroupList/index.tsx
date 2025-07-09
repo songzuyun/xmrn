@@ -30,12 +30,14 @@ const RankGroupList = ({ data, tabData }: Props) => {
       title: data.title,
       groupType: data.module_data.group_type,
     })
-    eventReport.recommendRankAllClick()
+    eventReport.recommendRankGroupMoreClick()
   }
 
   const handleExpo = () => {
     if (tabData.tab_type === TabType.Recommend) {
-      eventReport.recommendRankListExpo()
+      eventReport.recommendRankGroupExpo({
+        exploreType: '1',
+      })
     } else if (tabData.tab_type === TabType.Common) {
     }
   }

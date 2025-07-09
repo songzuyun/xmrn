@@ -30,7 +30,7 @@ const RankGroupItem = ({ item, index, tabData }: Props) => {
       rank_id: item.rank_id
     })
     if (tabData.tab_type === TabType.Recommend) {
-      eventReport.recommendRankItemClick({
+      eventReport.recommendRankGroupItemClick({
         rankId: safetyToString(item.rank_id),
         rankName: item.rank_name,
       })

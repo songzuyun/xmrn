@@ -8,6 +8,7 @@ import isEqual from 'lodash.isequal'
 import { ListType, getItemsPerRow } from '../../../../utils/layoutUtils'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
 import { sortBannerData } from '../../../../utils/bannerDataSort'
+import eventReport from '../../../../eventReport'
 
 type Props = {
   data: TabContentBannerList
@@ -48,8 +49,14 @@ const BannerList = ({ data }: Props) => {
     return null;
   }
 
+  const handleExpo = () => {
+    eventReport.recommendBannerExpo({
+      amount: realData.length.toString(),
+    })
+  }
+
   return (
-    <View style={styles.container}>
+    <View style={styles.container} onLayout={handleExpo}>
       <View style={styles.listWrapper}>
         {realData?.slice(0, Math.min(realData.length, itemsPerRow))
           .map((item, index) => {
