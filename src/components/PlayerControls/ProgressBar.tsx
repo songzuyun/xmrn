@@ -3,8 +3,15 @@ import { View, StyleSheet, NativeModules, PanResponder, GestureResponderEvent, P
 import { xmCarUIShortSpace, xmCarUIShortFont, xmCarUIEle } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import { usePlayProgress } from '../../context/playProgressContext';
+import eventPlayerReport from '../../eventPlayerReport';
 
-const ProgressBar: React.FC = () => {
+// 新增props类型定义
+type ProgressBarProps = {
+  isFullscreen?: boolean;
+};
+
+// 修改组件签名，接收props
+const ProgressBar: React.FC<ProgressBarProps> = ({ isFullscreen }) => {
   const { currentTime, duration, updateProgress } = usePlayProgress();
   const [isDragging, setIsDragging] = useState(false);
   const [tempProgress, setTempProgress] = useState(0);
@@ -62,6 +69,7 @@ const ProgressBar: React.FC = () => {
         console.log('newPosition', newPosition);
         console.log('newPosition duration', durationRef.current);
         updateProgress(newPosition, durationRef.current);
+        eventPlayerReport.clickPlayButton('拖动进度条')
         NativeModules.RNAudioPlayer.seekTo(newPosition * 1000);
       },
     })

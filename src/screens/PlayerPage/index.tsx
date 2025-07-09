@@ -14,7 +14,7 @@ import { getParamsFromMediaId } from '../../utils';
 import { PageType } from '../../types/pageType';
 import { requestAlbumDetail } from '../../services/requestAlbumList';
 import { AlbumDetailData } from '../../types/tabContent';
-import { pageView } from '@xmly/xmlog-rn'
+import eventPlayerReport from '../../eventPlayerReport';
 
 
 interface AlbumInfo {
@@ -71,6 +71,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   });
 
   const toggleDocFullscreen = () => {
+    eventPlayerReport.clickAIDoc(docfullscreen)
     setDocfullscreen(prev => !prev);
   };
 
@@ -150,7 +151,8 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   console.log('PlayerPage isLandscape', isLandscape);
   const handleBack = () => {
     if (docfullscreen) {
-      toggleDocFullscreen()
+      eventPlayerReport.clickExitFullscreen()
+      setDocfullscreen(prev => !prev);
       return
     }
     navigation.goBack();
@@ -226,7 +228,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           }
         }
         console.log('PlayerPage props', props);
-        pageView(60731,'声音播放页',{...props});
+        eventPlayerReport.playerPageEntry(props);
       };
       fetchData();
     }

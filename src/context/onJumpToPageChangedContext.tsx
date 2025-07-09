@@ -59,7 +59,7 @@ export const OnJumpToPageChangedProvider: React.FC<OnJumpToPageChangedProviderPr
             page: event.page,
             fullEvent: event
         });
-        if (event.page === 2 && (event.params === null || event.params === undefined)) {
+        if (event.page === 1 && (event.params === null || event.params === undefined)) {
           event.params = {from: EntryPlayPageFrom.PLAY_BAR}
         }
         if (routeName && navigationRef.current) {
