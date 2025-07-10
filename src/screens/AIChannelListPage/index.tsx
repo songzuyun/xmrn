@@ -18,6 +18,7 @@ import useRNImage from '../../hooks/useRNImage';
 import useApp from '../../hooks/useApp';
 import { useWebSocket } from '../../context/webSocketService';
 import StatusBarView from '../../components/StatusBarView';
+import aiChannelEventReport from '../../aiChannelEventReport';
 
 /**
  * Represents a section in the channel list
@@ -88,6 +89,7 @@ const AIChannelListPage: React.FC = () => {
 
   const handleJumpCreate = useCallback((): void => {
     NativeModules.Log.d("aichannel_list", "调用创建AI电台 Agent。。。。。");
+    aiChannelEventReport.channelCreate({ currPage: "AIChannelListPage", xmRequestId: "" })
     // setIsCreateModalVisible(true);
     // 这里调用Agent进行创建AI电台
     if (!userInfo.detailInfo?.isLogin) {
@@ -103,6 +105,7 @@ const AIChannelListPage: React.FC = () => {
 
   useEffect(() => {
     NativeModules.Log.d("aichannel_list", '页面被重新挂载了。。。。。');
+    aiChannelEventReport.channelListPageView({ currPage: "AIChannelListPage", xmRequestId: "" })
   }, []);
 
   useEffect(() => {

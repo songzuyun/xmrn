@@ -7,6 +7,7 @@ import useRNImage from '../../hooks/useRNImage';
 import { PlayItem } from '../../context/PlayListContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import { NativeModules } from 'react-native';
+import aiChannelEventReport from '../../aiChannelEventReport';
 
 interface AIChannelPartItemProps {
   item: PlayItem;
@@ -20,6 +21,7 @@ const AIChannelPartItem: React.FC<AIChannelPartItemProps> = memo(({ item, index 
 
   const handlePartPress = useCallback(() => {
     console.log("airadio_create", "单条开始点播: " + item.mediaId)
+    aiChannelEventReport.channelPlayList({ trackId: item.mediaId, trackName: item.title || "", channelId: item.radio_id, positionNew: index, currPage: "AI电台-播放页", xmRequestId: "" })
     NativeModules.RNAudioPlayer.playWithMediaId(item.mediaId);
   }, [item.mediaId]);
 

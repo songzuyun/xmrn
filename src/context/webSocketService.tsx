@@ -4,6 +4,7 @@ import useAIChannel, { AIChannelItem } from '../models/AIChannel';
 import { createSceneEvent, createEventContext, createPlayEvent } from '../utils/AgentUtil';
 import { ErrorDirective, ImageDirective, PlayUrlDirective, WrittenAnswerDirective } from '../types/directive';
 import getAIRaidoEpisode from '../services/getAIRaidoEpisode';
+import aiChannelEventReport from '../aiChannelEventReport';
 
 export const WEBSOCKET_STATE = {
     CONNECT_STATE: 'receiveConnectState',
@@ -452,6 +453,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                                   `);
                                   }
                               });
+                              aiChannelEventReport.channelCreateSuccess({ channelId: currentRadioID, channelName: aiChannel[0].title, currPage: "AIChannelListPage", xmRequestId: "" })
                               aiChannelState = FRAMEWORK_STATUS.AICHANNEL_CREATE_COMPLETE
                               NativeModules.Log.d("airadio_create", "设置状态为 AICHANNEL_CREATE_COMPLETE")
                           }

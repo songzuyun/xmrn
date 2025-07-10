@@ -269,6 +269,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let context = createEventContext(items);
     let searchSceneEvent = JSON.stringify({ event, context });
     console.log('sendAgentScentEvent', searchSceneEvent);
+    NativeModules.Log.d('airadio_create', "sendAgentScentEvent: " + searchSceneEvent);
     NativeModules.Agent.setCurrentDialogID(dialogId)
     NativeModules.Agent.sendTextMessage(searchSceneEvent)
   }

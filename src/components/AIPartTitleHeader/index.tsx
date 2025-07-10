@@ -8,6 +8,7 @@ import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import MediaTypes from '../../constants/mediaTypes';
 import { useNavigation } from '@react-navigation/native';
 import { useCurrentRadioID } from '../../context/webSocketService';
+import aiChannelEventReport from '../../aiChannelEventReport';
 interface TitleHeaderProps {}
 
 const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
@@ -43,6 +44,24 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
       navigation.goBack();
     }
   }, [playStatus.mediaInfo?.kind, navigation]);
+
+
+  useEffect(() => {
+    if (playStatus.mediaInfo?.ai_title && 
+        pageInfo.pageInfo.albumMediaId && 
+        pageInfo.pageInfo.albumTitle && 
+        playStatus.mediaInfo?.radio_id) {
+          aiChannelEventReport.channelAiPartTitleHeader({ 
+            trackId: playStatus.mediaInfo?.track_id || '',
+            trackName: playStatus.mediaInfo?.ai_title || '',
+            albumId: pageInfo.pageInfo.albumMediaId || '',
+            albumName: pageInfo.pageInfo.albumTitle || '',
+            channelId: playStatus.mediaInfo?.radio_id || '',
+            currPage: "AI电台-播放页",
+            xmRequestId: ""
+          });
+    }
+  }, [playStatus.mediaInfo?.track_id, playStatus.mediaInfo?.ai_title, pageInfo.pageInfo.albumMediaId, pageInfo.pageInfo.albumTitle, playStatus.mediaInfo?.radio_id]);
 
   if (ai_title == null || cover == null || albumTitle == null || playStatus.mediaInfo?.kind != MediaTypes.TYPE_AI || currentRadioID != playStatus.mediaInfo?.radio_id) {
       return null

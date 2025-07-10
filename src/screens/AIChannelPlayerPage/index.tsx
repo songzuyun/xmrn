@@ -12,6 +12,7 @@ import { PageType } from '../../types/pageType';
 import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
 import LinearGradient from 'react-native-linear-gradient';
 import StatusBarView from '../../components/StatusBarView';
+import aiChannelEventReport from '../../aiChannelEventReport';
 
 interface AIChannelPlayerPageProps {
   route: {
@@ -111,6 +112,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, [navigation]);
 
   const handleChannelListPress = useCallback(() => {
+    aiChannelEventReport.channelListEntrance({ channelId: "", channelName: "", currPage: "AI电台-播放页", xmRequestId: "" })
     navigation.navigate('AIChannelListPage')
   }, [navigation]);
 
