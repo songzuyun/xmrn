@@ -46,6 +46,7 @@ import album_icon_pause from '../../appImages/album_icon_pause'
 import PlayStatusContext, { PlaybackState } from '../../context/playStatusContext'
 import StatusBarView from '../StatusBarView'
 import { SearchPageNavigationProp } from '../../routes/type'
+import { EntryPlayPageFrom } from '../../utils/traceUtil'
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -842,7 +843,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
             case 'track':
                 if (item && item.album_id) {
                     playTrack(item.id, item.album_id, item.play_source || null)
-                    navigateToPlayPage(navigation, item.album_id)
+                    navigateToPlayPage(navigation, item.album_id, EntryPlayPageFrom.SEARCH)
                 }
                 break;
         }
@@ -859,7 +860,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                 const track = item as TrackV2
                 if (track && track.album_id) {
                     playTrack(item.id, track.album_id, track.play_source || null)
-                    navigateToPlayPage(navigation, track.album_id)
+                    navigateToPlayPage(navigation, track.album_id,EntryPlayPageFrom.SEARCH)
                 }
                 break;
             case SearchTab.ANCHOR:

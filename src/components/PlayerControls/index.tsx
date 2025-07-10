@@ -16,8 +16,8 @@ const PlayerControls: React.FC<PlayerControlsProps> = ({ docfullscreen = false }
   return (
     <View style={styles.container}>
       {!docfullscreen && <TopControls />}
-      <ProgressBar />
-      <PlayControls />
+      <ProgressBar isFullscreen={docfullscreen}/>
+      <PlayControls isFullscreen={docfullscreen}/>
     </View>
   );
 };

@@ -4,8 +4,8 @@ export function playTrack(trackId: number, albumId: number, playSource: string |
     NativeModules.RNAudioPlayer.playWithTrack(trackId, albumId, playSource)
 }
 
-export function navigateToPlayPage(navigation: any, albumId: number) {
-    navigation.navigate('PlayPage', { albumId })
+export function navigateToPlayPage(navigation: any, albumId: number, from?: string) {
+    navigation.navigate('PlayPage', { albumId, from })
 } 
 
 export function playRadio(navigation: any,radioId: number) {

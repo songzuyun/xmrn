@@ -65,6 +65,7 @@ export type RootStackParamList = {
         cardId?: string
         trackId?: string
         radioId?: string
+        from?: string //1.专辑详情页、2.历史记录列表页、3.我的-历史记录、4.播放条、5.搜索页
     }
     SearchPage: {
         showTwoColumns?: boolean,

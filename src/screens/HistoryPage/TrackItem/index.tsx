@@ -12,6 +12,7 @@ import useRNImage from '../../../hooks/useRNImage';
 import album_icon_pause from "../../../appImages/album_icon_pause";
 import album_icon_play from "../../../appImages/album_icon_play";
 import listen_history_tag from "../../../appImages/listen_history_tag";
+import { EntryPlayPageFrom } from "../../../utils/traceUtil";
 
 type Props = {
     track?: TrackT | null;
@@ -63,7 +64,7 @@ const TrackItem: React.FC<Props> = ({
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
             NativeModules.RNAudioPlayer.playWithTrack(track.id, track.album_id, track.play_source || null)
-            navigation.navigate('PlayPage', {albumId: track.album_id})
+            navigation.navigate('PlayPage', {albumId: track.album_id, from: EntryPlayPageFrom.HISTORY_LIST})
         }
     };
 
