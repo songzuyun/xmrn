@@ -352,9 +352,11 @@ const MyTabUser = (props: Props) => {
                 <GlobalText
                   style={[
                     styles.title,
-                    { color: theme.my_tab_user_name_color }
+                    { color: theme.my_tab_user_name_color, flexShrink: 1 }
                   ]}
-                  numberOfLines={1}>
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
                   {userInfo.detailInfo?.nickName || '立即登录'}
                 </GlobalText>
                 {userInfo.detailInfo?.isLogin && vipType > 0 && getVipIcon() && (
@@ -372,7 +374,11 @@ const MyTabUser = (props: Props) => {
               <>
                 {formatVipExpireTime(userInfo.detailInfo).length > 0 ? (
                   <View style={styles.vipInfoRow}>
-                    <GlobalText style={[styles.expireTimeText, { color: theme.my_tab_user_sub_name_color }]}>
+                    <GlobalText 
+                      style={[styles.expireTimeText, { color: theme.my_tab_user_sub_name_color, overflow: 'hidden', flexShrink: 1 }]}
+                      numberOfLines={1}
+                      ellipsizeMode="middle"
+                    >
                       {formatVipExpireTime(userInfo.detailInfo)}
                     </GlobalText>
                     <Touch
@@ -399,78 +405,64 @@ const MyTabUser = (props: Props) => {
               </View>
             )}
           </View>
-
-          {userInfo.detailInfo?.isLogin ? (
-            <View style={styles.buttonsContainer}>
-              <Touch
-                activeOpacity={1}
-                onPress={handleButton}
-                accessible={true}
-                accessibilityLabel={vipType > 0 ? '续费会员' : '开通会员'}
-                accessibilityRole="button">
-                {vipType === 3 ? (
-                  <LinearGradient
-                    colors={[
-                      theme.vip_renew_btn_bg_color_3_end,
-                      theme.vip_renew_btn_bg_color_3_middle,
-                      theme.vip_renew_btn_bg_color_3_start
-                    ]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    angle={147}
-                    style={styles.vipButtonView}>
-                    <GlobalText style={[styles.buttonLabel, { color: getVipButtonTextColor(vipType, theme) }]}>
-                      {vipType > 0 ? '续费会员' : '开通会员'}
-                    </GlobalText>
-                  </LinearGradient>
-                ) : (
-                  <View style={[
-                    styles.vipButtonView,
-                    vipType > 0 ? getVipButtonStyle(vipType, theme) : { backgroundColor: theme.exit_login_bg_color }
-                  ]}>
-                    <GlobalText style={[
-                      vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel,
-                      vipType > 0 ? { color: getVipButtonTextColor(vipType, theme) } : { color: theme.titleColor }
-                    ]}>
-                      {vipType > 0 ? '续费会员' : '开通会员'}
-                    </GlobalText>
-                  </View>
-                )}
-              </Touch>
-              <Touch
-                activeOpacity={1}
-                onPress={handleLogout}
-                accessible={true}
-                accessibilityLabel="退出登录"
-                accessibilityRole="button">
+          <View style={{ flexShrink: 1, flexGrow: 1, minWidth: 0 }} />
+          <View style={styles.buttonsContainer}>
+            <Touch
+              activeOpacity={1}
+              onPress={handleButton}
+              accessible={true}
+              accessibilityLabel={vipType > 0 ? '续费会员' : '开通会员'}
+              accessibilityRole="button">
+              {vipType === 3 ? (
+                <LinearGradient
+                  colors={[
+                    theme.vip_renew_btn_bg_color_3_end,
+                    theme.vip_renew_btn_bg_color_3_middle,
+                    theme.vip_renew_btn_bg_color_3_start
+                  ]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  angle={147}
+                  style={styles.vipButtonView}>
+                  <GlobalText style={[styles.buttonLabel, { color: getVipButtonTextColor(vipType, theme) }]}>
+                    {vipType > 0 ? '续费会员' : '开通会员'}
+                  </GlobalText>
+                </LinearGradient>
+              ) : (
                 <View style={[
-                  styles.logoutButtonView, 
-                  { backgroundColor: vipType > 0 ? 'rgba(255, 255, 255, 0.8)' : theme.login_btn_bg_color }
+                  styles.vipButtonView,
+                  vipType > 0 ? getVipButtonStyle(vipType, theme) : { backgroundColor: theme.exit_login_bg_color }
                 ]}>
                   <GlobalText style={[
-                    styles.logoutButtonLabel, 
-                    { 
-                      color: vipType > 0 
-                        ? (isDarkMode ? '#282828' : '#444444') 
-                        : theme.titleColor 
-                    }
-                  ]}>退出登录</GlobalText>
+                    vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel,
+                    vipType > 0 ? { color: getVipButtonTextColor(vipType, theme) } : { color: theme.titleColor }
+                  ]}>
+                    {vipType > 0 ? '续费会员' : '开通会员'}
+                  </GlobalText>
                 </View>
-              </Touch>
-            </View>
-          ) : (
+              )}
+            </Touch>
             <Touch
-              style={styles.infoButtonWrapper}
               activeOpacity={1}
-              onPress={handleLogin}
+              onPress={handleLogout}
               accessible={true}
-              accessibilityLabel="立即登录"
+              accessibilityLabel="退出登录"
               accessibilityRole="button">
-              <View style={[styles.loginButtonView, { backgroundColor: theme.login_btn_bg_color }]}>
-                <GlobalText style={[styles.logoutButtonLabel, { color: theme.titleColor }]}>立即登录</GlobalText>
+              <View style={[
+                styles.logoutButtonView, 
+                { backgroundColor: vipType > 0 ? 'rgba(255, 255, 255, 0.8)' : theme.login_btn_bg_color }
+              ]}>
+                <GlobalText style={[
+                  styles.logoutButtonLabel, 
+                  { 
+                    color: vipType > 0 
+                      ? (isDarkMode ? '#282828' : '#444444') 
+                      : theme.titleColor 
+                  }
+                ]}>退出登录</GlobalText>
               </View>
             </Touch>
-          )}
+          </View>
         </View>
       </Touch>
     </View>
@@ -509,12 +501,15 @@ const styles = StyleSheet.create({
     height: TAB_HEADER_HEIGHT,
     alignItems: 'center',
     paddingLeft: xmCarUIHSpace(32),
+    paddingRight: xmCarUIHSpace(32),
     overflow: 'hidden',
+    justifyContent: 'space-between', // 新增，让按钮组始终在最右侧
   },
   coverWrapper: {
     borderRadius: xmCarUIEle(52),
     overflow: 'hidden',
     zIndex: 2,
+    // 不设置flex
   },
   cover: {
     width: xmCarUIEle(104),
@@ -525,10 +520,14 @@ const styles = StyleSheet.create({
   infoWrapper: {
     marginLeft: xmCarUIHSpace(40),
     zIndex: 2,
+    flexShrink: 1, // 允许收缩
+    // minWidth: xmCarUIEle(80), // 防止被压缩到0
+    // 不设置flex: 1
   },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    flexShrink: 1, // 允许收缩
   },
   title: {
     fontSize: xmCarUIFont(34),
@@ -571,17 +570,14 @@ const styles = StyleSheet.create({
     marginHorizontal: xmCarUIHSpace(16),
   },
   buttonsContainer: {
-    position: 'absolute',
-    right: xmCarUIHSpace(56),
-    top: xmCarUIVSpace(87),
     flexDirection: 'row',
     alignItems: 'center',
     zIndex: 2,
+    // 不设置flex
   },
   infoButtonWrapper: {
-    position: 'absolute',
     right: xmCarUIHSpace(56),
-    top: xmCarUIVSpace(87),
+    // top: xmCarUIVSpace(87),
     zIndex: 2,
   },
   infoButtonView: {
@@ -642,6 +638,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: xmCarUIEle(30),
     marginTop: xmCarUIVSpace(15),
+    flexShrink: 1, // 允许收缩
   },
   expireTimeText: {
     fontSize: xmCarUIFont(24),

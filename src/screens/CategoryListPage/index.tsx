@@ -33,6 +33,7 @@ import {RootNavigationProps} from "../../routes/type";
 import {PageType} from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage'
+import DefaultLoading from '../../components/DefaultLoading'
 
 interface RouteParams {
     categoryId: number
@@ -233,65 +234,21 @@ const CategoryListPage = () => {
         return (
             <ScrollAnalyticWapper
                 viewStyle={{flex: 1}}>
-                {fetchStatus === FetchStatus.loading && (
-                    <View style={styles.loadWrapper}>
-                        <Text style={[styles.loadMore, {color: theme.album_page_sub_title_color}]}>
-                            加载中...
-                        </Text>
-                    </View>
-                )}
-                {fetchStatus === FetchStatus.error && (
-                    <View style={styles.content}>
-                        <CommonView
-                            label='噢，你的网络出国旅游了'
-                            renderImage={() => {
-                                return (
-                                    <Image
-                                        style={{
-                                            width: xmCarUIEle(360),
-                                            height: xmCarUIEle(360),
-                                        }}
-                                        source={default_none_wifi}
-                                    />
-                                )
-                            }}
-                            handlePress={handleRetry}
-                        />
-                    </View>
-                )}
-                {fetchStatus === FetchStatus.finished && contentList.length === 0 && (
-                    <View style={styles.content}>
-                        <CommonView
-                            label='这里什么都没有，要不咱们看看别的'
-                            renderImage={() => {
-                                return (
-                                    <Image
-                                        style={{
-                                            width: xmCarUIEle(360),
-                                            height: xmCarUIEle(360),
-                                        }}
-                                        source={default_none_content}
-                                    />
-                                )
-                            }}
-                        />
-                    </View>
-                )}
-                {fetchStatus === FetchStatus.finished && contentList.length > 0 && (
-                    <View style={styles.content}>
-                        <FlashList
-                            showsVerticalScrollIndicator={false}
-                            data={contentList}
-                            numColumns={itemsPerRow}
-                            keyExtractor={(_, index) => `${index}_${_.id}`}
-                            renderItem={renderItem}
-                            onScroll={handleScroll}
-                            onEndReached={onEndReached}
-                            onEndReachedThreshold={0.5}
-                            ListFooterComponent={renderListFooter}
-                        />
-                    </View>
-                )}
+                    <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={contentList.length}>
+                        <View style={styles.content}>
+                            <FlashList
+                                showsVerticalScrollIndicator={false}
+                                data={contentList}
+                                numColumns={itemsPerRow}
+                                keyExtractor={(_, index) => `${index}_${_.id}`}
+                                renderItem={renderItem}
+                                onScroll={handleScroll}
+                                onEndReached={onEndReached}
+                                onEndReachedThreshold={0.5}
+                                ListFooterComponent={renderListFooter}
+                            />
+                        </View>
+                    </DefaultLoading>
             </ScrollAnalyticWapper>
         )
     }

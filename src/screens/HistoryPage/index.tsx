@@ -23,6 +23,7 @@ import {PageType} from "../../types/pageType";
 import {RootNavigationProps} from "../../routes/type";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage'
+import DefaultLoading from '../../components/DefaultLoading'
 
 interface RouteParams {
     title: string
@@ -121,47 +122,7 @@ const PlayHistoryPage = () => {
         <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
             <StatusBarView />
             <Header title={title || '历史播放'}/>
-            {fetchStatus === FetchStatus.loading && (
-                <View style={styles.loadWrapper}>
-                    <GlobalText style={[styles.loadMore, {color: theme.album_page_sub_title_color}]}>
-                        加载中...
-                    </GlobalText>
-                </View>
-            )}
-            {fetchStatus === FetchStatus.error && (
-                <View style={styles.errorStatus}>
-                    <CommonView
-                        label='噢，你的网络出国旅游了'
-                        renderImage={() => (
-                            <Image
-                                style={{
-                                    width: xmCarUIEle(360),
-                                    height: xmCarUIEle(360),
-                                }}
-                                source={no_subscribe}
-                            />
-                        )}
-                        handlePress={handleRetry}
-                    />
-                </View>
-            )}
-            {fetchStatus === FetchStatus.finished && historyList.length === 0 && (
-                <View style={styles.errorStatus}>
-                    <CommonView
-                        label='这里什么都没有，要不咱们看看别的'
-                        renderImage={() => (
-                            <Image
-                                style={{
-                                    width: xmCarUIEle(360),
-                                    height: xmCarUIEle(360),
-                                }}
-                                source={default_none_content}
-                            />
-                        )}
-                    />
-                </View>
-            )}
-            {fetchStatus === FetchStatus.finished && historyList.length > 0 && (
+            <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={historyList.length}>
                 <View style={styles.content}>
                     <FlatList
                         showsVerticalScrollIndicator={false}
@@ -173,7 +134,7 @@ const PlayHistoryPage = () => {
                         ListFooterComponent={() => <ListFooter onShow={onEndReached} hasMore={hasMore}/>}
                     />
                 </View>
-            )}
+            </DefaultLoading>
         </View>
     )
 }
