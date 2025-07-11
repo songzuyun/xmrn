@@ -17,6 +17,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import StatusBarView from '../../components/StatusBarView';
 import NativeLog from '../../specs/NativeLog';
 import NativeActivityConfig from '../../specs/NativeActivityConfig';
+import NativeAgent from '../../specs/NativeAgent';
 
 interface AIChannelPlayerPageProps {
   route: {
@@ -107,6 +108,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
 
   useEffect(() => {
     if (aiChannelInfoStatus === AI_CHANNEL_STATUS.ERROR) {
+      NativeAgent.stopInteractive();
       navigation.goBack();
     }
   }, [aiChannelInfoStatus])
