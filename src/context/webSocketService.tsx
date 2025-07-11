@@ -441,16 +441,11 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       }
     });
 
-    const binaryMessageListener = DeviceEventEmitter.addListener(WEBSOCKET_STATE.BINARY_MESSAGE, (message: string) => {
-      NativeLog.d('websocket_service', 'The length of the binary message is: ' + message.length);
-    });
-
     return () => {
       loadAIRadioPartSubscription.remove();
       connectStateListener.remove();
       connectErrorListener.remove();
       textMessageListener.remove();
-      binaryMessageListener.remove();
     };
   }, []);
 
