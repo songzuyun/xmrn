@@ -10,8 +10,15 @@ import { IconMap } from '../../constants/iconMap';
 import playerPageBack15 from '../../appImages/player_page_back15';
 import playerPageForward15 from '../../appImages/player_page_forward15';
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
+import eventPlayerReport from '../../eventPlayerReport';
 
-const PlayControls: React.FC = () => {
+// 新增props类型定义
+type PlayControlsProps = {
+  isFullscreen?: boolean;
+};
+
+// 修改组件签名，接收props
+const PlayControls: React.FC<PlayControlsProps> = ({ isFullscreen }) => {
   const playStatus = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
   
@@ -23,27 +30,32 @@ const PlayControls: React.FC = () => {
     radio_id: playStatus.mediaInfo?.normal_radio_id
   }), [playStatus.mediaInfo?.normal_radio_id]);
   const handlePlayPause = () => {
+    eventPlayerReport.clickPlayButton(playStatus.state === PlaybackState.STATE_PLAYING ? '暂停' : '播放')
     NativeRNAudioPlayer.playPause();
   };
 
   const handlePrevious = () => {
     if (!hasPrevious) return;
     NativeRNAudioPlayer.playPre();
+    eventPlayerReport.clickPlayButton('上一首')
   };
 
   const handleNext = () => {
     if (!hasNext) return;
     NativeRNAudioPlayer.playNext();
+    eventPlayerReport.clickPlayButton('下一首')
   };
 
   const handleBackward = () => {
     if (!!radio_id) return;
     NativeRNAudioPlayer.playBack15();
+    eventPlayerReport.clickPlayButton('快退15秒')
   };
 
   const handleForward = () => {
     if (!!radio_id) return;
     NativeRNAudioPlayer.playForward15();
+    eventPlayerReport.clickPlayButton('快进15秒')
   };
 
   const controlHitSlop = {

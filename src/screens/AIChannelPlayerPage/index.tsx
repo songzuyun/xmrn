@@ -18,6 +18,7 @@ import StatusBarView from '../../components/StatusBarView';
 import NativeLog from '../../specs/NativeLog';
 import NativeActivityConfig from '../../specs/NativeActivityConfig';
 import NativeAgent from '../../specs/NativeAgent';
+import aiChannelEventReport from '../../aiChannelEventReport';
 
 interface AIChannelPlayerPageProps {
   route: {
@@ -118,6 +119,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, [navigation]);
 
   const handleChannelListPress = useCallback(() => {
+    aiChannelEventReport.channelListEntrance({ channelId: "", channelName: "", currPage: "AI电台-播放页", xmRequestId: "" })
     navigation.navigate('AIChannelListPage')
   }, [navigation]);
 

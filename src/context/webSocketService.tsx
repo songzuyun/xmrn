@@ -7,6 +7,7 @@ import getAIRaidoEpisode from '../services/getAIRaidoEpisode';
 import NativeAgent from '../specs/NativeAgent';
 import NativeLog from '../specs/NativeLog';
 import NativeRNAudioPlayer from '../specs/NativeRNAudioPlayer';
+import aiChannelEventReport from '../aiChannelEventReport';
 
 export const WEBSOCKET_STATE = {
   CONNECT_STATE: 'receiveConnectState',
@@ -411,6 +412,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                     );
                   }
                 });
+                              aiChannelEventReport.channelCreateSuccess({ channelId: currentRadioID, channelName: aiChannel[0].title, currPage: "AIChannelListPage", xmRequestId: "" })
                 aiChannelStateRef.current = FRAMEWORK_STATUS.AICHANNEL_CREATE_COMPLETE;
                 NativeLog.d('websocket_service', 'Set the state to AICHANNEL_CREATE_COMPLETE.');
               }

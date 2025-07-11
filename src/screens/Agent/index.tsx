@@ -271,6 +271,7 @@ const Agent: React.FC<{ params?: AgentParams }> = ({ params }) => {
     let context = createEventContext(items);
     let searchSceneEvent = JSON.stringify({ event, context });
     console.log('sendAgentScentEvent', searchSceneEvent);
+    NativeLog.d('airadio_create', "sendAgentScentEvent: " + searchSceneEvent);
     NativeAgent.sendTextMessage(searchSceneEvent)
   }
 

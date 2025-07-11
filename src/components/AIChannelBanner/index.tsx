@@ -31,6 +31,7 @@ import PlayStatusContext from '../../context/playStatusContext';
 import useApp from '../../hooks/useApp';
 import NativeLog from '../../specs/NativeLog';
 import NativePage from '../../specs/NativePage';
+import aiChannelEventReport from '../../aiChannelEventReport';
 
 interface BannerProps {
   screenWidth: number;
@@ -54,13 +55,15 @@ const Banner: React.FC<BannerProps> = ({
   const { handleLoadMore, loadEpisodeListInfo, updateCurrentRadioID } =
     useWebSocket();
   const createRadioID = useCreateRadioID();
-  const themeImages = useRNImage();
-  const playStatus = useContext(PlayStatusContext);
-  const [type, setType] = useState('');
-  const currentRadioType = useCurrentRadioType();
-  const currentRadioID = useCurrentRadioID();
-  const { userInfo } = useApp();
+  const themeImages = useRNImage()
+  const playStatus = useContext(PlayStatusContext)
+  const [type, setType] = useState("")
+  const currentRadioType = useCurrentRadioType()
+  const currentRadioID = useCurrentRadioID()
+  const { userInfo } = useApp()
+  const firstChannelName = useRef("")
 
+  // 使用 useRef 来存储最新的 userInfo
   const userInfoRef = useRef(userInfo);
   
   useEffect(() => {
@@ -164,6 +167,54 @@ const Banner: React.FC<BannerProps> = ({
   }, [source, sourceRadioId]);
 
   useEffect(() => {
+
+    if (currentRadioID == "") {
+      return
+    }
+    const channelId = currentRadioID
+    const channelName = channelData.find(item => item.radio_id == channelId)?.title
+    firstChannelName.current = channelName || ""
+    if (firstChannelName.current == "") {
+      return
+    }
+    const fromNew = source == PLAYER_SOURCE.CREATE_RADIO 
+      ? "创建" 
+      : source == PLAYER_SOURCE.AI_CHANNEL_LIST 
+        ? "列表" 
+        : "首页"
+    const currPage = "AI电台-播放页"
+
+    NativeLog.d("airadio_banner", "埋点上报， channelId = " + channelId + ", channelName = " + channelName + ", fromNew = " + fromNew + ", currPage = " + currPage)
+    
+    aiChannelEventReport.AiPlayerPageView({ channelId, channelName: channelName || "", fromNew, currPage })
+
+  }, [type]);
+
+  useEffect(() => {
+
+    if (currentRadioID == "") {
+      return
+    }
+    const channelId = currentRadioID
+    const channelName = channelData.find(item => item.radio_id == channelId)?.title
+    firstChannelName.current = channelName || ""
+    if (firstChannelName.current == "") {
+      return
+    }
+    const fromNew = source == PLAYER_SOURCE.CREATE_RADIO 
+      ? "创建" 
+      : source == PLAYER_SOURCE.AI_CHANNEL_LIST 
+        ? "列表" 
+        : "首页"
+    const currPage = "AI电台-播放页"
+
+    NativeLog.d("airadio_banner", "埋点上报， channelId = " + channelId + ", channelName = " + channelName + ", fromNew = " + fromNew + ", currPage = " + currPage)
+    
+    aiChannelEventReport.AiPlayerPageView({ channelId, channelName: channelName || "", fromNew, currPage })
+
+  }, [type]);
+
+  useEffect(() => {
     NativeLog.d('aichannel_banner', 'The banner begins to scroll.');
     if (currentRadioID && channelData.length > 0) {
       const targetIndex = channelData.findIndex(
@@ -202,6 +253,7 @@ const Banner: React.FC<BannerProps> = ({
         NativePage.start(link);
         return;
       }
+    aiChannelEventReport.channelFollow({ channelId: item.radio_id, channelName: item.title || "", isSubscribe: !item.subscribe, currPage: "AI电台-播放页", xmRequestId: "" })
       if (item.subscribe) {
         const response = await requestAIChannelUnsubscribe(item.radio_id);
         const result =
@@ -326,6 +378,7 @@ const Banner: React.FC<BannerProps> = ({
             playStatus.mediaInfo?.radio_id,
         );
         if (playStatus.mediaInfo?.radio_id !== channelData[targetIndex].radio_id) {
+          aiChannelEventReport.channelBannerScroll({ changeChannelType: type, changeChannelName: channelData[targetIndex].title || "", changeChannelId: channelData[targetIndex].radio_id, currPage: "AI电台-播放页" })
           NativeLog.d('airadio_banner', 'Scroll the banner and trigger loading data.');
           handleLoadEpisodeListInfo(channelData[targetIndex].radio_id);
         }

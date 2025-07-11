@@ -6,6 +6,7 @@ import useRNImage from '../../hooks/useRNImage';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 import NativeLog from '../../specs/NativeLog';
+import aiChannelEventReport from '../../aiChannelEventReport';
 
 const PlayControls: React.FC = () => {
 
@@ -24,6 +25,7 @@ const PlayControls: React.FC = () => {
 
   const handlePrevPress = () => {
     console.log("PlayControls", "点击了 上一曲，hasnext:" + hasPrevious)
+    aiChannelEventReport.channelPlay({ adjustPlay: "上一首", currPage: "AI电台-播放页", xmRequestId: "" })
     if (!hasPrevious) {
       ToastAndroid.show('没有上一曲', ToastAndroid.SHORT)
       return
@@ -31,13 +33,22 @@ const PlayControls: React.FC = () => {
     NativeRNAudioPlayer.playPre();
   };
 
-  const handlePlayPress = () => {
+  const handlePlayPress = async () => {
     console.log("PlayControls", "点击了 暂停和播放。。。。")
+    const initialStatus = await NativeRNAudioPlayer.getPlayStatus();
+    let play = ""
+    if (initialStatus.isPlaying) {
+      play = "暂停"
+    }else {
+      play = "播放"
+    }
+    aiChannelEventReport.channelPlay({ adjustPlay: play, currPage: "AI电台-播放页", xmRequestId: "" })
     NativeRNAudioPlayer.playPause();
   };
 
   const handleNextPress = () => {
     console.log("PlayControls", "点击了 下一曲，hasnext:" + hasNext)
+    aiChannelEventReport.channelPlay({ adjustPlay: "下一首", currPage: "AI电台-播放页", xmRequestId: "" })
     if (!hasNext) {
       ToastAndroid.show('没有下一曲', ToastAndroid.SHORT)
       return

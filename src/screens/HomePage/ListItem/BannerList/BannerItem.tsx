@@ -40,6 +40,7 @@ import NativeRNAudioPlayer from '../../../../specs/NativeRNAudioPlayer'
 import NativePage from '../../../../specs/NativePage'
 import { RootNavigationProps } from '../../../../routes/type'
 import NativeLog from '../../../../specs/NativeLog'
+import eventReport from '../../../../eventReport'
 
 type Props = {
   item: BannerItemData
@@ -205,9 +206,21 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     }
   }, [item.type, isPlaying])
 
+  const handleClickCard = () => {
+    eventReport.recommendBannerClick({
+      cardId: item?.card?.id.toString() || 'unknown',
+      cardName: item?.card?.card_title || 'unknown',
+      card_subtitle: cardSubTitle || 'unknown',
+      isplay: isPlaying ? 'true' : 'false',
+      card_type: item.type.toString() || '',
+      positionNew: index.toString() || 'unknown',
+    })
+  }
+
   const handlePressCardJump = useCallback(() => {
     let link
     console.log('handlePressCardJump card_id = ', item?.card?.id, 'item.type = ', item)
+    handleClickCard()
     if (item.type === BannerCardType.CARD) {
       if (card_segment_list) {
         // 特殊逻辑

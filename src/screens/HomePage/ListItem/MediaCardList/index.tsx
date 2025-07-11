@@ -111,7 +111,8 @@ const MediaCardList = ({ data, tabData }: Props) => {
         listeningListId: safetyToString(data.module_data.scene?.id),
         listening_List_data: safetyToString(data.module_data.namespace),
         listeningTitle: safetyToString(data.module_data.name),
-        exploreType: 'commendPage',
+        specialId: safetyToString(data.module_data.scene?.id),
+        contentId: safetyToString(data.module_data.scene?.id),
         isDuplicateView: 'false',
       })
     }
@@ -127,6 +128,12 @@ const MediaCardList = ({ data, tabData }: Props) => {
         listeningListId: safetyToString(data.module_data.scene?.id),
         listening_List_data: safetyToString(data.module_data.namespace),
         listeningTitle: safetyToString(data.module_data.name),
+        specialId: safetyToString(data.module_data.scene?.id),
+        albumId: safetyToString(album.id),
+        albumName: safetyToString(album.title),
+        trackId: safetyToString(''),
+        trackName: safetyToString(''),
+        positionNew: '0',
       })
     }
   }

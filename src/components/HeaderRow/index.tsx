@@ -204,16 +204,28 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
       
       {docfullscreen ? (
         // 全屏阅读模式下显示"退出全屏阅读"文案
-        <GlobalText style={[styles.fullscreenExitText, {
-          marginLeft: isLandscape ? xmCarUIEle(40) : xmCarUIShortSpace(40),
-          fontSize: 28,
-          fontWeight: '500',
-          color: 'rgba(255, 255, 255, 0.8)',
-          textAlignVertical: 'center',
-          includeFontPadding: false,
-        }]}>
-          退出全屏阅读
-        </GlobalText>
+        <Touch
+        onPress={onPressBack}
+        hitSlop={{
+          top: xmCarUIShortSpace(10),
+          bottom: xmCarUIShortSpace(10),
+          left: xmCarUIShortSpace(5),
+          right: xmCarUIShortSpace(5),
+        }}
+        accessibilityLabel="退出全屏阅读"
+        >
+            <GlobalText style={[styles.fullscreenExitText, {
+            marginLeft: isLandscape ? xmCarUIEle(40) : xmCarUIShortSpace(40),
+            fontSize: 28,
+            fontWeight: '500',
+            color: 'rgba(255, 255, 255, 0.8)',
+            textAlignVertical: 'center',
+            includeFontPadding: false,
+          }]}>
+            退出全屏阅读
+          </GlobalText>
+        </Touch>
+        
       ) : (
         // 非全屏模式下显示购买提示
         (buyTipsResult?.buy_album_desc || buyTipsResult?.buy_vip_desc) && (

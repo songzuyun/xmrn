@@ -21,6 +21,7 @@ import { FlashList } from '@shopify/flash-list'
 import { PageType } from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage';
+import eventRankReport from '../../eventRankReport';
 
 interface RouteParams {
     title: string
@@ -48,6 +49,7 @@ const RankAllPage = () => {
             setRankGroup(rankGroup)
             // 数据加载完成后设置初始选择状态
             setCurrentSelection(rankGroup[0])
+            eventRankReport.rankGroupDetailPageExpo(rankGroup[0].group_name)
         } catch (error) {
             console.error('获取榜单分类失败:', error)
         }
@@ -97,6 +99,7 @@ const RankAllPage = () => {
             return
         }
         setActiveTab(index)
+        eventRankReport.rankListCategoryClick(rankGroup[index].group_name)
         setCurrentSelection(prev => {
             console.log('handleRankSelect:', `current:${rankGroup[index].group_name}`, `last:${prev?.group_name}`)
             return rankGroup[index]

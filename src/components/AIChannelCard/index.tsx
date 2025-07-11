@@ -18,6 +18,7 @@ import PlayStatusContext from '../../context/playStatusContext';
 import banner_icon_pause from '../../appImages/banner_icon_pause';
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 import NativeLog from '../../specs/NativeLog';
+import aiChannelEventReport from '../../aiChannelEventReport';
 
 interface AIChannelCardProps {
   radioId: string;
@@ -107,11 +108,13 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
 
   const handleMorePress = (radioId: string, creatorUid: string) => {
     NativeLog.d("airadio_card", `handleMorePress radioId = ${radioId}`)
+    aiChannelEventReport.channelCardMore({ cardId: radioId, cardName: title, currPage: "AIChannelListPage", xmRequestId: "" })
     UnsubscribeConfirmManager.show(radioId, creatorUid)
   };
 
   const handleCardPress = () => {
     updateCurrentRadioType(radioType);
+    cardClickReport();
     navigation.navigate('AIChannelPlayerPage', {
       source: PLAYER_SOURCE.AI_CHANNEL_LIST,
       sourceRadioId: radioId,
@@ -135,6 +138,14 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
       }
     }
   };
+
+  const cardClickReport = () => {
+    if (type === 'official') {
+      aiChannelEventReport.offcialChannelCard({ area: "", cardId: radioId, cardName: title, isplay: isPlaying.toString(), currPage: "AIChannelListPage", xmRequestId: "" })
+    }else {
+      aiChannelEventReport.myChannelCard({ area: "", cardId: radioId, cardName: title, isplay: isPlaying.toString(), currPage: "AIChannelListPage", xmRequestId: "" })
+    }
+  }
 
   const theme = useContext(ThemeContext);
 

@@ -303,7 +303,16 @@ const SceneListenList = ({ data }: Props) => {
   }
 
   // 跳转到专辑页面
-  const handleJumpAlbumPage = useCallback((itemData: MyRecentListenItemData) => {
+  const handleJumpAlbumPage = useCallback((index: number, itemData: MyRecentListenItemData) => {
+    eventReport.myListenClick({
+      trackId: safetyToString(itemData.track_id),
+      trackName: safetyToString(itemData.title),
+      albumId: safetyToString(itemData.album_id),
+      albumName: '未下发或未定义',
+      playType: '未下发或未定义',
+      rec_con: index === 0 ? '正在收听' : '上次收听',
+      positionNew: index.toString(),
+    })
     NativeRNAudioPlayer.playWithAlbum(itemData.album_id.toString(), itemData.play_source || null)
     navigation.navigate('PlayPage',{albumId: itemData.album_id.toString()})
     handleAlbumClickEventReport(itemData.album_id)
@@ -396,8 +405,14 @@ const SceneListenList = ({ data }: Props) => {
       return null
     }
     
+    const handleExpo = () => {
+      eventReport.myListenExpo({
+        amount: newDisplayItems.length.toString(),
+      })
+    }
+
     return (
-      <View style={styles.listenList}>
+      <View style={styles.listenList} onLayout={handleExpo}>
         {newDisplayItems.map((item, index) => (
           <ListenItem
             key={`listen-${item.album_id || index}-${item.tag}-${forceUpdate}-${item.cover}`}
@@ -405,7 +420,7 @@ const SceneListenList = ({ data }: Props) => {
             index={index}
             total={newDisplayItems.length}
             itemWidth={itemWidth}
-            onPress={() => handleJumpAlbumPage(item)}
+            onPress={() => handleJumpAlbumPage(index, item)}
             defaultBgColor={defaultBgColor}
           />
         ))}

@@ -9,7 +9,6 @@ import GlobalText from '../../GlobalText';
 import icon_subscribe from '../../../appImages/icon_subscribe';
 import player_cover_mask from '../../../appImages/player_cover_mask';
 import useRNImage from '../../../hooks/useRNImage';
-import { ThemeContext } from '../../../context/themeContext';
 import DocLyricPlayer from '../../DocLyricPlayer';
 import requestAIDoc from '../../../services/requestAIDoc';
 import CryptoJS from 'crypto-js';
@@ -19,7 +18,7 @@ import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer';
 import NativePage from '../../../specs/NativePage';
 import { RootNavigationProps } from '../../../routes/type';
 import LinearGradient from 'react-native-linear-gradient';
-import { useMediaPlaybackStatus } from '../../../context/MediaPlaybackStatusContext';
+import eventPlayerReport from '../../../eventPlayerReport';
 
 
 // AI文档返回结果接口
@@ -328,14 +327,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
   const isMounted = useRef(true);
   // 恢复renderKey状态，用于强制重新渲染
   const [renderKey, setRenderKey] = useState(0);
+  const [isShowDocument, setIsShowDocument] = useState<boolean | null>(null);
   // 使用AI字幕上下文
   const { isEnabled: isAISubtitleEnabled } = useAISubtitle();
   // 使用一个状态来保存解析后的文档数据
   const [docData, setDocData] = useState<{
     trackId: string | null; 
-    hasDocument: boolean;
+    hasDocument: boolean | null;
     lyricsData: LyricsData;
-  }>({ trackId: null, hasDocument: false, lyricsData: [] });
+  }>({ trackId: null, hasDocument: null, lyricsData: [] });
   const navigation = useNavigation<RootNavigationProps>()
   const isLandscape = useMemo(() => width > height, [width, height]);
   console.log('isLandscape', isLandscape)
@@ -367,7 +367,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         albumId = match[1];
       }
     }
-    
+    eventPlayerReport.clickAlbumTitle({albumId: albumId, albumName: displayAlbumTitle,trackId: playStatus.mediaInfo?.track_id || '',trackName: playStatus.mediaInfo?.title || '',categoryName: ''})
     if (albumId && displayAlbumTitle) {
       navigation.navigate('AlbumDetailPage', {
         title: displayAlbumTitle,
@@ -381,9 +381,10 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     const currentTrackId = playStatus.mediaInfo?.track_id;
     if (currentTrackId && currentTrackId !== docData.trackId) {
       // 重置文档数据
-      setDocData({ trackId: null, hasDocument: false, lyricsData: [] });
+      setDocData({ trackId: null, hasDocument: null, lyricsData: [] });
     }
   }, [playStatus.mediaInfo?.track_id]);
+
 
   // 获取歌词内容
   useEffect(() => {
@@ -521,7 +522,15 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
       // Navigate to login page
       NativePage.start(`tingcar://open?msg_type=login`);
     } else {
+      let albumId = '';
+      if (albumMediaId) {
+        const match = albumMediaId.match(/album_id=([^&]+)/);
+        if (match && match[1]) {
+          albumId = match[1];
+        }
+      }
       // Call subscribe function
+      eventPlayerReport.clickSubscribe(docfullscreen,{isSubscribe: isSubscribe? "true": "false", albumId: albumId, albumName: displayAlbumTitle,trackId: playStatus.mediaInfo?.track_id || '',trackName: playStatus.mediaInfo?.title || '',categoryName: ''})
       NativeRNAudioPlayer.subscribe();
     }
   }, [isLoggedIn, radio_id]);
@@ -574,6 +583,22 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
     hasDocument: docData.hasDocument,
     lyricsData: docData.lyricsData
   }), [docData]);
+
+  useEffect(() => {
+    if (!isAISubtitleEnabled) {
+      setIsShowDocument(false)
+    } else {
+      if (hasDocument !== null && hasDocument !== undefined) {
+        setIsShowDocument(hasDocument)
+      }
+    }
+  },[hasDocument,isAISubtitleEnabled])
+
+  useEffect(() => {
+    if (isShowDocument !== null && isShowDocument !== undefined) {
+      eventPlayerReport.playerPageShowAIDoc(isShowDocument)
+    }
+  },[isShowDocument])
 
   // 计算封面尺寸，移到组件级别
   const getCoverSize = useCallback((isFullscreen: boolean) => {
@@ -799,7 +824,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   dynamicStyles.titleContainer,
                   // 如果没有文稿显示，让标题垂直居中
                   docfullscreen ? { justifyContent: 'center' } : null,
-                  !(isAISubtitleEnabled && hasDocument) ? { justifyContent: 'center' } : null
+                  !(isShowDocument) ? { justifyContent: 'center' } : null
                 ]}>
                   <GlobalText
                     style={[styles.title, dynamicStyles.title]}
@@ -831,7 +856,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   </View>
                 </View>
               </View>
-              {isAISubtitleEnabled && hasDocument && (
+              {isShowDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
                   <DocLyricPlayer
                     style={{ flex: 1, width: '100%', paddingTop: xmCarUIShortSpace(48) }} 
@@ -872,7 +897,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   styles.titleContainer, 
                   dynamicStyles.titleContainer,
                   // 如果没有文稿显示，让标题垂直居中
-                  !(isAISubtitleEnabled && hasDocument) ? { justifyContent: 'center' } : null
+                  !isShowDocument ? { justifyContent: 'center' } : null
                 ]}>
                   <GlobalText
                     style={[styles.title, dynamicStyles.title]}
@@ -903,7 +928,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                     </Touch>
                     }
                   </View>
-                  {isAISubtitleEnabled && hasDocument && (
+                  {isShowDocument && (
                     <View style={dynamicStyles.lyricsContainer}>
                       <DocLyricPlayer 
                         style={{ width: '100%', height: '100%' }} 
@@ -962,7 +987,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                   </Touch>}
                 </View>
               </View>
-              {isAISubtitleEnabled && hasDocument && (
+              {isShowDocument && (
                 <View style={dynamicStyles.docFullscreenLyricsContainer}>
                   <DocLyricPlayer 
                     style={{ flex: 1, width: '100%' }} 
@@ -989,7 +1014,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               width: '100%', 
               flexDirection: 'column',
               // 当没有歌词时，让内容垂直居中
-              ...(!(isAISubtitleEnabled && hasDocument) ? { 
+              ...(!isShowDocument ? { 
                 flex: 1, 
                 justifyContent: 'center' 
               } : {})
@@ -998,7 +1023,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
                 styles.coverWrapperPortrait, 
                 dynamicStyles.coverWrapperPortrait,
                 // 当没有歌词时，减少底部margin
-                !(isAISubtitleEnabled && hasDocument) ? { marginBottom: xmCarUIEle(30) } : {}
+                !isShowDocument ? { marginBottom: xmCarUIEle(30) } : {}
               ]}>
                 <MemoCoverImage
                   style={[styles.cover, dynamicStyles.cover]}
@@ -1011,7 +1036,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               <View style={styles.titleContainerPortrait}>
                 <GlobalText
                   style={[styles.title, dynamicStyles.title]}
-                  numberOfLines={(isAISubtitleEnabled && hasDocument)?1:2}
+                  numberOfLines={isShowDocument?1:2}
                   ellipsizeMode="tail"
                 >
                   {title}
@@ -1040,7 +1065,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
               </View>
               
               {/* 添加额外的包装容器并确保可见性 */}
-              {isAISubtitleEnabled && hasDocument && (<View style={{ 
+              {isShowDocument && (<View style={{ 
                 height: xmCarUIEle(288), 
                 width: '100%', 
                 marginTop: xmCarUIEle(48)

@@ -45,7 +45,8 @@ const ListenList = ({ data, tabData }: Props) => {
         listeningListId: safetyToString(data.module_data.scene.id),
         listening_List_data: safetyToString(data.module_data.namespace),
         listeningTitle: safetyToString(data.module_data.name),
-        exploreType: 'commendPage',
+        contentId: safetyToString(data.module_data.scene.id),
+        specialId: safetyToString(data.module_data.scene.id),
         isDuplicateView: 'false',
       })
     }
@@ -58,6 +59,12 @@ const ListenList = ({ data, tabData }: Props) => {
         listeningListId: safetyToString(data.module_data.scene.id),
         listening_List_data: safetyToString(data.module_data.namespace),
         listeningTitle: safetyToString(data.module_data.name),
+        specialId: safetyToString(data.module_data.scene.id),
+        albumId: safetyToString(album.id),
+        albumName: safetyToString(album.title),
+        trackId: safetyToString(''),
+        trackName: safetyToString(''),
+        positionNew: '0',
       })
     }
   }
@@ -68,7 +75,7 @@ const ListenList = ({ data, tabData }: Props) => {
       <View style={styles.container}>
         <ModuleHeader label={data.title} onPress={handleJumpScenePage} />
         <View style={styles.listWrapper}>
-          {data.module_data.scene.data.body
+          {data.module_data?.scene?.data?.body
             ?.slice(0, LIST_MAX_LENGTH)
             ?.map((item, index) => {
               if (item.biz_type === 'Track' && item.track) {
@@ -87,7 +94,7 @@ const ListenList = ({ data, tabData }: Props) => {
                     index={index}
                     key={index}
                     handleClickEventReport={() =>
-                      handleClickAlbumEventReport(item.album)
+                      handleClickAlbumEventReport(item?.album as AlbumT)
                     }
                   />
                 )

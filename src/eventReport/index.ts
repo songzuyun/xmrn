@@ -44,6 +44,68 @@ export default {
     pageView(60679, 'commendPage')
   },
 
+  // 推荐页-banner  控件曝光
+  recommendBannerExpo: (data: {
+    amount: string, // 展示数量
+  }) => {
+    event(68716, 'slipPage', {
+      ...data,
+      xmRequestId: '', // 请求id
+      exploreType: '1', // 曝光类型
+      isDuplicateView: '0', // 是否重复曝光
+      currPage: 'commendPage',
+    })
+  },
+
+  // 推荐页-banner  点击事件
+  recommendBannerClick: (data: {
+    cardId: string, // 卡片id
+    cardName: string, // 卡片名称
+    card_subtitle: string, // 卡片副标题
+    isplay: string, // true开始播放 flase 暂停播放
+    card_type: string, // 自定义、官方、列表入口、一键听
+    positionNew: string, // 相对位置（遇到多列时先左后右，后上下）
+  }) => {
+    click(68715, undefined, {
+      ...data,
+      xmRequestId: '',
+      currPage: 'commendPage',
+    })
+  },
+
+
+  // 推荐页-我的收听	曝光
+  myListenExpo:  (data: { 
+    amount: string, // 展示数量
+  }) => {
+    event(68690, 'slipPage', {
+      ...data,
+      xmRequestId: '',
+      exploreType: '1', // 曝光类型
+      isDuplicateView: '0', // 是否重复曝光
+      currPage: 'commendPage',  // 当前页面
+    })
+  },
+
+    // 推荐页-我的收听  点击事件
+  myListenClick:  (data: { 
+    trackId: string, // 音频id
+    trackName: string, // 音频名称
+    albumId: string, // 专辑id
+    albumName: string, // 专辑名称
+    playType: string, // 续播，播最新，待播
+    rec_con: string, // 如“上次收听”等
+    positionNew: string, // 相对位置（遇到多列时先左后右，后上下）
+  }) => {
+    click(68689, undefined, {
+      ...data,
+      xmRequestId: '', // 请求id
+      exploreType: '1', // 曝光类型
+      isDuplicateView: '0', // 是否重复曝光
+    })
+  },
+
+
   // 推荐页-最近常听	控件曝光
   recentlyListenExpo: () => {
     event(60687, 'slipPage', {
@@ -64,32 +126,40 @@ export default {
       currPage: 'commendPage',
     })
   },
+
+
+  // 推荐页-排行榜-总榜  控件曝光
+  recommendRankGroupExpo: (data: {
+    exploreType: string // 0-滑动；1-首屏曝光；2-返回页面后的控件曝光
+  }) => {
+    event(61837, 'slipPage', {
+      ...data,
+      currPage: 'commendPage',
+    })
+  },
+
   // 推荐页-排行榜（入口样式）-查看全部	点击事件
-  recommendRankAllClick: () => {
+  recommendRankGroupMoreClick: () => {
     click(61838, undefined, {
       currPage: 'commendPage',
     })
   },
+
   // 推荐页-排行榜（入口样式）	点击事件
-  recommendRankItemClick: (data: { rankId: string; rankName: string }) => {
+  recommendRankGroupItemClick: (data: { rankId: string; rankName: string }) => {
     click(61836, undefined, {
       ...data,
       currPage: 'commendPage',
     })
   },
-  // 推荐页-排行榜（入口样式）	控件曝光
-  recommendRankListExpo: () => {
-    event(61837, 'slipPage', {
-      currPage: 'commendPage',
-      exploreType: 'commendPage',
-    })
-  },
+
   // 推荐页-听单	控件曝光
   recommendListenListExpo: (data: {
     listeningListId: string
     listening_List_data: string
     listeningTitle: string
-    exploreType: string
+    specialId: string //听单ID
+    contentId: string // 内容ID
     isDuplicateView: string
   }) => {
     event(60706, 'slipPage', {
@@ -98,12 +168,19 @@ export default {
       currPage: 'commendPage',
     })
   },
+
   // 推荐页-听单 点击事件
   recommendListenListClick: (data: {
-    contentId: string
+    contentId: string // 后台展示的内容，可能是专辑，直播，等等
     listeningListId: string
     listening_List_data: string
     listeningTitle: string
+    specialId: string
+    albumId: string
+    albumName: string
+    trackId: string
+    trackName: string
+    positionNew: string
   }) => {
     click(60705, undefined, {
       ...data,
@@ -111,6 +188,7 @@ export default {
       currPage: 'commendPage',
     })
   },
+   
   // 推荐页-听单-查看全部	点击事件
   recommendListenListAllClick: (data: {
     listeningListId: string
@@ -123,6 +201,8 @@ export default {
       currPage: 'commendPage',
     })
   },
+
+
 
   // 我的页	页面展示
   myPageViewExpo: () => {

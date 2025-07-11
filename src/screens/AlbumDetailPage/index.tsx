@@ -44,6 +44,7 @@ import NativeAlbumDetail from '../../specs/NativeAlbumDetail';
 import { InViewPort } from '@xmly/rn-components/dist/InViewPort';
 import { ListFooterInViewPortGroupName } from '../../constants';
 import DefaultLoading from '../../components/DefaultLoading';
+import { EntryPlayPageFrom } from '../../utils/traceUtil';
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -215,7 +216,7 @@ const AlbumDetailPage: React.FC = () => {
     const fetchAlbumDetail = async () => {
         try {
             setFetchStatus(FetchStatus.loading);
-            const res = await requestAlbumDetail(String(albumId));
+            const res = await requestAlbumDetail(String(albumId.toString()));
             const data: AlbumDetailData = JSON.parse(res);
             setAlbumDetail(data);
             setFetchStatus(FetchStatus.finished);
@@ -258,7 +259,7 @@ const AlbumDetailPage: React.FC = () => {
 
     const handleTrackPress = (track: TrackItem) => {
         NativeRNAudioPlayer.playWithMediaId(track.mediaId);
-        navigation.navigate('PlayPage', { albumId: albumId.toString() })
+        navigation.navigate('PlayPage', { albumId: albumId.toString(),from: EntryPlayPageFrom.ALBUM_DETAIL })
     }
 
     const handleRetry = () => {
@@ -333,14 +334,14 @@ const AlbumDetailPage: React.FC = () => {
                 NativeRNAudioPlayer.pause();
             } else if (isPaused) {
                 NativeRNAudioPlayer.play();
-                navigation.navigate('PlayPage', { albumId: albumId.toString() })
+                navigation.navigate('PlayPage', { albumId: albumId.toString() , from: EntryPlayPageFrom.ALBUM_DETAIL})
             } else {
                 NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
-                navigation.navigate('PlayPage', { albumId: albumId.toString() })
+                navigation.navigate('PlayPage', { albumId: albumId.toString() , from: EntryPlayPageFrom.ALBUM_DETAIL})
             }
         } else {
             NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
-            navigation.navigate('PlayPage', { albumId: albumId.toString() })
+            navigation.navigate('PlayPage', { albumId: albumId.toString() , from: EntryPlayPageFrom.ALBUM_DETAIL})
         }
     };
 

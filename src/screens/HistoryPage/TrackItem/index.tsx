@@ -14,6 +14,7 @@ import album_icon_play from "../../../appImages/album_icon_play";
 import listen_history_tag from "../../../appImages/listen_history_tag";
 import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer';
 import { RootNavigationProps } from '../../../routes/type';
+import { EntryPlayPageFrom } from "../../../utils/traceUtil";
 
 type Props = {
     track?: TrackT | null;
@@ -65,7 +66,7 @@ const TrackItem: React.FC<Props> = ({
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
             NativeRNAudioPlayer.playWithTrack(track.id.toString(), track.album_id.toString(), track.play_source || null)
-            navigation.navigate('PlayPage', {albumId: track.album_id.toString()})
+            navigation.navigate('PlayPage', {albumId: track.album_id.toString(), from: EntryPlayPageFrom.HISTORY_LIST})
         }
     };
 
