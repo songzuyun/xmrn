@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useRef, useState, ForwardRefRenderFunction } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState, ForwardRefRenderFunction, useMemo } from 'react';
 import {
   StyleSheet,
   View,
@@ -273,6 +273,15 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
   //   });
   // };
 
+  // 1. 优化动画性能（最高优先级）
+const animationConfig = useMemo(() => ({
+  easing: Easing.linear,
+  useNativeDriver: false,
+}), []);
+
+// 缓存动画实例，避免重复创建
+const animationRef = useRef<Animated.CompositeAnimation | null>(null);
+
   // 更新KTV动画效果
   useEffect(() => {
     if (currentLineIndex < 0 || currentLineIndex >= parsedLyrics.length) return;
@@ -291,16 +300,20 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
       setCurrentAnimatedLine(currentLineIndex);
     }
 
+    if (animationRef.current) {
+      animationRef.current.stop();
+    }
+    
     if (isPlaying) {
       // 如果正在播放，启动动画从当前进度到行结束
       const remainingDuration = Math.max(1, (currentLine.end - timeMs)); // 至少1毫秒
 
-      Animated.timing(progressAnimRef.current, {
+      animationRef.current = Animated.timing(progressAnimRef.current, {
         toValue: 1,
         duration: remainingDuration,
-        easing: Easing.linear,
-        useNativeDriver: false, // width属性不支持原生驱动
-      }).start();
+        ...animationConfig
+      })
+      animationRef.current.start();
     } else {
       // 如果暂停了，立即设置到当前进度
       progressAnimRef.current.setValue(progress);
@@ -345,20 +358,6 @@ const DocLyricView = React.forwardRef<any, DocLyricViewProps>((props, ref) => {
 
     return () => clearTimeout(timer);
   }, [parsedLyrics.length, isFullScreen, currentLineIndex]);
-
-  // 当歌词数据、全屏状态或播放状态变化时，确保当前行可见
-  useEffect(() => {
-    if (!isMountedRef.current || currentLineIndex < 0 || parsedLyrics.length <= 0) return;
-
-    // 添加延迟确保布局完成后滚动
-    const timer = setTimeout(() => {
-      if (isMountedRef.current) { // 检查组件是否已卸载
-        scrollToLine(currentLineIndex);
-      }
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [parsedLyrics.length, isFullScreen, currentLineIndex, isPlaying]);
 
   // 记录行位置
   const handleLineLayout = (id: string, event: any) => {
@@ -586,17 +585,17 @@ const DocLyricPlayer: React.FC<DocLyricPlayerProps> = ({
   }, [navigation, scaleAnim, opacityAnim]);
 
   // 当播放状态改变时，可能需要更新歌词位置
-  useEffect(() => {
-    if (!isMountedRef.current) return;
+  // useEffect(() => {
+  //   if (!isMountedRef.current) return;
     
-    if (isPlaying && lyricRef.current) {
-      try {
-        lyricRef.current.scrollToCurrentLine();
-      } catch (error) {
-        console.error('播放状态改变滚动失败:', error);
-      }
-    }
-  }, [isPlaying]);
+  //   if (isPlaying && lyricRef.current) {
+  //     try {
+  //       lyricRef.current.scrollToCurrentLine();
+  //     } catch (error) {
+  //       console.error('播放状态改变滚动失败:', error);
+  //     }
+  //   }
+  // }, [isPlaying]);
 
   // 当播放状态改变或播放进度更新时，确保歌词滚动到当前行
   useEffect(() => {
