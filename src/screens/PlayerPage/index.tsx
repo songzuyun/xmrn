@@ -274,10 +274,12 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
         </View>
         <View style={[styles.content, {
           backgroundColor,
-          flex: isLandscape ? (docfullscreen ? 0 : 0.27) : 0,
-          width: isLandscape ? (docfullscreen ? 0 : 'auto') : 0,
+          flex: isLandscape ? 0.27 : 0,
+          width: isLandscape ? 'auto' : 0,
           overflow: 'hidden',
-          position: 'relative',
+          position: (isLandscape && docfullscreen) ? 'absolute' : 'relative',
+          left: (isLandscape && docfullscreen) ? -9999 : 0,
+          top: 0,
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />
           <PlayListContainer style={{ marginBottom: xmCarUIShortSpace(104) }}/>
