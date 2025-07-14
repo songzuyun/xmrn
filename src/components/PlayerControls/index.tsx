@@ -24,4 +24,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default PlayerControls; 
+export default React.memo(PlayerControls); 

@@ -347,4 +347,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default HeaderRow; 
+export default React.memo(HeaderRow); 

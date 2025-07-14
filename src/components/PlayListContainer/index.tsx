@@ -27,4 +27,4 @@ const styles = StyleSheet.create({
   }
 });
 
-export default PlayListContainer; 
+export default React.memo(PlayListContainer); 

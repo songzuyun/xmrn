@@ -131,4 +131,4 @@ const SyncInfoBar: React.FC = () => {
   );
 };
 
-export default SyncInfoBar; 
+export default React.memo(SyncInfoBar); 

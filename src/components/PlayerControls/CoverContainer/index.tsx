@@ -1205,4 +1205,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default CoverContainer; 
+export default React.memo(CoverContainer); 

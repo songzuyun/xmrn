@@ -118,12 +118,11 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
 
   useEffect(() => {
     getAlbumInfo()
-    jumpToPage
     const subscription = DeviceEventEmitter.addListener('jump', jumpToPage)
     return () => {
       subscription.remove()
     }
-  }, [playStatus]);
+  }, []);
 
   console.log('PlayerPage playStatus', playStatus);
   useEffect(() => {
