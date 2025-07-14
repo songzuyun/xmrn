@@ -3,6 +3,7 @@ import type { TurboModule } from 'react-native';
 
 export interface Spec extends TurboModule {
   getAlbumInfo(): Promise<any>;
+  getAlbumInfo2(): Promise<any>;
   getAlbumPlaySpeedConfig(): Promise<any>;
   setAlbumPlaySpeedConfig(onlyForAlbum: boolean, prevSpeed: number, speed: number): void;
   getSkipConfig(): Promise<any>;

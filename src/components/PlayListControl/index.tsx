@@ -21,6 +21,9 @@ const PlayListControl = () => {
     text: '顺序播放'
   });
 
+  // 新增：用于保存 handleOrderPress 的 timerId
+  const orderBtnTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   // 如果不是专辑类型，不展示UI
   
 
@@ -93,7 +96,11 @@ const PlayListControl = () => {
       console.log('🎵🎵🎵 按钮被禁用，忽略点击');
       return;
     }
-    
+    // 新增：清理旧 timer
+    if (orderBtnTimerRef.current) {
+      clearTimeout(orderBtnTimerRef.current);
+      orderBtnTimerRef.current = null;
+    }
     setIsOrderButtonDisabled(true);
     console.log('🎵🎵🎵 调用 setPlayOrder');
     try {
@@ -102,10 +109,11 @@ const PlayListControl = () => {
     } catch (error) {
       console.error('🎵🎵🎵 setPlayOrder 调用失败:', error);
     }
-    
-    setTimeout(() => {
+    // 新增：保存 timerId
+    orderBtnTimerRef.current = setTimeout(() => {
       console.log('🎵🎵🎵 重置按钮状态');
       setIsOrderButtonDisabled(false);
+      orderBtnTimerRef.current = null;
     }, 500);
   };
 
@@ -122,6 +130,11 @@ const PlayListControl = () => {
       if (timerRef) {
         clearTimeout(timerRef);
         timerRef = null;
+      }
+      // 新增：组件卸载时清理 handleOrderPress 的 timer
+      if (orderBtnTimerRef.current) {
+        clearTimeout(orderBtnTimerRef.current);
+        orderBtnTimerRef.current = null;
       }
     };
   }, [isOrderButtonDisabled]);

@@ -4,7 +4,6 @@ import { PlayPageNavigationProp } from '../../routes/type';
 import { xmCarUIEle, xmCarUIShortSpace } from '../../utils/bigScreen';
 import PlayStatusContext from '../../context/playStatusContext';
 import PlayerPageInfoContext from '../../context/playerPageInfoContext';
-import { NativeModules } from 'react-native';
 import PlayerControls from '../../components/PlayerControls';
 import CoverContainer from '../../components/PlayerControls/CoverContainer';
 import HeaderRow from '../../components/HeaderRow';
@@ -59,14 +58,19 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   }, [screenWidth,screenHeight]);
   // 启动旋转动画
   useEffect(() => {
-    Animated.loop(
+    const animation = Animated.loop(
       Animated.timing(spinValue, {
         toValue: 1,
         duration: 1500,
         easing: Easing.linear,
         useNativeDriver: true,
       })
-    ).start();
+    );
+    animation.start();
+    // 卸载时停止动画，防止内存泄漏
+    return () => {
+      spinValue.stopAnimation();
+    };
   }, []);
   
   // 创建旋转插值

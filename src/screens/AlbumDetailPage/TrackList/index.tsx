@@ -51,7 +51,7 @@ const TrackList: React.FC<TrackListProps> = ({
     }, [data?.length])
 
     useEffect(() => {
-
+        let timer: NodeJS.Timeout | null = null;
         if (targetPosition !== null && targetPosition !== undefined && targetPosition >= 0 && data && data.length > 0) {
             console.log('🎵🎵🎵 准备滚动到位置:', targetPosition, '数据长度:', data.length)
             // 确保目标位置在有效范围内
@@ -59,7 +59,7 @@ const TrackList: React.FC<TrackListProps> = ({
             console.log('🎵🎵🎵 有效位置:', validPosition)
 
             // 添加一个小延迟，确保列表已经渲染
-            setTimeout(() => {
+            timer = setTimeout(() => {
                 try {
                     listRef.current?.scrollToIndex({
                         index: validPosition,
@@ -71,6 +71,9 @@ const TrackList: React.FC<TrackListProps> = ({
                     console.error('🎵🎵🎵 滚动失败:', error)
                 }
             }, 100)
+        }
+        return () => {
+            if (timer) clearTimeout(timer)
         }
     }, [targetPosition, data])
 
