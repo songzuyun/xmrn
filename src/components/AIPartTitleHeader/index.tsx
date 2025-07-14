@@ -51,7 +51,8 @@ const AiPartTitleHeader: React.FC<TitleHeaderProps> = () => {
     if (playStatus.mediaInfo?.ai_title && 
         pageInfo.pageInfo.albumMediaId && 
         pageInfo.pageInfo.albumTitle && 
-        playStatus.mediaInfo?.radio_id) {
+        playStatus.mediaInfo?.radio_id &&
+        playStatus.mediaInfo?.radio_id == currentRadioID) {
           aiChannelEventReport.channelAiPartTitleHeader({ 
             trackId: playStatus.mediaInfo?.track_id || '',
             trackName: playStatus.mediaInfo?.ai_title || '',

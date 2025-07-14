@@ -141,9 +141,23 @@ const AIChannelCard: React.FC<AIChannelCardProps> = ({
 
   const cardClickReport = () => {
     if (type === 'official') {
-      aiChannelEventReport.offcialChannelCard({ area: "", cardId: radioId, cardName: title, isplay: isPlaying.toString(), currPage: "AIChannelListPage", xmRequestId: "" })
+      aiChannelEventReport.offcialChannelCard({
+        area: "",
+        cardId: radioId,
+        cardName: title,
+        isplay: isPlaying.toString(),
+        currPage: "AIChannelListPage",
+        xmRequestId: ""
+      })
     }else {
-      aiChannelEventReport.myChannelCard({ area: "", cardId: radioId, cardName: title, isplay: isPlaying.toString(), currPage: "AIChannelListPage", xmRequestId: "" })
+      aiChannelEventReport.myChannelCard({
+        area: "",
+        cardId: radioId,
+        cardName: title,
+        isplay: isPlaying.toString(),
+        currPage: "AIChannelListPage",
+        xmRequestId: ""
+      })
     }
   }
 
