@@ -407,6 +407,7 @@ const MyTabUser = (props: Props) => {
           </View>
           <View style={{ flexShrink: 1, flexGrow: 1, minWidth: 0 }} />
           <View style={styles.buttonsContainer}>
+            {userInfo.detailInfo?.isLogin ? (
             <Touch
               activeOpacity={1}
               onPress={handleButton}
@@ -442,11 +443,12 @@ const MyTabUser = (props: Props) => {
                 </View>
               )}
             </Touch>
+            ) : null}
             <Touch
               activeOpacity={1}
-              onPress={handleLogout}
+              onPress={userInfo.detailInfo?.isLogin ? handleLogout : handleLogin}
               accessible={true}
-              accessibilityLabel="退出登录"
+              accessibilityLabel={userInfo.detailInfo?.isLogin ? '退出登录' : '立即登录'}
               accessibilityRole="button">
               <View style={[
                 styles.logoutButtonView, 
@@ -459,7 +461,7 @@ const MyTabUser = (props: Props) => {
                       ? (isDarkMode ? '#282828' : '#444444') 
                       : theme.titleColor 
                   }
-                ]}>退出登录</GlobalText>
+                ]}>{userInfo.detailInfo?.isLogin ? '退出登录' : '立即登录'}</GlobalText>
               </View>
             </Touch>
           </View>

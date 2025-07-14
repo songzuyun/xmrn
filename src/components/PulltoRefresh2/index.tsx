@@ -142,7 +142,11 @@ export default class PullToRefresh2 extends Component<Props, State> {
     // }
 
     onMoveShouldSetResponder(event: GestureResponderEvent, gestureState: PanResponderGestureState) {
-        if (this.props.refreshing) {
+        console.log('====== onMoveShouldSetResponder', gestureState.dy);
+        console.log('====== this.props.refreshing', this.props.refreshing);
+        console.log('====== this.state.scrollEnabled', this.state.scrollEnabled);
+        console.log('====== this.isInnerScrollTop()', this.isInnerScrollTop());
+        if (this.props.refreshing || Math.abs(gestureState.dy) < 2) {
             // 正在刷新中，不接受再次下拉
             return false;
         }

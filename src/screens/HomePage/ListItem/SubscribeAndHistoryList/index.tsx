@@ -3,7 +3,6 @@ import React, { memo, useContext, useState } from 'react'
 import { AlbumT, TabContentListItem, TrackT } from '../../../../types/tabContent'
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import CommonView from '../../../../components/CommonView'
-import no_subscribe from '../../../../appImages/no_subscribe'
 import eventReport from '../../../../eventReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
@@ -82,6 +81,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   const handleJumpHistoryPage = () => {
+    console.log('handleJumpHistoryPage')
     eventReport.myPageHistoryAllClick()
     if (!userInfo.detailInfo?.isLogin) {
       NativePage.start(
