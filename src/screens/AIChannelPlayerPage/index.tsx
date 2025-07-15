@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useRef, useMemo, useCallback, useContext } from 'react';
-import { View, StyleSheet, Animated, NativeModules, Dimensions, Text, Image, TouchableOpacity, ImageBackground, ScaledSize, useWindowDimensions } from 'react-native';
+import React, { useEffect, useState, useMemo, useCallback, useContext } from 'react';
+import { View, StyleSheet, Image, TouchableOpacity, ImageBackground, useWindowDimensions } from 'react-native';
 import { xmCarUIEle, xmCarUIShortSpace, xmCarUIVSpace } from '../../utils/bigScreen';
 import Banner from '../../components/AIChannelBanner';
 import AIChannelPartList from '../../components/AIChannelPartList';
@@ -14,7 +14,6 @@ import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 import NativePage from '../../specs/NativePage';
 import { AI_CHANNEL_STATUS, useAiChannelInfoStatus } from '../../context/webSocketService';
 import LinearGradient from 'react-native-linear-gradient';
-import StatusBarView from '../../components/StatusBarView';
 import NativeLog from '../../specs/NativeLog';
 import NativeActivityConfig from '../../specs/NativeActivityConfig';
 import NativeAgent from '../../specs/NativeAgent';
@@ -40,17 +39,7 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   const theme = useContext(ThemeContext);
   const themeImages = useRNImage()
   const aiChannelInfoStatus = useAiChannelInfoStatus()
-  const containerRef = useRef<View>(null);
   const [status_bar_height, set_status_bar_height] = useState(0);
-  const [containerLayout, setContainerLayout] = useState<{
-    width: number;
-    height: number;
-    visible: boolean;
-  }>({
-    width: 0,
-    height: 0,
-    visible: true
-  });
 
   useEffect(() => {
     const get_system_bar_height = async () => {
@@ -119,46 +108,19 @@ const AIChannelPlayerPage: React.FC<AIChannelPlayerPageProps> = ({ route }) => {
   }, [navigation]);
 
   const handleChannelListPress = useCallback(() => {
-    aiChannelEventReport.channelListEntrance({ channelId: "", channelName: "", currPage: "AI电台-播放页", xmRequestId: "" })
+    aiChannelEventReport.channelListEntrance({
+      channelId: "",
+      channelName: "",
+      currPage: "AI电台-播放页",
+      xmRequestId: ""
+    })
     navigation.navigate('AIChannelListPage')
   }, [navigation]);
-
-  const handleContainerLayout = useCallback((event: any) => {
-    const { width, height } = event.nativeEvent.layout;
-    NativeLog.d("ai_player_page", `Container layout changed - Width: ${width}, Height: ${height}`);
-    setContainerLayout(prev => ({
-      ...prev,
-      width,
-      height
-    }));
-  }, []);
-
-  useEffect(() => {
-    const checkVisibility = () => {
-      if (containerRef.current) {
-        containerRef.current.measure((x, y, width, height, pageX, pageY) => {
-          const isVisible = width > 0 && height > 0;
-          NativeLog.d("ai_player_page", `Container visibility changed - Visible: ${isVisible}, Width: ${width}, Height: ${height}`);
-          setContainerLayout(prev => ({
-            ...prev,
-            visible: isVisible
-          }));
-        });
-      }
-    };
-
-    // Check visibility initially and when dimensions change
-    checkVisibility();
-    const interval = setInterval(checkVisibility, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   NativeLog.d("ai_player_page", "进入 AIChannelPlayerPage 页面渲染。。。。");
 
   return (
       <View 
-        ref={containerRef}
         style={[styles.container, { backgroundColor: theme.bg_color }]}
       >
         <View style={[styles.leftSection, { width: screenWidth, paddingTop: xmCarUIShortSpace(status_bar_height), backgroundColor: theme.aichannel_player_leftseciton_bg_color }]}>
