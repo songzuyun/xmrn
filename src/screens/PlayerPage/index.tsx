@@ -301,18 +301,14 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
             </View>
           </View>
         </View>
-        <View style={[styles.content, {
+        {isLandscape && !docfullscreen && <View style={[styles.content, {
           backgroundColor,
-          flex: isLandscape ? 0.27 : 0,
-          width: isLandscape ? 'auto' : 0,
+          flex: 0.27,
           overflow: 'hidden',
-          position: (isLandscape && docfullscreen) ? 'absolute' : 'relative',
-          left: (isLandscape && docfullscreen) ? -9999 : 0,
-          top: 0,
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />
           <PlayListContainer style={{ marginBottom: xmCarUIShortSpace(104) }}/>
-        </View>
+        </View>}
       </View>
     </View>
   );

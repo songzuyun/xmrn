@@ -183,7 +183,8 @@ const PlayList = () => {
 
   
   useEffect(() => {
-    if (playListRefreshContext?.hasPre === false  && isMounted.current) {
+    if (playListRefreshContext?.hasPre === false  && currentTrackIdRef.current) {
+      console.log('【已经是第一页了】 1111 playListRefreshContext?.hasPre = ', playListRefreshContext?.hasPre);
       NativeToast.showToast("已经是第一页了")
     }
   },[playListRefreshContext?.hasPre])
