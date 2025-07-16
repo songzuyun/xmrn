@@ -80,7 +80,7 @@ interface EpisodeResponse {
 
 interface WebSocketContextType {
   connect: () => void;
-  createAiChannel: () => void;
+  createAiChannel: (dialogId: string, messageId: string) => void;
   getPlayInfo: (id: string, radioId: string, episodeId: string) => void;
   updateAiChannel: (event: string) => void;
   loadEpisodeListInfo: (radio_id: string) => Promise<number>;
@@ -121,8 +121,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const playInfoRadioIDRef = useRef<string>('');
   const playInfoEpisodeIDRef = useRef<string>('');
 
-  const createAIChannelDialogIdRef = useRef<string | null>(null);
-  const createAIChannelMessageIdRef = useRef<string | null>(null);
+  const createAIChannelDialogIdRef = useRef<string>("");
+  const createAIChannelMessageIdRef = useRef<string>("");
 
   const getPlayInfoDialogIdRef = useRef<string | null>(null);
   const getPlayInfoMessageIdRef = useRef<string | null>(null);
@@ -180,15 +180,17 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     NativeAgent.disconnect();
   };
 
-  const createAiChannel = () => {
+  const createAiChannel = (dialogId: string, messageId: string) => {
     aiChannelStateRef.current = FRAMEWORK_STATUS.AICHANNEL_CREATING;
+    createAIChannelDialogIdRef.current = dialogId;
+    createAIChannelMessageIdRef.current = messageId;
     connect();
   };
 
   const createAiChannelEvent = () => {
     aiChannelWorkingRef.current = true;
-    createAIChannelDialogIdRef.current = Date.now().toString();
-    createAIChannelMessageIdRef.current = Date.now().toString();
+    // createAIChannelDialogIdRef.current = Date.now().toString();
+    // createAIChannelMessageIdRef.current = Date.now().toString();
 
     let sceneEvent = createSceneEvent(createAIChannelDialogIdRef.current, createAIChannelMessageIdRef.current, {
       agentId: '3',
