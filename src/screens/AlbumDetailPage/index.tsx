@@ -13,7 +13,7 @@ import {
     RefreshControl,
 } from 'react-native';
 import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
-import {RootStackParamList, RootNavigationProps} from '../../routes/type';
+import {RootStackParamList, RootNavigationProps, AlbumDetailPageNavigationProp} from '../../routes/type';
 import Header from '../../components/Header';
 import { ThemeContext } from '../../context/themeContext';
 import { xmCarUIEle, xmCarUIFont, xmCarUIShortFont } from "../../utils/bigScreen";
@@ -73,11 +73,9 @@ export interface PageData<TrackItem> {
     totalCount: number
 }
 
-const AlbumDetailPage: React.FC = () => {
+const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navigation }) => {
     const theme = useContext(ThemeContext);
     const playStatus = useContext(PlayStatusContext);
-    const route = useRoute<AlbumDetailPageRouteProp>();
-    const navigation = useNavigation<RootNavigationProps>();
     const { title, albumId } = route.params;
     const { isDarkMode, userInfo } = useApp();
     const [albumDetail, setAlbumDetail] = useState<AlbumDetailData>();
@@ -108,8 +106,13 @@ const AlbumDetailPage: React.FC = () => {
     ).current;
 
     useEffect(() => {
+        const unsubscribeBlur = navigation.addListener('blur', () => {
+            // 页面失去焦点时退出全屏
+            NativeAlbumDetail.release();
+          });
         return () => {
             listFooterInViewChecker.dispose({ abort: true });
+            unsubscribeBlur()
         };
     }, []);
 
@@ -122,16 +125,12 @@ const AlbumDetailPage: React.FC = () => {
     }, []);
 
     useEffect(() => {
+        console.log('🎵🎵🎵 注册事件监听器 albumId ' + albumId);
         fetchAlbumDetail();
-    }, [albumId]);
-
-    useEffect(() => {
-        console.log('🎵🎵🎵 注册事件监听器');
         NativeAlbumDetail.init(safetyToString(albumId), true).then((_) => {
 
         });
-        NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
-
+       
         const trackDataChangeListener = GlobalEventEmitter.addListener(
             'onAlbumDataChanged',
             (data: PageData<TrackItem>) => {
@@ -150,18 +149,13 @@ const AlbumDetailPage: React.FC = () => {
             }
         )
 
-        const unsubscribeFocus = navigation.addListener('focus', () => {
-            // 页面获得焦点时重新设置全屏
-            NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
-        });
+        
 
         return () => {
             console.log('🎵🎵🎵 移除事件监听器');
             pageInfoChangeListener.remove()
             trackDataChangeListener.remove();
             trackListOrderChangedListener.remove();
-            NativeAlbumDetail.release();
-            unsubscribeFocus()
         };
     }, [albumId]);
 
@@ -216,6 +210,7 @@ const AlbumDetailPage: React.FC = () => {
     const fetchAlbumDetail = async () => {
         try {
             setFetchStatus(FetchStatus.loading);
+            console.log('🎵🎵🎵 fetchAlbumDetail albumId ' + albumId);
             const res = await requestAlbumDetail(String(albumId.toString()));
             const data: AlbumDetailData = JSON.parse(res);
             setAlbumDetail(data);
@@ -656,7 +651,6 @@ const AlbumDetailPage: React.FC = () => {
             </TouchableOpacity>
         </View>
     )
-
     const TrackListContainer = (
         <>
             <View style={[styles.playListContainer, { backgroundColor: theme.album_detail_content_bg_color }]}>
