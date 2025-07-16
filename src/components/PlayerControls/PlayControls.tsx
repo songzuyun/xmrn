@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, Pressable, Image } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIShortFont, xmCarUIEle } from '../../utils/bigScreen';
 import IconFont from '../IconFont';
@@ -21,7 +21,7 @@ type PlayControlsProps = {
 const PlayControls: React.FC<PlayControlsProps> = ({ isFullscreen }) => {
   const playStatus = useContext(PlayStatusContext);
   const { pageInfo } = useContext(PlayerPageInfoContext);
-  
+  const [isPlaying, setIsPlaying] = useState(false);
   const { hasPrevious, hasNext } = useMemo(() => ({
     hasPrevious: pageInfo.hasPrevious,
     hasNext: pageInfo.hasNext
@@ -33,6 +33,14 @@ const PlayControls: React.FC<PlayControlsProps> = ({ isFullscreen }) => {
     eventPlayerReport.clickPlayButton(playStatus.state === PlaybackState.STATE_PLAYING ? '暂停' : '播放')
     NativeRNAudioPlayer.playPause();
   };
+
+  useEffect(() => {
+    if (playStatus.state === PlaybackState.STATE_PLAYING) {
+      setIsPlaying(true);
+    } else if (playStatus.state === PlaybackState.STATE_PAUSED) {
+      setIsPlaying(false);
+    }
+  }, [playStatus.state])
 
   const handlePrevious = () => {
     if (!hasPrevious) return;
@@ -99,7 +107,7 @@ const PlayControls: React.FC<PlayControlsProps> = ({ isFullscreen }) => {
           onPress={handlePlayPause}
         >
           <Image 
-            source={playStatus.state === PlaybackState.STATE_PLAYING ?  playerPagePause : playerPagePlay}
+            source={isPlaying ?  playerPagePause : playerPagePlay}
             style={{
               width: '100%',
               height: '100%'
