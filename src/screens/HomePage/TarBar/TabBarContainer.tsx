@@ -67,11 +67,14 @@ const TabBarContainer: React.FC<Props> = (props) => {
     }
   }, [containerWidth, contentWidth])
 
+  const canScroll = contentWidth > containerWidth
+
   const panResponder = useMemo(() => {
     return PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
+      // 只有内容溢出时才允许滑动
+      onStartShouldSetPanResponder: () => canScroll,
       onMoveShouldSetPanResponder: (_, gestureState) => {
-        return Math.abs(gestureState.dx) > 10
+        return canScroll && Math.abs(gestureState.dx) > 10
       },
       onPanResponderGrant: () => {
         if (isTabChanging.current) {
@@ -98,14 +101,21 @@ const TabBarContainer: React.FC<Props> = (props) => {
         offsetXValue.current = translateXValue.current
       },
     })
-  }, [scrollMax])
+  }, [scrollMax, canScroll])
 
   useEffect(() => {
-    const newValue = Math.floor(tabScrollValue * 10)
-    isTabChanging.current = true
-    translateX.setValue(newValue)
-    translateXValue.current = newValue
-  }, [tabScrollValue])
+    if (!canScroll) {
+      // 内容未溢出时，不需要设置 translateX
+      return
+    }
+    // 停止当前动画，避免冲突
+    translateX.stopAnimation(() => {
+      const newValue = Math.floor(tabScrollValue * 10)
+      isTabChanging.current = true
+      translateX.setValue(newValue)
+      translateXValue.current = newValue
+    })
+  }, [tabScrollValue, canScroll])
 
   const handleContainerLayout = (e: LayoutChangeEvent) => {
     setContainerWidth(e.nativeEvent.layout.width)
