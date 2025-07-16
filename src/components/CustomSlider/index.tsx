@@ -1,8 +1,7 @@
 import React, { useRef } from 'react'
 import { View, StyleSheet, ViewStyle, TouchableWithoutFeedback, LayoutChangeEvent } from 'react-native'
-import Slider from '@miblanchard/react-native-slider'
+import { Slider } from '@miblanchard/react-native-slider'
 import { xmCarUIEle } from '../../utils/bigScreen'
-
 interface CustomSliderProps {
   value: number
   minimumValue?: number
@@ -11,7 +10,7 @@ interface CustomSliderProps {
   minimumTrackTintColor?: string
   maximumTrackTintColor?: string
   thumbTintColor?: string
-  onValueChange?: (value: number) => void
+  onValueChange?: (value: number | number[]) => void
   onSlidingStart?: () => void
   onSlidingComplete?: () => void
   style?: ViewStyle

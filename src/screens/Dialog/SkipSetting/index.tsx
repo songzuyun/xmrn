@@ -199,7 +199,14 @@ const SkipSettingsDialog = () => {
                           maximumValue={120 * 1000}
                           step={1000}
                           value={settings.initIntro || 0}
-                          onValueChange={(value: number) => setSettings(prev => ({ ...prev, initIntro: value }))}
+                          onValueChange={(value: number | number[]) => {
+                            console.log('🎨🎨🎨 onValueChange 1111', value)
+                            if (Array.isArray(value)) {
+                              setSettings(prev => ({ ...prev, initIntro: value[0] as number }))
+                            } else {
+                              setSettings(prev => ({ ...prev, initIntro: value as number }))
+                            }
+                          }}
                           minimumTrackTintColor={theme.slider_active_color}
                           maximumTrackTintColor={theme.slider_inactive_color}
                           thumbTintColor={theme.slider_thumb_color}
@@ -301,8 +308,13 @@ const SkipSettingsDialog = () => {
                           maximumValue={120 * 1000}
                           step={1000}
                           value={settings.initOutro || 0}
-                          onValueChange={(value: number) => {
-                            setSettings(prev => ({ ...prev, initOutro: value }))
+                          onValueChange={(value: number | number[]) => {
+                            console.log('🎨🎨🎨 onValueChange', value)
+                            if (Array.isArray(value)) {
+                              setSettings(prev => ({ ...prev, initOutro: value[0] as number }))
+                            } else {
+                              setSettings(prev => ({ ...prev, initOutro: value as number }))
+                            }
                           }}
                           minimumTrackTintColor={theme.slider_active_color}
                           maximumTrackTintColor={theme.slider_inactive_color}
