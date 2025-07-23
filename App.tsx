@@ -12,6 +12,8 @@ import GlobalStyleProvider from './src/context/GlobalStyleContext'
 import NativeLoadTime from './src/specs/NativeLoadTime'
 import { ChannelProvider } from './src/context/ChannelContext'
 import { NetworkErrorView } from './src/components/DefaultLoading'
+import useRequestStore from './src/store/useRequestStore'
+
 interface AppConfig {
   appKey: string;
   applicationId: string;
@@ -33,6 +35,9 @@ interface AppConfig {
 const InnerApp = (props: NativeInfo) => {
   const { fetchTabsData } = useTabs()
 
+  const { getCommonParam } =
+    useRequestStore();
+
   const initialRouteNameIsHomePage = !(
     props.initData?.title &&
     props.initData?.cardid &&
@@ -41,6 +46,7 @@ const InnerApp = (props: NativeInfo) => {
 
   useEffect(() => {
     init()
+    getCommonParam()
   }, [])
 
   const init = async () => {
@@ -93,8 +99,8 @@ const App = (props: NativeInfo) => {
       <ContainerSizeProvider>
         <ChannelProvider>
           {/* <RNImageProvider> */}
-            <ChannelInitializer />
-            <InnerApp {...props} />
+          <ChannelInitializer />
+          <InnerApp {...props} />
           {/* </RNImageProvider> */}
         </ChannelProvider>
       </ContainerSizeProvider>
@@ -105,7 +111,7 @@ const App = (props: NativeInfo) => {
 // 渠道初始化组件
 const ChannelInitializer = () => {
   // const { setChannel } = useChannel();
-  
+
   // useEffect(() => {
   //   const initChannel = async () => {
   //     try {
@@ -117,10 +123,10 @@ const ChannelInitializer = () => {
   //       console.error('设置渠道失败', e);
   //     }
   //   };
-    
+
   //   initChannel();
   // }, []);
-  
+
   return null; // 这个组件不渲染任何内容
 };
 

@@ -28,6 +28,7 @@
     "@xmly/xmlog-rn": "^1.0.2",
     "crypto-js": "^4.2.0",
     "events": "^3.3.0",
+    "immer": "^10.1.1",
     "lodash.isequal": "^4.5.0",
     "lottie-react-native": "^7.2.3",
     "react": "19.0.0",

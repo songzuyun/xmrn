@@ -7685,6 +7685,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"immer@npm:^10.1.1":
+  version: 10.1.1
+  resolution: "immer@npm:10.1.1::__archiveUrl=https%3A%2F%2Fregistry.npmmirror.com%2Fimmer%2F-%2Fimmer-10.1.1.tgz"
+  checksum: 10c0/b749e10d137ccae91788f41bd57e9387f32ea6d6ea8fd7eb47b23fd7766681575efc7f86ceef7fe24c3bc9d61e38ff5d2f49c2663b2b0c056e280a4510923653
+  languageName: node
+  linkType: hard
+
 "import-fresh@npm:^2.0.0":
   version: 2.0.0
   resolution: "import-fresh@npm:2.0.0::__archiveUrl=https%3A%2F%2Fregistry.npmmirror.com%2Fimport-fresh%2F-%2Fimport-fresh-2.0.0.tgz"
@@ -12354,6 +12361,7 @@ __metadata:
     crypto-js: "npm:^4.2.0"
     eslint: "npm:^8.19.0"
     events: "npm:^3.3.0"
+    immer: "npm:^10.1.1"
     jest: "npm:^29.6.3"
     lodash.isequal: "npm:^4.5.0"
     lottie-react-native: "npm:^7.2.3"
