@@ -11,6 +11,8 @@ export interface Spec extends TurboModule {
     url: string;
     isPay?: boolean;
   }): Promise<string>;
+
+  getRequestCommonParam(): Promise<any>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('NativeHttp'); 
