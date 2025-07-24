@@ -107,7 +107,7 @@ export interface categoryDetails {
     category_id: number;
     sort_list: SortList[];
     tag_list: TagList[];
-    selected_category_content_list: SelectedCategoryContentList[];
+    selected_category_content_list?: SelectedCategoryContentList[];
 }
 
 export type CategoryAlbumList = PageData<AlbumT>

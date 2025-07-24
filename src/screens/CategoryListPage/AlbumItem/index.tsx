@@ -35,7 +35,7 @@ const AlbumItem = ({
         <Touch activeOpacity={1} onPress={handleJumpAlbumPage}>
             <View style={[styles.container, {width: albumItemWidth}]}>
                 <CoverImage
-                    cover={album.cover.large?.url ?? album.cover.middle?.url}
+                    cover={album.img}
                     playCount={album.play_count}
                     tags={album.subscript_configs}
                     playerId={album.id.toString()}

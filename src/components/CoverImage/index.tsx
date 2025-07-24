@@ -108,6 +108,7 @@ const CoverImage = ({
     };
   }, [cover, withRankNumber, rankNumber]);
 
+  // songzuyun todo
   const renderTag = () => {
     if (tags && tags.length > 0) {
       const width = (tags[0].height / tags[0].width) * xmCarUIEle(30)

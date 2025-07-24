@@ -12,8 +12,8 @@ import {
     ScrollView,
     RefreshControl,
 } from 'react-native';
-import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
-import {RootStackParamList, RootNavigationProps, AlbumDetailPageNavigationProp} from '../../routes/type';
+import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
+import { RootStackParamList, RootNavigationProps, AlbumDetailPageNavigationProp } from '../../routes/type';
 import Header from '../../components/Header';
 import { ThemeContext } from '../../context/themeContext';
 import { xmCarUIEle, xmCarUIFont, xmCarUIShortFont } from "../../utils/bigScreen";
@@ -45,6 +45,7 @@ import { InViewPort } from '@xmly/rn-components/dist/InViewPort';
 import { ListFooterInViewPortGroupName } from '../../constants';
 import DefaultLoading from '../../components/DefaultLoading';
 import { EntryPlayPageFrom } from '../../utils/traceUtil';
+import { getAlbumsById, getSubscribe, getUnsubscribe } from "../../services/api";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -109,7 +110,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
         const unsubscribeBlur = navigation.addListener('blur', () => {
             // 页面失去焦点时退出全屏
             NativeAlbumDetail.release();
-          });
+        });
         return () => {
             listFooterInViewChecker.dispose({ abort: true });
             unsubscribeBlur()
@@ -130,7 +131,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
         NativeAlbumDetail.init(safetyToString(albumId), true).then((_) => {
 
         });
-       
+
         const trackDataChangeListener = GlobalEventEmitter.addListener(
             'onAlbumDataChanged',
             (data: PageData<TrackItem>) => {
@@ -149,7 +150,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
             }
         )
 
-        
+
 
         return () => {
             console.log('🎵🎵🎵 移除事件监听器');
@@ -211,9 +212,22 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
         try {
             setFetchStatus(FetchStatus.loading);
             console.log('🎵🎵🎵 fetchAlbumDetail albumId ' + albumId);
-            const res = await requestAlbumDetail(String(albumId.toString()));
-            const data: AlbumDetailData = JSON.parse(res);
-            setAlbumDetail(data);
+            // const res = await requestAlbumDetail(String(albumId.toString()));
+            // const data: AlbumDetailData = JSON.parse(res);
+            // setAlbumDetail(data);
+            // console.log('--------requestAlbumDetail', data);
+
+
+            const res = await getAlbumsById({ uid: userInfo.detailInfo?.uid, album_id: String(albumId.toString()), page: 1, limit: 20 })
+            // 专辑详情只取album和play_count，列表用原生的逻辑
+            const formatRes = {
+                ...res.album,
+                is_subscribed: res.album.is_subscribe,
+                play_count: res.count
+            }
+            setAlbumDetail(formatRes);
+            // console.log('------formatRes', formatRes);
+
             setFetchStatus(FetchStatus.finished);
         } catch (error) {
             console.error('获取专辑详情失败:', error);
@@ -254,7 +268,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
 
     const handleTrackPress = (track: TrackItem) => {
         NativeRNAudioPlayer.playWithMediaId(track.mediaId);
-        navigation.navigate('PlayPage', { albumId: albumId.toString(),from: EntryPlayPageFrom.ALBUM_DETAIL })
+        navigation.navigate('PlayPage', { albumId: albumId.toString(), from: EntryPlayPageFrom.ALBUM_DETAIL })
     }
 
     const handleRetry = () => {
@@ -278,12 +292,34 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
             }
 
             // 调用原生方法
-            const subscribePromise = newSubscribedState
-                ? NativeAccount.subscribe(safetyToString(albumId))
-                : NativeAccount.unsubscribe(safetyToString(albumId));
+            // const subscribePromise = newSubscribedState
+            //     ? NativeAccount.subscribe(safetyToString(albumId))
+            //     : NativeAccount.unsubscribe(safetyToString(albumId));
 
             // 处理订阅结果
-            subscribePromise.then(() => {
+            // subscribePromise.then(() => {
+            //     // 成功时更新 albumDetail
+            //     if (albumDetail) {
+            //         setAlbumDetail({
+            //             ...albumDetail,
+            //             is_subscribed: newSubscribedState
+            //         });
+            //     }
+            // }).catch((error: any) => {
+            //     // 失败时回滚状态
+            //     console.error('订阅操作失败:', error);
+            //     setIsSubscribed(!newSubscribedState);
+            //     if (albumDetail) {
+            //         setAlbumDetail({
+            //             ...albumDetail,
+            //             is_subscribed: !newSubscribedState
+            //         });
+            //     }
+            // });
+
+            // 处理订阅结果
+            const func = newSubscribedState ? getSubscribe : getUnsubscribe
+            func({ album_id: Number(albumId), access_token: userInfo?.tokenInfo?.access_token || '' }).then((res) => {
                 // 成功时更新 albumDetail
                 if (albumDetail) {
                     setAlbumDetail({
@@ -329,14 +365,14 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                 NativeRNAudioPlayer.pause();
             } else if (isPaused) {
                 NativeRNAudioPlayer.play();
-                navigation.navigate('PlayPage', { albumId: albumId.toString() , from: EntryPlayPageFrom.ALBUM_DETAIL})
+                navigation.navigate('PlayPage', { albumId: albumId.toString(), from: EntryPlayPageFrom.ALBUM_DETAIL })
             } else {
                 NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
-                navigation.navigate('PlayPage', { albumId: albumId.toString() , from: EntryPlayPageFrom.ALBUM_DETAIL})
+                navigation.navigate('PlayPage', { albumId: albumId.toString(), from: EntryPlayPageFrom.ALBUM_DETAIL })
             }
         } else {
             NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
-            navigation.navigate('PlayPage', { albumId: albumId.toString() , from: EntryPlayPageFrom.ALBUM_DETAIL})
+            navigation.navigate('PlayPage', { albumId: albumId.toString(), from: EntryPlayPageFrom.ALBUM_DETAIL })
         }
     };
 
@@ -412,13 +448,13 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
         return (
             <View
                 style={[styles.statsLandscapeView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
-                {getCommentTag()}
+                {/* {getCommentTag()} */}
                 {(albumDetail.play_count > 0) &&
                     <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)} />}
-                {(albumDetail.extra_info.subscribe_count > 0) &&
-                    <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)} />}
-                {(albumDetail.include_track_count > 0) &&
-                    <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'} />}
+                {(albumDetail.subscribe_count > 0) &&
+                    <StatItem label="订阅量" value={formatPlayCount(albumDetail.subscribe_count)} />}
+                {(albumDetail.track_count > 0) &&
+                    <StatItem label="连载集数" value={formatPlayCount(albumDetail.track_count)} extra={'集'} />}
             </View>
         );
     }
@@ -429,13 +465,13 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
         return (
             <View
                 style={[styles.statsPortraitView, isLandscape ? styles.statsTextLandscape : styles.statsTextPortrait]}>
-                {getCommentTag()}
+                {/* {getCommentTag()} */}
                 {(albumDetail.play_count > 0) &&
                     <StatItem label="播放量" value={formatPlayCount(albumDetail.play_count)} />}
-                {(albumDetail.extra_info.subscribe_count > 0) &&
-                    <StatItem label="订阅量" value={formatPlayCount(albumDetail.extra_info.subscribe_count)} />}
-                {(albumDetail.include_track_count > 0) &&
-                    <StatItem label="连载集数" value={formatPlayCount(albumDetail.include_track_count)} extra={'集'} />}
+                {(albumDetail.subscribe_count > 0) &&
+                    <StatItem label="订阅量" value={formatPlayCount(albumDetail.subscribe_count)} />}
+                {(albumDetail.track_count > 0) &&
+                    <StatItem label="连载集数" value={formatPlayCount(albumDetail.track_count)} extra={'集'} />}
             </View>
         );
     }
@@ -519,7 +555,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                             resizeMode='contain'
                         />
                         <CoverImage
-                            cover={albumDetail.cover?.middle?.url}
+                            cover={albumDetail.img}
                             isDarkMode={isDarkMode}
                             tags={albumDetail.subscript_configs}
                         />
@@ -533,7 +569,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                         style={styles.authorContainerLandscape}
                         onPress={handleAuthorClick}>
                         <Image
-                            source={{ uri: albumDetail.announcer?.avatar_url }}
+                            source={{ uri: albumDetail.announcer?.avatar }}
                             style={styles.avatar}
                         />
                         <Text
@@ -553,12 +589,12 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                             onPress={handleSubscribe}>
                             {getSubscribeButtonContent()}
                         </TouchableOpacity>
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                             activeOpacity={1}
                             style={[styles.similarButton, { backgroundColor: theme.select_tab_btn_color }]}
                             onPress={handleFindSimilar}>
                             {getSimilarButtonContent()}
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                     </View>
                 </View>
             </View>
@@ -577,7 +613,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                             resizeMode='contain'
                         />
                         <CoverImage
-                            cover={albumDetail.cover?.middle?.url}
+                            cover={albumDetail.img}
                             isDarkMode={isDarkMode}
                             tags={albumDetail.subscript_configs}
                         />
@@ -594,7 +630,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                         style={styles.authorContainerPortrait}
                         onPress={handleAuthorClick}>
                         <Image
-                            source={{ uri: albumDetail.announcer?.avatar_url }}
+                            source={{ uri: albumDetail.announcer?.avatar }}
                             style={styles.avatar}
                         />
                         <Text
@@ -614,12 +650,12 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                             onPress={handleSubscribe}>
                             {getSubscribeButtonContent()}
                         </TouchableOpacity>
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                             activeOpacity={1}
                             style={[styles.similarButton, { backgroundColor: theme.select_tab_btn_color }]}
                             onPress={handleFindSimilar}>
                             {getSimilarButtonContent()}
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                     </View>
                 </View>
             </View>
@@ -702,15 +738,15 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                 }
                 stickyHeaderIndices={[1, 2]} 
                 > */}
-                <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={albumDetail == null ? 0 : 1}>
-                    <Animated.View
-                        ref={headerRef}
-                        onLayout={onHeaderLayout}>
-                        {isLandscape ? LandscapeHeader : PortraitHeader}
-                    </Animated.View>
-                    {TrackListControl}
-                    {TrackListContainer}
-                </DefaultLoading>
+            <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={albumDetail == null ? 0 : 1}>
+                <Animated.View
+                    ref={headerRef}
+                    onLayout={onHeaderLayout}>
+                    {isLandscape ? LandscapeHeader : PortraitHeader}
+                </Animated.View>
+                {TrackListControl}
+                {TrackListContainer}
+            </DefaultLoading>
         </View>
     );
 };

@@ -25,6 +25,7 @@ import PlayStatusContext, { PlayStatusProvider, usePlayStatusUpdate, PlaybackSta
 import PlayListContext, { PlayListProvider, usePlayListUpdate, PlayListContextType, PlayListOperationType } from '../../context/PlayListContext'
 import UserLoginStatus from '../../types/userLoginStatus'
 import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
+import { TokenData } from '../../types/tokenType'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
 import { ThemeContext } from '../../context/themeContext'
 import themes from '../../theme'
@@ -51,6 +52,7 @@ import NativeXMDarkMode from '../../specs/NativeXMDarkMode'
 import { MediaMetadataProvider } from '../../context/MediaMetadataContext'
 import { MediaPlaybackStatusProvider } from '../../context/MediaPlaybackStatusContext'
 import RNImageProvider from '../../context/RNImageProvider'
+import { getTokenByMobile, getUserInfo } from "../../services/api"
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -174,6 +176,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   // rnEnv.setEnv(nativeInfo.initData.env.envType)
 
   const [userInfo, setUserInfo] = useState<AccountGetUserInfoData | null>(null)
+  const [tokenInfo, setTokenInfo] = useState<TokenData | null>()
 
   const [isDarkMode, setIsDarkMode] = useState(
     Appearance.getColorScheme() === 'dark',
@@ -188,11 +191,33 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   const { updateUserTabDetail } = useTabs()
   const getUserLoginStatus = async () => {
     try {
-      const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
+      // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
+      // songzuyun todo
+      const tokenRes = await getTokenByMobile({ mobile: '13049389211' })
+      const formatUserInfo = {
+        uid: tokenRes.xm_user_info.id,
+        imgUrl: tokenRes.xm_user_info.avatar_url,
+        nickName: tokenRes.xm_user_info.nickname,
+        phone: '',
+        isLogin: true,
+        isVip: tokenRes.xm_user_info.is_vip,
+        isChildVip: tokenRes.xm_user_info.is_vip,
+        isMasterClassVip: tokenRes.xm_user_info.is_vip,
+        vipExpireTime: tokenRes.xm_user_info.vip_expired_at,
+        childVipExpireTime: tokenRes.xm_user_info.vip_expired_at,
+        masterClassVipExpireTime: tokenRes.xm_user_info.vip_expired_at,
+      } as AccountGetUserInfoData
+      const formatTokenInfo = {
+        access_token: tokenRes.access_token,
+        refresh_token: tokenRes.refresh_token,
+        access_expired_at: Date.now() + Number(tokenRes.expires_in) * 1000
+      } as TokenData
+
       setLoginStatus(
-        res.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
+        formatUserInfo.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
       )
-      setUserInfo(res)
+      setUserInfo(formatUserInfo)
+      setTokenInfo(formatTokenInfo)
     } catch (err) {
       console.log(err)
       setLoginStatus(UserLoginStatus.notLogin)
@@ -221,12 +246,27 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
 
   const handleUserInfoUpdated = async () => {
     try {
-      const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
+      // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
+      const res = await getUserInfo({ access_token: tokenInfo?.access_token || '' })
       console.log('🍒🍒🍒🍒handleUserInfoUpdated', res)
-      setUserInfo(res)
+      const formatUserInfo = {
+        uid: res.xm_user_info.id,
+        imgUrl: res.xm_user_info.avatar_url,
+        nickName: res.xm_user_info.nickname,
+        phone: '',
+        isLogin: true,
+        isVip: res.xm_user_info.is_vip,
+        isChildVip: res.xm_user_info.is_vip,
+        isMasterClassVip: res.xm_user_info.is_vip,
+        vipExpireTime: res.xm_user_info.vip_expired_at,
+        childVipExpireTime: res.xm_user_info.vip_expired_at,
+        masterClassVipExpireTime: res.xm_user_info.vip_expired_at,
+      } as AccountGetUserInfoData
+      setUserInfo(formatUserInfo)
       setLoginStatus(
-        res.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
+        formatUserInfo.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
       )
+      // songzuyun todo
       updateUserTabDetail()
     } catch (err) { }
   }
@@ -300,8 +340,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   }, [handleShowAgent]);
 
   const userInfoContextValue = useMemo(
-    () => ({ loginStatus, detailInfo: userInfo }),
-    [loginStatus, userInfo],
+    () => ({ loginStatus, detailInfo: userInfo, tokenInfo }),
+    [loginStatus, userInfo, tokenInfo],
   )
 
   const [statusBarStyleForDark, statusBarStyleForLight] = statusBarStyleConfig
@@ -324,35 +364,35 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
                   <PlayListProvider>
                     <PlayStatusManager>
                       <PlayListManager>
-                          <PlayProgressProvider>
-                            <PlayerPageInfoProvider>
-                              <PlayListRefreshProvider>
-                                <UserInfoContext.Provider value={userInfoContextValue}>
-                                  <DarkModeContext.Provider value={isDarkMode}>
-                                    <RNImageProvider>
-                                      <ThemeContext.Provider value={isDarkMode ? themes.dark : themes.light}>
-                                        <AlbumLayoutProvider>
-                                          <WebSocketProvider>
-                                            <AISubtitleProvider>
-                                              {children}
-                                              {showAgent.visible && <Agent params={showAgent.params} />}
-                                              <Dialog />
-                                              {showPermissionDialog && (
-                                                <AudioRecordPermissionDialog
-                                                  visible={showPermissionDialog}
-                                                  onClose={() => setShowPermissionDialog(false)}
-                                                />
-                                              )}
-                                            </AISubtitleProvider>
-                                          </WebSocketProvider>
-                                        </AlbumLayoutProvider>
-                                      </ThemeContext.Provider>
-                                    </RNImageProvider>
-                                  </DarkModeContext.Provider>
-                                </UserInfoContext.Provider>
-                              </PlayListRefreshProvider>
-                            </PlayerPageInfoProvider>
-                          </PlayProgressProvider>
+                        <PlayProgressProvider>
+                          <PlayerPageInfoProvider>
+                            <PlayListRefreshProvider>
+                              <UserInfoContext.Provider value={userInfoContextValue}>
+                                <DarkModeContext.Provider value={isDarkMode}>
+                                  <RNImageProvider>
+                                    <ThemeContext.Provider value={isDarkMode ? themes.dark : themes.light}>
+                                      <AlbumLayoutProvider>
+                                        <WebSocketProvider>
+                                          <AISubtitleProvider>
+                                            {children}
+                                            {showAgent.visible && <Agent params={showAgent.params} />}
+                                            <Dialog />
+                                            {showPermissionDialog && (
+                                              <AudioRecordPermissionDialog
+                                                visible={showPermissionDialog}
+                                                onClose={() => setShowPermissionDialog(false)}
+                                              />
+                                            )}
+                                          </AISubtitleProvider>
+                                        </WebSocketProvider>
+                                      </AlbumLayoutProvider>
+                                    </ThemeContext.Provider>
+                                  </RNImageProvider>
+                                </DarkModeContext.Provider>
+                              </UserInfoContext.Provider>
+                            </PlayListRefreshProvider>
+                          </PlayerPageInfoProvider>
+                        </PlayProgressProvider>
                       </PlayListManager>
                     </PlayStatusManager>
                   </PlayListProvider>

@@ -108,6 +108,7 @@ function request(config) {
         const commonParamObj = JSON.parse(localCommonParam)
         let { app_key, app_secret, client_os_type, device_id, device_id_type, version } = commonParamObj
         // 临时放在js代码里，后面统一从原生工程渠道里获取
+        // songzuyun todo
         app_key = '34aecaefc4664e07b3318b735226edb2'
         app_secret = '490D4060045BE6A9C43C54C5A1EDA193'
         const commonParam = { app_key, device_id, device_id_type }

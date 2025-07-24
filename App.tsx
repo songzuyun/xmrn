@@ -13,6 +13,7 @@ import NativeLoadTime from './src/specs/NativeLoadTime'
 import { ChannelProvider } from './src/context/ChannelContext'
 import { NetworkErrorView } from './src/components/DefaultLoading'
 import useRequestStore from './src/store/useRequestStore'
+import useAppInfoStore from './src/store/useAppInfoStore'
 
 interface AppConfig {
   appKey: string;
@@ -36,7 +37,8 @@ const InnerApp = (props: NativeInfo) => {
   const { fetchTabsData } = useTabs()
 
   const { getCommonParam } =
-    useRequestStore();
+    useRequestStore()
+  const { getAppInfo } = useAppInfoStore()
 
   const initialRouteNameIsHomePage = !(
     props.initData?.title &&
@@ -47,6 +49,7 @@ const InnerApp = (props: NativeInfo) => {
   useEffect(() => {
     init()
     getCommonParam()
+    getAppInfo()
   }, [])
 
   const init = async () => {

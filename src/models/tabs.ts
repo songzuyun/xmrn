@@ -50,9 +50,41 @@ const useTabs = create<TabsState>((set, get) => ({
   tabDetails: {},
   fetchTabsData: async () => {
     try {
-      const res = await requestTabs()
+      // const res = await requestTabs()
+
+      // iot业务默认我的/推荐/分类三个tab，不需要走接口，启动id和tab_type固定，不能随意修改
+      const res = [
+        {
+          "id": 1338,
+          "tab_type": 0,
+          "tab_name": "我的",
+          "tab_icon": "",
+          "tab_icon_small": "",
+          "tab_icon_small_unselected": "",
+          "corner_mark_url": null
+        },
+        {
+          "id": 1339,
+          "tab_type": 1,
+          "tab_name": "推荐",
+          "tab_icon": "",
+          "tab_icon_small": "",
+          "tab_icon_small_unselected": "",
+          "corner_mark_url": null
+        },
+        {
+          "id": 1340,
+          "tab_type": 5,
+          "tab_name": "分类",
+          "tab_icon": "",
+          "tab_icon_small": "",
+          "tab_icon_small_unselected": "",
+          "corner_mark_url": null
+        }
+      ]
+
       NativeLoadTime.trace('firstResponse')
-      const resParsed: TabItem[] = (JSON.parse(res) || [])?.filter(
+      const resParsed: TabItem[] = (res || [])?.filter(
         (tab: TabItem) => tab.tab_type !== TabType.Radio,
       )
       console.log('🐱tabs', { resParsed })
@@ -76,7 +108,7 @@ const useTabs = create<TabsState>((set, get) => ({
         )
         const initialTab = initialTabIndex !== -1 ? resParsed[initialTabIndex] : undefined
         set(() => ({ initialIndex: initialTabIndex }))
-      
+
         console.log('initialTab index = ', initialTabIndex)
         console.log('initialTab = ', initialTab?.tab_name, initialTab?.id)
 
@@ -138,7 +170,7 @@ const useTabs = create<TabsState>((set, get) => ({
           const myTabControl = new MyTabControl({ tabType: TabType.Mine })
           // 使用refreshData方法获取最新数据
           const updatedData = await myTabControl.refreshData()
-          
+
           // 更新状态
           set((state) => ({
             ...state,
@@ -159,7 +191,7 @@ const useTabs = create<TabsState>((set, get) => ({
       tabs.forEach(async (tab) => {
         // 跳过已经处理的MyTab
         if (tab.tab_type === TabType.Mine) return
-        
+
         const tabDetail = tabDetails[`${tab.id}`]
         if (tabDetail?.isInit) {
           tabsNeedFetch.push(tab)
@@ -186,7 +218,7 @@ const useTabs = create<TabsState>((set, get) => ({
           ...newTabDetails,
         },
       }))
-    } catch (error) {}
+    } catch (error) { }
   },
 }))
 

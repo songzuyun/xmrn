@@ -21,8 +21,155 @@ export const getRefresshToken = () => {
  * @param mobile 手机号
  * @returns 
  */
-export const getTokenByMobile = (mobile: string) => {
-    const url = '/ximalayaos-openapi-xm/bff/oauth2/mobile_user'
+export const getTokenByMobile = ({ mobile }: { mobile: string }) => {
+    const url = `/ximalayaos-openapi-xm/bff/oauth2/mobile_user?mobile=${mobile}`
     return api.get(url)
 }
 
+/**
+ * 获取用户基本信息
+ * @param access_token 访问令牌
+ * @returns 
+ */
+export const getUserInfo = ({ access_token }: { access_token: string }) => {
+    const url = `/ximalayaos-openapi-xm/profile/user_info?access_token=${access_token}`
+    return api.get(url)
+}
+
+/**
+ * 应用配置信息
+ * @returns 
+ */
+export const getAppInfo = () => {
+    const url = '/xmly-iot-api/device/app/info'
+    return api.get(url)
+}
+
+/**
+ * 获取模板数据
+ * @param uid 用户id
+ * @param tag 标签
+ * @returns 
+ */
+export const getTemplateContent = ({ uid, tag }: { uid?: string, tag?: string }) => {
+    const url = `/xmly-iot-api/content/template/get?uid=${uid}&tag=${tag}`
+    return api.get(url)
+}
+
+/**
+ * 获取分类列表
+ * @returns 
+ */
+export const getCategory = () => {
+    const url = `/ximalayaos-openapi-xm/bff/car/get_category`
+    return api.get(url)
+}
+
+/**
+ * 获取二级分类列表
+ * @param category_id 一级分类id 
+ * @returns 
+ */
+export const getCategoryTags = ({ category_id }: { category_id: string }) => {
+    const url = `/ximalayaos-openapi-xm/bff/car/get_category_tags?category_id=${category_id}`
+    return api.get(url)
+}
+
+/**
+ * 获取分类下专辑列表
+ * @param category_id 一级分类id 
+ * @param sort 排序
+ * @param metadata_attributes 二级分类属性
+ * @param page_no 当前页
+ * @returns 
+ */
+export const getCategoryAlbums = ({ category_id, sort, metadata_attributes, page_no }: { category_id: string, sort: string, metadata_attributes?: string, page_no: number }) => {
+    const url = `/ximalayaos-openapi-xm/bff/car/get_category_albums?category_id=${category_id}&sort=${sort}&metadata_attributes=${metadata_attributes}&page_no=${page_no}`
+    return api.get(url)
+}
+
+/**
+ * 
+ * @param album_id 专辑id
+ * @param page 当前页数
+ * @param limit 每页大小
+ * @param record_id 声音id(定位当前声音列表)；当传入该值时，page无效
+ * @param sort asc-正序（默认），desc-倒序
+ * @param uid 用户id
+ * @returns 
+ */
+export const getAlbumsById = ({ album_id, page, limit, record_id, sort, uid }: { album_id: string, page: number, limit: number, record_id?: number, sort?: string, uid?: number }) => {
+    const url = `/xmly-iot-api/content/album/query?album_id=${album_id}&page=${page}&limit=${limit}&record_id=${record_id}&source_type=1&sort=${sort}&uid=${uid}`
+    return api.get(url)
+}
+
+
+/**
+ * 订阅列表
+ * @param access_token 访问令牌
+ * @param page 当前页
+ * @param limit 每页大小
+ * @returns 
+ */
+export const getSubscribeList = ({ access_token, page, limit }: { access_token: string, page: number, limit?: number }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/subscribe/list?access_token=${access_token}&page=${page}&limit=${limit}`
+    return api.get(url)
+}
+
+/**
+ * 订阅
+ * @param access_token 访问令牌
+ * @param album_id 专辑id
+ * @returns 
+ */
+export const getSubscribe = ({ access_token, album_id }: { access_token: string, album_id: number }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/subscribe/subscribe?access_token=${access_token}&album_id=${album_id}`
+    return api.get(url)
+}
+
+/**
+ * 取消订阅
+ * @param access_token 访问令牌
+ * @param album_id 专辑id
+ * @returns 
+ */
+export const getUnsubscribe = ({ access_token, album_id }: { access_token: string, album_id: number }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/subscribe/unsubscribe?access_token=${access_token}&album_id=${album_id}`
+    return api.get(url)
+}
+
+/**
+ * 播放历史列表
+ * @param access_token 访问令牌
+ * @param page 当前页
+ * @param limit 每页大小
+ * @returns 
+ */
+export const getHistoryRecord = ({ access_token, page, limit }: { access_token: string, page: number, limit?: number }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/history/query_record?access_token=${access_token}&page=${page}&limit=${limit}`
+    return api.get(url)
+}
+
+/**
+ * 批量新增播放历史
+ * @param access_token 访问令牌
+ * @param records 记录（json字符串）
+ * @returns 
+ */
+export const getAddHistoryRecord = ({ access_token, records }: { access_token: string, records: string }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/history/add_records?access_token=${access_token}&records=${records}`
+    return api.get(url)
+}
+
+
+/**
+ * 已购列表
+ * @param access_token 访问令牌
+ * @param page 当前页
+ * @param limit 每页大小
+ * @returns 
+ */
+export const getBoughtAlbums = ({ access_token, page, limit }: { access_token: string, page: number, limit?: number }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/business/bought_albums?access_token=${access_token}&page=${page}&limit=${limit}`
+    return api.get(url)
+}

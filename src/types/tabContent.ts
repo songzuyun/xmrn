@@ -462,6 +462,9 @@ export type AlbumDetailData = {
     updated_tracks_count: number
     timeline: string | null // 可能为null
     track_update_at: number // Unix时间戳
+    subscribe_count: number
+    track_count: number
+    img: string
 }
 
 // -----------------
@@ -476,6 +479,7 @@ export type AlbumT = {
     cover: CoverImage
     description: string | null
     subscript_configs?: Tag[] | null
+    img: string
 }
 
 export type TrackT = {
@@ -529,6 +533,7 @@ export interface Announcer {
     ptitle: string
     follower_count: number
     verified: boolean
+    avatar: string
 }
 
 export interface ExtraInfo {
