@@ -1,13 +1,13 @@
-import React, {useContext, useEffect, useState} from 'react'
-import {View, StyleSheet, TouchableOpacity, Image, Text} from 'react-native'
+import React, { useContext, useEffect, useState } from 'react'
+import { View, StyleSheet, TouchableOpacity, Image, Text } from 'react-native'
 import GlobalText from '../../../components/GlobalText'
 import {
     xmCarUIEle, xmCarUIFont,
     xmCarUIHSpace, xmCarUIShortFont,
     xmCarUIVSpace,
 } from '../../../utils/bigScreen'
-import {TrackItem} from '../../../context/AlbumListContext'
-import {ThemeContext} from '../../../context/themeContext'
+import { TrackItem } from '../../../context/AlbumListContext'
+import { ThemeContext } from '../../../context/themeContext'
 import listen_history_tag from "../../../appImages/listen_history_tag";
 import player_list_current_icon from "../../../appImages/player_list_current_icon";
 import ic_play from "../../../appImages/ic_play";
@@ -20,10 +20,10 @@ interface TrackListItemProps {
     onPress?: () => void
 }
 
-const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isLandscape, isCurrentPlaying, onPress}) => {
+const TrackListItem: React.FC<TrackListItemProps> = ({ item, index, isLandscape, isCurrentPlaying, onPress }) => {
     const theme = useContext(ThemeContext)
 
-    const TagImage: React.FC<{tagUrl: string, index: number}> = ({tagUrl, index}) => {
+    const TagImage: React.FC<{ tagUrl: string, index: number }> = ({ tagUrl, index }) => {
         const [aspectRatio, setAspectRatio] = useState(1);
 
         useEffect(() => {
@@ -39,8 +39,8 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isLandscape, 
         return (
             <Image
                 key={index}
-                source={{uri: tagUrl}}
-                style={[styles.tagImage, {aspectRatio}]}
+                source={{ uri: tagUrl }}
+                style={[styles.tagImage, { aspectRatio }]}
                 resizeMode='contain'
             />
         );
@@ -55,20 +55,21 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isLandscape, 
             <View style={styles.leftIcon}>
                 {isCurrentPlaying ? (
                     <View style={styles.playingIconContainer}>
-                        <Image source={player_list_current_icon} style={styles.playingIcon}/>
+                        <Image source={player_list_current_icon} style={styles.playingIcon} />
                     </View>
-                ) : <GlobalText style={[styles.indexText, {color: theme.textColor}]}>{item.playIndex}</GlobalText>}
+                ) : <GlobalText style={[styles.indexText, { color: theme.textColor }]}>{item.playIndex}</GlobalText>}
             </View>
             <View style={styles.content}>
-                <GlobalText style={[styles.title, {color: theme.listColor}]}
-                            numberOfLines={1}>{item.title}</GlobalText>
+                <GlobalText style={[styles.title, { color: theme.listColor }]}
+                    numberOfLines={1}>{item.title}</GlobalText>
+                    {/* songzuyun todo处理VIP时是否展示 */}
                 <View style={styles.infoRow}>
                     {item.tagUrlList && item.tagUrlList.length > 0 && (
                         <View style={styles.tagList}>
                             {item.tagUrlList.map((tagUrl, index) => (
                                 <Image
                                     key={index}
-                                    source={{uri: tagUrl}}
+                                    source={{ uri: tagUrl }}
                                     style={styles.tagImage}
                                 />
                             ))}
@@ -80,20 +81,20 @@ const TrackListItem: React.FC<TrackListItemProps> = ({item, index, isLandscape, 
                                 source={listen_history_tag}
                                 style={[
                                     styles.durationIcon,
-                                    {tintColor: theme.regularTextColor}
+                                    { tintColor: theme.regularTextColor }
                                 ]}
                                 resizeMode="contain"
                             />
                         </View>
                         <GlobalText
-                            style={[styles.durationContent, {color: theme.regularTextColor}]}>{item.duration}</GlobalText>
+                            style={[styles.durationContent, { color: theme.regularTextColor }]}>{item.duration}</GlobalText>
                     </View>
                     <GlobalText
-                        style={[styles.infoText, {color: theme.regularTextColor}]}>{item.createTime}</GlobalText>
+                        style={[styles.infoText, { color: theme.regularTextColor }]}>{item.createTime}</GlobalText>
                     <View style={styles.playInfoContainer}>
-                        <Image source={ic_play} style={[styles.playIcon, {tintColor: theme.regularTextColor}]}/>
+                        <Image source={ic_play} style={[styles.playIcon, { tintColor: theme.regularTextColor }]} />
                         <GlobalText
-                            style={[styles.playCount, {color: theme.regularTextColor}]}>{item.playCount}</GlobalText>
+                            style={[styles.playCount, { color: theme.regularTextColor }]}>{item.playCount}</GlobalText>
                     </View>
                 </View>
             </View>
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
     itemLandscapeContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        height:  xmCarUIVSpace(142),
+        height: xmCarUIVSpace(142),
         paddingStart: xmCarUIHSpace(35),
         paddingEnd: xmCarUIHSpace(24),
     },
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         marginRight: xmCarUIHSpace(16),
     },
-    playingIconContainer:{
+    playingIconContainer: {
         width: xmCarUIEle(120),
         height: xmCarUIEle(64),
         alignItems: 'center',

@@ -267,6 +267,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
     };
 
     const handleTrackPress = (track: TrackItem) => {
+        // songzuyun todo 处理VIP声音跳转到支付,VIP定义
         NativeRNAudioPlayer.playWithMediaId(track.mediaId);
         navigation.navigate('PlayPage', { albumId: albumId.toString(), from: EntryPlayPageFrom.ALBUM_DETAIL })
     }
@@ -319,7 +320,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
 
             // 处理订阅结果
             const func = newSubscribedState ? getSubscribe : getUnsubscribe
-            func({ album_id: Number(albumId), access_token: userInfo?.tokenInfo?.access_token || '' }).then((res) => {
+            func({ album_id: Number(albumId) }).then((res) => {
                 // 成功时更新 albumDetail
                 if (albumDetail) {
                     setAlbumDetail({

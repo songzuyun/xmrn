@@ -31,8 +31,8 @@ export const getTokenByMobile = ({ mobile }: { mobile: string }) => {
  * @param access_token 访问令牌
  * @returns 
  */
-export const getUserInfo = ({ access_token }: { access_token: string }) => {
-    const url = `/ximalayaos-openapi-xm/profile/user_info?access_token=${access_token}`
+export const getUserInfo = () => {
+    const url = `/ximalayaos-openapi-xm/profile/user_info`
     return api.get(url)
 }
 
@@ -51,7 +51,7 @@ export const getAppInfo = () => {
  * @param tag 标签
  * @returns 
  */
-export const getTemplateContent = ({ uid, tag }: { uid?: string, tag?: string }) => {
+export const getTemplateContent = ({ uid, tag }: { uid?: number, tag?: string }) => {
     const url = `/xmly-iot-api/content/template/get?uid=${uid}&tag=${tag}`
     return api.get(url)
 }
@@ -106,70 +106,64 @@ export const getAlbumsById = ({ album_id, page, limit, record_id, sort, uid }: {
 
 /**
  * 订阅列表
- * @param access_token 访问令牌
  * @param page 当前页
  * @param limit 每页大小
  * @returns 
  */
-export const getSubscribeList = ({ access_token, page, limit }: { access_token: string, page: number, limit?: number }) => {
-    const url = `/ximalayaos-openapi-xm/xfm/subscribe/list?access_token=${access_token}&page=${page}&limit=${limit}`
+export const getSubscribeList = ({ page, limit }: { page: number, limit?: number }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/subscribe/list?page=${page}&limit=${limit}`
     return api.get(url)
 }
 
 /**
  * 订阅
- * @param access_token 访问令牌
  * @param album_id 专辑id
  * @returns 
  */
-export const getSubscribe = ({ access_token, album_id }: { access_token: string, album_id: number }) => {
-    const url = `/ximalayaos-openapi-xm/xfm/subscribe/subscribe?access_token=${access_token}&album_id=${album_id}`
+export const getSubscribe = ({ album_id }: { album_id: number }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/subscribe/subscribe?album_id=${album_id}`
     return api.get(url)
 }
 
 /**
  * 取消订阅
- * @param access_token 访问令牌
  * @param album_id 专辑id
  * @returns 
  */
-export const getUnsubscribe = ({ access_token, album_id }: { access_token: string, album_id: number }) => {
-    const url = `/ximalayaos-openapi-xm/xfm/subscribe/unsubscribe?access_token=${access_token}&album_id=${album_id}`
+export const getUnsubscribe = ({ album_id }: { album_id: number }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/subscribe/unsubscribe?album_id=${album_id}`
     return api.get(url)
 }
 
 /**
  * 播放历史列表
- * @param access_token 访问令牌
  * @param page 当前页
  * @param limit 每页大小
  * @returns 
  */
-export const getHistoryRecord = ({ access_token, page, limit }: { access_token: string, page: number, limit?: number }) => {
-    const url = `/ximalayaos-openapi-xm/xfm/history/query_record?access_token=${access_token}&page=${page}&limit=${limit}`
+export const getHistoryRecord = ({ page, limit }: { page: number, limit?: number }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/history/query_record?page=${page}&limit=${limit}`
     return api.get(url)
 }
 
 /**
  * 批量新增播放历史
- * @param access_token 访问令牌
  * @param records 记录（json字符串）
  * @returns 
  */
-export const getAddHistoryRecord = ({ access_token, records }: { access_token: string, records: string }) => {
-    const url = `/ximalayaos-openapi-xm/xfm/history/add_records?access_token=${access_token}&records=${records}`
+export const getAddHistoryRecord = ({ records }: { records: string }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/history/add_records?records=${records}`
     return api.get(url)
 }
 
 
 /**
  * 已购列表
- * @param access_token 访问令牌
  * @param page 当前页
  * @param limit 每页大小
  * @returns 
  */
-export const getBoughtAlbums = ({ access_token, page, limit }: { access_token: string, page: number, limit?: number }) => {
-    const url = `/ximalayaos-openapi-xm/xfm/business/bought_albums?access_token=${access_token}&page=${page}&limit=${limit}`
+export const getBoughtAlbums = ({ page, limit }: { page: number, limit?: number }) => {
+    const url = `/ximalayaos-openapi-xm/xfm/business/bought_albums?page=${page}&limit=${limit}`
     return api.get(url)
 }

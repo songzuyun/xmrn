@@ -53,6 +53,7 @@ import { MediaMetadataProvider } from '../../context/MediaMetadataContext'
 import { MediaPlaybackStatusProvider } from '../../context/MediaPlaybackStatusContext'
 import RNImageProvider from '../../context/RNImageProvider'
 import { getTokenByMobile, getUserInfo } from "../../services/api"
+import useRequestStore, { userParamInterface } from "../../store/useRequestStore"
 
 type Props = {
   statusBarStyleReverse?: boolean
@@ -189,6 +190,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   )
 
   const { updateUserTabDetail } = useTabs()
+  const { setUserParam } = useRequestStore()
+
   const getUserLoginStatus = async () => {
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
@@ -218,6 +221,11 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       )
       setUserInfo(formatUserInfo)
       setTokenInfo(formatTokenInfo)
+
+      // uid和access_token保持到本地，作为请求公共入参
+      const userParam = { uid: tokenRes.xm_user_info.id, access_token: tokenRes.access_token } as userParamInterface
+      setUserParam(userParam)
+
     } catch (err) {
       console.log(err)
       setLoginStatus(UserLoginStatus.notLogin)
@@ -247,7 +255,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   const handleUserInfoUpdated = async () => {
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
-      const res = await getUserInfo({ access_token: tokenInfo?.access_token || '' })
+      const res = await getUserInfo()
       console.log('🍒🍒🍒🍒handleUserInfoUpdated', res)
       const formatUserInfo = {
         uid: res.xm_user_info.id,

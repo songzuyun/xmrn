@@ -1,4 +1,4 @@
-import useRequestStore, { COMMON_PARAM_KEY } from '../store/useRequestStore'
+import useRequestStore, { COMMON_PARAM_KEY, USER_PARAM_KEY } from '../store/useRequestStore'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { getSignParam } from '../utils/sign'
 import { getParamsFromUrl, objectToQueryParams, getUrlPath } from '../utils/index'
@@ -111,10 +111,20 @@ function request(config) {
         // songzuyun todo
         app_key = '34aecaefc4664e07b3318b735226edb2'
         app_secret = '490D4060045BE6A9C43C54C5A1EDA193'
+        // 普通公共参数
         const commonParam = { app_key, device_id, device_id_type }
+        // query参数
         const querryParam = getParamsFromUrl(url)
-        const realParam = Object.assign(commonParam, querryParam)
+        let realParam = Object.assign(commonParam, querryParam)
+        // 用户公共参数（已登录）
+        const localUserParam = await AsyncStorage.getItem(USER_PARAM_KEY)
+        if (localUserParam) {
+            const userParamObj = JSON.parse(localUserParam)
+            realParam = Object.assign(commonParam, querryParam, userParamObj)
+        }
+        // 参数加密签名
         const signParam = getSignParam(realParam, app_secret)
+        // 拼接完整url
         const queryString = objectToQueryParams(signParam)
         const urlPath = getUrlPath(url)
         const fullUrl = `${BASE_URL}${urlPath}?${queryString}`

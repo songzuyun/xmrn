@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 // 请求公共参数
 export const COMMON_PARAM_KEY = 'common_param_key'
+export const USER_PARAM_KEY = 'user_param_key'
 
 export interface commonParamInterface {
   app_key: string;
@@ -16,17 +17,26 @@ export interface commonParamInterface {
   version: string;
 }
 
+export interface userParamInterface {
+  uid: number;
+  access_token: string
+}
+
+
 
 export type State = {
-  commonParam: commonParamInterface | null;
+  commonParam: commonParamInterface | null,
+  userData: userParamInterface | null
 };
 
 type Action = {
-  getCommonParam: () => void;
+  getCommonParam: () => void,
+  setUserParam: (data: userParamInterface) => void
 };
 
 const initState: () => State = () => ({
   commonParam: null,
+  userData: null
 });
 
 const useRequestStore = create<State & Action>()(
@@ -45,6 +55,9 @@ const useRequestStore = create<State & Action>()(
         });
         console.log("getCommonParam--->", res);
       });
+    },
+    setUserParam(data: userParamInterface) {
+      AsyncStorage.setItem(USER_PARAM_KEY, JSON.stringify(data))
     },
   }))
 );
