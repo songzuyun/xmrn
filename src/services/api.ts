@@ -110,7 +110,7 @@ export const getAlbumsById = ({ album_id, page, limit, record_id, sort, uid }: {
  * @param limit 每页大小
  * @returns 
  */
-export const getSubscribeList = ({ page, limit }: { page: number, limit?: number }) => {
+export const getSubscribeList = ({ page, limit }: { page: number, limit: number }) => {
     const url = `/ximalayaos-openapi-xm/xfm/subscribe/list?page=${page}&limit=${limit}`
     return api.get(url)
 }
@@ -141,7 +141,7 @@ export const getUnsubscribe = ({ album_id }: { album_id: number }) => {
  * @param limit 每页大小
  * @returns 
  */
-export const getHistoryRecord = ({ page, limit }: { page: number, limit?: number }) => {
+export const getHistoryRecord = ({ page, limit }: { page: number, limit: number }) => {
     const url = `/ximalayaos-openapi-xm/xfm/history/query_record?page=${page}&limit=${limit}`
     return api.get(url)
 }

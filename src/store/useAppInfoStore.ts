@@ -43,7 +43,7 @@ const useRequestStore = create<State & Action>()(
     getAppInfo() {
       getAppInfo().then((res: any) => {
         set((state) => {
-          state.appInfo = res
+          state.appInfo = res.data
         });
         console.log("getAppInfo--->", res);
       });

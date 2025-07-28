@@ -162,7 +162,8 @@ function request(config) {
             .then(responseData => {
                 // 处理业务逻辑错误
                 if (responseData.code !== 0) {
-                    // 鉴权失败
+                    // 鉴权失败处理
+                    // songzuyun todo
                     if (responseData.code === 501) {
                         const authError = createError(
                             responseData.msg || responseData.message,
@@ -174,7 +175,7 @@ function request(config) {
                     }
 
                 }
-                resolve(responseData.data);
+                resolve(responseData);
             })
             .catch(error => {
                 clearTimeout(timeoutId);

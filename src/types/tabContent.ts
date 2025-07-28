@@ -371,6 +371,8 @@ export type SubscribeItemData = {
     updated_tracks_count: number
     timeline: string | null // 可能为null
     track_update_at: number // Unix时间戳
+    img: string
+    album_id: number
 }
 export type HistoryItemData = {
     album: AlbumT
@@ -384,6 +386,7 @@ export type HistoryItemData = {
     started_at: number
     track: TrackT
     uid: number
+    break_second: number
 }
 
 export type PurchaseItemData = {
@@ -480,6 +483,7 @@ export type AlbumT = {
     description: string | null
     subscript_configs?: Tag[] | null
     img: string
+    album_id: number
 }
 
 export type TrackT = {
@@ -497,6 +501,8 @@ export type TrackT = {
     play_count: number
     duration: number
     is_authorized: boolean
+    track_id: number
+    img: string
 }
 
 export interface CoverImage {

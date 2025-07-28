@@ -3,6 +3,9 @@ import requestSubscribeList from '../../../../services/requestSubscribeList'
 import { requestHistoryList } from '../../../../services/requestHistoryList'
 import { BaseControl, BaseControlOptions } from './baseControl'
 import { TabContentListItem } from '../../../../types/tabContent'
+import { getSubscribeList, getHistoryRecord } from "../../../../services/api";
+import { LIST_MAX_LENGTH } from '../../../../constants'
+
 
 export default class MyTabControl extends BaseControl {
   constructor(options: BaseControlOptions) {
@@ -16,19 +19,23 @@ export default class MyTabControl extends BaseControl {
     let historyList = []
     try {
       const [subscribeListRes, historyListRes] = await Promise.all([
-        requestSubscribeList(),
-        requestHistoryList(),
+        // requestSubscribeList(),
+        // requestHistoryList(),
+        getSubscribeList({ page: 1, limit: LIST_MAX_LENGTH }),
+        getHistoryRecord({ page: 1, limit: LIST_MAX_LENGTH }),
       ])
-      const subscribeListResParsed = JSON.parse(subscribeListRes)
-      const historyListResParsed = JSON.parse(historyListRes)
-      console.log('🐸', { subscribeListResParsed, historyListResParsed })
-      if (subscribeListResParsed?.code === '200') {
-        subscribeList = subscribeListResParsed.items
+      console.log('------historyListRes', historyListRes);
+
+      // const subscribeListResParsed = JSON.parse(subscribeListRes)
+      // const historyListResParsed = JSON.parse(historyListRes)
+      // console.log('🐸', { subscribeListRes, historyListResParsed })
+      if (subscribeListRes?.code === 0) {
+        subscribeList = subscribeListRes.data
       }
-      if (historyListResParsed?.code === '200') {
-        historyList = historyListResParsed.items
+      if (historyListRes?.code === 0) {
+        historyList = historyListRes.data
       }
-    } catch (error) {}
+    } catch (error) { }
 
     // 创建订阅和历史组合数据
     return {
@@ -43,7 +50,7 @@ export default class MyTabControl extends BaseControl {
   initData = async () => {
     // 获取订阅和历史组合数据
     const subscribeAndHistoryData = await this.fetchSubscribeAndHistory();
-    
+
     // 使用类型断言将结果转换为TabContentListItem<any>[]类型
     return [
       MY_TAB_USER_DATA,
@@ -51,7 +58,7 @@ export default class MyTabControl extends BaseControl {
       MY_TAB_CONTROL_DATA,
     ] as TabContentListItem<any>[];
   }
-  
+
   // 刷新数据的方法，用于在userInfo变化时调用
   refreshData = async () => {
     // 只刷新订阅和历史数据

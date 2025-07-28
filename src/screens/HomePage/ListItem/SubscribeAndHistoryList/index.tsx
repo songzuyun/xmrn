@@ -33,7 +33,7 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
 
   return (
     <View style={styles.moduleHeader}>
-       <View
+      <View
         // onPress={onPress}
         style={styles.titleContainer}
         accessible={true}
@@ -49,7 +49,7 @@ const ModuleTitle = ({ title, onPress }: ModuleTitleProps) => {
           <Image style={styles.iconArrow} source={icon_header_arrow} />
         </View>
       </View>
-      </View>
+    </View>
   )
 }
 
@@ -103,17 +103,18 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
 
   const handleAlbumClick = (album: AlbumT) => {
     eventReport.myPageSubscriptionItemClick({
-      albumId: safetyToString(album.id),
+      albumId: safetyToString(album.album_id),
     })
     console.log('handleAlbumClick album = ', JSON.stringify(album))
     navigation.navigate('AlbumDetailPage', {
       title: album.title,
-      albumId: Number(album.id),
+      albumId: Number(album.album_id),
     })
   }
 
   const handleTrackClick = (track: TrackT) => {
-    eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.id) })
+    eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.track_id) })
+    // songzuyun todo play_source处理
     NativeRNAudioPlayer.playWithAlbum(track.album_id.toString(), track.play_source || null)
     navigation.navigate('PlayPage', { albumId: track.album_id.toString() })
   }
@@ -160,19 +161,19 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
               style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color }]}
               onLayout={handleContainerLayout}
             >
-              <ModuleTitle title={historyData.title} onPress={() => {}}/>
+              <ModuleTitle title={historyData.title} onPress={() => { }} />
               <View style={styles.listWrapper}>
                 {validHistoryItems.length > 0 ? (
                   validHistoryItems
                     .slice(0, Math.min(itemsToShow, validHistoryItems.length))
                     .map((item: any, index: number) => {
-                      const imageUrl = item?.album?.cover?.middle?.url || ''
+                      const imageUrl = item?.album?.img || ''
                       return (
-                        <View key={item?.album?.id || index} style={styles.albumItemContainer}>
+                        <View key={item?.album?.album_id || index} style={styles.albumItemContainer}>
                           <MediaPreviewCard
                             imageUrl={imageUrl}
                             title={item?.album?.title || ''}
-                            playerId={String(item?.album?.id || '')}
+                            playerId={String(item?.album?.album_id || '')}
                             onPress={() => item?.track && handleTrackClick(item.track)}
                           />
                         </View>
@@ -212,48 +213,48 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
             accessible={true}
             accessibilityLabel={historyData.title}
             accessibilityRole="button">
-          <View
-            style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color }]}
-            onLayout={handleContainerLayout}
-          >
-            <ModuleTitle title={subscribeData.title} onPress={() => {}} />
-            <View style={styles.listWrapper}>
-              {subscribeData.item_list.length > 0 ? (
-                subscribeData.item_list.slice(0, Math.min(itemsToShow, subscribeData.item_list.length)).map((item: any, index: number) => {
-                  if (!item) return null;
-                  const album = item as AlbumT
-                  const imageUrl = album?.cover?.middle?.url || ''
-                  return (
-                    <View key={album?.id || index} style={styles.albumItemContainer}>
-                      <MediaPreviewCard
-                        imageUrl={imageUrl}
-                        title={album?.title || ''}
-                        playerId={String(album?.id || '')}
-                        onPress={() => album && handleAlbumClick(album)}
-                      />
-                    </View>
-                  )
-                })
-              ) : (
-                <View style={{ flex: 1 }}>
-                  <CommonView
-                    label='暂无订阅数据'
-                    renderImage={() => {
-                      return (
-                        <Image
-                          style={{
-                            width: xmCarUIEle(180),
-                            height: xmCarUIEle(180),
-                          }}
-                          source={themeImages.default_none_content}
+            <View
+              style={[styles.moduleContainer, { backgroundColor: theme.my_tab_info_bg_color }]}
+              onLayout={handleContainerLayout}
+            >
+              <ModuleTitle title={subscribeData.title} onPress={() => { }} />
+              <View style={styles.listWrapper}>
+                {subscribeData.item_list.length > 0 ? (
+                  subscribeData.item_list.slice(0, Math.min(itemsToShow, subscribeData.item_list.length)).map((item: any, index: number) => {
+                    if (!item) return null;
+                    const album = item as AlbumT
+                    const imageUrl = album?.img || ''
+                    return (
+                      <View key={album?.album_id || index} style={styles.albumItemContainer}>
+                        <MediaPreviewCard
+                          imageUrl={imageUrl}
+                          title={album?.title || ''}
+                          playerId={String(album?.album_id || '')}
+                          onPress={() => album && handleAlbumClick(album)}
                         />
-                      )
-                    }}
-                  />
-                </View>
-              )}
+                      </View>
+                    )
+                  })
+                ) : (
+                  <View style={{ flex: 1 }}>
+                    <CommonView
+                      label='暂无订阅数据'
+                      renderImage={() => {
+                        return (
+                          <Image
+                            style={{
+                              width: xmCarUIEle(180),
+                              height: xmCarUIEle(180),
+                            }}
+                            source={themeImages.default_none_content}
+                          />
+                        )
+                      }}
+                    />
+                  </View>
+                )}
+              </View>
             </View>
-          </View>
           </Touch>
         </View>
       </View>

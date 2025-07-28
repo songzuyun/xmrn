@@ -6,7 +6,7 @@ import useApp from "../../../hooks/useApp";
 import { ThemeContext } from "../../../context/themeContext";
 import PlayStatusContext, { PlaybackState } from "../../../context/playStatusContext";
 import GlobalText from "../../../components/GlobalText";
-import { TrackT } from "../../../types/tabContent";
+import { TrackT, AlbumT } from "../../../types/tabContent";
 import { useNavigation } from '@react-navigation/native';
 import useRNImage from '../../../hooks/useRNImage';
 import album_icon_pause from "../../../appImages/album_icon_pause";
@@ -17,23 +17,24 @@ import { RootNavigationProps } from '../../../routes/type';
 import { EntryPlayPageFrom } from "../../../utils/traceUtil";
 
 type Props = {
+    album?: AlbumT | null;
     track?: TrackT | null;
     played_secs: number;
     activeOpacity?: number;
 }
 
 const TrackItem: React.FC<Props> = ({
-                                        track, played_secs, activeOpacity = 0.7
-                                    }) => {
+    album, track, played_secs, activeOpacity = 0.7
+}) => {
     const theme = useContext(ThemeContext);
     const playStatus = useContext(PlayStatusContext);
-    const {isDarkMode} = useApp();
+    const { isDarkMode } = useApp();
     const { default_album_cover: defaultSource } = useRNImage();
     const navigation = useNavigation<RootNavigationProps>();
 
-    const imageUrl = track?.image?.url || '';
+    const imageUrl = track?.img || '';
     const title = track?.title || '';
-    const displayedAlbumTitle = `专辑：${track?.album_title}`;
+    const displayedAlbumTitle = `专辑：${album?.title}`;
     const duration = formatDuration(track?.duration || 0);
     const playerId = String(track?.id || '');
     const position = played_secs || 0;
@@ -65,8 +66,8 @@ const TrackItem: React.FC<Props> = ({
     const handlePress = () => {
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
-            NativeRNAudioPlayer.playWithTrack(track.id.toString(), track.album_id.toString(), track.play_source || null)
-            navigation.navigate('PlayPage', {albumId: track.album_id.toString(), from: EntryPlayPageFrom.HISTORY_LIST})
+            NativeRNAudioPlayer.playWithTrack(track.track_id.toString(), track.album_id.toString(), track.play_source || null) // songzuyun todo play_source处理
+            navigation.navigate('PlayPage', { albumId: track.album_id.toString(), from: EntryPlayPageFrom.HISTORY_LIST })
         }
     };
 
@@ -90,10 +91,10 @@ const TrackItem: React.FC<Props> = ({
 
                 {imageUrl ? (
                     <FastImage
-                        source={{uri: imageUrl}}
+                        source={{ uri: imageUrl }}
                         style={[
                             styles.coverImage,
-                            {position: 'absolute'}
+                            { position: 'absolute' }
                         ]}
                         resizeMode="cover"
                         onError={() => console.log('MediaCard图片加载失败:', imageUrl)}
@@ -113,7 +114,7 @@ const TrackItem: React.FC<Props> = ({
                 <GlobalText
                     style={[
                         styles.title,
-                        {color: theme.listColor}
+                        { color: theme.listColor }
                     ]}
                     numberOfLines={2}
                 >
@@ -127,7 +128,7 @@ const TrackItem: React.FC<Props> = ({
                             source={listen_history_tag}
                             style={[
                                 styles.durationIcon,
-                                {tintColor: theme.regularTextColor}
+                                { tintColor: theme.regularTextColor }
                             ]}
                             resizeMode="contain"
                         />
@@ -135,7 +136,7 @@ const TrackItem: React.FC<Props> = ({
                     <GlobalText
                         style={[
                             styles.duration,
-                            {color: theme.regularTextColor}
+                            { color: theme.regularTextColor }
                         ]}
                     >
                         {duration}
@@ -143,7 +144,7 @@ const TrackItem: React.FC<Props> = ({
                     <GlobalText
                         style={[
                             styles.progress,
-                            {color: progress >= 100 ? theme.regularTextColor : '#FF7C3Ab3'}
+                            { color: progress >= 100 ? theme.regularTextColor : '#FF7C3Ab3' }
                         ]}
                     >
                         {progressText}
@@ -154,7 +155,7 @@ const TrackItem: React.FC<Props> = ({
                 <GlobalText
                     style={[
                         styles.albumTitle,
-                        {color: theme.regularTextColor}
+                        { color: theme.regularTextColor }
                     ]}
                     numberOfLines={1}
                     ellipsizeMode="tail"

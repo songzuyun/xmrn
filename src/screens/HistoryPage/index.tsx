@@ -1,29 +1,31 @@
-import React, {memo, useContext, useEffect, useRef, useState} from 'react'
-import {View, StyleSheet, FlatList, Image, NativeModules} from 'react-native'
+import React, { memo, useContext, useEffect, useRef, useState } from 'react'
+import { View, StyleSheet, FlatList, Image, NativeModules } from 'react-native'
 import {
     xmCarUIEle,
     xmCarUIFont,
     xmCarUIHSpace,
     xmCarUIVSpace,
 } from '../../utils/bigScreen'
-import {ThemeContext} from '../../context/themeContext'
+import { ThemeContext } from '../../context/themeContext'
 import GlobalText from '../../components/GlobalText'
 import no_subscribe from '../../appImages/no_subscribe'
 import CommonView from "../../components/CommonView"
-import {requestPlayHistory} from "../../services/requestHistoryList"
-import {PlayHistoryInfo} from "../../types/HistoryInfo"
+import { requestPlayHistory } from "../../services/requestHistoryList"
+import { PlayHistoryInfo } from "../../types/HistoryInfo"
 import TrackItem from "./TrackItem"
 import ListFooter from "../../components/ListFooter"
-import {FetchStatus} from "../../types/fetchStatus"
+import { FetchStatus } from "../../types/fetchStatus"
 import Header from "../../components/Header";
-import {RouteProp, useNavigation, useRoute} from "@react-navigation/native";
-import {HistoryItemData} from "../../types/tabContent";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { HistoryItemData } from "../../types/tabContent";
 import default_none_content from "../../appImages/default_none_content";
-import {PageType} from "../../types/pageType";
-import {RootNavigationProps} from "../../routes/type";
+import { PageType } from "../../types/pageType";
+import { RootNavigationProps } from "../../routes/type";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage'
 import DefaultLoading from '../../components/DefaultLoading'
+import { getHistoryRecord } from "../../services/api";
+import { LIST_LENGTH } from '../../constants'
 
 interface RouteParams {
     title: string
@@ -35,7 +37,7 @@ const PlayHistoryPage = () => {
     const theme = useContext(ThemeContext)
     const navigation = useNavigation<RootNavigationProps>()
     const route = useRoute<PlayHistoryPageRouteProp>()
-    const {title} = route.params
+    const { title } = route.params
     const [historyList, setHistoryList] = useState<HistoryItemData[]>([])
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
     const [hasMore, setHasMore] = useState(true)
@@ -62,17 +64,19 @@ const PlayHistoryPage = () => {
     const fetchHistoryData = async () => {
         try {
             const currentPageNo = pageNo.current
-            const response = await requestPlayHistory(currentPageNo)
-            const resParsed: PlayHistoryInfo = JSON.parse(response)
+            // const response = await requestPlayHistory(currentPageNo)
+            // const resParsed: PlayHistoryInfo = JSON.parse(response)
+            const response = await getHistoryRecord({ page: currentPageNo, limit: LIST_LENGTH })
 
-            if (resParsed.items) {
+            if (response.data) {
                 if (currentPageNo === 1) {
-                    setHistoryList(resParsed.items)
+                    setHistoryList(response.data)
                 } else {
-                    setHistoryList(prev => [...prev, ...resParsed.items])
+                    setHistoryList(prev => [...prev, ...response.data])
                 }
 
-                const hasMoreData = resParsed.items.length > 0 && currentPageNo < resParsed.pages
+                // const hasMoreData = resParsed.items.length > 0 && currentPageNo < resParsed.pages
+                const hasMoreData = response.data.length > 0 && currentPageNo < Math.ceil(response.total / LIST_LENGTH)
                 if (hasMoreData) {
                     setHasMore(true)
                     pageNo.current = currentPageNo + 1
@@ -105,23 +109,24 @@ const PlayHistoryPage = () => {
         fetchHistoryData()
     }
 
-    const renderHistoryItem = ({item}: { item: HistoryItemData }) => {
+    const renderHistoryItem = ({ item }: { item: HistoryItemData }) => {
         if (item.album) {
             return (
                 <TrackItem
-                    key={item.track.id}
+                    key={item.track.track_id}
                     track={item.track}
-                    played_secs={item.played_secs}
-                    activeOpacity={1}/>
+                    album={item.album}
+                    played_secs={item.break_second} // songzuyun todo played_secs 处理
+                    activeOpacity={1} />
             )
         }
         return null
     }
 
     return (
-        <View style={[styles.container, {backgroundColor: theme.bg_color}]}>
+        <View style={[styles.container, { backgroundColor: theme.bg_color }]}>
             <StatusBarView />
-            <Header title={title || '历史播放'}/>
+            <Header title={title || '历史播放'} />
             <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={historyList.length}>
                 <View style={styles.content}>
                     <FlatList
@@ -131,7 +136,7 @@ const PlayHistoryPage = () => {
                         keyExtractor={(item) => item.album?.id?.toString() || Math.random().toString()}
                         onEndReached={onEndReached}
                         onEndReachedThreshold={0.1}
-                        ListFooterComponent={() => <ListFooter onShow={onEndReached} hasMore={hasMore}/>}
+                        ListFooterComponent={() => <ListFooter onShow={onEndReached} hasMore={hasMore} />}
                     />
                 </View>
             </DefaultLoading>

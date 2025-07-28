@@ -24,6 +24,7 @@ export const TabBarWidth =
 export const LIST_MAX_LENGTH = 5
 export const BANNER_MAX_LENGTH = 3
 export const ALL_CATEGORY_LIST_LENGTH_ONE_LINE = 5
+export const LIST_LENGTH = 20
 
 // 推荐tab模块数据
 export const RECOMMEND_TAB_DATA = {

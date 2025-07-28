@@ -18,14 +18,15 @@ export default class CommonTabControl extends BaseControl {
     try {
       if (this.tabType === TabType.Recommend) {
         const res = await getTemplateContent({})
-        return res || []
+        return res.data || []
       }
       if (this.tabType === TabType.AllCategory) {
         // const res = await requestTabContent({ tabId: this.tabId })
         // console.log('-----requestTabContent', JSON.parse(res));
 
 
-        const res = await getCategory()
+        const response = await getCategory()
+        const res = response.data
         // console.log('--------getCategory', res);
 
         // 过滤广播类型 type=2

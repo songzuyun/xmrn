@@ -1,4 +1,4 @@
-import React, {memo, useContext, useEffect, useRef, useState} from 'react'
+import React, { memo, useContext, useEffect, useRef, useState } from 'react'
 import {
     View,
     StyleSheet,
@@ -16,26 +16,28 @@ import {
     xmCarUIHSpace,
     xmCarUIVSpace,
 } from '../../utils/bigScreen'
-import {ThemeContext} from '../../context/themeContext'
+import { ThemeContext } from '../../context/themeContext'
 import CommonView from "../../components/CommonView"
-import {requestMySubscribeList} from "../../services/requestSubscribeList"
+import { requestMySubscribeList } from "../../services/requestSubscribeList"
 import AlbumItem from "./AlbumItem"
 import ListFooter from "../../components/ListFooter"
-import {FetchStatus} from "../../types/fetchStatus"
+import { FetchStatus } from "../../types/fetchStatus"
 import Header from "../../components/Header"
-import {RouteProp, useRoute, useNavigation} from "@react-navigation/native"
-import {SubscribeItemData} from "../../types/tabContent"
-import {getItemsPerRow, ListType} from "../../utils/layoutUtils"
-import {useContainerSize} from "../../context/ContainerSizeContext"
-import {ScrollAnalyticWapper} from "@xmly/react-native-page-analytics"
+import { RouteProp, useRoute, useNavigation } from "@react-navigation/native"
+import { SubscribeItemData } from "../../types/tabContent"
+import { getItemsPerRow, ListType } from "../../utils/layoutUtils"
+import { useContainerSize } from "../../context/ContainerSizeContext"
+import { ScrollAnalyticWapper } from "@xmly/react-native-page-analytics"
 import default_none_wifi from "../../appImages/default_none_wifi"
 import default_none_content from "../../appImages/default_none_content"
-import {FlashList} from "@shopify/flash-list"
-import {RootNavigationProps} from '../../routes/type'
-import {PageType} from "../../types/pageType";
+import { FlashList } from "@shopify/flash-list"
+import { RootNavigationProps } from '../../routes/type'
+import { PageType } from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage'
 import DefaultLoading from '../../components/DefaultLoading'
+import { getSubscribeList } from "../../services/api";
+import { LIST_LENGTH } from "../../constants";
 
 interface RouteParams {
     title: string
@@ -50,12 +52,12 @@ type FilterType = 'default' | 'recentUpdate' | 'newSubscribe'
 const SubscribePage = () => {
     const theme = useContext(ThemeContext)
     const route = useRoute<SubscribePageRouteProp>()
-    const {title} = route.params
+    const { title } = route.params
     const [itemsPerRow, setItemsPerRow] = useState(2)
     const [subscribeList, setSubscribeList] = useState<SubscribeItemData[]>([])
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
     const [hasMore, setHasMore] = useState(true)
-    const {containerWidth} = useContainerSize()
+    const { containerWidth } = useContainerSize()
     const pageNo = useRef(1)
     const navigation = useNavigation<RootNavigationProps>()
     const [loading, setLoading] = useState(false)
@@ -63,9 +65,9 @@ const SubscribePage = () => {
     const [activeFilter, setActiveFilter] = useState<FilterType>('default')
 
     const filterTabs = [
-        {type: 'default', label: '默认'},
-        {type: 'recentUpdate', label: '最近更新'},
-        {type: 'newSubscribe', label: '最新订阅'}
+        { type: 'default', label: '默认' },
+        { type: 'recentUpdate', label: '最近更新' },
+        { type: 'newSubscribe', label: '最新订阅' }
     ]
 
     useEffect(() => {
@@ -109,17 +111,23 @@ const SubscribePage = () => {
         try {
             setLoading(true)
             const currentPageNo = pageNo
-            const response = await requestMySubscribeList(currentPageNo, filterType)
-            const resParsed = JSON.parse(response)
+            // const response = await requestMySubscribeList(currentPageNo, filterType)
+            // const resParsed = JSON.parse(response)
 
-            if (resParsed && resParsed.code === '200') {
+            const response = await getSubscribeList({ page: currentPageNo, limit: LIST_LENGTH })
+
+            console.log('---------response', response);
+
+
+            if (response?.data) {
                 if (currentPageNo === 1) {
-                    setSubscribeList(resParsed.items)
+                    setSubscribeList(response.data)
                 } else {
-                    setSubscribeList(prev => [...prev, ...resParsed.items])
+                    setSubscribeList(prev => [...prev, ...response.data])
                 }
 
-                const hasMoreData = resParsed.items.length > 0 && currentPageNo < resParsed.pages
+                // const hasMoreData = response.length > 0 && currentPageNo < resParsed.pages
+                const hasMoreData = response.data.length > 0 && currentPageNo < Math.ceil(response.total / LIST_LENGTH)
                 if (hasMoreData) {
                     setHasMore(true)
                 } else {
@@ -127,7 +135,7 @@ const SubscribePage = () => {
                 }
                 setFetchStatus(FetchStatus.finished)
             } else {
-                console.error('获取订阅数据失败', `code:${resParsed.code},massage:${resParsed.massage}`)
+                console.error('获取订阅数据失败')
                 setFetchStatus(FetchStatus.finished)
             }
         } catch (error) {
@@ -148,7 +156,7 @@ const SubscribePage = () => {
 
     const renderFilterTabs = () => {
         return (
-            <View style={[styles.tabsWrapper, {backgroundColor: theme.select_tab_bg_color}]}>
+            <View style={[styles.tabsWrapper, { backgroundColor: theme.select_tab_bg_color }]}>
                 <ScrollView
                     horizontal
                     contentContainerStyle={styles.tabsContainer}
@@ -159,18 +167,18 @@ const SubscribePage = () => {
                             key={tab.type}
                             style={[
                                 styles.tab,
-                                {backgroundColor: theme.select_tab_btn_color},
+                                { backgroundColor: theme.select_tab_btn_color },
                                 activeFilter === tab.type && styles.activeTab,
-                                activeFilter === tab.type && {backgroundColor: theme.select_tab_active_btn_color}
+                                activeFilter === tab.type && { backgroundColor: theme.select_tab_active_btn_color }
                             ]}
                             onPress={() => handleFilterChange(tab.type as FilterType)}
                         >
                             <Text
                                 style={[
                                     styles.tabText,
-                                    {color: theme.select_tab_title_color},
+                                    { color: theme.select_tab_title_color },
                                     activeFilter === tab.type && styles.activeTabText,
-                                    activeFilter === tab.type && {color: theme.select_tab_active_title_color}
+                                    activeFilter === tab.type && { color: theme.select_tab_active_title_color }
                                 ]}
                             >
                                 {tab.label}
@@ -182,7 +190,7 @@ const SubscribePage = () => {
         )
     }
 
-    const renderSubscribeItem = ({item}: { item: SubscribeItemData }) => {
+    const renderSubscribeItem = ({ item }: { item: SubscribeItemData }) => {
         return (
             <AlbumItem
                 key={item.id}
@@ -193,7 +201,7 @@ const SubscribePage = () => {
 
     const renderSubscribeContent = () => {
         return (
-            <ScrollAnalyticWapper viewStyle={{flex: 1}}>
+            <ScrollAnalyticWapper viewStyle={{ flex: 1 }}>
                 <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={subscribeList.length}>
                     {renderItemList()}
                 </DefaultLoading>
@@ -220,13 +228,13 @@ const SubscribePage = () => {
 
     const renderListFooter = () => {
         console.log('renderListFooter:hasMore', hasMore)
-        return <ListFooter onShow={handleLoadMore} hasMore={hasMore}/>
+        return <ListFooter onShow={handleLoadMore} hasMore={hasMore} />
     }
 
     return (
-        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+        <SafeAreaView style={[styles.container, { backgroundColor: theme.bg_color }]}>
             <StatusBarView />
-            <Header title={title}/>
+            <Header title={title} />
             {renderFilterTabs()}
             {renderSubscribeContent()}
         </SafeAreaView>

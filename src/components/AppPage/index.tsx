@@ -196,7 +196,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
       // songzuyun todo
-      const tokenRes = await getTokenByMobile({ mobile: '13049389211' })
+      const res = await getTokenByMobile({ mobile: '13049389211' })
+      const tokenRes = res.data
       const formatUserInfo = {
         uid: tokenRes.xm_user_info.id,
         imgUrl: tokenRes.xm_user_info.avatar_url,
@@ -248,14 +249,15 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     //   !withoutStatusBarSetting &&
     //   setAndroidStatusBar(nativeInfo.isDarkMode ? false : true)
     console.log('entry AppPage')
-    getUserLoginStatus()
+    // getUserLoginStatus()
     // getPlayBarHeight()
   }, [])
 
   const handleUserInfoUpdated = async () => {
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
-      const res = await getUserInfo()
+      const reponse = await getUserInfo()
+      const res = reponse.data
       console.log('🍒🍒🍒🍒handleUserInfoUpdated', res)
       const formatUserInfo = {
         uid: res.xm_user_info.id,

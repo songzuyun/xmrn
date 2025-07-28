@@ -129,7 +129,8 @@ const CategoryListPage = () => {
             // const response = await requestCategory(safetyToString(categoryId))
             // const categoryDetail: categoryDetails = JSON.parse(response)
 
-            const categoryDetail: categoryDetails = await getCategoryTags({ category_id: safetyToString(categoryId) })
+            const res = await getCategoryTags({ category_id: safetyToString(categoryId) })
+            const categoryDetail: categoryDetails = res.data
             const newSortOptions = categoryDetail.sort_list
             setSortOptions(newSortOptions)
 
@@ -286,7 +287,7 @@ const CategoryListPage = () => {
 
             const res = await getCategoryAlbums({ category_id: safetyToString(categoryId), sort: currentSelection.sort?.value || '', metadata_attributes: currentSelection.tab?.id_str || '', page_no: currentPageNo })
             const resParsed = {
-                items: res
+                items: res.data
             }
             // console.log('------resParsed', resParsed);
 
