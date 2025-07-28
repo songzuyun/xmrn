@@ -14,6 +14,7 @@ import {
     requestSearchRadios,
     requestSearchUsers
 } from '../../services/requestSearchList'
+import { getSearchHotWords, getSearchSuggestWords, getSearchChosen, getSearchAlbums, getSearchTracks } from "../../services/api";
 import BestMatchItem from './BestMatchItem'
 import {
     HotWordItem,
@@ -294,7 +295,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
         // 根据屏幕方向设置页面类型
         if (isLandscape) {
             NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
-        } else {     
+        } else {
             NativePage.setPageType(PageType.PAGE_TYPE_PLAYER);
         }
         console.log('屏幕方向变化:', isLandscape);
@@ -304,7 +305,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
     }, [isLandscape]);
 
     // 从路由参数中获取值
-    const finalDefaultKeyword = defaultKeyword 
+    const finalDefaultKeyword = defaultKeyword
     const finalShowTwoColumns = showTwoColumns
 
     // 搜索输入框内容
@@ -316,7 +317,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
     // 推荐搜索词数据
     const [recommendData, setRecommendData] = useState<HotWordItem[]>([])
     // 当前选中的tab名称
-    const [selectedTab, setSelectedTab] = useState(isRadio? SearchTab.RADIO : SearchTab.FEATURED)
+    const [selectedTab, setSelectedTab] = useState(isRadio ? SearchTab.RADIO : SearchTab.FEATURED)
     // tab下的正式搜索结果数据
     const [searchListData, setSearchListData] = useState<UnifiedSearchItem[]>([])
     // 精选tab下的分组数据（带header）
@@ -374,15 +375,17 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
     useEffect(() => {
         const fetchRecommendData = async () => {
             try {
-                const response = await requestHotWords()
+                // const response = await requestHotWords()
                 // console.log('获取推荐搜索原始响应:', response)
+                const responseData = await getSearchHotWords({ top: 20 })
+                // console.log('-------responseData',responseData)
 
                 // 确保 response 是对象类型
-                const responseData = typeof response === 'string' ? JSON.parse(response) : response
+                // const responseData = typeof response === 'string' ? JSON.parse(response) : response
                 // console.log('解析后的响应数据:', responseData, typeof responseData)
 
-                if (responseData && responseData.items) {
-                    setRecommendData(responseData.items)
+                if (responseData && responseData.data) {
+                    setRecommendData(responseData.data)
                 } else {
                     console.error('响应数据格式不正确:', responseData)
                 }
@@ -406,12 +409,14 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
 
         if (text.trim()) {
             try {
-                const response = await requestSuggestWords(text);
-                const responseData = typeof response === 'string' ? JSON.parse(response) : response;
-                if (responseData && responseData.keywords) {
-                    setSearchResults(responseData.keywords.map((item: SuggestWordItem) => ({
+                // const response = await requestSuggestWords(text);
+                // const responseData = typeof response === 'string' ? JSON.parse(response) : response;
+                const responseData = await getSearchSuggestWords({ q: text })
+                // console.log('------responseData', responseData);
+                if (responseData && responseData.data && responseData.data.search_words) {
+                    setSearchResults(responseData.data.search_words.map((item: SuggestWordItem) => ({
                         id: item.id,
-                        title: item.keyword,
+                        title: item.search_word,
                         play_count: 0
                     })));
                 } else {
@@ -531,7 +536,8 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
         if (isRadio) {
             tabs = [SearchTab.RADIO]
         } else {
-            tabs = [SearchTab.FEATURED, SearchTab.ALBUM, SearchTab.TRACK, SearchTab.RADIO,SearchTab.ANCHOR]
+            // tabs = [SearchTab.FEATURED, SearchTab.ALBUM, SearchTab.TRACK, SearchTab.RADIO, SearchTab.ANCHOR]
+            tabs = [SearchTab.FEATURED, SearchTab.ALBUM, SearchTab.TRACK]
         }
         return (
             <View style={styles.tabContainer}>
@@ -578,30 +584,41 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                     return;
                 }
                 case SearchTab.ALBUM: {
-                    const response = await requestSearchAlbums(keyword, page, PAGE_SIZE);
-                    // console.log('专辑搜索初始数据:', response)
-                    const albumsResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
-                    unifiedResults = albumsResponse.items.map((item: AlbumV2) => ({
+                    // const response = await requestSearchAlbums(keyword, page, PAGE_SIZE);
+                    // // console.log('专辑搜索初始数据:', response)
+                    // const albumsResponse1 = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
+                    // console.log('-------albumsResponse1', albumsResponse1);
+                    const albumsResponse = await getSearchAlbums({ q: keyword, page, limit: PAGE_SIZE })
+                    console.log('-----albumsResponse', albumsResponse);
+                    unifiedResults = albumsResponse.data.albums.map((item: AlbumV2) => ({
                         ...item,
                         title: item.title || '',
                         playCount: (item.play_count || 0).toString(),
                         image: {
-                            url: item.cover?.middle?.url || ''
+                            url: item.img || ''
                         }
                     }));
-                    totalPages = albumsResponse.pages;
+                    totalPages = albumsResponse.data.total_page;
                     break;
                 }
                 case SearchTab.TRACK: {
-                    const response = await requestSearchTracks(keyword, page, PAGE_SIZE);
-                    // console.log('声音搜索初始数据:', response)
-                    const tracksResponse = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
-                    unifiedResults = tracksResponse.items.map((item: TrackV2) => ({
+                    // const response = await requestSearchTracks(keyword, page, PAGE_SIZE);
+                    // // console.log('声音搜索初始数据:', response)
+                    // const tracksResponse1 = typeof response === 'string' ? JSON.parse(response) as UnifiedSearchResponse : response as UnifiedSearchResponse;
+                    // console.log('-----tracksResponse1', tracksResponse1);
+
+                    const tracksResponse = await getSearchTracks({ q: keyword, page, limit: PAGE_SIZE })
+                    // console.log('-----tracksResponse', tracksResponse);
+
+                    unifiedResults = tracksResponse.data.tracks.map((item: TrackV2) => ({
                         ...item,
                         title: item.title || '',
-                        playCount: (item.play_count || 0).toString()
+                        playCount: (item.play_count || 0).toString(),
+                        image: {
+                            url: item?.album_img || ''
+                        }
                     }));
-                    totalPages = tracksResponse.pages;
+                    totalPages = tracksResponse.data.total_page;
                     break;
                 }
                 case SearchTab.RADIO: {
@@ -721,95 +738,136 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
         const listResponse = await requestSearchList(keyword);
         // console.log('精选搜索初始数据:', listResponse)
 
-        const response = typeof listResponse === 'string' ? JSON.parse(listResponse) as SearchListResponse : listResponse as SearchListResponse;
-        // console.log('精选搜索解析后数据:', response)
+        // const response1 = typeof listResponse === 'string' ? JSON.parse(listResponse) as SearchListResponse : listResponse as SearchListResponse;
+        // console.log('精选搜索解析后数据:', response1)
 
         let unifiedResults: FlatListItem[] = [];
 
-        if (response.module_list && response.module_list.length > 0) {
-            response.module_list.forEach((module, moduleIndex) => {
-                if (module.data && module.data.length > 0) {
-                    let sectionType = module.data[0].type
-                    let sectionTitle = getLabelByType(module.data[0].type, module.data[0].title);
-                    const filteredData = module.data.filter((item) => {
-                        if (isAnchorType(item.type) || item.type == 'track' || isAlumnType(item.type)) {
-                            return true
-                        }
-                        return false
-                    })
-                    if (filteredData.length > 0) {
-                        unifiedResults.push({
-                            type: 'header',
-                            title: sectionTitle
-                        } as SectionHeader);
-                        // console.log('精选unifiedResults0:', sectionTitle, filteredData.length)
-                    }
+        // if (response.module_list && response.module_list.length > 0) {
+        //     response.module_list.forEach((module, moduleIndex) => {
+        //         if (module.data && module.data.length > 0) {
+        //             let sectionType = module.data[0].type
+        //             let sectionTitle = getLabelByType(module.data[0].type, module.data[0].title);
+        //             const filteredData = module.data.filter((item) => {
+        //                 // if (isAnchorType(item.type) || item.type == 'track' || isAlumnType(item.type)) {
+        //                 if (item.type == 'track' || isAlumnType(item.type)) {
+        //                     return true
+        //                 }
+        //                 return false
+        //             })
+        //             if (filteredData.length > 0) {
+        //                 unifiedResults.push({
+        //                     type: 'header',
+        //                     title: sectionTitle
+        //                 } as SectionHeader);
+        //                 // console.log('精选unifiedResults0:', sectionTitle, filteredData.length)
+        //             }
 
-                    filteredData.forEach((dataItem, dataIndex) => {
-                        if (dataItem.title != sectionTitle && sectionType != dataItem.type) {
-                            sectionTitle = getLabelByType(dataItem.type, dataItem.title);
-                            sectionType = dataItem.type
-                            unifiedResults.push({
-                                type: 'header',
-                                title: sectionTitle
-                            } as SectionHeader);
-                            // console.log('精选unifiedResults1:', sectionTitle, filteredData.length)
-                        }
+        //             filteredData.forEach((dataItem, dataIndex) => {
+        //                 if (dataItem.title != sectionTitle && sectionType != dataItem.type) {
+        //                     sectionTitle = getLabelByType(dataItem.type, dataItem.title);
+        //                     sectionType = dataItem.type
+        //                     unifiedResults.push({
+        //                         type: 'header',
+        //                         title: sectionTitle
+        //                     } as SectionHeader);
+        //                     // console.log('精选unifiedResults1:', sectionTitle, filteredData.length)
+        //                 }
 
-                        if (moduleIndex == 0) {
-                            let lastItem = dataItem.items[0]
-                            const items = dataItem.items.map(item => {
-                                var itemId = item.id
-                                if ('uid' in item) {
-                                    itemId = (item as AlbumAnchorModuleItem).uid
-                                }
-                                var isUser = isAnchorType(dataItem.type)
-                                return {
-                                    type: 'bestMatch',
-                                    searchType: dataItem.type,
-                                    id: itemId,
-                                    title: getTitleByType(dataItem.type, item),
-                                    imageUrl: getImageUrlByType(dataItem, item),
-                                    intro: lastItem.intro,
-                                    play_count: isUser ? (lastItem as AlbumAnchorModuleItem).followers_counts || 0 : lastItem.play_count || 0,
-                                    playCount: (lastItem.play_count || 0).toString(),
-                                    album_id: dataItem.type == 'track' ? (lastItem as TrackV2).album_id : null,
-                                    play_source: dataItem.type == 'track' ? (lastItem as TrackV2).play_source : null,
-                                    subscript_configs: lastItem.subscript_configs
-                                } as BestMatchItemType;
-                            }).filter((item): item is BestMatchItemType => !!item);
-                            unifiedResults = unifiedResults.concat(items);
-                        } else {
-                            if (dataItem.items && dataItem.items.length > 0) {
-                                const items = dataItem.items.map(item => {
-                                    var itemId = item.id
-                                    if ('uid' in item) {
-                                        itemId = (item as AlbumAnchorModuleItem).uid
-                                    }
-                                    var isUser = isAnchorType(dataItem.type)
-                                    return {
-                                        type: 'Common',
-                                        searchType: dataItem.type,
-                                        id: itemId,
-                                        title: getTitleByType(dataItem.type, item),
-                                        imageUrl: getImageUrlByType(dataItem, item),
-                                        intro: item.intro ?? null,
-                                        play_count: isUser ? (item as AlbumAnchorModuleItem).followers_counts || 0 : item.play_count || 0,
-                                        playCount: (item.play_count || 0).toString(),
-                                        album_id: dataItem.type == 'track' ? (item as TrackV2).album_id : null,
-                                        play_source: dataItem.type == 'track' ? (item as TrackV2).play_source : null,
-                                        isUser: isUser,
-                                        subscript_configs: item.subscript_configs
-                                    } as CommonItem;
-                                }).filter((item): item is CommonItem => !!item);
-                                unifiedResults = unifiedResults.concat(items);
-                            }
-                        }
-                    })
-                }
-            });
-            // console.log('精选:', unifiedResults)
+        //                 if (moduleIndex == 0) { // 最佳匹配
+        //                     let lastItem = dataItem.items[0]
+        //                     const items = dataItem.items.map(item => {
+        //                         var itemId = item.id
+        //                         if ('uid' in item) {
+        //                             itemId = (item as AlbumAnchorModuleItem).uid
+        //                         }
+        //                         var isUser = isAnchorType(dataItem.type)
+        //                         return {
+        //                             type: 'bestMatch',
+        //                             searchType: dataItem.type,
+        //                             id: itemId,
+        //                             title: getTitleByType(dataItem.type, item),
+        //                             imageUrl: getImageUrlByType(dataItem, item),
+        //                             intro: lastItem.intro,
+        //                             play_count: isUser ? (lastItem as AlbumAnchorModuleItem).followers_counts || 0 : lastItem.play_count || 0,
+        //                             playCount: (lastItem.play_count || 0).toString(),
+        //                             album_id: dataItem.type == 'track' ? (lastItem as TrackV2).album_id : null,
+        //                             play_source: dataItem.type == 'track' ? (lastItem as TrackV2).play_source : null,
+        //                             subscript_configs: lastItem.subscript_configs
+        //                         } as BestMatchItemType;
+        //                     }).filter((item): item is BestMatchItemType => !!item);
+        //                     unifiedResults = unifiedResults.concat(items);
+        //                 } else {
+        //                     if (dataItem.items && dataItem.items.length > 0) {
+        //                         const items = dataItem.items.map(item => {
+        //                             var itemId = item.id
+        //                             if ('uid' in item) {
+        //                                 itemId = (item as AlbumAnchorModuleItem).uid
+        //                             }
+        //                             var isUser = isAnchorType(dataItem.type)
+        //                             return {
+        //                                 type: 'Common',
+        //                                 searchType: dataItem.type,
+        //                                 id: itemId,
+        //                                 title: getTitleByType(dataItem.type, item),
+        //                                 imageUrl: getImageUrlByType(dataItem, item),
+        //                                 intro: item.intro ?? null,
+        //                                 play_count: isUser ? (item as AlbumAnchorModuleItem).followers_counts || 0 : item.play_count || 0,
+        //                                 playCount: (item.play_count || 0).toString(),
+        //                                 album_id: dataItem.type == 'track' ? (item as TrackV2).album_id : null,
+        //                                 play_source: dataItem.type == 'track' ? (item as TrackV2).play_source : null,
+        //                                 isUser: isUser,
+        //                                 subscript_configs: item.subscript_configs
+        //                             } as CommonItem;
+        //                         }).filter((item): item is CommonItem => !!item);
+        //                         unifiedResults = unifiedResults.concat(items);
+        //                     }
+        //                 }
+        //             })
+        //         }
+        //     });
+        //     // console.log('精选:', unifiedResults)
+        // }
+
+
+        const response = await getSearchChosen({ q: keyword, page: 1, limit: 100 })
+        // console.log('-------response', response);
+
+        const { best_album, albums, more_albums, recommend_albums, tracks } = response?.data || {}
+
+        if (best_album && best_album.id) {
+            unifiedResults.push({
+                "type": "header",
+                "title": "最佳匹配"
+            })
+            unifiedResults.push({ ...best_album, type: 'bestMatch' })
         }
+        if (albums && albums.length > 0) {
+            unifiedResults.push({
+                "type": "header",
+                "title": "专辑"
+            })
+            const format_albums = albums.map((item: object) => ({ ...item, type: 'Common' }))
+            unifiedResults = unifiedResults.concat(format_albums);
+        }
+        if (recommend_albums && recommend_albums.length > 0) {
+            unifiedResults.push({
+                "type": "header",
+                "title": "推荐专辑"
+            })
+            const format_recommend_albums = recommend_albums.map((item: object) => ({ ...item, type: 'Common' }))
+            unifiedResults = unifiedResults.concat(format_recommend_albums);
+        }
+        if (tracks && tracks.length > 0) {
+            unifiedResults.push({
+                "type": "header",
+                "title": "声音"
+            })
+            const format_tracks = tracks.map((item: any) => ({ ...item, type: 'Common', img: item?.album_img }))
+            unifiedResults = unifiedResults.concat(format_tracks);
+        }
+
+        // console.log('------unifiedResults', unifiedResults);
 
         // 更新分页状态
         if (unifiedResults.length < PAGE_SIZE) {
@@ -865,7 +923,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                 const track = item as TrackV2
                 if (track && track.album_id) {
                     playTrack(item.id, track.album_id, track.play_source || null)
-                    navigateToPlayPage(navigation, track.album_id,EntryPlayPageFrom.SEARCH)
+                    navigateToPlayPage(navigation, track.album_id, EntryPlayPageFrom.SEARCH)
                 }
                 break;
             case SearchTab.ANCHOR:
@@ -1088,7 +1146,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
 
     // 渲染网络异常提示
     const renderNetworkError = () => (
-        <NetworkErrorView  style={styles.emptyContainer} />
+        <NetworkErrorView style={styles.emptyContainer} />
     );
 
     // 高亮显示搜索文本
@@ -1299,7 +1357,8 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                         }
                     ]}
                 >
-                    {selectedTab === SearchTab.ALBUM ? (
+                    {/* {selectedTab === SearchTab.ALBUM ? ( */}
+                    {true ? (
                         <CoverImage
                             cover={item.image?.url || ''}
                             playCount={item.play_count}
@@ -1317,7 +1376,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                                 style={styles.coverImage}
                                 resizeMode="cover"
                             />
-                            
+
                             {item.imageUrl && (
                                 <FastImage
                                     source={{ uri: item.imageUrl }}
@@ -1401,9 +1460,10 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                             }
                         ]}
                     >
-                        {isAlumnType(item.searchType) ? (
+                        {/* {isAlumnType(item.searchType) ? ( */}
+                        {true ? (
                             <CoverImage
-                                cover={item.imageUrl}
+                                cover={item.img}
                                 playCount={item.play_count}
                                 tags={item.subscript_configs}
                                 playerId={item.id.toString()}
@@ -1419,7 +1479,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                                     style={styles.coverImage}
                                     resizeMode="cover"
                                 />
-                                
+
                                 {item.imageUrl && (
                                     <FastImage
                                         source={{ uri: item.imageUrl }}
@@ -1480,14 +1540,14 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
         <View style={{ flex: 1, backgroundColor: theme.bg_color }}>
             <StatusBarView />
             {/* 绝对定位的搜索建议弹窗 */}
-            
+
             {/* 主体内容可滚动，点击空白收起键盘 */}
             <View style={styles.container}>
-            {renderSearchInput()}
-            {renderSearchSuggestions()}
-            {renderMainContent()}
+                {renderSearchInput()}
+                {renderSearchSuggestions()}
+                {renderMainContent()}
             </View>
-            
+
         </View>
     )
 }

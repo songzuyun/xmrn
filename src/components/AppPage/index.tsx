@@ -249,7 +249,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     //   !withoutStatusBarSetting &&
     //   setAndroidStatusBar(nativeInfo.isDarkMode ? false : true)
     console.log('entry AppPage')
-    // getUserLoginStatus()
+    getUserLoginStatus()
     // getPlayBarHeight()
   }, [])
 

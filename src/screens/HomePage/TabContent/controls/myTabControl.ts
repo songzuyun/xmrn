@@ -24,7 +24,7 @@ export default class MyTabControl extends BaseControl {
         getSubscribeList({ page: 1, limit: LIST_MAX_LENGTH }),
         getHistoryRecord({ page: 1, limit: LIST_MAX_LENGTH }),
       ])
-      console.log('------historyListRes', historyListRes);
+      // console.log('------historyListRes', historyListRes);
 
       // const subscribeListResParsed = JSON.parse(subscribeListRes)
       // const historyListResParsed = JSON.parse(historyListRes)

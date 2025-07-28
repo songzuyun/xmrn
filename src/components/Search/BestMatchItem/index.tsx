@@ -57,7 +57,7 @@ const BestMatchItem = ({ item, onPress, searchText, subscript_configs }: Props) 
             >
                 <View style={{ position: 'relative', display: 'flex' }}>
                     <CoverImage
-                        cover={item.imageUrl}
+                        cover={item.img}
                         playCount={item.play_count}
                         tags={item.subscript_configs}
                         playerId={item.id.toString()}

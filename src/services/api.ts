@@ -163,7 +163,66 @@ export const getAddHistoryRecord = ({ records }: { records: string }) => {
  * @param limit 每页大小
  * @returns 
  */
-export const getBoughtAlbums = ({ page, limit }: { page: number, limit?: number }) => {
+export const getBoughtAlbums = ({ page, limit }: { page: number, limit: number }) => {
     const url = `/ximalayaos-openapi-xm/xfm/business/bought_albums?page=${page}&limit=${limit}`
+    return api.get(url)
+}
+
+/**
+ * 搜索专辑
+ * @param q 搜索词
+ * @param sort 排序条件：relation=综合排序，play=播放量排序，recent=最近排序
+ * @param page 当前页
+ * @param limit 每页大小
+ * @returns 
+ */
+export const getSearchAlbums = ({ q, sort, page, limit }: { q: string, sort?: string, page: number, limit: number }) => {
+    const url = `/ximalayaos-openapi-xm/bff/search/album?page=${page}&limit=${limit}&q=${q}&sort=${sort}`
+    return api.get(url)
+}
+
+/**
+ * 搜索声音
+ * @param q 搜索词
+ * @param sort 排序条件：relation=综合排序，play=播放量排序，recent=最近排序
+ * @param page 当前页
+ * @param limit 每页大小
+ * @returns 
+ */
+export const getSearchTracks = ({ q, sort, page, limit }: { q: string, sort?: string, page: number, limit: number }) => {
+    const url = `/ximalayaos-openapi-xm/bff/search/track?page=${page}&limit=${limit}&q=${q}&sort=${sort}`
+    return api.get(url)
+}
+
+/**
+ * 搜索精选
+ * @param q 搜索词
+ * @param sort 排序条件：relation=综合排序，play=播放量排序，recent=最近排序
+ * @param page 当前页
+ * @param limit 每页大小
+ * @returns 
+ */
+export const getSearchChosen = ({ q, sort, page, limit }: { q: string, sort?: string, page: number, limit: number }) => {
+    const url = `/ximalayaos-openapi-xm/bff/search/chosen?page=${page}&limit=${limit}&q=${q}&sort=${sort}`
+    return api.get(url)
+}
+
+/**
+ * 搜索热搜词
+ * @param top 热词数量，默认20
+ * @returns 
+ */
+export const getSearchHotWords = ({ top }: { top: number }) => {
+    const url = `/ximalayaos-openapi-xm/bff/search/hot_words?top=${top}`
+    return api.get(url)
+}
+
+/**
+ * 搜索联想词
+ * @param q 搜索词
+ * @returns 
+ */
+export const getSearchSuggestWords = ({ q }: { q: string }) => {
+    const url = `/ximalayaos-openapi-xm/bff/search/suggest_words?q=${q}`
     return api.get(url)
 }

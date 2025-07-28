@@ -53,11 +53,13 @@ export interface HotWordsResponse {
 export interface SuggestWordItem {
     id: number
     keyword: string
+    search_word: string
 }
 
 export interface SuggestWordsResponse {
     keywords: SuggestWordItem[]
     keyword_total_count: number
+    search_word: SuggestWordItem[]
 }
 
 // 通用分页响应接口
@@ -117,6 +119,7 @@ export interface AlbumV2 extends UnifiedSearchItem {
     price_infos?: any | null
     price_type_id?: number
     quality_score?: number
+    img: string
 }
 
 // 声音相关接口
@@ -138,6 +141,7 @@ export interface TrackV2 extends UnifiedSearchItem {
     play_info?: PlayInfo | null
     played_secs?: number
     play_source?: string
+    album_img?: string
 }
 
 // 广播相关接口
@@ -251,6 +255,7 @@ export interface BestMatchItemType extends BaseSearchResult {
     album_id?: number
     play_source?: string
     subscript_configs?: Tag[] | null
+    img: string
 }
 
 export interface CommonItem extends BaseSearchResult {
@@ -262,6 +267,7 @@ export interface CommonItem extends BaseSearchResult {
     play_source?: string
     isUser?: boolean
     subscript_configs?: Tag[] | null | undefined
+    img: string
 }
 
 export type FlatListItem = SectionHeader | BestMatchItemType | CommonItem
