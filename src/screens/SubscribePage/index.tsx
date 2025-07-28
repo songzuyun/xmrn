@@ -235,7 +235,7 @@ const SubscribePage = () => {
         <SafeAreaView style={[styles.container, { backgroundColor: theme.bg_color }]}>
             <StatusBarView />
             <Header title={title} />
-            {renderFilterTabs()}
+            {/* {renderFilterTabs()} */}
             {renderSubscribeContent()}
         </SafeAreaView>
     )
