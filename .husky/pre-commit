@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+
+# 运行lint-staged
+npx lint-staged
