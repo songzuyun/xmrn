@@ -25,7 +25,6 @@ import PlayStatusContext, { PlayStatusProvider, usePlayStatusUpdate, PlaybackSta
 import PlayListContext, { PlayListProvider, usePlayListUpdate, PlayListContextType, PlayListOperationType } from '../../context/PlayListContext'
 import UserLoginStatus from '../../types/userLoginStatus'
 import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
-import { TokenData } from '../../types/tokenType'
 import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
 import { ThemeContext } from '../../context/themeContext'
 import themes from '../../theme'
@@ -177,7 +176,6 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   // rnEnv.setEnv(nativeInfo.initData.env.envType)
 
   const [userInfo, setUserInfo] = useState<AccountGetUserInfoData | null>(null)
-  const [tokenInfo, setTokenInfo] = useState<TokenData | null>()
 
   const [isDarkMode, setIsDarkMode] = useState(
     Appearance.getColorScheme() === 'dark',
@@ -190,14 +188,13 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   )
 
   const { updateUserTabDetail } = useTabs()
-  const { setUserParam } = useRequestStore()
+  const { setUserParam, refreshToken } = useRequestStore()
 
   const getUserLoginStatus = async () => {
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
       // songzuyun todo
-      const res = await getTokenByMobile({ mobile: '13049389211' })
-      const tokenRes = res.data
+      const { data: tokenRes } = await getTokenByMobile({ mobile: '13049389211' })
       const formatUserInfo = {
         uid: tokenRes.xm_user_info.id,
         imgUrl: tokenRes.xm_user_info.avatar_url,
@@ -211,20 +208,14 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
         childVipExpireTime: tokenRes.xm_user_info.vip_expired_at,
         masterClassVipExpireTime: tokenRes.xm_user_info.vip_expired_at,
       } as AccountGetUserInfoData
-      const formatTokenInfo = {
-        access_token: tokenRes.access_token,
-        refresh_token: tokenRes.refresh_token,
-        access_expired_at: Date.now() + Number(tokenRes.expires_in) * 1000
-      } as TokenData
 
       setLoginStatus(
         formatUserInfo.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
       )
       setUserInfo(formatUserInfo)
-      setTokenInfo(formatTokenInfo)
 
-      // uid和access_token保持到本地，作为请求公共入参
-      const userParam = { uid: tokenRes.xm_user_info.id, access_token: tokenRes.access_token } as userParamInterface
+      // 请求公共参数保存到缓存
+      const userParam = { uid: tokenRes.xm_user_info.id, access_token: tokenRes.access_token, refresh_token: tokenRes.refresh_token, access_expired_at: Date.now() + Number(tokenRes.expires_in) * 1000 } as userParamInterface
       setUserParam(userParam)
 
     } catch (err) {
@@ -253,6 +244,15 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     // getPlayBarHeight()
   }, [])
 
+  // 十分钟刷新一次token
+  useEffect(() => {
+    const timer = setInterval(() => {
+      refreshToken()
+    }, 600000);
+    return () => clearInterval(timer);
+  }, []);
+
+   // songzuyun todo 更新（购买VIP）
   const handleUserInfoUpdated = async () => {
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
@@ -276,7 +276,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       setLoginStatus(
         formatUserInfo.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
       )
-      // songzuyun todo
+     
       updateUserTabDetail()
     } catch (err) { }
   }
@@ -350,8 +350,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   }, [handleShowAgent]);
 
   const userInfoContextValue = useMemo(
-    () => ({ loginStatus, detailInfo: userInfo, tokenInfo }),
-    [loginStatus, userInfo, tokenInfo],
+    () => ({ loginStatus, detailInfo: userInfo }),
+    [loginStatus, userInfo],
   )
 
   const [statusBarStyleForDark, statusBarStyleForLight] = statusBarStyleConfig

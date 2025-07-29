@@ -1,4 +1,4 @@
-import React, { memo, useEffect } from 'react'
+import React, { memo, useEffect, useState } from 'react'
 import { Image, View, NativeModules, StyleSheet } from 'react-native'
 import { NativeInfo } from './src/types/nativeInfo'
 import AppPage from './src/components/AppPage'
@@ -34,10 +34,9 @@ interface AppConfig {
 }
 // 使用Context Provider包裹的内部App组件
 const InnerApp = (props: NativeInfo) => {
+  const [loading, setLoading] = useState(true)
   const { fetchTabsData } = useTabs()
-
-  const { getCommonParam } =
-    useRequestStore()
+  const { getCommonParam } = useRequestStore()
   const { getAppInfo } = useAppInfoStore()
 
   const initialRouteNameIsHomePage = !(
@@ -48,7 +47,9 @@ const InnerApp = (props: NativeInfo) => {
 
   useEffect(() => {
     init()
-    getCommonParam()
+    getCommonParam().then((res: any) => {
+      setLoading(false)
+    })
     getAppInfo()
   }, [])
 
@@ -83,6 +84,11 @@ const InnerApp = (props: NativeInfo) => {
         <Router initialRouteNameIsHomePage={initialRouteNameIsHomePage} />
       </ErrorBoundary>
     )
+  }
+
+  //必须先拿到原生的公共请求参数才渲染主页面（消耗时间可忽略不计）
+  if (loading) {
+    return null
   }
 
   return (

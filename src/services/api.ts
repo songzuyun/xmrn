@@ -11,8 +11,8 @@ export const getSecureAccessToken = () => {
 /**
  * 刷新令牌
  */
-export const getRefresshToken = () => {
-    const url = '/ximalayaos-openapi-xm/oauth2/refresh_token'
+export const getRefresshToken = ({ refresh_token }: { refresh_token: string }) => {
+    const url = `/ximalayaos-openapi-xm/oauth2/refresh_token?refresh_token=${refresh_token}`
     return api.get(url)
 }
 
