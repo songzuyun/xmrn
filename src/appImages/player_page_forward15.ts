@@ -1,2 +1,4 @@
-const playerPageForward15 = require('../images/player_page_forward15.webp');
-export default playerPageForward15; 
+
+    const player_page_forward15 = require('../images/player_page_forward15.webp')
+    export default player_page_forward15
+  

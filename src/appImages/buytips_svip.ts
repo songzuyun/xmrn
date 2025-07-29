@@ -1,1 +1,4 @@
-export default require('../images/buytips_svip.webp'); 
+
+    const buytips_svip = require('../images/buytips_svip.webp')
+    export default buytips_svip
+  
