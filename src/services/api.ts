@@ -47,12 +47,11 @@ export const getAppInfo = () => {
 
 /**
  * 获取模板数据
- * @param uid 用户id
  * @param tag 标签
  * @returns 
  */
-export const getTemplateContent = ({ uid, tag }: { uid?: number, tag?: string }) => {
-    const url = `/xmly-iot-api/content/template/get?uid=${uid}&tag=${tag}`
+export const getTemplateContent = ({ tag }: { tag?: string }) => {
+    const url = `/xmly-iot-api/content/template/get?tag=${tag}`
     return api.get(url)
 }
 
@@ -95,11 +94,10 @@ export const getCategoryAlbums = ({ category_id, sort, metadata_attributes, page
  * @param limit 每页大小
  * @param record_id 声音id(定位当前声音列表)；当传入该值时，page无效
  * @param sort asc-正序（默认），desc-倒序
- * @param uid 用户id
  * @returns 
  */
-export const getAlbumsById = ({ album_id, page, limit, record_id, sort, uid }: { album_id: string, page: number, limit: number, record_id?: number, sort?: string, uid?: number }) => {
-    const url = `/xmly-iot-api/content/album/query?album_id=${album_id}&page=${page}&limit=${limit}&record_id=${record_id}&source_type=1&sort=${sort}&uid=${uid}`
+export const getAlbumsById = ({ album_id, page, limit, record_id, sort }: { album_id: string, page: number, limit: number, record_id?: number, sort?: string }) => {
+    const url = `/xmly-iot-api/content/album/query?album_id=${album_id}&page=${page}&limit=${limit}&record_id=${record_id}&source_type=1&sort=${sort}`
     return api.get(url)
 }
 
@@ -224,5 +222,26 @@ export const getSearchHotWords = ({ top }: { top: number }) => {
  */
 export const getSearchSuggestWords = ({ q }: { q: string }) => {
     const url = `/ximalayaos-openapi-xm/bff/search/suggest_words?q=${q}`
+    return api.get(url)
+}
+
+/**
+ * 弹屏
+ * @returns 
+ */
+export const getPopInfo = () => {
+    const url = `/xmly-iot-market/api/popup_screen/info/v2`
+    return api.get(url)
+}
+
+/**
+ * 获取听单数据
+ * @param ids 听单id,多个用“,”拼接
+ * @param page 当前页
+ * @param limit 每页大小
+ * @returns 
+ */
+export const getListenList = ({ ids, page, limit }: { ids: string, page: number, limit: number }) => {
+    const url = `/xmly-iot-api/content/listen/get?page=${page}&limit=${limit}&ids=${ids}`
     return api.get(url)
 }

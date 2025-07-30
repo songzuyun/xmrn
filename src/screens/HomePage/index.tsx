@@ -23,6 +23,10 @@ import { PageType } from '../../types/pageType';
 import { SearchEntryMarginL, SearchEntryMarginR } from '../../constants'
 import icon_search from '../../appImages/icon_search'
 import { getContainerHeight, getContainerWidth } from '../../utils/containerSize'
+import PopModal from "./PopModal";
+import { getPopInfo } from "../../services/api";
+import { popItemType, popLocalItemType } from "../../types/popItemType";
+import { checkCurrentItem } from "../../utils/popUtil";
 
 const contentProps: any = {
   bounces: false,
@@ -36,6 +40,39 @@ const HomePage = () => {
   const mainTabScrollValue = useSharedValue(0)
   const navigation = useNavigation<RootNavigationProps>()
   console.log('HomePage initialIndex = ', initialIndex)
+
+  const [showPop, setShowpop] = useState<boolean>(false)
+
+  const popDataRef = useRef<[popItemType | null]>(null)
+  const popShowFinishedRef = useRef<boolean>(false)
+  const [currentPopItem, setCurrentPopItem] = useState<popItemType | null>(null)
+
+  // 获取弹框数据
+  useEffect(() => {
+    getPopInfo().then((res) => {
+      const list: [popItemType] = res.data.map((item: popItemType) => {
+        return {
+          id: item.id,
+          show_content_title: item.show_content_title,
+          show_content_type: item.show_content_type,
+          show_content_value: item.show_content_value,
+          event_type: item.event_type,
+          event_value: item.event_value,
+          interval_duration: item.interval_duration,
+          daily_max_count: item.daily_max_count
+        }
+      })
+      popDataRef.current = list
+    })
+  }, []);
+
+  // 处理弹框展示
+  useEffect(() => {
+    if (!popShowFinishedRef.current && currentPage === 1 && popDataRef.current) {
+      handleCheckPop()
+      popShowFinishedRef.current = true
+    }
+  }, [currentPage, popDataRef.current])
 
 
   useEffect(() => {
@@ -71,12 +108,27 @@ const HomePage = () => {
       setCurrentPage(initialIndex)
       return
     }
-    
+
     // if (currentPage !== initialIndex) {
     //   console.log('【HomePage】currentPage将要更新:', { currentPage, initialIndex })
     //   setCurrentPage(initialIndex)
     // }
   }, [initialIndex, currentPage])
+
+
+  // 处理弹框展示
+  const handleCheckPop = async () => {
+    for (const [index, item] of (popDataRef.current || []).entries()) {
+      const result = await checkCurrentItem(item)
+      if (result) {
+        setCurrentPopItem(item)
+        setTimeout(() => {
+          setShowpop(true)
+        }, 100);
+        break;
+      }
+    }
+  }
 
   const handleTabContentExpo = (tab: TabItem) => {
     if (tab.tab_type === TabType.Recommend) {
@@ -135,6 +187,11 @@ const HomePage = () => {
     navigation.navigate('SearchPage', {})
     eventReport.searchEntryClick()
   }
+
+  const handleClosePop = () => {
+    setShowpop(false)
+  }
+
   if (currentPage === undefined) {
     return null
   }
@@ -155,17 +212,17 @@ const HomePage = () => {
             activeOpacity={1}
             hitSlop={hitSlop(5)}
             onPress={handleJumpSearch}>
-            <View style={[styles.searchWrapper, {backgroundColor: theme.search_icon_bg_color}]}>
+            <View style={[styles.searchWrapper, { backgroundColor: theme.search_icon_bg_color }]}>
               <Image
                 style={[styles.searchIcon, { tintColor: theme.tab_icon_color }]}
                 source={icon_search}
               />
             </View>
           </Touch>}
-         
+
 
         </View>
-        
+
         <ScrollableTabView
           ref={mainTabRef}
           style={{ flex: 1 }}
@@ -193,6 +250,8 @@ const HomePage = () => {
             )
           })}
         </ScrollableTabView>
+
+        <PopModal visible={showPop} onClose={handleClosePop} item={currentPopItem} />
       </View>
     </ContentTabContextNoEffect.Provider>
   )

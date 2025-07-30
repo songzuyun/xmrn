@@ -1,0 +1,108 @@
+import { StyleSheet, View, Modal, Text, Image } from 'react-native'
+import React, { useContext, useState, useEffect } from 'react'
+import { popItemType } from '../../../types/popItemType'
+import { xmCarUIEle, xmCarUIFont, xmCarUIVSpace } from '../../../utils/bigScreen'
+import { FastImage, Touch } from '@xmly/rn-components'
+import { ThemeContext } from '../../../context/themeContext'
+import { Toast } from '@xmly/rn-sdk'
+import eventReport from '../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
+import { useNavigation } from '@react-navigation/native'
+import { RootNavigationProps } from '../../../routes/type'
+import GlobalText from '../../../components/GlobalText'
+import pop_close from '../../../appImages/pop_close';
+
+type Props = {
+  item: popItemType | null
+  visible: boolean
+  onClose: () => void
+}
+
+const PopModal = ({ item, visible, onClose }: Props) => {
+  const theme = useContext(ThemeContext)
+  const navigation = useNavigation<RootNavigationProps>()
+  const [show, setShow] = useState<boolean>()
+
+  useEffect(() => {
+    setShow(visible)
+  }, [visible])
+
+  const handleRequestClose = () => {
+    onClose()
+  }
+  // 跳转类型(1=专辑,2=声音,3=url,4=听单,5=页面)
+  const handleClickItem = (item: popItemType | null) => {
+    const { event_type, event_value, show_content_title } = item || {}
+    switch (event_type) {
+      case 1:
+        navigation.navigate('AlbumDetailPage', {
+          title: '',
+          albumId: item?.id || 0
+        })
+        break;
+      case 3:
+        // songzuyun todo 添加webview逻辑
+        break;
+      case 4:
+        navigation.navigate('SceneListPage', {
+          sceneName: show_content_title,
+          sceneId: safetyToString(event_value)
+        })
+        break;
+      case 5:
+        // songzuyun todo 添加购买vip页面路由
+        break;
+      default:
+        break;
+    }
+  }
+
+  return (
+    <Modal
+      visible={show}
+      transparent
+      animationType="fade"
+      onRequestClose={handleRequestClose}
+      style={{ backgroundColor: "green" }}
+    >
+      <View style={styles.container}>
+        <Touch onPress={() => handleClickItem(item)}>
+          <FastImage
+            style={styles.popImg}
+            source={{ uri: item?.show_content_value }}
+            resizeMode="cover"
+            onError={() => console.log('图片加载失败: ')}
+          />
+        </Touch>
+
+        <Touch onPress={handleRequestClose}>
+          <Image
+            style={styles.closeImg}
+            source={pop_close}
+            resizeMode="cover"
+          />
+        </Touch>
+      </View>
+    </Modal>
+  )
+}
+
+export default PopModal
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  popImg: {
+    height: xmCarUIEle(568 * 1.5),
+    width: xmCarUIEle(571 * 1.5),
+  },
+  closeImg: {
+    height: xmCarUIEle(42 * 1.5),
+    width: xmCarUIEle(42 * 1.5),
+    marginTop: xmCarUIVSpace(13 * 1.5)
+  },
+})

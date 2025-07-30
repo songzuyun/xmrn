@@ -218,7 +218,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
             // console.log('--------requestAlbumDetail', data);
 
 
-            const response = await getAlbumsById({ uid: userInfo.detailInfo?.uid, album_id: String(albumId.toString()), page: 1, limit: 20 })
+            const response = await getAlbumsById({ album_id: String(albumId.toString()), page: 1, limit: 20 })
             const res = response.data
             // 专辑详情只取album和play_count，列表用原生的逻辑
             const formatRes = {
