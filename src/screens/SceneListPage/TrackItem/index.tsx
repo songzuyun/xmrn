@@ -1,38 +1,38 @@
-import React, {useContext, useState, useEffect} from 'react';
-import {View, Image, StyleSheet, TouchableOpacity, NativeModules} from 'react-native';
-import {BetterImage, FastImage} from '@xmly/rn-components';
-import {ThemeContext} from "../../../context/themeContext";
-import PlayStatusContext, {PlaybackState} from "../../../context/playStatusContext";
+import React, { useContext, useState, useEffect } from 'react';
+import { View, Image, StyleSheet, TouchableOpacity, NativeModules } from 'react-native';
+import { BetterImage, FastImage } from '@xmly/rn-components';
+import { ThemeContext } from "../../../context/themeContext";
+import PlayStatusContext, { PlaybackState } from "../../../context/playStatusContext";
 import useApp from "../../../hooks/useApp";
 import album_icon_pause from "../../../appImages/album_icon_pause";
 import album_icon_play from "../../../appImages/album_icon_play";
 import GlobalText from "../../../components/GlobalText";
 import listen_history_tag from "../../../appImages/listen_history_tag";
-import {xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace} from "../../../utils/bigScreen";
-import {TrackT} from "../../../types/tabContent";
+import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from "../../../utils/bigScreen";
+import { TrackT } from "../../../types/tabContent";
 import { useNavigation } from '@react-navigation/native';
 import useRNImage from '../../../hooks/useRNImage';
 import NativeRNAudioPlayer from '../../../specs/NativeRNAudioPlayer';
 import { RootNavigationProps } from '../../../routes/type'
 
 type Props = {
-    track?: TrackT | null;
+    track?: TrackT | any;
     activeOpacity?: number;
 }
 
 const TrackItem: React.FC<Props> = ({
-                                        track, activeOpacity = 0.7
-                                    }) => {
+    track, activeOpacity = 0.7
+}) => {
     const theme = useContext(ThemeContext);
     const playStatus = useContext(PlayStatusContext);
-    const {isDarkMode} = useApp();
+    const { isDarkMode } = useApp();
     const { default_album_cover: defaultSource } = useRNImage();
     console.log('defaultSource = ', defaultSource)
-    const imageUrl = track?.image?.url || '';
+    const imageUrl = track?.img || '';
     const title = track?.title || '';
     const displayedAlbumTitle = track?.album_title || '';
     const duration = formatDuration(track?.duration || 0);
-    const playerId = String(track?.id || '');
+    const playerId = String(track?.source_id || '');
 
     // 计算是否是当前播放的曲目
     const isCurrentMedia = playerId &&
@@ -61,7 +61,7 @@ const TrackItem: React.FC<Props> = ({
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
 
-            NativeRNAudioPlayer.playWithTrack(track.id.toString(), track.album_id.toString(), track.play_source || null)
+            NativeRNAudioPlayer.playWithTrack(track.source_id.toString(), track.album_id.toString(), track.play_source || null)
             navigation.navigate('PlayPage', { albumId: track.album_id.toString() })
         }
     };
@@ -85,10 +85,10 @@ const TrackItem: React.FC<Props> = ({
                 {/* 上层实际图片 */}
                 {imageUrl ? (
                     <FastImage
-                        source={{uri: imageUrl}}
+                        source={{ uri: imageUrl }}
                         style={[
                             styles.coverImage,
-                            {position: 'absolute'}
+                            { position: 'absolute' }
                         ]}
                         resizeMode="cover"
                         onError={() => console.log('MediaCard图片加载失败:', imageUrl)}
@@ -108,7 +108,7 @@ const TrackItem: React.FC<Props> = ({
                 <GlobalText
                     style={[
                         styles.title,
-                        {color: theme.titleColor}
+                        { color: theme.titleColor }
                     ]}
                     numberOfLines={2}
                 >
@@ -121,7 +121,7 @@ const TrackItem: React.FC<Props> = ({
                     <GlobalText
                         style={[
                             styles.albumTitle,
-                            {color: theme.regularTextColor}
+                            { color: theme.regularTextColor }
                         ]}
                         numberOfLines={1}
                         ellipsizeMode="tail"
@@ -136,7 +136,7 @@ const TrackItem: React.FC<Props> = ({
                                 source={listen_history_tag}
                                 style={[
                                     styles.durationIcon,
-                                    {tintColor: theme.regularTextColor}
+                                    { tintColor: theme.regularTextColor }
                                 ]}
                                 resizeMode="contain"
                             />
@@ -144,7 +144,7 @@ const TrackItem: React.FC<Props> = ({
                         <GlobalText
                             style={[
                                 styles.duration,
-                                {color: theme.regularTextColor}
+                                { color: theme.regularTextColor }
                             ]}
                         >
                             {duration}

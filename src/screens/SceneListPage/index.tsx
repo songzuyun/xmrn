@@ -6,39 +6,41 @@ import {
     Image, NativeModules,
 } from 'react-native'
 import Header from '../../components/Header'
-import React, {useState, useEffect, useRef, useContext} from 'react'
-import {useRoute, RouteProp, useNavigation} from '@react-navigation/native'
-import {xmCarUIEle, xmCarUIFont, xmCarUIVSpace} from '../../utils/bigScreen'
-import {FetchStatus} from '../../types/fetchStatus'
-import {useContainerSize} from '../../context/ContainerSizeContext'
-import {ScrollAnalyticWapper} from '@xmly/react-native-page-analytics'
+import React, { useState, useEffect, useRef, useContext } from 'react'
+import { useRoute, RouteProp, useNavigation } from '@react-navigation/native'
+import { xmCarUIEle, xmCarUIFont, xmCarUIVSpace } from '../../utils/bigScreen'
+import { FetchStatus } from '../../types/fetchStatus'
+import { useContainerSize } from '../../context/ContainerSizeContext'
+import { ScrollAnalyticWapper } from '@xmly/react-native-page-analytics'
 import CommonView from '../../components/CommonView'
 import default_none_wifi from '../../appImages/default_none_wifi'
 import default_none_content from '../../appImages/default_none_content'
-import {FlashList} from '@shopify/flash-list'
-import {getItemsPerRow, ListType} from '../../utils/layoutUtils'
+import { FlashList } from '@shopify/flash-list'
+import { getItemsPerRow, ListType } from '../../utils/layoutUtils'
 import requestScene from "../../services/requestScene";
-import {SceneBodyItem, SceneCardList, SceneCardT} from "../../types/tabContent";
+import { SceneBodyItem, SceneCardList, SceneCardT, Scene, AlbumT } from "../../types/tabContent";
 import TrackItem from "./TrackItem";
 import AlbumItem from "./AlbumItem";
 import ListFooter from "../../components/ListFooter";
-import {ThemeContext} from "../../context/themeContext";
-import {PageType} from "../../types/pageType";
+import { ThemeContext } from "../../context/themeContext";
+import { PageType } from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage'
 import DefaultLoading from '../../components/DefaultLoading'
+import { getListenList } from "../../services/api";
+import { LIST_LENGTH } from "../../constants";
 
 interface RouteParams {
     sceneId: string
     sceneName: string
-    sceneNamespace: string
+    sceneNamespace?: string
 }
 
 type SceneListRouteProp = RouteProp<{ SceneList: RouteParams }, 'SceneList'>
 
 const SceneListPage = () => {
     const route = useRoute<SceneListRouteProp>()
-    const {sceneId, sceneName, sceneNamespace} = route.params
+    const { sceneId, sceneName, sceneNamespace } = route.params
     const theme = useContext(ThemeContext)
     const navigation = useNavigation()
     const [itemsPerRow, setItemsPerRow] = useState(2)
@@ -47,7 +49,7 @@ const SceneListPage = () => {
     const [contentList, setContentList] = useState<SceneCardT | null>(null)
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
     const [hasMore, setHasMore] = useState(true)
-    const {containerWidth} = useContainerSize()
+    const { containerWidth } = useContainerSize()
     const [isLoadingMore, setIsLoadingMore] = useState(false)
     const isFetchingRef = useRef(false)
 
@@ -90,12 +92,30 @@ const SceneListPage = () => {
         isFetchingRef.current = true
         try {
             const currentPageNo = pageNo.current
-            const response = await requestScene(sceneId, sceneNamespace, currentPageNo)
-            const resParsed: SceneCardList = JSON.parse(response)
+            // const response = await requestScene(sceneId, sceneNamespace, currentPageNo)
+            // const resParsed1: SceneCardList = JSON.parse(response)
+            // console.log('-----resParsed', resParsed1);
+
+            const res = await getListenList({ page: currentPageNo, limit: LIST_LENGTH, ids: sceneId })
+            const sceneItem = res.data[sceneId]
+
+            const resParsed = {
+                "id": Number(sceneId),
+                "name": sceneItem.title,
+                "namespace": "Homepage",
+                "scene": {
+                    "id": Number(sceneId),
+                    "data": {
+                        "body": sceneItem['listens'],
+                        "has_more": true
+                    }
+                } as Scene
+            } as SceneCardT
+
             if (resParsed.scene?.data) {
                 if (currentPageNo === 1) {
                     setContentList(resParsed)
-                    const isAlbumType = resParsed.scene.data.body[0].biz_type === 'Album'
+                    const isAlbumType = sceneItem.biz_type === 'album'
                     setIsAlbumItems(isAlbumType)
                 } else {
                     setContentList(prev => {
@@ -113,7 +133,8 @@ const SceneListPage = () => {
                         }
                     })
                 }
-                const hasMoreData = resParsed?.scene?.data && resParsed.scene.data.body.length > 0 && resParsed.scene.data.has_more
+                // const hasMoreData = resParsed?.scene?.data && resParsed.scene.data.body.length > 0 && resParsed.scene.data.has_more
+                const hasMoreData = resParsed?.scene?.data && resParsed.scene.data.body.length === LIST_LENGTH && resParsed.scene.data.body.length < sceneItem.count
                 if (hasMoreData) {
                     setHasMore(true)
                     pageNo.current = currentPageNo + 1
@@ -135,7 +156,7 @@ const SceneListPage = () => {
 
     const renderSceneContent = () => {
         return (
-            <ScrollAnalyticWapper viewStyle={{flex: 1}}>
+            <ScrollAnalyticWapper viewStyle={{ flex: 1 }}>
                 <DefaultLoading fetchStatus={fetchStatus} handleRetry={handleRetry} size={contentList?.scene?.data?.body.length || 0}>
                     {renderItemList()}
                 </DefaultLoading>
@@ -159,12 +180,12 @@ const SceneListPage = () => {
         </View>
     }
 
-    const renderAlbumItems = ({item, index}: { item: SceneBodyItem, index: number }) => {
-        return <AlbumItem album={item.album}/>
+    const renderAlbumItems = ({ item, index }: { item: SceneBodyItem, index: number }) => {
+        return <AlbumItem album={item} />
     }
 
-    const renderTrackItems = ({item, index}: { item: SceneBodyItem, index: number }) => {
-        return <TrackItem track={item.track}/>
+    const renderTrackItems = ({ item, index }: { item: SceneBodyItem, index: number }) => {
+        return <TrackItem track={item} />
     }
 
     const onEndReached = async () => {
@@ -187,13 +208,13 @@ const SceneListPage = () => {
 
     const renderListFooter = () => {
         console.log('renderListFooter:hasMore', hasMore)
-        return <ListFooter onShow={onEndReached} hasMore={hasMore}/>
+        return <ListFooter onShow={onEndReached} hasMore={hasMore} />
     }
 
     return (
-        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+        <SafeAreaView style={[styles.container, { backgroundColor: theme.bg_color }]}>
             <StatusBarView />
-            <Header title={sceneName || '场景列表'}/>
+            <Header title={sceneName || '场景列表'} />
             {renderSceneContent()}
         </SafeAreaView>
     )
