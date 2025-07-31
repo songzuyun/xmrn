@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../../routes/type'
 import GlobalText from '../../../components/GlobalText'
 import pop_close from '../../../appImages/pop_close';
+import NativePage from '../../../specs/NativePage';
 
 type Props = {
   item: popItemType | null
@@ -41,7 +42,7 @@ const PopModal = ({ item, visible, onClose }: Props) => {
         })
         break;
       case 3:
-        // songzuyun todo 添加webview逻辑
+        NativePage.goWebView(event_value, show_content_title)
         break;
       case 4:
         navigation.navigate('SceneListPage', {
@@ -50,7 +51,10 @@ const PopModal = ({ item, visible, onClose }: Props) => {
         })
         break;
       case 5:
-        // songzuyun todo 添加购买vip页面路由
+        if (event_value === 'buyVip') {
+          // songzuyun todo vip页面title & 支付h5
+          NativePage.goWebView('', '')
+        }
         break;
       default:
         break;
