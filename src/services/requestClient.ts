@@ -114,9 +114,18 @@ function request<T = any>(config: RequestConfig): Promise<ResponseData<T>> {
     const querryParam = getParamsFromUrl(url);
     let realParam: Record<string, any> = Object.assign({}, commonParam, querryParam);
 
-    // 用户公共参数（已登录, 排除刷新token接口）
+    // 不传token黑名单url
+    const blackList = ['/ximalayaos-openapi-xm/oauth2/refresh_token', '/ximalayaos-openapi-xm/bff/oauth2/mobile_user', '/ximalayaos-openapi-xm/haobai/login']
+    let flag = true
+    for (const [index, item] of blackList.entries()) {
+      if (url.indexOf(item) > -1) {
+        flag = false
+        break;
+      }
+    }
+    // 用户公共参数（已登录）
     const localUserParam = await AsyncStorage.getItem(USER_PARAM_KEY);
-    if (localUserParam && url.indexOf('/ximalayaos-openapi-xm/oauth2/refresh_token') === -1) {
+    if (localUserParam && flag) {
       const userParamObj: UserParam = JSON.parse(localUserParam);
       realParam = Object.assign({}, commonParam, querryParam, { uid: userParamObj.uid, access_token: userParamObj.access_token });
     }

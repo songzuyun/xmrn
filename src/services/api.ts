@@ -27,6 +27,18 @@ export const getTokenByMobile = ({ mobile }: { mobile: string }) => {
 }
 
 /**
+ * 号百登录手机号加密
+ * @param mobile 加密手机号
+ * @returns 
+ */
+export const getTokenByMobileHB = ({ mobile }: { mobile: string }) => {
+    // const url = `/ximalayaos-openapi-xm/haobai/login?mobile=${encodeURIComponent(mobile)}`
+    const url = `/ximalayaos-openapi-xm/haobai/login?mobile=${mobile}`
+    return api.get(url)
+}
+
+
+/**
  * 获取用户基本信息
  * @param access_token 访问令牌
  * @returns 
@@ -255,5 +267,17 @@ export const getListenList = ({ ids, page, limit }: { ids: string, page: number,
  */
 export const getContentPoolList = ({ ids, page, limit }: { ids: string, page: number, limit: number }) => {
     const url = `/xmly-iot-api/content/content_pool/get?page=${page}&limit=${limit}&ids=${ids}`
+    return api.get(url)
+}
+
+/**
+ * 号百下单支付接口
+ * @param user_id 云享听用户id
+ * @param ctei 云享听设备id
+ * @param third_user_id 喜马用户id
+ * @returns 
+ */
+export const getOrderHB = ({ user_id, ctei, third_user_id }: { user_id: string, ctei: string, third_user_id: string }) => {
+    const url = `/ximalayaos-openapi-xm/haobai/order?user_id=${user_id}&ctei=${ctei}&third_user_id=${third_user_id}`
     return api.get(url)
 }

@@ -187,37 +187,37 @@ const useTabs = create<TabsState>((set, get) => ({
         }
       }
 
-      // 处理其他需要刷新的tab
-      tabs.forEach(async (tab) => {
-        // 跳过已经处理的MyTab
-        if (tab.tab_type === TabType.Mine) return
+      // // 处理其他需要刷新的tab
+      // tabs.forEach(async (tab) => {
+      //   // 跳过已经处理的MyTab
+      //   if (tab.tab_type === TabType.Mine) return
 
-        const tabDetail = tabDetails[`${tab.id}`]
-        if (tabDetail?.isInit) {
-          tabsNeedFetch.push(tab)
-        }
-      })
+      //   const tabDetail = tabDetails[`${tab.id}`]
+      //   if (tabDetail?.isInit) {
+      //     tabsNeedFetch.push(tab)
+      //   }
+      // })
 
-      if (tabsNeedFetch.length === 0) return
+      // if (tabsNeedFetch.length === 0) return
 
-      const resArray = await Promise.all(
-        tabsNeedFetch.map((tab) => fetchData(tab.id, tab.tab_type)),
-      )
-      const newTabDetails: { [key: string]: TabDetailItem } = {}
-      tabsNeedFetch.map((_tab, _index) => {
-        newTabDetails[`${_tab.id}`] = {
-          contentList: resArray[_index],
-          fetchStatus: FetchStatus.finished,
-        } as TabDetailItem
-      })
+      // const resArray = await Promise.all(
+      //   tabsNeedFetch.map((tab) => fetchData(tab.id, tab.tab_type)),
+      // )
+      // const newTabDetails: { [key: string]: TabDetailItem } = {}
+      // tabsNeedFetch.map((_tab, _index) => {
+      //   newTabDetails[`${_tab.id}`] = {
+      //     contentList: resArray[_index],
+      //     fetchStatus: FetchStatus.finished,
+      //   } as TabDetailItem
+      // })
 
-      set((state) => ({
-        ...state,
-        tabDetails: {
-          ...state.tabDetails,
-          ...newTabDetails,
-        },
-      }))
+      // set((state) => ({
+      //   ...state,
+      //   tabDetails: {
+      //     ...state.tabDetails,
+      //     ...newTabDetails,
+      //   },
+      // }))
     } catch (error) { }
   },
 }))

@@ -245,7 +245,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         })
         break;
       case 'url':
-        NativePage.goWebView(jump_value, title)
+        NativePage.goWebView(safetyToString(jump_value), title)
         break;
       default:
         break;

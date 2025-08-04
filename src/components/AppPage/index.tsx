@@ -51,7 +51,7 @@ import NativeXMDarkMode from '../../specs/NativeXMDarkMode'
 import { MediaMetadataProvider } from '../../context/MediaMetadataContext'
 import { MediaPlaybackStatusProvider } from '../../context/MediaPlaybackStatusContext'
 import RNImageProvider from '../../context/RNImageProvider'
-import { getTokenByMobile, getUserInfo } from "../../services/api"
+import { getTokenByMobile, getTokenByMobileHB, getUserInfo } from "../../services/api"
 import useRequestStore, { userParamInterface } from "../../store/useRequestStore"
 
 type Props = {
@@ -194,7 +194,9 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
       // songzuyun todo
-      const { data: tokenRes } = await getTokenByMobile({ mobile: '13049389211' })
+      // const { data: tokenRes } = await getTokenByMobile({ mobile: '13049389211' })
+      // tjGErj+AVjhvaO8AqX7Gog==     vxsvr0TMHplasK7D/lAJUA==
+      const { data: tokenRes } = await getTokenByMobileHB({ mobile: 'tjGErj+AVjhvaO8AqX7Gog==' })
       const formatUserInfo = {
         uid: tokenRes.xm_user_info.id,
         imgUrl: tokenRes.xm_user_info.avatar_url,
@@ -252,7 +254,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     return () => clearInterval(timer);
   }, []);
 
-   // songzuyun todo 更新（购买VIP）
+  // songzuyun todo 更新（购买VIP）
+  // 更新用户信息、我的订阅、播放记录
   const handleUserInfoUpdated = async () => {
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
@@ -276,7 +279,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       setLoginStatus(
         formatUserInfo.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
       )
-     
+
       updateUserTabDetail()
     } catch (err) { }
   }
