@@ -102,8 +102,8 @@ export default class CommonTabControl extends BaseControl {
         const { data: res } = await getCategory()
         // console.log('--------getCategory', res);
 
-        // 过滤广播类型 type=2
-        const filterRes = res.filter((item: any) => item.type === 1)
+        // 过滤广播（ype=2）、儿童（ype=1 id=6）
+        const filterRes = res.filter((item: any) => item.type === 1 && item.id !== 6)
 
         const formatRes = [{
           id: 3513,
