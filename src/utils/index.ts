@@ -35,7 +35,9 @@ export function getParamsFromUrl(url: string): Record<string, string> {
   const query = url.slice(queryIndex + 1);
   const paramsArr = query.split('&');
   for (const param of paramsArr) {
-    const [key, value] = param.split('=');
+      const index = param.indexOf('=');
+      const key = param.slice(0, index)
+      const value = param.slice(index + 1)
     if (key && value && value !== 'undefined') {
       params[key] = value;
     }
