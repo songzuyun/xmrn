@@ -41,6 +41,7 @@ import NativePage from '../../../../specs/NativePage'
 import { RootNavigationProps } from '../../../../routes/type'
 import NativeLog from '../../../../specs/NativeLog'
 import eventReport from '../../../../eventReport'
+import { safetyToString } from '@xmly/rn-utils'
 
 type Props = {
   item: BannerItemData
@@ -217,105 +218,137 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     })
   }
 
+  // jump_type： track声音、album专辑、content_pool内容池、listen听单、url
   const handlePressCardJump = useCallback(() => {
-    let link
-    console.log('handlePressCardJump card_id = ', item?.card?.id, 'item.type = ', item)
-    handleClickCard()
-    if (item.type === BannerCardType.CARD) {
-      if (card_segment_list) {
-        // 特殊逻辑
-        if (card_segment_list[0]?.is_secondary_page !== 1) {
-          // 没有二级页，后续不跳转
-          if (card_segment_list[0]?.is_one_key_play === 1) {
-            // 只有在不是播放状态时才执行播放操作
-            if (!isPlaying) {
-              // 没有二级页，可点播，那么有播放按钮，点击可播放
-              NativeRNAudioPlayer.playCard(String(item?.card?.id))
-            }
-            navigation.navigate('PlayPage', { cardId: item?.card?.id.toString() })
-          }
-          return
-        }
-
-        const title = card_segment_list[0].card_title
-        const id = card_segment_list[0].id
-        const cardid = card_segment_list[0].card_id ?? 0
-        if (card_segment_list[0].content_type === 6) {
-          // 单个专辑
-          const albumId = card_segment_list[0].content_id
-          const play_source = card_segment_list[0].play_source
-          link = `tingcar://open?msg_type=album&album_id=${albumId}&play_source=${play_source}`
-        } else {
-          // 卡片
-          // link = `tingcar://open?msg_type=card&title=${title}&cardid=${cardid}&cardSegmentId=${id}`
-          // TODO:跳到rn二级页
-          console.log('跳到rn二级页', {
-            title,
-            cardId: cardid,
-            cardSegmentId: id,
-          })
-          navigation.navigate('AlbumListPage', {
-            title,
-            cardId: cardid,
-            cardSegmentId: id,
-          })
-          return
-        }
-      }
-    } else if (item.type === BannerCardType.H5) {
-      link = `tingcar://open?msg_type=h5&url=${item.link}`
-    } else if (item.type === BannerCardType.PAID_GUIDE) {
-      link = `tingcar://open?msg_type=sku&product_id=${item.item_id
-        }&source=${'banner'}`
-    } else if (
-      item.type === BannerCardType.VIP_SVIP ||
-      item.type === BannerCardType.CHILD_VIP
-    ) {
-      const data =
-        item.type === BannerCardType.VIP_SVIP
-          ? 'type=main'
-          : item.type === BannerCardType.CHILD_VIP
-            ? 'type=child'
-            : ''
-      link = `tingcar://open?msg_type=purchase_dialog&extra=${encodeURIComponent(
-        data,
-      )}`
-    } else if (item.type === BannerCardType.LOGIN_GUIDE) {
-      if (userInfo.detailInfo?.isLogin) {
-        link = 'tingcar://open?msg_type=login'
-      }
-    } else if (item.type === BannerCardType.CHANNEL_PAGE) {
-      // 定位到该tab下
-      // TODO:
-    } else if (item.type === BannerCardType.AI_RADIO) {
-      // 定位到该tab下
-      if (item.ai_radio_info) {
-        console.log('item.ai_radio_info = ', item.ai_radio_info?.radio_id)
-        NativeLog.d("ai_radio_info", "'item.ai_radio_info type: " + item.ai_radio_info.type)
-        let radioType = ""
-        if (item.ai_radio_info.type === 'my') {
-          radioType = "subscribe"
-        } else {
-          radioType = "official"
-        }
-        updateCurrentRadioType(item.ai_radio_info.type)
-        navigation.navigate('AIChannelPlayerPage', {
-          source: PLAYER_SOURCE.RECOMMAND_BANNER,
-          sourceRadioId: item.ai_radio_info?.radio_id.toString(),
-          radioType: radioType
+    const { jump_type, jump_value = '', title } = item
+    switch (jump_type) {
+      case 'track':
+        // 2.0再处理
+        break;
+      case 'album':
+        navigation.navigate('AlbumDetailPage', {
+          title: '',
+          albumId: Number(jump_value)
         })
-        NativeLog.d("airadio_create", "'item.ai_radio_info: " + item.ai_radio_info.radio_id)
-      } else {
-        console.log('item.ai_radio_info = ', item.ai_radio_info)
-      }
-    } else if (item.type === BannerCardType.AI_RADIO_LIST) {
-      // 定位到该tab下
-      // TODO:
-      navigation.navigate('AIChannelListPage')
+        break;
+      case 'listen':
+        navigation.navigate('SceneListPage', {
+          sceneName: title,
+          sceneId: safetyToString(jump_value)
+        })
+        break;
+      case 'content_pool':
+        navigation.navigate('SceneListPage', {
+          sceneName: title,
+          sceneId: safetyToString(jump_value),
+          isContentPool: true
+        })
+        break;
+      case 'url':
+        NativePage.goWebView(jump_value, title)
+        break;
+      default:
+        break;
     }
-    if (link) {
-      NativePage.start(link)
-    }
+
+    // let link
+    // console.log('handlePressCardJump card_id = ', item?.card?.id, 'item.type = ', item)
+    // handleClickCard()
+    // if (item.type === BannerCardType.CARD) {
+    //   if (card_segment_list) {
+    //     // 特殊逻辑
+    //     if (card_segment_list[0]?.is_secondary_page !== 1) {
+    //       // 没有二级页，后续不跳转
+    //       if (card_segment_list[0]?.is_one_key_play === 1) {
+    //         // 只有在不是播放状态时才执行播放操作
+    //         if (!isPlaying) {
+    //           // 没有二级页，可点播，那么有播放按钮，点击可播放
+    //           NativeRNAudioPlayer.playCard(String(item?.card?.id))
+    //         }
+    //         navigation.navigate('PlayPage', { cardId: item?.card?.id.toString() })
+    //       }
+    //       return
+    //     }
+
+    //     const title = card_segment_list[0].card_title
+    //     const id = card_segment_list[0].id
+    //     const cardid = card_segment_list[0].card_id ?? 0
+    //     if (card_segment_list[0].content_type === 6) {
+    //       // 单个专辑
+    //       const albumId = card_segment_list[0].content_id
+    //       const play_source = card_segment_list[0].play_source
+    //       link = `tingcar://open?msg_type=album&album_id=${albumId}&play_source=${play_source}`
+    //     } else {
+    //       // 卡片
+    //       // link = `tingcar://open?msg_type=card&title=${title}&cardid=${cardid}&cardSegmentId=${id}`
+    //       // TODO:跳到rn二级页
+    //       console.log('跳到rn二级页', {
+    //         title,
+    //         cardId: cardid,
+    //         cardSegmentId: id,
+    //       })
+    //       navigation.navigate('AlbumListPage', {
+    //         title,
+    //         cardId: cardid,
+    //         cardSegmentId: id,
+    //       })
+    //       return
+    //     }
+    //   }
+    // } else if (item.type === BannerCardType.H5) {
+    //   link = `tingcar://open?msg_type=h5&url=${item.link}`
+    // } else if (item.type === BannerCardType.PAID_GUIDE) {
+    //   link = `tingcar://open?msg_type=sku&product_id=${item.item_id
+    //     }&source=${'banner'}`
+    // } else if (
+    //   item.type === BannerCardType.VIP_SVIP ||
+    //   item.type === BannerCardType.CHILD_VIP
+    // ) {
+    //   const data =
+    //     item.type === BannerCardType.VIP_SVIP
+    //       ? 'type=main'
+    //       : item.type === BannerCardType.CHILD_VIP
+    //         ? 'type=child'
+    //         : ''
+    //   link = `tingcar://open?msg_type=purchase_dialog&extra=${encodeURIComponent(
+    //     data,
+    //   )}`
+    // } else if (item.type === BannerCardType.LOGIN_GUIDE) {
+    //   if (userInfo.detailInfo?.isLogin) {
+    //     link = 'tingcar://open?msg_type=login'
+    //   }
+    // } else if (item.type === BannerCardType.CHANNEL_PAGE) {
+    //   // 定位到该tab下
+    //   // TODO:
+    // } else if (item.type === BannerCardType.AI_RADIO) {
+    //   // 定位到该tab下
+    //   if (item.ai_radio_info) {
+    //     console.log('item.ai_radio_info = ', item.ai_radio_info?.radio_id)
+    //     NativeLog.d("ai_radio_info", "'item.ai_radio_info type: " + item.ai_radio_info.type)
+    //     let radioType = ""
+    //     if (item.ai_radio_info.type === 'my') {
+    //       radioType = "subscribe"
+    //     } else {
+    //       radioType = "official"
+    //     }
+    //     updateCurrentRadioType(item.ai_radio_info.type)
+    //     navigation.navigate('AIChannelPlayerPage', {
+    //       source: PLAYER_SOURCE.RECOMMAND_BANNER,
+    //       sourceRadioId: item.ai_radio_info?.radio_id.toString(),
+    //       radioType: radioType
+    //     })
+    //     NativeLog.d("airadio_create", "'item.ai_radio_info: " + item.ai_radio_info.radio_id)
+    //   } else {
+    //     console.log('item.ai_radio_info = ', item.ai_radio_info)
+    //   }
+    // } else if (item.type === BannerCardType.AI_RADIO_LIST) {
+    //   // 定位到该tab下
+    //   // TODO:
+    //   navigation.navigate('AIChannelListPage')
+    // }
+    // if (link) {
+    //   NativePage.start(link)
+    // }
   }, [item, card_segment_list, userInfo, navigation, isPlaying])
 
   const renderBannerCardItem = () => {
@@ -525,15 +558,16 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   }
 
   const renderBannerImageItem = () => {
-    const imgCover =
-      item.type === BannerCardType.CARD
-        ? card_segment_list && card_segment_list.length > 0 && card_segment_list[0].middle_cover
-        : item.type === BannerCardType.PAID_GUIDE ||
-          item.type === BannerCardType.LOGIN_GUIDE ||
-          item.type === BannerCardType.H5 ||
-          item.type === BannerCardType.CHANNEL_PAGE
-          ? item.image
-          : "https://imagev2.xmcdn.com/storages/07b1-audiofreehighqps/78/C7/GAqh9sAL3PLqABAAAAOc7K0V.png"
+    // const imgCover =
+    //   item.type === BannerCardType.CARD
+    //     ? card_segment_list && card_segment_list.length > 0 && card_segment_list[0].middle_cover
+    //     : item.type === BannerCardType.PAID_GUIDE ||
+    //       item.type === BannerCardType.LOGIN_GUIDE ||
+    //       item.type === BannerCardType.H5 ||
+    //       item.type === BannerCardType.CHANNEL_PAGE
+    //       ? item.image
+    //       : "https://imagev2.xmcdn.com/storages/07b1-audiofreehighqps/78/C7/GAqh9sAL3PLqABAAAAOc7K0V.png"
+    const imgCover = item.img || 'https://imagev2.xmcdn.com/storages/07b1-audiofreehighqps/78/C7/GAqh9sAL3PLqABAAAAOc7K0V.png'
     if (!imgCover) return null
     return (
       <Touch activeOpacity={1} onPress={handlePressCardJump}>
@@ -760,31 +794,34 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     )
   }
 
-  if (
-    item.type === BannerCardType.CARD &&
-    card_segment_list &&
-    card_segment_list[0]?.is_one_key_play === 1
-  ) {
-    return renderBannerCardItem()
-  } else if (
-    item.type === BannerCardType.CARD ||
-    item.type === BannerCardType.PAID_GUIDE ||
-    item.type === BannerCardType.LOGIN_GUIDE ||
-    item.type === BannerCardType.H5 ||
-    item.type === BannerCardType.CHANNEL_PAGE
-  ) {
-    return renderBannerImageItem()
-  } else if (item.type === BannerCardType.VIP_SVIP) {
-    return renderBannerVipItem()
-  } else if (item.type === BannerCardType.CHILD_VIP) {
-    return renderBannerChildVipItem()
-  } else if (item.type === BannerCardType.AI_RADIO) {
-    return renderAIRadioItem()
-  } else if (item.type === BannerCardType.AI_RADIO_LIST) {
-    return renderAIRadioListItem()
-  } else {
-    return null
-  }
+  // 只需要图片风格
+  return renderBannerImageItem()
+
+  // if (
+  //   item.type === BannerCardType.CARD &&
+  //   card_segment_list &&
+  //   card_segment_list[0]?.is_one_key_play === 1
+  // ) {
+  //   return renderBannerCardItem()
+  // } else if (
+  //   item.type === BannerCardType.CARD ||
+  //   item.type === BannerCardType.PAID_GUIDE ||
+  //   item.type === BannerCardType.LOGIN_GUIDE ||
+  //   item.type === BannerCardType.H5 ||
+  //   item.type === BannerCardType.CHANNEL_PAGE
+  // ) {
+  //   return renderBannerImageItem()
+  // } else if (item.type === BannerCardType.VIP_SVIP) {
+  //   return renderBannerVipItem()
+  // } else if (item.type === BannerCardType.CHILD_VIP) {
+  //   return renderBannerChildVipItem()
+  // } else if (item.type === BannerCardType.AI_RADIO) {
+  //   return renderAIRadioItem()
+  // } else if (item.type === BannerCardType.AI_RADIO_LIST) {
+  //   return renderAIRadioListItem()
+  // } else {
+  //   return null
+  // }
 }
 
 const styles = StyleSheet.create({

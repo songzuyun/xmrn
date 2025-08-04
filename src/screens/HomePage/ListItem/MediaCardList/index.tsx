@@ -15,8 +15,9 @@ import { TabContentListenList } from '../../../../types/tabContent'
 import { TabItem, TabType } from '../../../../types/tab'
 import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
-import {useNavigation} from "@react-navigation/native";
-import {RootNavigationProps} from "../../../../routes/type";
+import { useNavigation } from "@react-navigation/native";
+import { RootNavigationProps } from "../../../../routes/type";
+import { getListenList } from "../../../../services/api";
 
 type Props = {
   data: TabContentListenList
@@ -30,6 +31,7 @@ const MediaCardList = ({ data, tabData }: Props) => {
   const [totalItems, setTotalItems] = useState(4); // 默认总共显示4个
   const [hasTrackItems, setHasTrackItems] = useState(false); // 是否有Track类型数据
   const [hasAlbumItems, setHasAlbumItems] = useState(false); // 是否有Album类型数据
+  const [list, setList] = useState([]); // 听单内容
   const [itemWidth, setItemWidth] = useState(300); // 设置合理的初始值，避免初始为0导致不渲染
   const isMounted = useRef(true); // 添加一个引用来跟踪组件是否已挂载
   const { containerWidth, isLoading } = useContainerSize();
@@ -37,6 +39,9 @@ const MediaCardList = ({ data, tabData }: Props) => {
   useEffect(() => {
     // 组件加载时检查数据类型
     checkItemTypes();
+
+    // 请求听单数据（模板里没有给）
+    fetchListenData()
 
     // 组件卸载时的清理函数
     return () => {
@@ -66,6 +71,13 @@ const MediaCardList = ({ data, tabData }: Props) => {
   console.log('data.id = ' + data.id)
   console.log('data.module_data.id = ' + data.module_data.id)
 
+  const fetchListenData = async () => {
+    const { jump_value } = data
+    const res = await getListenList({ page: 1, limit: 5, ids: safetyToString(jump_value) })
+    const result = res.data[jump_value]['listens']
+    setList(result)
+  }
+
   // 检查数据类型
   const checkItemTypes = () => {
     console.log('data.id 2222 = ' + data.id)
@@ -77,8 +89,10 @@ const MediaCardList = ({ data, tabData }: Props) => {
 
     const items = data.module_data.scene.data.body || [];
     if (isMounted.current) { // 确保组件仍然挂载时才更新状态
-      setHasTrackItems(items.some(item => item.biz_type === 'Track' && item.track));
-      setHasAlbumItems(items.some(item => item.biz_type === 'Album' && item.album));
+      // setHasTrackItems(items.some(item => item.biz_type === 'Track' && item.track));
+      // setHasAlbumItems(items.some(item => item.biz_type === 'Album' && item.album));
+      setHasTrackItems(data.media_type == 'Track');
+      setHasAlbumItems(data.media_type == 'Album');
     }
   };
 
@@ -89,8 +103,8 @@ const MediaCardList = ({ data, tabData }: Props) => {
     //     `tingcar://open?msg_type=scene&scene_title=${data.module_data.name}&scene_id=${data.module_data.id}&scene_namespace=${data.module_data.namespace}`,
     // )
     navigation.navigate('SceneListPage', {
-      sceneName: data.module_data.name,
-      sceneId: safetyToString(data.module_data.id),
+      sceneName: data.title,
+      sceneId: safetyToString(data.jump_value),
       sceneNamespace: data.module_data.namespace
     })
     if (tabData.tab_type === TabType.Recommend) {
@@ -140,25 +154,26 @@ const MediaCardList = ({ data, tabData }: Props) => {
 
   // 渲染专辑列表（单行）
   const renderAlbumList = () => {
-    if (!data || !data.module_data || !data.module_data.scene || !data.module_data.scene.data) {
+    // if (!data || !data.module_data || !data.module_data.scene || !data.module_data.scene.data) {
+    //   return null;
+    // }
+    // const items = data.module_data.scene.data.body || [];
+    // const albumItems = items.filter(item => item.biz_type === 'Album' && item.album);
+    // if (albumItems.length === 0) return null;
+    if (!data || list.length === 0) {
       return null;
     }
-
-    const items = data.module_data.scene.data.body || [];
-    const albumItems = items.filter(item => item.biz_type === 'Album' && item.album);
-
-    if (albumItems.length === 0) return null;
-
+    const albumItems = list;
     return (
       <View style={styles.albumsRow}>
         {albumItems
           .slice(0, count)
-          .map((item, index) => (
+          .map((item: any, index) => (
             <AlbumItem
-              key={`album-${index}-${item.album?.id || index}`}
-              album={item.album || undefined}
+              key={`album-${index}-${item.album_id || index}`}
+              album={item || undefined}
               index={index}
-              handleClickEventReport={() => handleAlbumClickEventReport(item.album)}
+              handleClickEventReport={() => handleAlbumClickEventReport(item)}
             />
           ))}
       </View>

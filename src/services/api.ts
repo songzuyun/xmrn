@@ -245,3 +245,15 @@ export const getListenList = ({ ids, page, limit }: { ids: string, page: number,
     const url = `/xmly-iot-api/content/listen/get?page=${page}&limit=${limit}&ids=${ids}`
     return api.get(url)
 }
+
+/**
+ * 获取内容池数据
+ * @param ids 内容池id，多个用”,”分隔
+ * @param page 当前页
+ * @param limit 每页大小
+ * @returns 
+ */
+export const getContentPoolList = ({ ids, page, limit }: { ids: string, page: number, limit: number }) => {
+    const url = `/xmly-iot-api/content/content_pool/get?page=${page}&limit=${limit}&ids=${ids}`
+    return api.get(url)
+}

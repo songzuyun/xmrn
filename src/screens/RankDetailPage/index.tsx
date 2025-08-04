@@ -1,23 +1,27 @@
-import React, {useContext, useEffect, useState, useRef} from 'react'
-import {View, StyleSheet, FlatList, Text, SafeAreaView, NativeModules} from 'react-native'
-import {useNavigation, useRoute, RouteProp} from '@react-navigation/native'
-import {xmCarUIEle} from '../../utils/bigScreen'
-import {ThemeContext} from '../../context/themeContext'
-import {RootNavigationProps} from '../../routes/type'
-import {requestRankDetailList} from "../../services/requestRankList";
-import {RankDetailItem, RankDetailList} from "../../types/rankInfo";
+import React, { useContext, useEffect, useState, useRef } from 'react'
+import { View, StyleSheet, FlatList, Text, SafeAreaView, NativeModules } from 'react-native'
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'
+import { xmCarUIEle } from '../../utils/bigScreen'
+import { ThemeContext } from '../../context/themeContext'
+import { RootNavigationProps } from '../../routes/type'
+import { requestRankDetailList } from "../../services/requestRankList";
+import { RankDetailItem, RankDetailList } from "../../types/rankInfo";
 import Header from "../../components/Header";
-import {FlashList} from "@shopify/flash-list";
+import { FlashList } from "@shopify/flash-list";
 import ListFooter from "../../components/ListFooter";
-import {FetchStatus} from '../../types/fetchStatus'
+import { FetchStatus } from '../../types/fetchStatus'
 import RankDetail from "./RankDetail";
-import {PageType} from "../../types/pageType";
+import { PageType } from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage'
+import { getListenList, getContentPoolList } from "../../services/api";
+import { LIST_LENGTH } from "../../constants";
+import { safetyToString } from "@xmly/rn-utils";
 
 interface RouteParams {
     title: string
     rank_id: number
+    isContentPool?: boolean
 }
 
 type RankAllRouteProp = RouteProp<{ RankDetailPage: RouteParams }, 'RankDetailPage'>
@@ -25,7 +29,7 @@ type RankAllRouteProp = RouteProp<{ RankDetailPage: RouteParams }, 'RankDetailPa
 const RankDetailPage = () => {
     const navigation = useNavigation<RootNavigationProps>()
     const route = useRoute<RankAllRouteProp>()
-    const {title, rank_id} = route.params
+    const { title, rank_id, isContentPool } = route.params
     const theme = useContext(ThemeContext)
     const [loading, setLoading] = useState(false)
     const pageNo = useRef(1)
@@ -33,6 +37,7 @@ const RankDetailPage = () => {
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
     const [hasMore, setHasMore] = useState(true)
     const [isLoadingMore, setIsLoadingMore] = useState(false)
+    const isFetchingRef = useRef(false)
 
     useEffect(() => {
         NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
@@ -56,19 +61,41 @@ const RankDetailPage = () => {
     }, [])
 
     const fetchRankDetailList = async () => {
+        if (isFetchingRef.current) return false // 防止并发
+        isFetchingRef.current = true
         try {
             setLoading(true)
             const currentPageNo = pageNo.current
-            const response = await requestRankDetailList(rank_id, currentPageNo)
-            const rankDetailList: RankDetailList = JSON.parse(response)
+            // const response = await requestRankDetailList(rank_id, currentPageNo)
+            // const rankDetailList: RankDetailList = JSON.parse(response)
+            // console.log('------rankDetailList', rankDetailList);
+            // if (currentPageNo === 1) {
+            //     setRankDetailList(rankDetailList.items)
+            // } else {
+            //     setRankDetailList(prevList => [...prevList, ...rankDetailList.items])
+            // }
 
+            // const hasMoreData = rankDetailList.items.length > 0 && pageNo.current < rankDetailList.pages
+            // if (hasMoreData) {
+            //     setHasMore(true)
+            //     pageNo.current = currentPageNo + 1
+            // } else {
+            //     setHasMore(false)
+            // }
+            // setFetchStatus(FetchStatus.finished)
+
+
+            const func = isContentPool ? getContentPoolList : getListenList
+            const res = await func({ page: currentPageNo, limit: LIST_LENGTH, ids: safetyToString(rank_id) })
+            const data = res.data[rank_id]
+            const list = isContentPool ? data['list'] : data['listens']
             if (currentPageNo === 1) {
-                setRankDetailList(rankDetailList.items)
+                setRankDetailList(list)
             } else {
-                setRankDetailList(prevList => [...prevList, ...rankDetailList.items])
+                setRankDetailList(prevList => [...prevList, ...list])
             }
 
-            const hasMoreData = rankDetailList.items.length > 0 && pageNo.current < rankDetailList.pages
+            const hasMoreData = list && list.length === LIST_LENGTH && list.length < data.count
             if (hasMoreData) {
                 setHasMore(true)
                 pageNo.current = currentPageNo + 1
@@ -81,11 +108,12 @@ const RankDetailPage = () => {
             setFetchStatus(FetchStatus.error)
         } finally {
             setLoading(false)
+            isFetchingRef.current = false
         }
     }
 
     const onEndReached = async () => {
-        if (!hasMore || isLoadingMore) return
+        if (!hasMore || isLoadingMore || isFetchingRef.current) return
         setIsLoadingMore(true)
         try {
             await fetchRankDetailList()
@@ -97,11 +125,11 @@ const RankDetailPage = () => {
         }
     }
 
-    const renderAlbumItems = ({item, index}: { item: RankDetailItem, index: number }) => {
-        return <RankDetail rank={index + 1} item={item}/>
+    const renderAlbumItems = ({ item, index }: { item: RankDetailItem, index: number }) => {
+        return <RankDetail rank={index + 1} item={item} />
     }
 
-    function renderSceneContent() {
+    function renderSceneContent() {        
         return (
             <View style={[styles.content]}>
                 <FlashList
@@ -118,13 +146,13 @@ const RankDetailPage = () => {
     }
 
     const renderListFooter = () => {
-        return <ListFooter onShow={onEndReached} hasMore={hasMore}/>
+        return <ListFooter onShow={onEndReached} hasMore={hasMore} />
     }
 
     return (
-        <SafeAreaView style={[styles.container, {backgroundColor: theme.bg_color}]}>
+        <SafeAreaView style={[styles.container, { backgroundColor: theme.bg_color }]}>
             <StatusBarView />
-            <Header title={title || '榜单详情'}/>
+            <Header title={title || '榜单详情'} />
             {renderSceneContent()}
         </SafeAreaView>
     )

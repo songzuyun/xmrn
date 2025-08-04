@@ -7,6 +7,8 @@ export type TabContentListItem<T> = {
     title: string
     module_icon: string
     module_data: T
+    media_type: string
+    jump_value: string | number
 }
 
 // Banner列表
@@ -45,6 +47,11 @@ export type BannerItemData = {
     track: TrackT
     ai_radio_info: AiRadioInfo | null
     ai_radio_entry?: AiRadioEntry
+    title?: string
+    subtitle?: string
+    img?: string
+    jump_type?: string
+    jump_value?: number | string
 }
 
 export type AiRadioInfo = {
@@ -113,6 +120,9 @@ export type RankGroupItemData = {
     cover_path: string
     content_type: number
     content_ids: null
+    jump_type: string
+    jump_value: number | string
+    title: string
 }
 
 // 全景声列表

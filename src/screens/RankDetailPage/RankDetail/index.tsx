@@ -54,7 +54,7 @@ const RankDetail = ({rank, item}: Props) => {
             </View>
             <View style={styles.cover}>
                 <CoverImage
-                    cover={item.cover.large?.url ?? item.cover.middle?.url}
+                    cover={item.img}
                     tags={item.subscript_configs}
                     style={{
                         width: xmCarUIEle(145),

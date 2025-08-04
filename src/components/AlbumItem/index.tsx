@@ -35,7 +35,7 @@ const AlbumItem = ({
   const handleJumpAlbumPage = () => {
     navigation.navigate('AlbumDetailPage', {
       title: album.title,
-      albumId: album.id
+      albumId: album.album_id
     })
     if (
       handleClickEventReport &&
@@ -49,11 +49,11 @@ const AlbumItem = ({
     <Touch activeOpacity={1} onPress={handleJumpAlbumPage}>
       <View style={[styles.container, index === 0 ? { marginLeft: 0 } : { marginLeft: albumItemMargin }]}>
         <CoverImage
-          cover={album.cover.large?.url ?? album.cover.middle?.url}
+          cover={album.img}
           playCount={album.play_count}
           tags={album.subscript_configs}
           withRankNumber={withRankNumber}
-          playerId={album.id.toString()}
+          playerId={album.album_id.toString()}
           rankNumber={index + 1}
         />
         <GlobalText

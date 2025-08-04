@@ -32,6 +32,7 @@ export type RootStackParamList = {
         sceneName?: string
         sceneId?: string
         sceneNamespace?: string
+        isContentPool?: boolean
     }
     SimilarAlbumPage: {
         albumId: string
@@ -53,7 +54,8 @@ export type RootStackParamList = {
     }
     RankDetailPage: {
         title: string
-        rank_id: number
+        rank_id: number | string
+        isContentPool?: boolean
     }
     PurchasePage: {
         title: string

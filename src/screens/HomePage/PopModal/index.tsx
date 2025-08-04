@@ -41,6 +41,9 @@ const PopModal = ({ item, visible, onClose }: Props) => {
           albumId: item?.id || 0
         })
         break;
+      case 2:
+        // 2.0再处理
+        break;
       case 3:
         NativePage.goWebView(event_value, show_content_title)
         break;

@@ -17,16 +17,89 @@ export default class CommonTabControl extends BaseControl {
   initData: () => Promise<TabContentListItem<any>[]> = async () => {
     try {
       if (this.tabType === TabType.Recommend) {
-        const res = await getTemplateContent({})
-        return res.data || []
+        // const res = await requestTabContent({ tabId: this.tabId })
+        // console.log('-----requestTabContent', JSON.parse(res));
+        // const resParsed = JSON.parse(res)
+        // return resParsed.module_list || []
+
+        const { data } = await getTemplateContent({ tag: 'recommend' })
+        console.log('------getTemplateContent', data);
+
+        const formatData = data && data[0] && data[0].cards && data[0].cards.map((item: any) => {
+          const { style } = item
+          let formatItem;
+          switch (style) {
+            case "banner":
+              const card_list = item.card_blocks.map((item: any) => {
+                return {
+                  ...item,
+                }
+              })
+              formatItem = {
+                ...item, module_type: 30, module_data: {
+                  card_list
+                }
+              }
+              break;
+            case "history":
+              formatItem = {
+                ...item, module_type: 31, module_data: {
+                  items: []
+                }
+              }
+
+              break;
+            case "rank":
+              const rank_list = item.card_blocks.map((item: any) => {
+                return {
+                  ...item,
+                  rank_id: item.id,
+                  rank_name: item.subtitle,
+                  cover_path: item.img,
+                }
+              })
+              formatItem = {
+                ...item, module_type: 23, module_data: {
+                  rank_list
+                }
+              }
+              break;
+            case "1xN":
+              formatItem = {
+                ...item, module_type: 11, module_icon: '', media_type: 'Album', module_data: {
+                  id: item.id,
+                  name: item.title,
+                  namespace: "Homepage",
+                  scene: {
+                    id: item.id,
+                    data: {
+                      body: [],
+                      has_more: true
+                    }
+                  }
+
+                }
+              }
+              break;
+            case "2x2":
+              // module_type: 11
+              break;
+            default:
+              break;
+          }
+          return formatItem
+        })
+
+        const result = formatData.filter((o: any) => o)
+        console.log('-------template-result', result);
+        return result
+
       }
       if (this.tabType === TabType.AllCategory) {
         // const res = await requestTabContent({ tabId: this.tabId })
         // console.log('-----requestTabContent', JSON.parse(res));
 
-
-        const response = await getCategory()
-        const res = response.data
+        const { data: res } = await getCategory()
         // console.log('--------getCategory', res);
 
         // 过滤广播类型 type=2
@@ -39,15 +112,8 @@ export default class CommonTabControl extends BaseControl {
           module_icon: '',
           module_data: { category_list: filterRes }
         }]
-
         return formatRes || []
       }
-      // const resParsed = JSON.parse(res)
-      // if (resParsed.module_list) {
-      //   return resParsed.module_list
-      // } else {
-      //   return []
-      // }
     } catch (error) {
       return []
     }

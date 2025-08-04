@@ -11,8 +11,8 @@ import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
 import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
 import GlobalText from '../../../../components/GlobalText'
-import {useNavigation} from "@react-navigation/native";
-import {RootNavigationProps} from "../../../../routes/type";
+import { useNavigation } from "@react-navigation/native";
+import { RootNavigationProps } from "../../../../routes/type";
 
 type Props = {
   item: RankGroupItemData
@@ -24,11 +24,26 @@ const RankGroupItem = ({ item, index, tabData }: Props) => {
   const navigation = useNavigation<RootNavigationProps>()
   const { albumItemWidth, albumItemMargin } = useAlbumLayout();
 
+  // jump_type： content_pool内容池、listen听单
   const handleJumpRankPage = () => {
-    navigation.navigate('RankDetailPage', {
-      title: item.rank_name,
-      rank_id: item.rank_id
-    })
+    const { jump_type, jump_value = '', title } = item
+    if (jump_type === 'listen') {
+      navigation.navigate('RankDetailPage', {
+        title: title,
+        rank_id: jump_value,
+      })
+    }
+    if (jump_type === 'content_pool') {
+      navigation.navigate('RankDetailPage', {
+        title: title,
+        rank_id: jump_value,
+        isContentPool: true
+      })
+    }
+    // navigation.navigate('RankDetailPage', {
+    //   title: item.rank_name,
+    //   rank_id: item.rank_id
+    // })
     if (tabData.tab_type === TabType.Recommend) {
       eventReport.recommendRankGroupItemClick({
         rankId: safetyToString(item.rank_id),
@@ -38,7 +53,7 @@ const RankGroupItem = ({ item, index, tabData }: Props) => {
     }
   }
 
-  const handleRankGroupItemExpo = () => {}
+  const handleRankGroupItemExpo = () => { }
   console.log('item.rank_name', item.rank_name)
   return (
     <ScrollAnalyticComp

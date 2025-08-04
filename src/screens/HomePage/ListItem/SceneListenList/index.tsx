@@ -42,6 +42,8 @@ import { IconMap } from '../../../../constants/iconMap'
 import useRNImage from '../../../../hooks/useRNImage'
 import NativeRNAudioPlayer from '../../../../specs/NativeRNAudioPlayer'
 import { RootNavigationProps } from '../../../../routes/type'
+import { getHistoryRecord } from "../../../../services/api";
+import { LIST_LENGTH } from "../../../../constants";
 
 type Props = {
   data: TabContentMyRecentListenList
@@ -69,37 +71,37 @@ const ListenItem = memo(
     const playStatus = useContext(PlayStatusContext)
     const isMounted = useRef(true) // 添加引用跟踪组件挂载状态
     const { default_album_cover: defaultSource } = useRNImage()
-    
+
     // 修改状态变量，存储渐变需要的颜色值
     const [gradientColors, setGradientColors] = useState({
       topLeft: defaultBgColor,
       bottomRight: defaultBgColor
     })
-    
+
     // 添加状态管理isPlaying和trackId
     const [isPlaying, setIsPlaying] = useState(false)
     const [trackId, setTrackId] = useState<string>('')
-    
+
     // 组件卸载时清理
     useEffect(() => {
       return () => {
         isMounted.current = false // 在组件卸载时标记
       }
     }, [])
-    
+
     // 监听item.track_id的变化，更新trackId状态
     useEffect(() => {
       if (item.track_id) {
         setTrackId(item.track_id.toString())
       }
     }, [item.track_id])
-    
+
     // 监听播放状态和媒体信息变化，更新isPlaying状态
     useEffect(() => {
       console.log('playStatus.mediaInfo?.track_id = ', playStatus.mediaInfo?.track_id)
       console.log('trackId = ', trackId)
       if (!isMounted.current) return // 如果组件已卸载则不再更新状态
-      
+
       if (playStatus.mediaInfo?.track_id !== trackId) {
         // 当track_id不匹配时，设置为非播放状态
         if (isPlaying) {
@@ -116,12 +118,12 @@ const ListenItem = memo(
         }
       }
     }, [playStatus.state, playStatus.mediaInfo?.track_id, trackId, isPlaying])
-    
+
     useEffect(() => {
       if (!item.cover) return
-      
+
       let isActive = true // 本地变量跟踪当前effect是否仍然有效
-      
+
       // 使用getItemBackgroundColor替代原来的方法，与BannerItem保持一致
       getItemBackgroundColor(item.cover, ItemType.ListenItem)
         .then((res) => {
@@ -137,15 +139,15 @@ const ListenItem = memo(
         .catch(() => {
           // 使用默认颜色
         })
-        
+
       return () => {
         // 清理函数：标记当前effect不再有效
         isActive = false
       }
     }, [item.cover, defaultBgColor])
-    
+
     // console.log('ListenItem item = ', JSON.stringify(item))
-    
+
     return (
       <View
         style={[
@@ -157,8 +159,8 @@ const ListenItem = memo(
             {/* 使用LinearGradient替换背景色 */}
             <LinearGradient
               colors={[gradientColors.topLeft, gradientColors.bottomRight]}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 1}}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
               style={styles.gradientBackground}
             >
               <View style={styles.contentContainer}>
@@ -168,12 +170,12 @@ const ListenItem = memo(
                   source={scene_listen_mask}
                   resizeMode="cover"
                 />
-                
+
                 <FastImage
                   style={styles.coverImage}
                   source={item.cover ? { uri: item.cover } : defaultSource}
                 />
-                
+
                 <GlobalText
                   style={[styles.title, { color: theme.titleColor }]}
                   numberOfLines={2}>
@@ -182,9 +184,9 @@ const ListenItem = memo(
 
                 <View style={[styles.bottomRow, { backgroundColor: theme.scene_listen_item_bg_color || '#FFFFFF' }]}>
                   <View style={styles.iconContainer}>
-                    <IconFont 
-                      iconName={isPlaying ? IconMap.pause : IconMap.play} 
-                      style={[styles.playIcon,{ color: theme.item_title_color }]}
+                    <IconFont
+                      iconName={isPlaying ? IconMap.pause : IconMap.play}
+                      style={[styles.playIcon, { color: theme.item_title_color }]}
                     />
                   </View>
                   <Text style={[styles.lastListenText, { color: theme.item_title_color }]}>
@@ -217,7 +219,8 @@ const SceneListenList = ({ data }: Props) => {
   const [itemWidth, setItemWidth] = useState(0) // 计算得到的项目宽度
   const [currentAlbumCover, setCurrentAlbumCover] = useState<string | null>(null) // 添加状态变量存储当前专辑封面
   const [forceUpdate, setForceUpdate] = useState(0) // 添加强制刷新状态
-  const [albumCovers, setAlbumCovers] = useState<{[key: string]: string}>({}) // 保存专辑ID和封面的映射
+  const [albumCovers, setAlbumCovers] = useState<{ [key: string]: string }>({}) // 保存专辑ID和封面的映射
+  const [list, setList] = useState([]); // 历史播放记录
   const { isDarkMode } = useApp()
   const { default_album_cover: defaultSource } = useRNImage()
   const defaultBgColor = isDarkMode
@@ -226,9 +229,14 @@ const SceneListenList = ({ data }: Props) => {
   const playStatus = useContext(PlayStatusContext)
   const { containerWidth, isLoading } = useContainerSize()
   const navigation = useNavigation<RootNavigationProps>()
-  
+
+  useEffect(() => {
+    // 请求历史播放数据（模板里没有给）
+    fetchHistoryData()
+  }, [])
+
   // 新增useEffect，监听album_id变化并获取封面
-  useEffect( () => {
+  useEffect(() => {
     const albumId = playStatus.mediaInfo?.album_id
     if (!albumId) {
       return
@@ -240,7 +248,6 @@ const SceneListenList = ({ data }: Props) => {
       try {
         const initialStatus = await NativeRNAudioPlayer.getCurrentAlbumCover()
         console.log('initialStatus = ', initialStatus)
-        
         // 判断initialStatus是否存在，以及是否包含cover属性
         if (initialStatus && typeof initialStatus === 'object' && initialStatus.cover) {
           console.log('获取专辑封面成功:', initialStatus.cover)
@@ -262,7 +269,7 @@ const SceneListenList = ({ data }: Props) => {
     }
     getCurrentAlbumCover()
   }, [playStatus.mediaInfo?.album_id])
-  
+
   useEffect(() => {
     if (!isLoading && containerWidth) {
       // 直接使用containerWidth计算布局
@@ -277,8 +284,23 @@ const SceneListenList = ({ data }: Props) => {
     }
   }, [containerWidth, isLoading])
 
+  // 请求历史播放数据
+  const fetchHistoryData = async () => {
+    const res = await getHistoryRecord({ page: 1, limit: LIST_LENGTH })
+    const formatRes = res.data && res.data.map((item: any) => {
+      return {
+        ...item,
+        album_id: item?.album?.album_id,
+        track_id: item?.track?.track_id,
+        title: item?.track?.title,
+        cover: item?.track?.img,
+      }
+    })
+    setList(formatRes)
+  }
+
   const handleExpo = () => {
-    if (!data || !data.module_data) {return}
+    if (!data || !data.module_data) { return }
 
     // 曝光上报
     // eventReport.recommendListenListExpo({
@@ -292,7 +314,7 @@ const SceneListenList = ({ data }: Props) => {
 
   // 处理专辑点击上报
   const handleAlbumClickEventReport = (albumId: number) => {
-    if (!data || !data.module_data) {return}
+    if (!data || !data.module_data) { return }
 
     // eventReport.recommendListenListClick({
     //   contentId: safetyToString(albumId),
@@ -314,35 +336,40 @@ const SceneListenList = ({ data }: Props) => {
       positionNew: index.toString(),
     })
     NativeRNAudioPlayer.playWithAlbum(itemData.album_id.toString(), itemData.play_source || null)
-    navigation.navigate('PlayPage',{albumId: itemData.album_id.toString()})
+    navigation.navigate('PlayPage', { albumId: itemData.album_id.toString() })
     handleAlbumClickEventReport(itemData.album_id)
   }, [])
-  
+
   // 渲染常听列表的函数
   const renderListenList = useCallback(() => {
-    // 基本防御检查，注意items使用时必须已定义
-    if (!data?.module_data?.items || itemWidth === 0) {
-      return null
-    }
+    // // 基本防御检查，注意items使用时必须已定义
+    // if (!data?.module_data?.items || itemWidth === 0) {
+    //   return null
+    // }
 
-    const items = data.module_data.items || []
-    if (items.length === 0) {
+    // const items = data.module_data.items || []
+    // if (items.length === 0) {
+    //   return null
+    // }
+
+    // 基本防御检查，注意items使用时必须已定义
+    if (!data || list.length === 0 || itemWidth === 0) {
       return null
     }
-    
+    const items = list as any
     // 只显示一行，数量由 itemsPerRow 决定
     let displayItems = items.slice(0, itemsPerRow)
     const newDisplayItems = [...displayItems]
-    
+
     if (playStatus.mediaInfo && playStatus.mediaInfo.kind !== MediaTypes.TYPE_CARD && displayItems.length > 0) {
       // 获取当前播放的专辑ID
       const currentPlayingAlbumId = parseInt(playStatus.mediaInfo.album_id ?? "0")
       const albumIdStr = currentPlayingAlbumId.toString()
-      
+
       if (currentPlayingAlbumId > 0) {
         // 查找当前播放的专辑是否在列表中
         const foundIndex = newDisplayItems.findIndex(item => item.album_id === currentPlayingAlbumId)
-        
+
         if (foundIndex >= 0) {
           // 如果找到了，将该项移动到第一位
           const foundItem = newDisplayItems.splice(foundIndex, 1)[0]
@@ -353,14 +380,14 @@ const SceneListenList = ({ data }: Props) => {
           foundItem.tag = '正在收听'
           foundItem.play_source = playStatus.mediaInfo.play_source || foundItem.play_source
           foundItem.track_id = parseInt(playStatus.mediaInfo.track_id) || foundItem.track_id
-          
+
           // 将更新后的项放在首位
           newDisplayItems.unshift(foundItem)
         } else {
           // 如果未找到，使用当前播放信息创建新项并放在首位
           console.log('currentAlbumCover = ', currentAlbumCover)
           console.log('albumCovers = ', JSON.stringify(albumCovers))
-          
+
           // 先在日志中输出两个封面，看是否一致
           if (currentAlbumCover && playStatus.mediaInfo.cover) {
             console.log('对比封面：')
@@ -368,7 +395,7 @@ const SceneListenList = ({ data }: Props) => {
             console.log('playStatus.mediaInfo.cover = ', playStatus.mediaInfo.cover)
             console.log('albumCovers中的封面 = ', albumCovers[albumIdStr])
           }
-          
+
           // 创建新项
           const newItem: MyRecentListenItemData = {
             album_id: currentPlayingAlbumId,
@@ -381,30 +408,31 @@ const SceneListenList = ({ data }: Props) => {
             continuity: 0,
             kind: playStatus.mediaInfo.kind || ''
           }
-          
+
           // 确保列表不超过指定的每行数量
           if (newDisplayItems.length >= itemsPerRow) {
             newDisplayItems.pop() // 移除最后一项
           }
-          
+
           // 将新项放在首位
           newDisplayItems.unshift(newItem)
         }
       }
-      
+
       // 从索引1开始遍历（保留第一项），将所有"正在收听"标签改为"上次收听"
       for (let i = 1; i < newDisplayItems.length; i++) {
         if (newDisplayItems[i].tag === '正在收听') {
           newDisplayItems[i].tag = '上次收听'
         }
       }
+      // console.log('-----newDisplayItems', newDisplayItems);
     }
-    
+
     // 确保有数据再渲染
     if (newDisplayItems.length === 0) {
       return null
     }
-    
+
     const handleExpo = () => {
       eventReport.myListenExpo({
         amount: newDisplayItems.length.toString(),
@@ -426,25 +454,30 @@ const SceneListenList = ({ data }: Props) => {
         ))}
       </View>
     )
-  }, [data, itemWidth, itemsPerRow, currentAlbumCover, albumCovers, playStatus.mediaInfo, handleJumpAlbumPage, defaultBgColor, forceUpdate])
+  }, [data, list, itemWidth, itemsPerRow, currentAlbumCover, albumCovers, playStatus.mediaInfo, handleJumpAlbumPage, defaultBgColor, forceUpdate])
+
+  // // 基础检查 - 若不满足基本条件则直接返回null
+  // if (!data || !data.module_data || !data.module_data.items || itemWidth === 0) {
+  //   return null
+  // }
+
+  // if (data.module_data.items.length === 0) {
+  //   return null
+  // }
 
   // 基础检查 - 若不满足基本条件则直接返回null
-  if (!data || !data.module_data || !data.module_data.items || itemWidth === 0) {
+  if (!data || list.length === 0 || itemWidth === 0) {
     return null
   }
-  
-  if (data.module_data.items.length === 0) {
-    return null
-  }
-  
+
   // 获取列表内容 - 这里不再使用useMemo，因为renderListenList已经使用useCallback缓存
   const listenListContent = renderListenList()
-  
+
   // 如果列表内容为空，整个组件不渲染
   if (!listenListContent) {
     return null
   }
-  
+
   return (
     <ScrollAnalyticComp
       itemKey={`SceneCardList_${data.title}_${data.id}`}
@@ -525,7 +558,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   playIcon: {
-    fontSize: xmCarUIFont(20), 
+    fontSize: xmCarUIFont(20),
     marginRight: xmCarUIEle(4),
     lineHeight: xmCarUIFont(24),
   },

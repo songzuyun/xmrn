@@ -27,20 +27,21 @@ import { PageType } from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage'
 import DefaultLoading from '../../components/DefaultLoading'
-import { getListenList } from "../../services/api";
+import { getListenList, getContentPoolList } from "../../services/api";
 import { LIST_LENGTH } from "../../constants";
 
 interface RouteParams {
     sceneId: string
     sceneName: string
     sceneNamespace?: string
+    isContentPool?: boolean
 }
 
 type SceneListRouteProp = RouteProp<{ SceneList: RouteParams }, 'SceneList'>
 
 const SceneListPage = () => {
     const route = useRoute<SceneListRouteProp>()
-    const { sceneId, sceneName, sceneNamespace } = route.params
+    const { sceneId, sceneName, sceneNamespace, isContentPool } = route.params
     const theme = useContext(ThemeContext)
     const navigation = useNavigation()
     const [itemsPerRow, setItemsPerRow] = useState(2)
@@ -96,17 +97,17 @@ const SceneListPage = () => {
             // const resParsed1: SceneCardList = JSON.parse(response)
             // console.log('-----resParsed', resParsed1);
 
-            const res = await getListenList({ page: currentPageNo, limit: LIST_LENGTH, ids: sceneId })
-            const sceneItem = res.data[sceneId]
-
+            const func = isContentPool ? getContentPoolList : getListenList
+            const res = await func({ page: currentPageNo, limit: LIST_LENGTH, ids: sceneId })
+            const data = res.data[sceneId]
             const resParsed = {
                 "id": Number(sceneId),
-                "name": sceneItem.title,
+                "name": data.title,
                 "namespace": "Homepage",
                 "scene": {
                     "id": Number(sceneId),
                     "data": {
-                        "body": sceneItem['listens'],
+                        "body": isContentPool ? data['list'] : data['listens'],
                         "has_more": true
                     }
                 } as Scene
@@ -115,7 +116,7 @@ const SceneListPage = () => {
             if (resParsed.scene?.data) {
                 if (currentPageNo === 1) {
                     setContentList(resParsed)
-                    const isAlbumType = sceneItem.biz_type === 'album'
+                    const isAlbumType = data.biz_type === 'album'
                     setIsAlbumItems(isAlbumType)
                 } else {
                     setContentList(prev => {
@@ -134,7 +135,7 @@ const SceneListPage = () => {
                     })
                 }
                 // const hasMoreData = resParsed?.scene?.data && resParsed.scene.data.body.length > 0 && resParsed.scene.data.has_more
-                const hasMoreData = resParsed?.scene?.data && resParsed.scene.data.body.length === LIST_LENGTH && resParsed.scene.data.body.length < sceneItem.count
+                const hasMoreData = resParsed?.scene?.data && resParsed.scene.data.body.length === LIST_LENGTH && resParsed.scene.data.body.length < data.count
                 if (hasMoreData) {
                     setHasMore(true)
                     pageNo.current = currentPageNo + 1
