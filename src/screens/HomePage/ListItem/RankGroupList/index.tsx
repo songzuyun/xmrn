@@ -47,7 +47,8 @@ const RankGroupList = ({ data, tabData }: Props) => {
       itemKey={`RankGroupList_${data.title}_${data.id}`}
       onShow={handleExpo}>
       <View style={styles.container}>
-        <ModuleHeader label={data.title} onPress={handleJumpRankList} />
+        {/* <ModuleHeader label={data.title} onPress={handleJumpRankList} /> */}
+        <ModuleHeader label={data.title} />
         <View style={styles.listWrapper}>
           {data.module_data.rank_list
             .slice(0, count > 0 ? count : LIST_MAX_LENGTH)

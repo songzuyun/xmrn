@@ -346,9 +346,14 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     const hideListener = DeviceEventEmitter.addListener('hideAgentDialog', () => {
       setShowAgent({ visible: false });
     });
+    // 进入购买vip页面（定时更新用户信息）
+    const updateUserListener = DeviceEventEmitter.addListener('onUserInfoUpdated2', () => {
+      handleUserInfoUpdated()
+    });
     return () => {
       showListener.remove();
       hideListener.remove();
+      updateUserListener.remove();
     };
   }, [handleShowAgent]);
 

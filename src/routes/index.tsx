@@ -59,9 +59,9 @@ const Router = ({
   return (
     <NavigationContainer theme={Theme} ref={navigationRef}>
       <RootStack.Navigator
-        screenOptions={{ 
+        screenOptions={{
           header: () => null,
-          cardStyle: { 
+          cardStyle: {
             backgroundColor: 'transparent',
             padding: 0,
             margin: 0
@@ -87,10 +87,10 @@ const Router = ({
             initialRouteNameIsHomePage
               ? {}
               : {
-                  title: nativeInfo.initData?.title,
-                  cardId: Number(nativeInfo.initData?.cardid),
-                  cardSegmentId: Number(nativeInfo.initData?.cardSegmentId),
-                }
+                title: nativeInfo.initData?.title,
+                cardId: Number(nativeInfo.initData?.cardid),
+                cardSegmentId: Number(nativeInfo.initData?.cardSegmentId),
+              }
           }>
           {(props) => (
             <LazyScreen
@@ -138,7 +138,7 @@ const Router = ({
         </RootStack.Screen>
         <RootStack.Screen
           name='RadioListPage'
-          options={{ animation: 'none'}}>
+          options={{ animation: 'none' }}>
           {(props) => (
             <LazyScreen
               {...props}
@@ -160,14 +160,14 @@ const Router = ({
         </RootStack.Screen>
 
         <RootStack.Screen
-            name='SimilarAlbumPage'
-            options={{ animation: 'none' }}>
+          name='SimilarAlbumPage'
+          options={{ animation: 'none' }}>
           {(props) => (
-              <LazyScreen
-                  {...props}
-                  fallback={null}
-                  factory={() => import('../screens/SimilarAlbumPage')}
-              />
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/SimilarAlbumPage')}
+            />
           )}
         </RootStack.Screen>
 
@@ -220,7 +220,7 @@ const Router = ({
 
         <RootStack.Screen
           name='PlayPage'
-          options={{ 
+          options={{
             cardStyleInterpolator: CardStyleInterpolators.forVerticalIOS,
             animation: 'fade_from_bottom'
           }}>
@@ -258,14 +258,14 @@ const Router = ({
         </RootStack.Screen>
 
         <RootStack.Screen
-            name='AnnouncerAlbumPage'
-            options={{ animation: 'none' }}>
+          name='AnnouncerAlbumPage'
+          options={{ animation: 'none' }}>
           {(props) => (
-              <LazyScreen
-                  {...props}
-                  fallback={null}
-                  factory={() => import('../screens/AnnouncerAlbumPage')}
-              />
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/AnnouncerAlbumPage')}
+            />
           )}
         </RootStack.Screen>
 
@@ -301,6 +301,18 @@ const Router = ({
               {...props}
               fallback={null}
               factory={() => import('../screens/AIChannelListDetailPage')}
+            />
+          )}
+        </RootStack.Screen>
+
+        <RootStack.Screen
+          name='WebViewPage'
+          options={{ animation: 'none' }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/WebViewPage')}
             />
           )}
         </RootStack.Screen>

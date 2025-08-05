@@ -1,4 +1,4 @@
-import {StackNavigationProp, StackScreenProps} from '@react-navigation/stack'
+import { StackNavigationProp, StackScreenProps } from '@react-navigation/stack'
 import SimilarAlbumPage from "../screens/SimilarAlbumPage";
 import AnnouncerAlbumPage from "../screens/AnnouncerAlbumPage";
 
@@ -89,6 +89,11 @@ export type RootStackParamList = {
     AIChannelListDetailPage: {
         type: 'subscribe' | 'official';
     }
+    WebViewPage: {
+        title: string
+        sourceURL: string
+        isVip?: boolean
+    }
 }
 
 export type RootNavigationProps = StackNavigationProp<RootStackParamList>
@@ -178,4 +183,9 @@ export type AIChannelPlayerPageNavigationProp = StackScreenProps<
 export type AIChannelListPageNavigationProp = StackScreenProps<
     RootStackParamList,
     'AIChannelListPage'
+>
+
+export type WebViewPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'WebViewPage'
 >

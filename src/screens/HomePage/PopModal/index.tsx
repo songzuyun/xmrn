@@ -54,9 +54,13 @@ const PopModal = ({ item, visible, onClose }: Props) => {
         })
         break;
       case 5:
-        if (event_value === 'buyVip') {
-          // songzuyun todo vip页面title & 支付h5
-          NativePage.goWebView('', '')
+        if (event_value === 'vip') {
+          // songzuyun todo获取支付h5
+          navigation.navigate('WebViewPage', {
+            title: '会员中心',
+            sourceURL: 'https://wwww.baidu.com',
+            isVip: true
+          })
         }
         break;
       default:

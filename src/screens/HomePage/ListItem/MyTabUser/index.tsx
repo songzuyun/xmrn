@@ -259,10 +259,17 @@ const MyTabUser = (props: Props) => {
     }
   }
 
-  const handleButton = () => {
-    NativePage.start(
-      `tingcar://open?msg_type=purchase_dialog&extra=${''}`,
-    )
+  const handleButton = async () => {
+    // songzuyun todo获取支付h5
+    navigation.navigate('WebViewPage', {
+      title: '会员中心',
+      sourceURL: 'https://wwww.baidu.com',
+      isVip: true
+    })
+
+    // NativePage.start(
+    //   `tingcar://open?msg_type=purchase_dialog&extra=${''}`,
+    // )
     eventReport.myPageBuyVipClick({
       payStatus: !userInfo.detailInfo?.isVip ? '1' : '2',
     })
@@ -343,11 +350,11 @@ const MyTabUser = (props: Props) => {
           </View>
           <View style={styles.infoWrapper}>
             <Touch
-               activeOpacity={1}
-               onPress={handleLogin}
-               accessible={true}
-               accessibilityLabel="立即登录"
-               accessibilityRole="button">
+              activeOpacity={1}
+              onPress={handleLogin}
+              accessible={true}
+              accessibilityLabel="立即登录"
+              accessibilityRole="button">
               <View style={styles.titleRow}>
                 <GlobalText
                   style={[
@@ -374,7 +381,7 @@ const MyTabUser = (props: Props) => {
               <>
                 {formatVipExpireTime(userInfo.detailInfo).length > 0 ? (
                   <View style={styles.vipInfoRow}>
-                    <GlobalText 
+                    <GlobalText
                       style={[styles.expireTimeText, { color: theme.my_tab_user_sub_name_color, overflow: 'hidden', flexShrink: 1 }]}
                       numberOfLines={1}
                       ellipsizeMode="middle"
@@ -408,43 +415,43 @@ const MyTabUser = (props: Props) => {
           <View style={{ flexShrink: 1, flexGrow: 1, minWidth: 0 }} />
           <View style={styles.buttonsContainer}>
             {userInfo.detailInfo?.isLogin ? (
-            <Touch
-              activeOpacity={1}
-              onPress={handleButton}
-              accessible={true}
-              accessibilityLabel={vipType > 0 ? '续费会员' : '开通会员'}
-              accessibilityRole="button">
-              {vipType === 3 ? (
-                <LinearGradient
-                  colors={[
-                    theme.vip_renew_btn_bg_color_3_end,
-                    theme.vip_renew_btn_bg_color_3_middle,
-                    theme.vip_renew_btn_bg_color_3_start
-                  ]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  angle={147}
-                  style={styles.vipButtonView}>
-                  <GlobalText style={[styles.buttonLabel, { color: getVipButtonTextColor(vipType, theme) }]}>
-                    {vipType > 0 ? '续费会员' : '开通会员'}
-                  </GlobalText>
-                </LinearGradient>
-              ) : (
-                <View style={[
-                  styles.vipButtonView,
-                  vipType > 0 ? getVipButtonStyle(vipType, theme) : { backgroundColor: theme.exit_login_bg_color }
-                ]}>
-                  <GlobalText style={[
-                    vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel,
-                    vipType > 0 ? { color: getVipButtonTextColor(vipType, theme) } : { color: theme.titleColor }
+              <Touch
+                activeOpacity={1}
+                onPress={handleButton}
+                accessible={true}
+                accessibilityLabel={vipType > 0 ? '续费会员' : '开通会员'}
+                accessibilityRole="button">
+                {vipType === 3 ? (
+                  <LinearGradient
+                    colors={[
+                      theme.vip_renew_btn_bg_color_3_end,
+                      theme.vip_renew_btn_bg_color_3_middle,
+                      theme.vip_renew_btn_bg_color_3_start
+                    ]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    angle={147}
+                    style={styles.vipButtonView}>
+                    <GlobalText style={[styles.buttonLabel, { color: getVipButtonTextColor(vipType, theme) }]}>
+                      {vipType > 0 ? '续费会员' : '开通会员'}
+                    </GlobalText>
+                  </LinearGradient>
+                ) : (
+                  <View style={[
+                    styles.vipButtonView,
+                    vipType > 0 ? getVipButtonStyle(vipType, theme) : { backgroundColor: theme.exit_login_bg_color }
                   ]}>
-                    {vipType > 0 ? '续费会员' : '开通会员'}
-                  </GlobalText>
-                </View>
-              )}
-            </Touch>
+                    <GlobalText style={[
+                      vipType > 0 ? styles.buttonLabel : styles.logoutButtonLabel,
+                      vipType > 0 ? { color: getVipButtonTextColor(vipType, theme) } : { color: theme.titleColor }
+                    ]}>
+                      {vipType > 0 ? '续费会员' : '开通会员'}
+                    </GlobalText>
+                  </View>
+                )}
+              </Touch>
             ) : null}
-            <Touch
+            {/* <Touch
               activeOpacity={1}
               onPress={userInfo.detailInfo?.isLogin ? handleLogout : handleLogin}
               accessible={true}
@@ -463,7 +470,7 @@ const MyTabUser = (props: Props) => {
                   }
                 ]}>{userInfo.detailInfo?.isLogin ? '退出登录' : '立即登录'}</GlobalText>
               </View>
-            </Touch>
+            </Touch> */}
           </View>
         </View>
       </Touch>
