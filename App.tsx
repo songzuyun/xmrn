@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useState } from 'react'
-import { Image, View, NativeModules, StyleSheet } from 'react-native'
+import { Image, View, NativeModules, StyleSheet, AppState } from 'react-native'
 import { NativeInfo } from './src/types/nativeInfo'
 import AppPage from './src/components/AppPage'
 import useTabs from './src/models/tabs'
@@ -34,9 +34,12 @@ interface AppConfig {
 }
 // 使用Context Provider包裹的内部App组件
 const InnerApp = (props: NativeInfo) => {
-  const [loading, setLoading] = useState(true)
+  const [commonParamOK, setCommonParamOK] = useState(false)
+  const [schemeParamOK, setSchemeParamOK] = useState(false)
+  const [appState, setAppState] = useState(AppState.currentState);
+
   const { fetchTabsData } = useTabs()
-  const { getCommonParam } = useRequestStore()
+  const { getCommonParam, getSchemeParam } = useRequestStore()
   const { getAppInfo } = useAppInfoStore()
 
   const initialRouteNameIsHomePage = !(
@@ -46,12 +49,47 @@ const InnerApp = (props: NativeInfo) => {
   )
 
   useEffect(() => {
+    // 获取tab数据
     init()
+    // 获取公共参数
     getCommonParam().then((res: any) => {
-      setLoading(false)
+      setCommonParamOK(true)
     })
-    getAppInfo()
+    // 配置接口
+    // getAppInfo()
   }, [])
+
+  // 外部跳转专辑详情Scheme格式：tingcar://open?mobile=xxx&user_id=xxx&ctei=xxx&album_id=xxx&timestamp=xxx
+  // mobile:密文手机号、user_id:云享听用户id、ctei:云享听设备id、album_id:专辑id、timestamp：时间戳
+  // 处理Scheme打开APP（启动）
+  useEffect(() => {
+    getSchemeParam().then((res: any) => {
+      setSchemeParamOK(true)
+    })
+  }, [])
+
+  // 处理Scheme打开APP（后台进入前台）
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: any) => {
+      // 当应用从后台切换到前台时
+      if (appState === 'background' && nextAppState === 'active') {
+        console.log('应用从后台进入前台');
+        getSchemeParam().then((res: any) => {
+          setSchemeParamOK(true)
+        })
+      }
+      // 当应用从前台切换到后台时
+      if (appState === 'active' && nextAppState === 'background') {
+        console.log('应用从前台进入后台');
+      }
+      setAppState(nextAppState);
+    };
+
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+    return () => {
+      subscription.remove()
+    };
+  }, [appState]);
 
   const init = async () => {
     console.log('init', initialRouteNameIsHomePage)
@@ -86,8 +124,8 @@ const InnerApp = (props: NativeInfo) => {
     )
   }
 
-  //必须先拿到原生的公共请求参数才渲染主页面（消耗时间可忽略不计）
-  if (loading) {
+  // 先获取公共参数&Scheme参数
+  if (!commonParamOK || !schemeParamOK) {
     return null
   }
 

@@ -27,6 +27,7 @@ import PopModal from "./PopModal";
 import { getPopInfo } from "../../services/api";
 import { popItemType, popLocalItemType } from "../../types/popItemType";
 import { checkCurrentItem } from "../../utils/popUtil";
+import useRequestStore from "../../store/useRequestStore";
 
 const contentProps: any = {
   bounces: false,
@@ -46,6 +47,21 @@ const HomePage = () => {
   const popDataRef = useRef<[popItemType | null]>(null)
   const popShowFinishedRef = useRef<boolean>(false)
   const [currentPopItem, setCurrentPopItem] = useState<popItemType | null>(null)
+
+  const { schemeParam } = useRequestStore()
+
+  // 处理Scheme打开APP
+  useEffect(() => {
+    setTimeout(() => {
+      if (schemeParam && schemeParam.album_id) {
+        navigation.navigate('AlbumDetailPage', {
+          title: '',
+          albumId: Number(schemeParam.album_id),
+          fromScheme: true
+        })
+      }
+    }, 5000);
+  }, [schemeParam])
 
   // 获取弹框数据
   useEffect(() => {
@@ -69,7 +85,9 @@ const HomePage = () => {
   // 处理弹框展示
   useEffect(() => {
     if (!popShowFinishedRef.current && currentPage === 1 && popDataRef.current) {
-      handleCheckPop()
+      setTimeout(() => {
+        handleCheckPop()
+      }, 2000);
       popShowFinishedRef.current = true
     }
   }, [currentPage, popDataRef.current])

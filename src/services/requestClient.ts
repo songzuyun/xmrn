@@ -172,7 +172,6 @@ function request<T = any>(config: RequestConfig): Promise<ResponseData<T>> {
           const typedData = responseData as ResponseData<T>;
 
           if (typedData.code !== 0) {
-            // songzuyun todo 鉴权失败处理
             if (typedData.code === 501) {
               reject({ code: -1, msg: typedData.msg || typedData.message });
               return;

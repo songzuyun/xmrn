@@ -2,13 +2,16 @@ import { NativeModules } from "react-native";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import NativeHttp from '../specs/NativeHttp'
+import NativeSchemeCallBack from '../specs/NativeSchemeCallBack'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { getRefresshToken } from "../services/api";
+import { getParamsFromUrl } from "../utils";
 
 
 // 请求公共参数
 export const COMMON_PARAM_KEY = 'common_param_key'
 export const USER_PARAM_KEY = 'user_param_key'
+export const SCHEME_PARAM_KEY = 'scheme_param_key'
 export interface commonParamInterface {
   app_key: string;
   app_secret: string;
@@ -24,14 +27,24 @@ export interface userParamInterface {
   access_expired_at: number
 }
 
+export interface schemeParamInterface {
+  mobile: string;
+  user_id: string;
+  ctei: string;
+  album_id: string;
+  timestamp: string
+}
+
 export type State = {
   commonParam: commonParamInterface | null,
   userData: userParamInterface | null
+  schemeParam: schemeParamInterface | null
   refreshTag: boolean
 };
 
 type Action = {
   getCommonParam: () => any,
+  getSchemeParam: () => any,
   setUserParam: (data: userParamInterface) => void
   refreshToken: () => void,
 };
@@ -39,6 +52,7 @@ type Action = {
 const initState: () => State = () => ({
   commonParam: null,
   userData: null,
+  schemeParam: null,
   refreshTag: false
 });
 
@@ -52,11 +66,48 @@ const useRequestStore = create<State & Action>()(
     getCommonParam() {
       return new Promise((resolve, reject) => {
         NativeHttp.getRequestCommonParam().then((res: any) => {
-          AsyncStorage.setItem(COMMON_PARAM_KEY, res)
-          set((state) => {
-            state.commonParam = JSON.parse(res);
-          });
-          resolve(res)
+          console.log('------getRequestCommonParam', res);
+          if (res && res !== 'null') {
+            AsyncStorage.setItem(COMMON_PARAM_KEY, res)
+            set((state) => {
+              state.commonParam = JSON.parse(res);
+            });
+            resolve(res)
+          } else {
+            AsyncStorage.removeItem(COMMON_PARAM_KEY)
+            set((state) => {
+              state.commonParam = null
+            });
+            reject()
+          }
+        });
+      })
+    },
+    getSchemeParam() {
+      return new Promise((resolve, reject) => {
+        NativeSchemeCallBack.getSchemeParams().then((res: any) => {
+          console.log('------getSchemeParams', res);
+          if (res && res !== 'null') {
+            const params = getParamsFromUrl(res)
+            const result = {
+              timestamp: params.timestamp,
+              mobile: params.mobile,
+              user_id: params.user_id,
+              ctei: params.ctei,
+              album_id: params.album_id,
+            } as schemeParamInterface
+            AsyncStorage.setItem(SCHEME_PARAM_KEY, JSON.stringify(result))
+            set((state) => {
+              state.schemeParam = result;
+            });
+            resolve(res)
+          } else {
+            AsyncStorage.removeItem(SCHEME_PARAM_KEY)
+            set((state) => {
+              state.schemeParam = null;
+            });
+            reject()
+          }
         });
       })
     },

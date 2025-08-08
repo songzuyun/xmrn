@@ -79,6 +79,7 @@ export type RootStackParamList = {
     AlbumDetailPage: {
         title: string
         albumId: number
+        fromScheme?: boolean
     }
     AIChannelPlayerPage: {
         source: string;

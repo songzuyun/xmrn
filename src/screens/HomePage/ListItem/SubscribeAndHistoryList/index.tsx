@@ -114,7 +114,6 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
 
   const handleTrackClick = (track: TrackT) => {
     eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.track_id) })
-    // songzuyun todo play_source处理
     NativeRNAudioPlayer.playWithAlbum(track.album_id.toString(), track.play_source || null)
     navigation.navigate('PlayPage', { albumId: track.album_id.toString() })
   }

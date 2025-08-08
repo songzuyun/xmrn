@@ -254,7 +254,6 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     return () => clearInterval(timer);
   }, []);
 
-  // songzuyun todo 更新（购买VIP）
   // 更新用户信息、我的订阅、播放记录
   const handleUserInfoUpdated = async () => {
     try {

@@ -46,6 +46,7 @@ import { ListFooterInViewPortGroupName } from '../../constants';
 import DefaultLoading from '../../components/DefaultLoading';
 import { EntryPlayPageFrom } from '../../utils/traceUtil';
 import { getAlbumsById, getSubscribe, getUnsubscribe } from "../../services/api";
+import { getParamsFromUrl } from "../../utils";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
 
@@ -77,7 +78,7 @@ export interface PageData<TrackItem> {
 const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navigation }) => {
     const theme = useContext(ThemeContext);
     const playStatus = useContext(PlayStatusContext);
-    const { title, albumId } = route.params;
+    const { title, albumId, fromScheme } = route.params;
     const { isDarkMode, userInfo } = useApp();
     const [albumDetail, setAlbumDetail] = useState<AlbumDetailData>();
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET);
@@ -105,6 +106,21 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
     const listFooterInViewChecker = useRef(
         InViewPort.getCheckBatcher(ListFooterInViewPortGroupName),
     ).current;
+
+    // 处理Scheme打开APP
+    useEffect(() => {
+        if (trackData && fromScheme) {
+            const currentAlbumId = playStatus.mediaInfo?.album_id
+            const currentTrackId = playStatus.mediaInfo?.track_id
+            const firstTrack = trackData?.items?.[0]
+            const { album_id: first_album_id, track_id: first_track_id } = getParamsFromUrl(firstTrack.mediaId)
+            if (!currentTrackId || safetyToString(currentAlbumId) !== safetyToString(first_album_id)) {
+                // NativeRNAudioPlayer.playWithMediaId(firstTrack.mediaId);
+                NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
+
+            }
+        }
+    }, [trackData]);
 
     useEffect(() => {
         const unsubscribeBlur = navigation.addListener('blur', () => {

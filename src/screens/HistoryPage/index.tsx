@@ -116,7 +116,7 @@ const PlayHistoryPage = () => {
                     key={item.track.track_id}
                     track={item.track}
                     album={item.album}
-                    played_secs={item.break_second} // songzuyun todo played_secs 处理
+                    played_secs={item.break_second}
                     activeOpacity={1} />
             )
         }

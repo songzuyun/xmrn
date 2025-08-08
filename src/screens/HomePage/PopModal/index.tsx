@@ -66,6 +66,7 @@ const PopModal = ({ item, visible, onClose }: Props) => {
       default:
         break;
     }
+    handleRequestClose()
   }
 
   return (
