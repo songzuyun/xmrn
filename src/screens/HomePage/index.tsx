@@ -1,5 +1,5 @@
 import { Image, StyleSheet, View, Text, Dimensions, PixelRatio } from 'react-native'
-import React, { useContext, useEffect, useRef, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState, useCallback } from 'react'
 import { Touch } from '@xmly/rn-components'
 import isEqual from 'lodash.isequal'
 import TabBar from './TarBar'
@@ -13,7 +13,7 @@ import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
 import { hitSlop, safetyToString, xmUIHSpace } from '@xmly/rn-utils'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useFocusEffect } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
 import StatusBarView from '../../components/StatusBarView'
 import NativeLoadTime from '../../specs/NativeLoadTime'
@@ -44,53 +44,51 @@ const HomePage = () => {
 
   const [showPop, setShowpop] = useState<boolean>(false)
 
-  const popDataRef = useRef<[popItemType | null]>(null)
   const popShowFinishedRef = useRef<boolean>(false)
+  const schemeGoFinishedRef = useRef<boolean>(false)
+  const [popData, setPopData] = useState<[popItemType] | null>(null)
   const [currentPopItem, setCurrentPopItem] = useState<popItemType | null>(null)
 
   const { schemeParam } = useRequestStore()
 
+  // 获取弹框数据
+  useFocusEffect(
+    useCallback(() => {
+      console.log('页面聚焦');
+      if (popShowFinishedRef.current) return
+      if (schemeParam) {
+        if (!schemeGoFinishedRef.current) return
+        getPopData()
+      } else {
+        getPopData()
+      }
+      return () => {
+        console.log('页面失焦');
+      };
+    }, [])
+  );
+
   // 处理Scheme打开APP
   useEffect(() => {
-    setTimeout(() => {
-      if (schemeParam && schemeParam.album_id) {
-        navigation.navigate('AlbumDetailPage', {
-          title: '',
-          albumId: Number(schemeParam.album_id),
-          fromScheme: true
-        })
-      }
-    }, 5000);
-  }, [schemeParam])
-
-  // 获取弹框数据
-  useEffect(() => {
-    getPopInfo().then((res) => {
-      const list: [popItemType] = res.data.map((item: popItemType) => {
-        return {
-          id: item.id,
-          show_content_title: item.show_content_title,
-          show_content_type: item.show_content_type,
-          show_content_value: item.show_content_value,
-          event_type: item.event_type,
-          event_value: item.event_value,
-          interval_duration: item.interval_duration,
-          daily_max_count: item.daily_max_count
-        }
+    if (schemeParam && schemeParam.album_id) {
+      schemeGoFinishedRef.current = true
+      navigation.navigate('AlbumDetailPage', {
+        title: '',
+        albumId: Number(schemeParam.album_id),
+        fromScheme: true
       })
-      popDataRef.current = list
-    })
-  }, []);
+    }
+  }, [schemeParam])
 
   // 处理弹框展示
   useEffect(() => {
-    if (!popShowFinishedRef.current && currentPage === 1 && popDataRef.current) {
+    if (!popShowFinishedRef.current && currentPage === 1 && popData) {
       setTimeout(() => {
         handleCheckPop()
-      }, 2000);
+      }, 1000);
       popShowFinishedRef.current = true
     }
-  }, [currentPage, popDataRef.current])
+  }, [currentPage, popData])
 
 
   useEffect(() => {
@@ -133,16 +131,32 @@ const HomePage = () => {
     // }
   }, [initialIndex, currentPage])
 
+  // 获取弹框数据
+  const getPopData = () => {
+    getPopInfo().then((res) => {
+      const list: [popItemType] = res.data.map((item: popItemType) => {
+        return {
+          id: item.id,
+          show_content_title: item.show_content_title,
+          show_content_type: item.show_content_type,
+          show_content_value: item.show_content_value,
+          event_type: item.event_type,
+          event_value: item.event_value,
+          interval_duration: item.interval_duration,
+          daily_max_count: item.daily_max_count
+        }
+      })
+      setPopData(list)
+    })
+  }
 
   // 处理弹框展示
   const handleCheckPop = async () => {
-    for (const [index, item] of (popDataRef.current || []).entries()) {
+    for (const [index, item] of (popData || []).entries()) {
       const result = await checkCurrentItem(item)
       if (result) {
         setCurrentPopItem(item)
-        setTimeout(() => {
-          setShowpop(true)
-        }, 100);
+        setShowpop(true)
         break;
       }
     }
