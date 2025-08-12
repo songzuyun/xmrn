@@ -188,15 +188,13 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   )
 
   const { updateUserTabDetail } = useTabs()
-  const { setUserParam, refreshToken } = useRequestStore()
+  const { setUserParam, refreshToken, schemeParam } = useRequestStore()
 
   const getUserLoginStatus = async () => {
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
-      // songzuyun todo
-      // const { data: tokenRes } = await getTokenByMobile({ mobile: '13049389211' })
-      // tjGErj+AVjhvaO8AqX7Gog==     vxsvr0TMHplasK7D/lAJUA==
-      const { data: tokenRes } = await getTokenByMobileHB({ mobile: 'tjGErj+AVjhvaO8AqX7Gog==' })
+      const { mobile = '' } = schemeParam || {}
+      const { data: tokenRes } = await getTokenByMobileHB({ mobile: mobile })
       const formatUserInfo = {
         uid: tokenRes.xm_user_info.id,
         imgUrl: tokenRes.xm_user_info.avatar_url,
@@ -242,9 +240,11 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     //   !withoutStatusBarSetting &&
     //   setAndroidStatusBar(nativeInfo.isDarkMode ? false : true)
     console.log('entry AppPage')
-    getUserLoginStatus()
+    if (schemeParam) {
+      getUserLoginStatus()
+    }
     // getPlayBarHeight()
-  }, [])
+  }, [schemeParam])
 
   // 十分钟刷新一次token
   useEffect(() => {
@@ -362,6 +362,10 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   )
 
   const [statusBarStyleForDark, statusBarStyleForLight] = statusBarStyleConfig
+
+  if (!userInfo) {
+    return null
+  }
 
   return (
     <OnJumpToPageChangedProvider>
