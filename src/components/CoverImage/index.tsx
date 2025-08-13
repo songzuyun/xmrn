@@ -22,11 +22,13 @@ import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 import GlobalText from '../GlobalText'
 import useRNImage from '../../hooks/useRNImage'
 import imageLoader from '../../utils/imageLoader'
+import vip_icon from '../../appImages/vip_icon';
 
 type Props = {
   cover?: string | null | undefined
   playCount?: number
   tags?: Tag[] | null | undefined
+  payType?: number
   withRankNumber?: boolean
   rankNumber?: number
   withLineGradient?: boolean
@@ -41,6 +43,7 @@ const CoverImage = ({
   cover,
   playCount,
   tags,
+  payType,
   withRankNumber,
   rankNumber,
   withLineGradient,
@@ -68,17 +71,17 @@ const CoverImage = ({
   const defaultSourceObj = React.useMemo(() => {
     if (!hasValidDefaultSource) return undefined
     const resolved = Image.resolveAssetSource(defaultSource as any)
-    console.log('resolved', resolved)
+    // console.log('resolved', resolved)
     return { uri: resolved.uri } as const
   }, [hasValidDefaultSource, defaultSource])
 
   // 计算是否是当前播放的曲目或专辑
   const isCurrentMedia = playerId &&
     (playMediaInfo?.album_id === playerId.toString() ||
-     playMediaInfo?.track_id === playerId.toString() ||
-     playMediaInfo?.normal_radio_id === playerId.toString()) 
+      playMediaInfo?.track_id === playerId.toString() ||
+      playMediaInfo?.normal_radio_id === playerId.toString())
   // console.log('playMediaInfo', playMediaInfo)
-  console.log('playerId', playerId)
+  // console.log('playerId', playerId)
   const [mainColor, setMainColor] = useState<string>('')
 
   const picSize = Number((style as ViewStyle)?.height) || albumItemWidth * 0.9
@@ -100,7 +103,7 @@ const CoverImage = ({
         if (isMounted) {
           setMainColor(`rgb(${res.r}, ${res.g}, ${res.b})`);
         }
-      }).catch(() => {});
+      }).catch(() => { });
     }
 
     return () => {
@@ -108,25 +111,39 @@ const CoverImage = ({
     };
   }, [cover, withRankNumber, rankNumber]);
 
-  // songzuyun todo
+  // 付费类型pay_type；0=免费,1=VIP,2=单购,3=限免,4=VIP&单购
   const renderTag = () => {
-    if (tags && tags.length > 0) {
-      const width = (tags[0].height / tags[0].width) * xmCarUIEle(30)
+    if (payType === 1 || payType === 4) {
+      const width = xmCarUIEle(68)
       const height = xmCarUIEle(30)
       return (
         <View style={styles.tagWrapper}>
-          {tags[0].url &&<FastImage
-            key={tags[0].url}
+          <Image
             style={[styles.tagCover, { width, height }]}
-            source={{ uri: tags[0].url }}
-            imgWidth={width}
-            imgHeight={height}
-          />}
+            source={vip_icon}
+          />
         </View>
       )
     } else {
       return null
     }
+    // if (tags && tags.length > 0) {
+    //   const width = (tags[0].height / tags[0].width) * xmCarUIEle(30)
+    //   const height = xmCarUIEle(30)
+    //   return (
+    //     <View style={styles.tagWrapper}>
+    //       {tags[0].url &&<FastImage
+    //         key={tags[0].url}
+    //         style={[styles.tagCover, { width, height }]}
+    //         source={{ uri: tags[0].url }}
+    //         imgWidth={width}
+    //         imgHeight={height}
+    //       />}
+    //     </View>
+    //   )
+    // } else {
+    //   return null
+    // }
   }
 
   const renderRankNumber = () => {
@@ -148,19 +165,19 @@ const CoverImage = ({
                   rankNumber === 1
                     ? 17
                     : rankNumber === 2
-                    ? 23
-                    : rankNumber === 3
-                    ? 25
-                    : 0,
+                      ? 23
+                      : rankNumber === 3
+                        ? 25
+                        : 0,
                 ),
                 height: xmCarUIEle(
                   rankNumber === 1
                     ? 36
                     : rankNumber === 2
-                    ? 36
-                    : rankNumber === 3
-                    ? 37
-                    : 0,
+                      ? 36
+                      : rankNumber === 3
+                        ? 37
+                        : 0,
                 ),
               },
             ]}
@@ -168,10 +185,10 @@ const CoverImage = ({
               rankNumber === 1
                 ? num_1
                 : rankNumber === 2
-                ? num_2
-                : rankNumber === 3
-                ? num_3
-                : ''
+                  ? num_2
+                  : rankNumber === 3
+                    ? num_3
+                    : ''
             }
           />
         </View>
@@ -194,7 +211,7 @@ const CoverImage = ({
             />
           )}
 
-            {cover ? (
+          {cover ? (
             <FastImage
               ref={imageRef}
               key={`${cover}-${picSize}`}
@@ -209,10 +226,10 @@ const CoverImage = ({
               resizeMode="cover"
               onError={() => console.log('图片加载失败: ', cover)}
             />
-            ) : null}
+          ) : null}
         </View>
       )}
-      <View style={[styles.innerContent, { width: picSmallSide, height: picSmallSide}]}>
+      <View style={[styles.innerContent, { width: picSmallSide, height: picSmallSide }]}>
         {typeof renderImageInnerContent === 'function'
           ? renderImageInnerContent()
           : null}

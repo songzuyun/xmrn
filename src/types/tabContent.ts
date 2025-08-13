@@ -383,6 +383,7 @@ export type SubscribeItemData = {
     track_update_at: number // Unix时间戳
     img: string
     album_id: number
+    pay_type: number
 }
 export type HistoryItemData = {
     album: AlbumT
@@ -436,6 +437,7 @@ export type PurchaseItemData = {
     updated_tracks_count: number
     timeline: string | null // 可能为null
     track_update_at: number // Unix时间戳
+    pay_type: number
 }
 
 export type AlbumDetailData = {
@@ -478,6 +480,7 @@ export type AlbumDetailData = {
     subscribe_count: number
     track_count: number
     img: string
+    pay_type: number
 }
 
 // -----------------
@@ -494,6 +497,7 @@ export type AlbumT = {
     subscript_configs?: Tag[] | null
     img: string
     album_id: number
+    pay_type: number
 }
 
 export type TrackT = {

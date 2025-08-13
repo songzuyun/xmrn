@@ -608,7 +608,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                     // console.log('-----tracksResponse1', tracksResponse1);
 
                     const tracksResponse = await getSearchTracks({ q: keyword, page, limit: PAGE_SIZE })
-                    // console.log('-----tracksResponse', tracksResponse);
+                    console.log('-----tracksResponse', tracksResponse);
 
                     unifiedResults = tracksResponse.data.tracks.map((item: TrackV2) => ({
                         ...item,
@@ -831,7 +831,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
 
 
         const response = await getSearchChosen({ q: keyword, page: 1, limit: 100 })
-        // console.log('-------response', response);
+        console.log('-------response', response);
 
         const { best_album, albums, more_albums, recommend_albums, tracks } = response?.data || {}
 
@@ -1368,6 +1368,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                                 width: xmCarUIEle(134),
                                 height: xmCarUIEle(120),
                             }}
+                            payType={item.pay_type}
                         />
                     ) : (
                         <View style={{ width: xmCarUIEle(120), height: xmCarUIEle(120) }} >
@@ -1471,6 +1472,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                                     width: xmCarUIEle(134),
                                     height: xmCarUIEle(120),
                                 }}
+                                payType={item.pay_type}
                             />
                         ) : (
                             <View style={{ width: xmCarUIEle(120), height: xmCarUIEle(120) }} >

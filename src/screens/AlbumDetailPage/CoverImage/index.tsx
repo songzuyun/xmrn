@@ -1,24 +1,27 @@
-import React, {memo, useContext, useRef} from 'react'
-import {StyleSheet, View} from 'react-native'
-import {FastImage, BetterImage} from '@xmly/rn-components'
-import {ThemeContext} from "../../../context/themeContext";
+import React, { memo, useContext, useRef } from 'react'
+import { StyleSheet, View, Image } from 'react-native'
+import { FastImage, BetterImage } from '@xmly/rn-components'
+import { ThemeContext } from "../../../context/themeContext";
 import icon_cover_light from "../../../appImages/icon_cover_light";
-import {xmCarUIEle} from "../../../utils/bigScreen";
-import {Tag} from "../../../types/tabContent";
+import { xmCarUIEle } from "../../../utils/bigScreen";
+import { Tag } from "../../../types/tabContent";
 import useRNImage from '../../../hooks/useRNImage';
 import icon_cover_dark from "../../../appImages/icon_cover_dark";
+import vip_icon from '../../../appImages/vip_icon';
 
 type Props = {
     cover?: string
     isDarkMode?: boolean
     tags?: Tag[] | null | undefined
+    payType?: number
 }
 
 const CoverImage = ({
-                        cover,
-                        isDarkMode,
-                        tags,
-                    }: Props) => {
+    cover,
+    isDarkMode,
+    tags,
+    payType
+}: Props) => {
     const imageRef = useRef<any>(null)
     const theme = useContext(ThemeContext)
     const { default_album_cover: defaultSource } = useRNImage()
@@ -27,31 +30,45 @@ const CoverImage = ({
     const coverSize = xmCarUIEle(290)
 
     const renderTag = () => {
-        if (tags && tags.length > 0) {
-            const width = (tags[0].height / tags[0].width) * xmCarUIEle(30)
+        if (payType === 1 || payType === 4) {
+            const width = xmCarUIEle(68)
             const height = xmCarUIEle(30)
             return (
                 <View style={styles.tagWrapper}>
-                    <FastImage
-                        key={tags[0].url}
-                        style={[styles.tagCover, {width, height}]}
-                        source={{uri: tags[0].url}}
-                        imgWidth={width}
-                        imgHeight={height}
+                    <Image
+                        style={[styles.tagCover, { width, height }]}
+                        source={vip_icon}
                     />
                 </View>
             )
         } else {
             return null
         }
+        // if (tags && tags.length > 0) {
+        //     const width = (tags[0].height / tags[0].width) * xmCarUIEle(30)
+        //     const height = xmCarUIEle(30)
+        //     return (
+        //         <View style={styles.tagWrapper}>
+        //             <FastImage
+        //                 key={tags[0].url}
+        //                 style={[styles.tagCover, { width, height }]}
+        //                 source={{ uri: tags[0].url }}
+        //                 imgWidth={width}
+        //                 imgHeight={height}
+        //             />
+        //         </View>
+        //     )
+        // } else {
+        //     return null
+        // }
     }
 
     const coverContent = (
-        <View style={[styles.cover, {width: picSize, height: picSize}]}>
+        <View style={[styles.cover, { width: picSize, height: picSize }]}>
             <FastImage
-                style={[styles.cover, {width: picSize, height: picSize, position: 'absolute'}]}
+                style={[styles.cover, { width: picSize, height: picSize, position: 'absolute' }]}
                 source={defaultSource}
-                resizeMode="cover"/>
+                resizeMode="cover" />
 
             {cover ? (
                 <BetterImage
@@ -64,7 +81,7 @@ const CoverImage = ({
                             height: picSize,
                         }
                     ]}
-                    source={{uri: cover}}
+                    source={{ uri: cover }}
                     resizeMode="cover"
                     onError={() => console.log('图片加载失败: ', cover)}
                     imgWidth={picSize}
@@ -75,7 +92,7 @@ const CoverImage = ({
     );
 
     return (
-        <View style={[styles.container, {width: coverSize, height: picSize}]}>
+        <View style={[styles.container, { width: coverSize, height: picSize }]}>
             {coverContent}
             <FastImage
                 style={[

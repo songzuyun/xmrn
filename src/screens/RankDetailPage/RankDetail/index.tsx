@@ -61,6 +61,7 @@ const RankDetail = ({rank, item}: Props) => {
                         height: xmCarUIEle(126),
                     }}
                     maskScale={0.25}
+                    payType={item.pay_type}
                 />
             </View>
             <View style={styles.contentContainer}>

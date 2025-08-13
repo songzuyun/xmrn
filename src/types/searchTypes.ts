@@ -100,6 +100,7 @@ export interface UnifiedSearchItem {
     imageUrl?: string
     updated_at?: number
     subscript_configs?: Tag[] | null
+    pay_type: number
 }
 
 export interface UnifiedSearchResponse extends PaginatedResponse<UnifiedSearchItem> { }
@@ -256,6 +257,7 @@ export interface BestMatchItemType extends BaseSearchResult {
     play_source?: string
     subscript_configs?: Tag[] | null
     img: string
+    pay_type: number
 }
 
 export interface CommonItem extends BaseSearchResult {
@@ -268,6 +270,7 @@ export interface CommonItem extends BaseSearchResult {
     isUser?: boolean
     subscript_configs?: Tag[] | null | undefined
     img: string
+    pay_type: number
 }
 
 export type FlatListItem = SectionHeader | BestMatchItemType | CommonItem

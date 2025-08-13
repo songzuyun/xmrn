@@ -65,6 +65,7 @@ const BestMatchItem = ({ item, onPress, searchText, subscript_configs }: Props) 
                             width: xmCarUIEle(156),
                             height: xmCarUIEle(140),
                         }}
+                        payType={item.pay_type}
                     />
                 </View>
                 <View style={styles.bestMatchContent}>

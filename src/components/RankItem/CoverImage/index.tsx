@@ -1,16 +1,16 @@
-import React, {memo, useContext, useEffect, useRef, useState} from 'react'
-import {findNodeHandle, Image, StyleSheet, Text, TouchableOpacity, View, StyleProp, ViewStyle} from 'react-native'
-import {FastImage, BetterImage} from '@xmly/rn-components'
+import React, { memo, useContext, useEffect, useRef, useState } from 'react'
+import { findNodeHandle, Image, StyleSheet, Text, TouchableOpacity, View, StyleProp, ViewStyle } from 'react-native'
+import { FastImage, BetterImage } from '@xmly/rn-components'
 import LinearGradient from 'react-native-linear-gradient'
 import isEqual from 'lodash.isequal'
-import {numberToString} from '@xmly/rn-utils'
-import {ThemeContext} from "../../../context/themeContext";
+import { numberToString } from '@xmly/rn-utils'
+import { ThemeContext } from "../../../context/themeContext";
 import useApp from "../../../hooks/useApp";
-import PlayStatusContext, {PlaybackState} from "../../../context/playStatusContext";
-import {useAlbumLayout} from "../../../context/AlbumlayoutContext";
+import PlayStatusContext, { PlaybackState } from "../../../context/playStatusContext";
+import { useAlbumLayout } from "../../../context/AlbumlayoutContext";
 import useRNImage from "../../../hooks/useRNImage";
 import getImageMainColor from "../../../utils/getImageMainColor";
-import {xmCarUIEle} from "../../../utils/bigScreen";
+import { xmCarUIEle } from "../../../utils/bigScreen";
 import img_rank_number_bg from "../../../appImages/img_rank_number_bg";
 import num_1 from "../../../appImages/num_1";
 import num_2 from "../../../appImages/num_2";
@@ -18,12 +18,14 @@ import num_3 from "../../../appImages/num_3";
 import imageLoader from "../../../utils/imageLoader";
 import album_icon_pause from "../../../appImages/album_icon_pause";
 import album_icon_play from "../../../appImages/album_icon_play";
-import {Tag} from "../../../types/tabContent";
+import { Tag } from "../../../types/tabContent";
+import vip_icon from '../../../appImages/vip_icon';
 
 type Props = {
     cover?: string | null | undefined
     playCount?: number
     tags?: Tag[] | null | undefined
+    payType?: number
     withRankNumber?: boolean
     rankNumber?: number
     withLineGradient?: boolean
@@ -36,26 +38,27 @@ type Props = {
 }
 
 const CoverImage = ({
-                        cover,
-                        playCount,
-                        tags,
-                        withRankNumber,
-                        rankNumber,
-                        withLineGradient,
-                        colors,
-                        renderImageInnerContent,
-                        playerId,
-                        onPress,
-                        style,
-                        maskScale = 0.172,
-                    }: Props) => {
+    cover,
+    playCount,
+    tags,
+    payType,
+    withRankNumber,
+    rankNumber,
+    withLineGradient,
+    colors,
+    renderImageInnerContent,
+    playerId,
+    onPress,
+    style,
+    maskScale = 0.172,
+}: Props) => {
     const imageRef = useRef<any>(null)
     const [viewNode, setViewNode] = useState<any>(null)
     const [isLoaded, setIsLoaded] = useState(false)
     const theme = useContext(ThemeContext)
-    const {isDarkMode} = useApp()
+    const { isDarkMode } = useApp()
     const playStatus = useContext(PlayStatusContext)
-    const {albumItemWidth} = useAlbumLayout()
+    const { albumItemWidth } = useAlbumLayout()
     const { default_album_cover: defaultSource } = useRNImage()
 
     // 计算是否是当前播放的曲目或专辑
@@ -94,23 +97,37 @@ const CoverImage = ({
     }, [cover, withRankNumber, rankNumber]);
 
     const renderTag = () => {
-        if (tags && tags.length > 0) {
-            const width = (tags[0].height / tags[0].width) * xmCarUIEle(30)
+        if (payType === 1 || payType === 4) {
+            const width = xmCarUIEle(68)
             const height = xmCarUIEle(30)
             return (
                 <View style={styles.tagWrapper}>
-                    <FastImage
-                        key={tags[0].url}
-                        style={[styles.tagCover, {width, height}]}
-                        source={{uri: tags[0].url}}
-                        imgWidth={width}
-                        imgHeight={height}
+                    <Image
+                        style={[styles.tagCover, { width, height }]}
+                        source={vip_icon}
                     />
                 </View>
             )
         } else {
             return null
         }
+        // if (tags && tags.length > 0) {
+        //     const width = (tags[0].height / tags[0].width) * xmCarUIEle(30)
+        //     const height = xmCarUIEle(30)
+        //     return (
+        //         <View style={styles.tagWrapper}>
+        //             <FastImage
+        //                 key={tags[0].url}
+        //                 style={[styles.tagCover, { width, height }]}
+        //                 source={{ uri: tags[0].url }}
+        //                 imgWidth={width}
+        //                 imgHeight={height}
+        //             />
+        //         </View>
+        //     )
+        // } else {
+        //     return null
+        // }
     }
 
     const renderRankNumber = () => {
@@ -120,7 +137,7 @@ const CoverImage = ({
                     <Image
                         style={[
                             styles.rankNumberBg,
-                            mainColor ? {tintColor: mainColor} : {},
+                            mainColor ? { tintColor: mainColor } : {},
                         ]}
                         source={img_rank_number_bg}
                     />
@@ -167,11 +184,11 @@ const CoverImage = ({
     const coverContent = (
         <View>
             {withLineGradient && colors && colors.length > 0 ? (
-                <LinearGradient style={styles.cover} colors={colors}/>
+                <LinearGradient style={styles.cover} colors={colors} />
             ) : (
-                <View style={[styles.cover, {width: picWidth, height: picSize}]}>
+                <View style={[styles.cover, { width: picWidth, height: picSize }]}>
                     <FastImage
-                        style={[styles.cover, {width: picSmallSide, height: picSmallSide, position: 'absolute'}]}
+                        style={[styles.cover, { width: picSmallSide, height: picSmallSide, position: 'absolute' }]}
                         source={defaultSource}
                         resizeMode="cover"
                     />
@@ -187,14 +204,14 @@ const CoverImage = ({
                                     height: picSmallSide,
                                 }
                             ]}
-                            source={{uri: cover}}
+                            source={{ uri: cover }}
                             resizeMode="cover"
                             onError={() => console.log('图片加载失败: ', cover)}
                         />
                     ) : null}
                 </View>
             )}
-            <View style={[styles.innerContent, {width: picSmallSide, height: picSmallSide}]}>
+            <View style={[styles.innerContent, { width: picSmallSide, height: picSmallSide }]}>
                 {typeof renderImageInnerContent === 'function'
                     ? renderImageInnerContent()
                     : null}

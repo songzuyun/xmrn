@@ -55,6 +55,7 @@ const AlbumItem = ({
           withRankNumber={withRankNumber}
           playerId={album.album_id.toString()}
           rankNumber={index + 1}
+          payType={album.pay_type}
         />
         <GlobalText
           style={[styles.title, { color: theme.item_title_color, width: albumItemWidth}]}

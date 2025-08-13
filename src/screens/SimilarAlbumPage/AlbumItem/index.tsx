@@ -40,6 +40,7 @@ const AlbumItem = ({album}: Props) => {
                     playCount={album.play_count}
                     tags={album.subscript_configs}
                     playerId={album.id.toString()}
+                    payType={album.pay_type}
                 />
                 <View style={styles.contentContainer}>
                     <GlobalText

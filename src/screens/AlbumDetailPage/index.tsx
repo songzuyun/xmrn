@@ -576,6 +576,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                             cover={albumDetail.img}
                             isDarkMode={isDarkMode}
                             tags={albumDetail.subscript_configs}
+                            payType={albumDetail.pay_type}
                         />
                     </View>
                 </View>
@@ -634,6 +635,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                             cover={albumDetail.img}
                             isDarkMode={isDarkMode}
                             tags={albumDetail.subscript_configs}
+                            payType={albumDetail.pay_type}
                         />
                     </View>
                 </View>

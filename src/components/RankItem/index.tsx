@@ -33,7 +33,9 @@ const RankItem: React.FC<RankItemProps> = ({
                                 width: xmCarUIEle(138),
                                 height: xmCarUIEle(120),
                             }}
-                            maskScale={0.252}/>
+                            maskScale={0.252}
+                            payType={album.pay_type}
+                            />
             </View>
             <View style={styles.contentContainer}>
                 <View style={styles.textContainer}>
