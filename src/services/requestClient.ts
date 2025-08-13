@@ -1,11 +1,11 @@
-import useRequestStore, { COMMON_PARAM_KEY, USER_PARAM_KEY } from '../store/useRequestStore';
+import useRequestStore, { COMMON_PARAM_KEY, USER_PARAM_KEY, commonParamInterface } from '../store/useRequestStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getSignParam } from '../utils/sign';
 import { getParamsFromUrl, objectToQueryParams, getUrlPath } from '../utils/index';
 
 // 定义基础类型
 interface CommonParam {
-  app_key: string;
+  app_key?: string;
   app_secret?: string;
   client_os_type?: string;
   device_id: string;
@@ -95,17 +95,14 @@ function request<T = any>(config: RequestConfig): Promise<ResponseData<T>> {
 
     // 处理请求参数
     const localCommonParam = await AsyncStorage.getItem(COMMON_PARAM_KEY);
-    const commonParamObj: CommonParam = localCommonParam ? JSON.parse(localCommonParam) : {
-      app_key: '',
+    const commonParamObj: commonParamInterface = localCommonParam ? JSON.parse(localCommonParam) : {
+      app_key_js: '',
+      app_secret_js: '',
       device_id: '',
       device_id_type: ''
     };
 
-    let { app_key, app_secret, device_id, device_id_type } = commonParamObj;
-
-    // 临时放在js代码里，后面统一从原生工程渠道里获取
-    app_key = '34aecaefc4664e07b3318b735226edb2';
-    app_secret = '490D4060045BE6A9C43C54C5A1EDA193';
+    let { app_key_js: app_key, app_secret_js: app_secret, device_id, device_id_type } = commonParamObj;
 
     // 普通公共参数
     const commonParam: CommonParam = { app_key, device_id, device_id_type };
@@ -136,7 +133,7 @@ function request<T = any>(config: RequestConfig): Promise<ResponseData<T>> {
     }
 
     // 参数加密签名
-    const signParam = getSignParam(realParam, app_secret || '');
+    const signParam = getSignParam(realParam, app_secret);
 
     // 拼接完整url
     const queryString = objectToQueryParams(signParam);

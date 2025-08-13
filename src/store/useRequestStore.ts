@@ -1,4 +1,4 @@
-import { NativeModules } from "react-native";
+import { NativeModules, Alert } from "react-native";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import NativeHttp from '../specs/NativeHttp'
@@ -15,6 +15,8 @@ export const SCHEME_PARAM_KEY = 'scheme_param_key'
 export interface commonParamInterface {
   app_key: string;
   app_secret: string;
+  app_key_js: string;
+  app_secret_js: string;
   device_id: string;
   device_id_type: string;
   client_os_type: string;

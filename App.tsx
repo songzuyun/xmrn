@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useState } from 'react'
-import { Image, View, NativeModules, StyleSheet, AppState } from 'react-native'
+import { Image, View, NativeModules, StyleSheet, AppState, Alert } from 'react-native'
 import { NativeInfo } from './src/types/nativeInfo'
 import AppPage from './src/components/AppPage'
 import useTabs from './src/models/tabs'
@@ -49,15 +49,19 @@ const InnerApp = (props: NativeInfo) => {
   )
 
   useEffect(() => {
-    // 获取tab数据
-    init()
     // 获取公共参数
     getCommonParam().then((res: any) => {
       setCommonParamOK(true)
     })
+  }, [])
+
+  useEffect(() => {
+    if (!commonParamOK) return
+    // 获取tab数据
+    init()
     // 配置接口
     // getAppInfo()
-  }, [])
+  }, [commonParamOK])
 
   // 外部跳转专辑详情Scheme格式：tingcar://open?mobile=xxx&user_id=xxx&ctei=xxx&album_id=xxx&timestamp=xxx
   // mobile:密文手机号、user_id:云享听用户id、ctei:云享听设备id、album_id:专辑id、timestamp：时间戳
