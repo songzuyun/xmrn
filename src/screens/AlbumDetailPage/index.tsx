@@ -240,7 +240,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
             const formatRes = {
                 ...res.album,
                 is_subscribed: res.album.is_subscribe,
-                play_count: res.count
+                play_count: res.album.play_count
             }
             setAlbumDetail(formatRes);
             // console.log('------formatRes', formatRes);
