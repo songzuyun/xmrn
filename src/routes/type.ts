@@ -93,7 +93,9 @@ export type RootStackParamList = {
     WebViewPage: {
         title: string
         sourceURL: string
-        isVip?: boolean
+    }
+    VipPage: {
+        title: string
     }
 }
 
@@ -189,4 +191,9 @@ export type AIChannelListPageNavigationProp = StackScreenProps<
 export type WebViewPageNavigationProp = StackScreenProps<
     RootStackParamList,
     'WebViewPage'
+>
+
+export type VipPageNavigationProp = StackScreenProps<
+    RootStackParamList,
+    'VipPage'
 >

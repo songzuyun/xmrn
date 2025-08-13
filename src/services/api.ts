@@ -277,7 +277,8 @@ export const getContentPoolList = ({ ids, page, limit }: { ids: string, page: nu
  * @param third_user_id 喜马用户id
  * @returns 
  */
+// songzuyun todo 移除测试域名
 export const getOrderHB = ({ user_id, ctei, third_user_id }: { user_id: string, ctei: string, third_user_id: string }) => {
-    const url = `/ximalayaos-openapi-xm/haobai/order?user_id=${user_id}&ctei=${ctei}&third_user_id=${third_user_id}`
+    const url = `https://m.test.ximalaya.com/ximalayaos-openapi-xm/haobai/order?user_id=${user_id}&ctei=${ctei}&third_user_id=${third_user_id}`
     return api.get(url)
 }

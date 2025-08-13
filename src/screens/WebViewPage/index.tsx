@@ -18,7 +18,6 @@ import MyWebView2NativeComponent from "../../specs/MyWebView2NativeComponent";
 interface RouteParams {
     title: string
     sourceURL: string
-    isVip?: boolean
 }
 
 type WebViewRouteProp = RouteProp<{ WebViewPage: RouteParams }, 'WebViewPage'>
@@ -28,16 +27,6 @@ const WebViewPage = () => {
     const { title, sourceURL, isVip = false } = route.params
     const theme = useContext(ThemeContext)
     const navigation = useNavigation()
-
-    useEffect(() => {
-        if (!isVip) return
-        const interval = setInterval(() => {
-            DeviceEventEmitter.emit('onUserInfoUpdated2')
-        }, 5000);
-        return () => {
-            interval && clearInterval(interval)
-        }
-    }, [])
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.bg_color }]}>

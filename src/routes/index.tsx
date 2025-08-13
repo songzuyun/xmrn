@@ -317,6 +317,18 @@ const Router = ({
           )}
         </RootStack.Screen>
 
+        <RootStack.Screen
+          name='VipPage'
+          options={{ animation: 'none' }}>
+          {(props) => (
+            <LazyScreen
+              {...props}
+              fallback={null}
+              factory={() => import('../screens/VipPage')}
+            />
+          )}
+        </RootStack.Screen>
+
       </RootStack.Navigator>
     </NavigationContainer>
   )

@@ -261,10 +261,8 @@ const MyTabUser = (props: Props) => {
 
   const handleButton = async () => {
     // songzuyun todo获取支付h5
-    navigation.navigate('WebViewPage', {
+    navigation.navigate('VipPage', {
       title: '会员中心',
-      sourceURL: 'https://wwww.baidu.com',
-      isVip: true
     })
 
     // NativePage.start(

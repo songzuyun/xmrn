@@ -245,7 +245,10 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         })
         break;
       case 'url':
-        NativePage.goWebView(safetyToString(jump_value), title)
+        navigation.navigate('WebViewPage', {
+          title: title,
+          sourceURL: jump_value,
+        })
         break;
       default:
         break;

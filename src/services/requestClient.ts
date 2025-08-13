@@ -114,8 +114,13 @@ function request<T = any>(config: RequestConfig): Promise<ResponseData<T>> {
     const querryParam = getParamsFromUrl(url);
     let realParam: Record<string, any> = Object.assign({}, commonParam, querryParam);
 
-    // 不传token黑名单url
-    const blackList = ['/ximalayaos-openapi-xm/oauth2/refresh_token', '/ximalayaos-openapi-xm/bff/oauth2/mobile_user', '/ximalayaos-openapi-xm/haobai/login']
+    // 不传token的url黑名单
+    const blackList = [
+      '/ximalayaos-openapi-xm/oauth2/refresh_token',
+      '/ximalayaos-openapi-xm/bff/oauth2/mobile_user',
+      '/ximalayaos-openapi-xm/haobai/login',
+      '/ximalayaos-openapi-xm/haobai/order'
+    ]
     let flag = true
     for (const [index, item] of blackList.entries()) {
       if (url.indexOf(item) > -1) {
@@ -136,7 +141,12 @@ function request<T = any>(config: RequestConfig): Promise<ResponseData<T>> {
     // 拼接完整url
     const queryString = objectToQueryParams(signParam);
     const urlPath = getUrlPath(url);
-    const fullUrl = `${BASE_URL}${urlPath}?${queryString}`;
+    let fullUrl = `${urlPath}?${queryString}`;
+    if (urlPath.indexOf('http') === -1) {
+      fullUrl = `${BASE_URL}${urlPath}?${queryString}`;
+    }
+    console.log('-----fullUrl', fullUrl);
+
 
     // 超时处理
     const controller = new AbortController();

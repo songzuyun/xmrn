@@ -45,7 +45,10 @@ const PopModal = ({ item, visible, onClose }: Props) => {
         // 2.0再处理
         break;
       case 3:
-        NativePage.goWebView(event_value, show_content_title)
+        navigation.navigate('WebViewPage', {
+          title: show_content_title,
+          sourceURL: event_value,
+        })
         break;
       case 4:
         navigation.navigate('SceneListPage', {
@@ -56,10 +59,8 @@ const PopModal = ({ item, visible, onClose }: Props) => {
       case 5:
         if (event_value === 'vip') {
           // songzuyun todo获取支付h5
-          navigation.navigate('WebViewPage', {
-            title: '会员中心',
-            sourceURL: 'https://wwww.baidu.com',
-            isVip: true
+          navigation.navigate('VipPage', {
+            title: '会员中心'
           })
         }
         break;
