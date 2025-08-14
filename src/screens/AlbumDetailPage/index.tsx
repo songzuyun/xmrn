@@ -235,6 +235,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
 
 
             const response = await getAlbumsById({ album_id: String(albumId.toString()), page: 1, limit: 20 })
+            console.log('------albumDetail', response);
             const res = response.data
             // 专辑详情只取album和play_count，列表用原生的逻辑
             const formatRes = {
@@ -246,6 +247,10 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
             // console.log('------formatRes', formatRes);
 
             setFetchStatus(FetchStatus.finished);
+            // 专辑：付费类型(0=免费,1=vip,2=单购,3=限免,4=vip|单购,5=vip抢先听(免费专辑含vip声音),6=ximi会员,7=ximi会员|单购,8=儿童会员,9=儿童会员|单购,10=svip,11=svip|单购)
+            if ([2, 8, 9, 10, 11].includes(res.album.pay_type) && !res.album.is_authorized) {
+                NativeToast.showToast('播放改音频需前往喜马拉雅手机端app购买')
+            }
         } catch (error) {
             console.error('获取专辑详情失败:', error);
             setFetchStatus(FetchStatus.error);

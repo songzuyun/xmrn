@@ -481,6 +481,7 @@ export type AlbumDetailData = {
     track_count: number
     img: string
     pay_type: number
+    is_subscribe: boolean
 }
 
 // -----------------

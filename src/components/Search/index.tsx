@@ -1369,6 +1369,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                                 height: xmCarUIEle(120),
                             }}
                             payType={item.pay_type}
+                            hideTag={!!item.album_id}
                         />
                     ) : (
                         <View style={{ width: xmCarUIEle(120), height: xmCarUIEle(120) }} >
@@ -1473,6 +1474,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                                     height: xmCarUIEle(120),
                                 }}
                                 payType={item.pay_type}
+                                hideTag={!!item.album_id}
                             />
                         ) : (
                             <View style={{ width: xmCarUIEle(120), height: xmCarUIEle(120) }} >

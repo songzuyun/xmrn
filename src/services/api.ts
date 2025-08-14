@@ -100,7 +100,7 @@ export const getCategoryAlbums = ({ category_id, sort, metadata_attributes, page
 }
 
 /**
- * 
+ * 根据专辑id获取声音列表
  * @param album_id 专辑id
  * @param page 当前页数
  * @param limit 每页大小
@@ -112,7 +112,6 @@ export const getAlbumsById = ({ album_id, page, limit, record_id, sort }: { albu
     const url = `/xmly-iot-api/content/album/query?album_id=${album_id}&page=${page}&limit=${limit}&record_id=${record_id}&source_type=1&sort=${sort}`
     return api.get(url)
 }
-
 
 /**
  * 订阅列表

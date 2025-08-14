@@ -37,6 +37,7 @@ type Props = {
   playerId?: string | null | undefined
   onPress?: () => void
   style?: StyleProp<ViewStyle>
+  hideTag?: boolean // 声音卡片隐藏角标
 }
 
 const CoverImage = ({
@@ -52,6 +53,7 @@ const CoverImage = ({
   playerId,
   onPress,
   style,
+  hideTag
 }: Props) => {
   const imageRef = useRef<any>(null)
   const playStatus = useContext(PlayStatusContext)
@@ -113,6 +115,9 @@ const CoverImage = ({
 
   // 付费类型pay_type；0=免费,1=VIP,2=单购,3=限免,4=VIP&单购
   const renderTag = () => {
+    if (hideTag) {
+      return null
+    }
     if (payType === 1 || payType === 4) {
       const width = xmCarUIEle(68)
       const height = xmCarUIEle(30)

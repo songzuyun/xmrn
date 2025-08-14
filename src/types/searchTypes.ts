@@ -101,6 +101,7 @@ export interface UnifiedSearchItem {
     updated_at?: number
     subscript_configs?: Tag[] | null
     pay_type: number
+    album_id: number
 }
 
 export interface UnifiedSearchResponse extends PaginatedResponse<UnifiedSearchItem> { }
