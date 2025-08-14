@@ -6,6 +6,7 @@ import {
   SafeAreaProvider,
 } from 'react-native-safe-area-context'
 import {
+  Alert,
   Appearance,
   DeviceEventEmitter,
   NativeEventEmitter,
@@ -188,11 +189,12 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   )
 
   const { updateUserTabDetail } = useTabs()
-  const { setUserParam, refreshToken, schemeParam } = useRequestStore()
+  const { setUserParam, userData, refreshToken, schemeParam } = useRequestStore()
 
   const getUserLoginStatus = async () => {
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
+      // vxsvr0TMHplasK7D/lAJUA==   tjGErj+AVjhvaO8AqX7Gog==
       const { mobile = '' } = schemeParam || {}
       const { data: tokenRes } = await getTokenByMobileHB({ mobile: mobile })
       const formatUserInfo = {
@@ -233,6 +235,16 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   //     console.log('getPlayBarHeight', error)
   //   }
   // }
+
+  // 主动发送token给原生端
+  useEffect(() => {
+    if (userData && userData.access_token) {
+      NativeAccount.sendLoginInfoToNative(userData.access_token).then((res) => {
+        console.log('sendLoginInfoToNativeSuccess', res);
+      })
+    }
+  }, [userData])
+
 
   useEffect(() => {
     // setAndroidFullScreen(isAndroid && !withoutFullScreenSetting)

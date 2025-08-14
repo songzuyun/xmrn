@@ -13,6 +13,9 @@ export interface Spec extends TurboModule {
   // NativeModule 接口要求
   addListener(eventType: string): void;
   removeListeners(count: number): void;
+
+  // 发送js端token给原生端，用于carsdk登录
+  sendLoginInfoToNative(token: string): Promise<any>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('Account'); 
