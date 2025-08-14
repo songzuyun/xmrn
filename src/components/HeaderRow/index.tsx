@@ -43,7 +43,7 @@ interface HeaderRowProps {
 
 const getBaseColor = (buyTipsResult: BuyTipsResult | null) => {
   if (!buyTipsResult) return '#FFFFFF';
-  
+
   let baseColor = '#FFFFFF';
   if (buyTipsResult.buy_vip_desc !== undefined) {
     switch (buyTipsResult.sub_vip_tab_type) {
@@ -107,7 +107,7 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
     if (!trackId) trackId = params['track_id'];
   }
   const [buyTipsResult, setBuyTipsResult] = React.useState<BuyTipsResult | null>(null);
-  const getBuyTips = async (albumId: number| null,trackId: number| null,islogin: boolean) => {
+  const getBuyTips = async (albumId: number | null, trackId: number | null, islogin: boolean) => {
     if (albumId) {
       try {
         const result = await requestBuyTips({
@@ -115,22 +115,24 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
           track_id: trackId,
           prior_login: islogin,
         })
+
         let buyTipsObj: BuyTipsResult | undefined = JSON.parse(result) as unknown as BuyTipsResult;
-        if (isMounted.current && buyTipsObj !== undefined && (buyTipsObj.buy_vip_desc || buyTipsObj.buy_album_desc)) { 
-          setBuyTipsResult(buyTipsObj);
+        if (isMounted.current && buyTipsObj !== undefined && (buyTipsObj.buy_vip_desc || buyTipsObj.buy_album_desc)) {
+          // setBuyTipsResult(buyTipsObj);
         }
       } catch (error) {
         console.error('获取购买提示失败', error)
-      }    
+      }
     }
   }
-  React.useEffect(() => {
-    getBuyTips(Number(albumId), Number(trackId), userInfo?.detailInfo?.isLogin || false)
-  }, [albumId, trackId, userInfo?.detailInfo?.isLogin]);
+  // 暂时先隐藏返回区域购买提示
+  // React.useEffect(() => {
+  //   getBuyTips(Number(albumId), Number(trackId), userInfo?.detailInfo?.isLogin || false)
+  // }, [albumId, trackId, userInfo?.detailInfo?.isLogin]);
 
   const getColors = () => {
     if (!buyTipsResult) return {};
-    
+
     const baseColor = getBaseColor(buyTipsResult);
     return {
       backgroundColor: `#${baseColor.slice(1)}14`, // 透明度0.08 = 14
@@ -140,7 +142,7 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
 
   const getTipsImage = () => {
     if (!buyTipsResult) return null;
-    
+
     if (buyTipsResult.buy_vip_desc !== undefined) {
       switch (buyTipsResult.sub_vip_tab_type) {
         case 1:
@@ -194,27 +196,27 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
         }]}>
         <Image
           source={icon_arrow_right}
-          style={[styles.iconArrow, { 
+          style={[styles.iconArrow, {
             width: xmCarUIShortSpace(48),
             height: xmCarUIShortSpace(48),
-            tintColor: '#FFFFFF' 
+            tintColor: '#FFFFFF'
           }]}
         />
       </Touch>
-      
+
       {docfullscreen ? (
         // 全屏阅读模式下显示"退出全屏阅读"文案
         <Touch
-        onPress={onPressBack}
-        hitSlop={{
-          top: xmCarUIShortSpace(10),
-          bottom: xmCarUIShortSpace(10),
-          left: xmCarUIShortSpace(5),
-          right: xmCarUIShortSpace(5),
-        }}
-        accessibilityLabel="退出全屏阅读"
+          onPress={onPressBack}
+          hitSlop={{
+            top: xmCarUIShortSpace(10),
+            bottom: xmCarUIShortSpace(10),
+            left: xmCarUIShortSpace(5),
+            right: xmCarUIShortSpace(5),
+          }}
+          accessibilityLabel="退出全屏阅读"
         >
-            <GlobalText style={[styles.fullscreenExitText, {
+          <GlobalText style={[styles.fullscreenExitText, {
             marginLeft: isLandscape ? xmCarUIEle(40) : xmCarUIShortSpace(40),
             fontSize: 28,
             fontWeight: '500',
@@ -225,13 +227,13 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
             退出全屏阅读
           </GlobalText>
         </Touch>
-        
+
       ) : (
         // 非全屏模式下显示购买提示
         (buyTipsResult?.buy_album_desc || buyTipsResult?.buy_vip_desc) && (
           <View style={[styles.tipsContainer, {
             height: '100%',
-            marginLeft: isLandscape? xmCarUIEle(40) : xmCarUIShortSpace(8),
+            marginLeft: isLandscape ? xmCarUIEle(40) : xmCarUIShortSpace(8),
             borderRadius: xmCarUIShortSpace(9),
             borderWidth: 0.8,
             borderStyle: 'solid',
@@ -242,28 +244,28 @@ const HeaderRowContent: React.FC<HeaderRowProps> = ({ onPressBack, isLandscape, 
                 onPress={handleBuyPress}
                 style={styles.tipsContentWrapper}
                 activeOpacity={1}
-                >
+              >
                 <Image
                   source={getTipsImage()}
                   style={[styles.tipsImage, {
-                    height: isLandscape? xmCarUIShortSpace(40) : xmCarUIEle(40),
-                    width:isLandscape? xmCarUIEle(tipsImageWidth) : xmCarUIShortSpace(tipsImageWidth),
-                    marginLeft: isLandscape? xmCarUIEle(32) : xmCarUIShortSpace(32),
+                    height: isLandscape ? xmCarUIShortSpace(40) : xmCarUIEle(40),
+                    width: isLandscape ? xmCarUIEle(tipsImageWidth) : xmCarUIShortSpace(tipsImageWidth),
+                    marginLeft: isLandscape ? xmCarUIEle(32) : xmCarUIShortSpace(32),
                   }]}
                   resizeMode="contain"
                 />
                 <View style={[styles.divider, {
-                  width: isLandscape? xmCarUIEle(1) : xmCarUIShortSpace(1),
+                  width: isLandscape ? xmCarUIEle(1) : xmCarUIShortSpace(1),
                   height: xmCarUIShortSpace(24),
                   backgroundColor: `#${getBaseColor(buyTipsResult).slice(1)}4D`,
-                  marginLeft: isLandscape? xmCarUIEle(16) : xmCarUIShortSpace(16),
+                  marginLeft: isLandscape ? xmCarUIEle(16) : xmCarUIShortSpace(16),
                 }]} />
                 <View
                   style={[styles.buyButton, {
                     height: xmCarUIShortSpace(46),
                     borderRadius: xmCarUIShortSpace(100),
-                    marginLeft: isLandscape? xmCarUIEle(16) : xmCarUIShortSpace(16),
-                    marginRight: isLandscape? xmCarUIEle(16) : xmCarUIShortSpace(16),
+                    marginLeft: isLandscape ? xmCarUIEle(16) : xmCarUIShortSpace(16),
+                    marginRight: isLandscape ? xmCarUIEle(16) : xmCarUIShortSpace(16),
                     paddingHorizontal: xmCarUIShortSpace(16),
                     backgroundColor: `#${getBaseColor(buyTipsResult).slice(1)}1F`,
                   }]}
