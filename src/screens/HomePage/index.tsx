@@ -12,6 +12,7 @@ import { TabItem, TabType } from '../../types/tab'
 import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
+import eventActivityReport from '../../eventReport/eventActivityReport'
 import { hitSlop, safetyToString, xmUIHSpace } from '@xmly/rn-utils'
 import { useNavigation, useFocusEffect } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
@@ -47,9 +48,9 @@ const HomePage = () => {
   const popShowFinishedRef = useRef<boolean>(false)
   const schemeGoFinishedRef = useRef<boolean>(false)
   const [popData, setPopData] = useState<[popItemType] | null>(null)
-  const [currentPopItem, setCurrentPopItem] = useState<popItemType | null>(null)
+  const [currentPopItem, setCurrentPopItem] = useState<popItemType>()
 
-  const { schemeParam } = useRequestStore()
+  const { schemeParam, commonParam } = useRequestStore()
 
   // 获取弹框数据
   useFocusEffect(
@@ -157,6 +158,8 @@ const HomePage = () => {
       if (result) {
         setCurrentPopItem(item)
         setShowpop(true)
+        const { app_key = '' } = commonParam || {}
+        eventActivityReport.pageViewActivity({ appkey: app_key, activityName: item.show_content_title, url: item.event_value, jumpType: safetyToString(item.event_type) })
         break;
       }
     }
