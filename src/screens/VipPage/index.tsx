@@ -27,18 +27,18 @@ type WebViewRouteProp = RouteProp<{ VipPage: RouteParams }, 'VipPage'>
 
 const VipPage = () => {
     const route = useRoute<WebViewRouteProp>()
-    const { title, sourceURL, isVip = false } = route.params
+    const { title } = route.params
     const theme = useContext(ThemeContext)
     const navigation = useNavigation()
 
     const { schemeParam } = useRequestStore()
     const { userInfo } = useApp()
 
-    const [realUrl, setRealUrl] = useState<string | undefined>(isVip ? undefined : sourceURL)
+    const [realUrl, setRealUrl] = useState<string | null>(null)
 
 
     useEffect(() => {
-        if (isVip && schemeParam && userInfo) {
+        if (schemeParam && userInfo) {
             const { user_id, ctei } = schemeParam || {}
             getOrderHB({ user_id, ctei, third_user_id: safetyToString(userInfo?.detailInfo?.uid) }).then((res) => {
                 console.log('-----res', res);
@@ -50,7 +50,6 @@ const VipPage = () => {
     }, [])
 
     useEffect(() => {
-        if (!isVip) return
         const interval = setInterval(() => {
             DeviceEventEmitter.emit('onUserInfoUpdated2')
         }, 5000);

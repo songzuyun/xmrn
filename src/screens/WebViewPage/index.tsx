@@ -24,7 +24,7 @@ type WebViewRouteProp = RouteProp<{ WebViewPage: RouteParams }, 'WebViewPage'>
 
 const WebViewPage = () => {
     const route = useRoute<WebViewRouteProp>()
-    const { title, sourceURL, isVip = false } = route.params
+    const { title, sourceURL } = route.params
     const theme = useContext(ThemeContext)
     const navigation = useNavigation()
 
