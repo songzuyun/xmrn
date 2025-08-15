@@ -80,6 +80,8 @@ const InnerApp = (props: NativeInfo) => {
         console.log('应用从后台进入前台');
         getSchemeParam().then((res: any) => {
           setSchemeParamOK(true)
+        }).catch((err: any) => {
+          console.log('----err', err);
         })
       }
       // 当应用从前台切换到后台时
