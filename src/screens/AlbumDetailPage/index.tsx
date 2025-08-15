@@ -289,7 +289,6 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
     };
 
     const handleTrackPress = (track: TrackItem) => {
-        // songzuyun todo 处理VIP声音跳转到支付,VIP定义
         NativeRNAudioPlayer.playWithMediaId(track.mediaId);
         navigation.navigate('PlayPage', { albumId: albumId.toString(), from: EntryPlayPageFrom.ALBUM_DETAIL })
     }

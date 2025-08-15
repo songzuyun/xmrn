@@ -62,7 +62,6 @@ const TrackListItem: React.FC<TrackListItemProps> = ({ item, index, isLandscape,
             <View style={styles.content}>
                 <GlobalText style={[styles.title, { color: theme.listColor }]}
                     numberOfLines={1}>{item.title}</GlobalText>
-                    {/* songzuyun todo处理VIP时是否展示 */}
                 <View style={styles.infoRow}>
                     {item.tagUrlList && item.tagUrlList.length > 0 && (
                         <View style={styles.tagList}>

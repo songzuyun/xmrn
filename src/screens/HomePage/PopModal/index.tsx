@@ -66,7 +66,6 @@ const PopModal = ({ item, visible, onClose }: Props) => {
         break;
       case 5:
         if (event_value === 'vip') {
-          // songzuyun todo获取支付h5
           navigation.navigate('VipPage', {
             title: '会员中心'
           })

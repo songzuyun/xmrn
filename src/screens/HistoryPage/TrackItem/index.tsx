@@ -66,7 +66,7 @@ const TrackItem: React.FC<Props> = ({
     const handlePress = () => {
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
-            NativeRNAudioPlayer.playWithTrack(track.track_id.toString(), track.album_id.toString(), track.play_source || null) // songzuyun todo play_source处理
+            NativeRNAudioPlayer.playWithTrack(track.track_id.toString(), track.album_id.toString(), track.play_source || null)
             navigation.navigate('PlayPage', { albumId: track.album_id.toString(), from: EntryPlayPageFrom.HISTORY_LIST })
         }
     };

@@ -36,7 +36,7 @@ const VipPage = () => {
 
     const [realUrl, setRealUrl] = useState<string | null>(null)
 
-
+    // songzuyun todo获取支付h5
     useEffect(() => {
         if (schemeParam && userInfo) {
             const { user_id, ctei } = schemeParam || {}

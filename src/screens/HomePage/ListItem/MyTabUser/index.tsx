@@ -260,7 +260,6 @@ const MyTabUser = (props: Props) => {
   }
 
   const handleButton = async () => {
-    // songzuyun todo获取支付h5
     navigation.navigate('VipPage', {
       title: '会员中心',
     })
