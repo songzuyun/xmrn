@@ -26,7 +26,7 @@ import PlayStatusContext, { PlayStatusProvider, usePlayStatusUpdate, PlaybackSta
 import PlayListContext, { PlayListProvider, usePlayListUpdate, PlayListContextType, PlayListOperationType } from '../../context/PlayListContext'
 import UserLoginStatus from '../../types/userLoginStatus'
 import { AccountGetUserInfoData } from '../../types/accountGetUserInfoData'
-import { setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
+import { safetyToString, setAndroidFullScreen, setAndroidStatusBar } from '@xmly/rn-utils'
 import { ThemeContext } from '../../context/themeContext'
 import themes from '../../theme'
 import useTabs from '../../models/tabs'
@@ -238,8 +238,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
 
   // 主动发送token给原生端
   useEffect(() => {
-    if (userData && userData.access_token) {
-      NativeAccount.sendLoginInfoToNative(userData.access_token).then((res) => {
+    if (userData) {
+      NativeAccount.sendLoginInfoToNative(userData.access_token, userData.refresh_token, safetyToString(userData.uid)).then((res) => {
         console.log('sendLoginInfoToNativeSuccess', res);
       })
     }
