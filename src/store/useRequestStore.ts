@@ -27,6 +27,7 @@ export interface userParamInterface {
   access_token: string
   refresh_token: string
   access_expired_at: number
+  update_time: number
 }
 
 export interface schemeParamInterface {

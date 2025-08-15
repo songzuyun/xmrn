@@ -5,9 +5,9 @@ export type AccountGetUserInfoData = {
   phone: string
   isLogin: boolean
   isVip: boolean
-  isChildVip: boolean
-  isMasterClassVip: boolean
+  isChildVip?: boolean
+  isMasterClassVip?: boolean
   vipExpireTime: number
-  childVipExpireTime: number
-  masterClassVipExpireTime: number
+  childVipExpireTime?: number
+  masterClassVipExpireTime?: number
 }

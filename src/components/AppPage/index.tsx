@@ -204,11 +204,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
         phone: '',
         isLogin: true,
         isVip: tokenRes.xm_user_info.is_vip,
-        isChildVip: tokenRes.xm_user_info.is_vip,
-        isMasterClassVip: tokenRes.xm_user_info.is_vip,
         vipExpireTime: tokenRes.xm_user_info.vip_expired_at,
-        childVipExpireTime: tokenRes.xm_user_info.vip_expired_at,
-        masterClassVipExpireTime: tokenRes.xm_user_info.vip_expired_at,
       } as AccountGetUserInfoData
 
       setLoginStatus(
@@ -217,7 +213,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       setUserInfo(formatUserInfo)
 
       // 请求公共参数保存到缓存
-      const userParam = { uid: tokenRes.xm_user_info.id, access_token: tokenRes.access_token, refresh_token: tokenRes.refresh_token, access_expired_at: Date.now() + Number(tokenRes.expires_in) * 1000 } as userParamInterface
+      const userParam = { uid: tokenRes.xm_user_info.id, access_token: tokenRes.access_token, refresh_token: tokenRes.refresh_token, access_expired_at: Date.now() + Number(tokenRes.expires_in) * 1000, update_time: Date.now() } as userParamInterface
       setUserParam(userParam)
 
     } catch (err) {
@@ -274,22 +270,23 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
       const res = reponse.data
       console.log('🍒🍒🍒🍒handleUserInfoUpdated', res)
       const formatUserInfo = {
-        uid: res.xm_user_info.id,
-        imgUrl: res.xm_user_info.avatar_url,
-        nickName: res.xm_user_info.nickname,
+        uid: res.id,
+        imgUrl: res.avatar_url,
+        nickName: res.nickname,
         phone: '',
         isLogin: true,
-        isVip: res.xm_user_info.is_vip,
-        isChildVip: res.xm_user_info.is_vip,
-        isMasterClassVip: res.xm_user_info.is_vip,
-        vipExpireTime: res.xm_user_info.vip_expired_at,
-        childVipExpireTime: res.xm_user_info.vip_expired_at,
-        masterClassVipExpireTime: res.xm_user_info.vip_expired_at,
+        isVip: res.is_vip,
+        vipExpireTime: res.vip_expired_at,
       } as AccountGetUserInfoData
-      setUserInfo(formatUserInfo)
       setLoginStatus(
         formatUserInfo.isLogin ? UserLoginStatus.login : UserLoginStatus.notLogin,
       )
+      setUserInfo(formatUserInfo)
+
+      // 请求公共参数保存到缓存
+      const latestUserData = useRequestStore.getState().userData // async闭包 Zustand通过getState获取最新的state
+      const userParam = { ...latestUserData, update_time: Date.now() } as userParamInterface
+      setUserParam(userParam)
 
       updateUserTabDetail()
     } catch (err) { }
