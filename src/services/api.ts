@@ -105,11 +105,25 @@ export const getCategoryAlbums = ({ category_id, sort, metadata_attributes, page
  * @param page 当前页数
  * @param limit 每页大小
  * @param record_id 声音id(定位当前声音列表)；当传入该值时，page无效
+ * @param source_type 资源类型(1=xm,2=xxm)
  * @param sort asc-正序（默认），desc-倒序
  * @returns 
  */
-export const getAlbumsById = ({ album_id, page, limit, record_id, sort }: { album_id: string, page: number, limit: number, record_id?: number, sort?: string }) => {
+export const getTracksByAlbumId = ({ album_id, page, limit, record_id, sort }: { album_id: string, page: number, limit: number, record_id?: number, sort?: string }) => {
     const url = `/xmly-iot-api/content/album/query?album_id=${album_id}&page=${page}&limit=${limit}&record_id=${record_id}&source_type=1&sort=${sort}`
+    return api.get(url)
+}
+
+/**
+ * 根据声音id获取声音列表
+ * @param track_id 专辑id
+ * @param page 当前页数 当page=0时，获取定位声音列表
+ * @param limit 每页大小
+ * @param sort asc-正序（默认），desc-倒序
+ * @returns 
+ */
+export const getTracksByTrackId = ({ track_id, page, limit, sort }: { track_id: string, page: number, limit: number, sort?: string }) => {
+    const url = `/xmly-iot-api/content/track/query?track_id=${track_id}&page=${page}&limit=${limit}&sort=${sort}`
     return api.get(url)
 }
 

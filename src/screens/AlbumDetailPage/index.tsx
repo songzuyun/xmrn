@@ -45,7 +45,7 @@ import { InViewPort } from '@xmly/rn-components/dist/InViewPort';
 import { ListFooterInViewPortGroupName } from '../../constants';
 import DefaultLoading from '../../components/DefaultLoading';
 import { EntryPlayPageFrom } from '../../utils/traceUtil';
-import { getAlbumsById, getSubscribe, getUnsubscribe } from "../../services/api";
+import { getTracksByAlbumId, getTracksByTrackId, getSubscribe, getUnsubscribe } from "../../services/api";
 import { getParamsFromUrl } from "../../utils";
 
 type AlbumDetailPageRouteProp = RouteProp<RootStackParamList, 'AlbumDetailPage'>;
@@ -235,7 +235,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
             // console.log('--------requestAlbumDetail', data);
 
 
-            const response = await getAlbumsById({ album_id: String(albumId.toString()), page: 1, limit: 20 })
+            const response = await getTracksByAlbumId({ album_id: String(albumId.toString()), page: 1, limit: 1 }) // 只拿专辑信息，不需要声音列表
             console.log('------albumDetail', response);
             const res = response.data
             // 专辑详情只取album和play_count，列表用原生的逻辑

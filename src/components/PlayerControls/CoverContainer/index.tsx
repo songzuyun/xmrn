@@ -19,7 +19,7 @@ import NativePage from '../../../specs/NativePage';
 import { RootNavigationProps } from '../../../routes/type';
 import LinearGradient from 'react-native-linear-gradient';
 import eventPlayerReport from '../../../eventPlayerReport';
-import { getSubscribe, getUnsubscribe, getAlbumsById } from "../../../services/api";
+import { getSubscribe, getUnsubscribe, getTracksByAlbumId } from "../../../services/api";
 import { AlbumDetailData } from "../../../types/tabContent";
 import NativeToast from '../../../specs/NativeToast';
 
@@ -475,7 +475,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
           albumId = match[1];
         }
       }
-      const response = await getAlbumsById({ album_id: String(albumId.toString()), page: 1, limit: 1 })
+      const response = await getTracksByAlbumId({ album_id: String(albumId.toString()), page: 1, limit: 0 })
       // console.log('------albumDetail', response);
       const res = response.data
       const formatRes = {
