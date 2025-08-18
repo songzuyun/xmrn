@@ -54,6 +54,7 @@ const VipPage = () => {
             DeviceEventEmitter.emit('onUserInfoUpdated2')
         }, 5000);
         return () => {
+            DeviceEventEmitter.emit('onUserInfoUpdated2') // 销毁前再调一次
             interval && clearInterval(interval)
         }
     }, [])
