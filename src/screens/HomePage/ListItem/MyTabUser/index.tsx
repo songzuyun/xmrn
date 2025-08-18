@@ -67,7 +67,8 @@ const formatVipExpireTime = (detailInfo: any): string => {
   }
 
   // 如果有日期，添加"到期 | "后缀
-  return dateStr ? `${dateStr} 到期 | ` : '';
+  // return dateStr ? `${dateStr} 到期 | ` : '';
+  return dateStr ? `${dateStr} 到期` : '';
 }
 
 /**
@@ -385,7 +386,7 @@ const MyTabUser = (props: Props) => {
                     >
                       {formatVipExpireTime(userInfo.detailInfo)}
                     </GlobalText>
-                    <Touch
+                    {/* <Touch
                       onPress={handlePressOpenRecord}
                       accessible={true}
                       accessibilityLabel="开通记录"
@@ -397,7 +398,7 @@ const MyTabUser = (props: Props) => {
                           source={icon_header_arrow}
                         />
                       </View>
-                    </Touch>
+                    </Touch> */}
                   </View>
                 ) : null}
               </>
