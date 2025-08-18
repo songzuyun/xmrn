@@ -145,7 +145,8 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
         console.log('🎵🎵🎵 注册事件监听器 albumId ' + albumId);
         fetchAlbumDetail();
         NativeAlbumDetail.init(safetyToString(albumId), true).then((_) => {
-
+            // 初始化完成后再加载声音数据
+            NativeAlbumDetail.loadList()
         });
 
         const trackDataChangeListener = GlobalEventEmitter.addListener(
@@ -189,7 +190,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
             setIsSubscribed(albumDetail.is_subscribed);
             // 加载列表
             console.log('🎵🎵🎵 开始加载列表，albumId:', albumId)
-            NativeAlbumDetail.loadList();
+            // NativeAlbumDetail.loadList();
         }
     }, [albumDetail]);
 
