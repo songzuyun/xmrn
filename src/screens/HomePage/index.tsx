@@ -29,6 +29,8 @@ import { getPopInfo } from "../../services/api";
 import { popItemType, popLocalItemType } from "../../types/popItemType";
 import { checkCurrentItem } from "../../utils/popUtil";
 import useRequestStore from "../../store/useRequestStore";
+import { GlobalEventEmitter } from '@xmly/rn-sdk';
+import { getParamsFromUrl } from "../../utils";
 
 const contentProps: any = {
   bounces: false,
@@ -131,6 +133,24 @@ const HomePage = () => {
     //   setCurrentPage(initialIndex)
     // }
   }, [initialIndex, currentPage])
+
+  // 点击vip声音，收到carsdk的购买事件后，转发给js处理跳转逻辑（直接跳转vip购买页）
+  useEffect(() => {
+    const purchaseListener = GlobalEventEmitter.addListener(
+      'onPurchaseEvent',
+      (data: string) => {
+        const { album_id, track_id } = getParamsFromUrl(data)
+        navigation.navigate('VipPage', {
+          title: '会员中心'
+        })
+      }
+    )
+    return () => {
+      console.log('🎵🎵🎵 移除事件监听器');
+      purchaseListener.remove();
+    };
+  }, []);
+
 
   // 获取弹框数据
   const getPopData = () => {
