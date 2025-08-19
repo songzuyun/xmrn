@@ -12651,9 +12651,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rn_car@workspace:.":
+"rn_iot-version@workspace:.":
   version: 0.0.0-use.local
-  resolution: "rn_car@workspace:."
+  resolution: "rn_iot-version@workspace:."
   dependencies:
     "@babel/core": "npm:^7.25.2"
     "@babel/plugin-proposal-nullish-coalescing-operator": "npm:^7.18.6"

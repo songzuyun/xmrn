@@ -18,6 +18,7 @@ import { getOrderHB } from '../../services/api'
 import useRequestStore from '../../store/useRequestStore'
 import useApp from '../../hooks/useApp';
 import { safetyToString } from "@xmly/rn-utils";
+import { encryptWithAes, generate32Serial } from "../../utils";
 
 interface RouteParams {
     title: string
@@ -33,19 +34,14 @@ const VipPage = () => {
 
     const { schemeParam } = useRequestStore()
     const { userInfo } = useApp()
+    const { detailInfo } = userInfo || {}
+    const { uid } = detailInfo || {}
 
     const [realUrl, setRealUrl] = useState<string | null>(null)
 
-    // songzuyun todo获取支付h5
     useEffect(() => {
         if (schemeParam && userInfo) {
-            const { user_id, ctei } = schemeParam || {}
-            getOrderHB({ user_id, ctei, third_user_id: safetyToString(userInfo?.detailInfo?.uid) }).then((res) => {
-                console.log('-----res', res);
-                // setRealUrl()
-            }).catch((err) => {
-                console.log('----err', err);
-            })
+            getPayUrl()
         }
     }, [])
 
@@ -58,6 +54,53 @@ const VipPage = () => {
             interval && clearInterval(interval)
         }
     }, [])
+
+
+    const getPayUrl = async () => {
+        try {
+
+            const { user_id, ctei } = schemeParam || {}
+
+            const secret = 'pS4l7YcvG45JswV+YRwJyg=='
+
+            const transactionID = generate32Serial()
+            const userID = user_id
+            const spID = '20230007'
+            const thirdUserID = uid
+            const type = 3
+
+            const params = { thirdUserID, transactionID, userID, ctei, spID, type }
+            const paramsStr = JSON.stringify(params);
+
+            const body = encryptWithAes(paramsStr, secret);
+
+            const response = await fetch('http://49.65.125.7:8088/medium/orderservice/orderauth', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/plain'
+                },
+                body: body
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const res = await response.text();
+            console.log(`---------res`, JSON.parse(res));
+            const parseRes = JSON.parse(res)
+            // 0：用户已订购，权益发放成功
+            // 9303：未订购，返回
+            // 9304：用户已订购，权益发放失败
+            // 9305：云享账号未登录
+            // 其他则为失败
+            const { pageUrl, resultCode } = parseRes || {}
+
+            setRealUrl(pageUrl)
+
+        } catch (error) {
+            console.error('--------error', error);
+        }
+    }
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.bg_color }]}>
