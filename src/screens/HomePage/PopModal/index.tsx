@@ -5,7 +5,7 @@ import { xmCarUIEle, xmCarUIFont, xmCarUIVSpace } from '../../../utils/bigScreen
 import { FastImage, Touch } from '@xmly/rn-components'
 import { ThemeContext } from '../../../context/themeContext'
 import { Toast } from '@xmly/rn-sdk'
-import eventActivityReport from '../../../eventReport/eventActivityReport'
+import eventNewReport from '../../../eventReport/eventNewReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../../routes/type'
@@ -34,13 +34,13 @@ const PopModal = ({ item, visible, onClose }: Props) => {
 
   const handleRequestClose = () => {
     onClose()
-    eventActivityReport.pageViewActivityClick({ appkey: app_key, activityName: item?.show_content_title || '', url: item?.event_value || '', jumpType: safetyToString(item?.event_type), buttonName: '取消' })
+    eventNewReport.activityCancelClick({ appkey: app_key, activityName: item?.show_content_title || '', url: item?.event_value || '', jumpType: safetyToString(item?.event_type), buttonName: '取消' })
   }
   // 跳转类型(1=专辑,2=声音,3=url,4=听单,5=页面)
   const handleClickItem = (item: popItemType | undefined) => {
     const { event_type, event_value, show_content_title } = item || {}
 
-    eventActivityReport.pageViewActivityClick({ appkey: app_key, activityName: item?.show_content_title || '', url: item?.event_value || '', jumpType: safetyToString(item?.event_type), buttonName: '点击' })
+    eventNewReport.activityConfirmClick({ appkey: app_key, activityName: item?.show_content_title || '', url: item?.event_value || '', jumpType: safetyToString(item?.event_type), buttonName: '点击' })
 
     switch (event_type) {
       case 1:

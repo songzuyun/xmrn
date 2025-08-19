@@ -12,7 +12,7 @@ import { TabItem, TabType } from '../../types/tab'
 import { xmCarUIEle, xmCarUIHSpace, xmCarUIVSpace } from '../../utils/bigScreen'
 import { ThemeContext } from '../../context/themeContext'
 import eventReport from '../../eventReport'
-import eventActivityReport from '../../eventReport/eventActivityReport'
+import eventNewReport from '../../eventReport/eventNewReport'
 import { hitSlop, safetyToString, xmUIHSpace } from '@xmly/rn-utils'
 import { useNavigation, useFocusEffect } from '@react-navigation/native'
 import { RootNavigationProps } from '../../routes/type'
@@ -179,7 +179,7 @@ const HomePage = () => {
         setCurrentPopItem(item)
         setShowpop(true)
         const { app_key = '' } = commonParam || {}
-        eventActivityReport.pageViewActivity({ appkey: app_key, activityName: item.show_content_title, url: item.event_value, jumpType: safetyToString(item.event_type) })
+        eventNewReport.activityExpo({ appkey: app_key, activityName: item.show_content_title, url: item.event_value, jumpType: safetyToString(item.event_type) })
         break;
       }
     }
@@ -189,7 +189,8 @@ const HomePage = () => {
     if (tab.tab_type === TabType.Recommend) {
       eventReport.recommendPageViewExpo()
     } else if (tab.tab_type === TabType.Mine) {
-      eventReport.myPageViewExpo()
+      // eventReport.myPageViewShow()
+      eventNewReport.myPageViewExpo()
     } else if (
       tab.tab_type === TabType.Common ||
       tab.tab_type === TabType.AllCategory
@@ -211,7 +212,8 @@ const HomePage = () => {
     if (tabs[i].tab_type === TabType.Recommend) {
       eventReport.recommendPageViewExpo()
     } else if (tabs[i].tab_type === TabType.Mine) {
-      eventReport.myPageViewExpo()
+      // eventReport.myPageViewShow()
+      eventNewReport.myPageViewExpo()
     } else if (
       tabs[i].tab_type === TabType.Common ||
       tabs[i].tab_type === TabType.AllCategory
