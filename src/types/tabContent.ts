@@ -52,6 +52,7 @@ export type BannerItemData = {
     img?: string
     jump_type?: string
     jump_value?: number | string
+    metadata?: any
 }
 
 export type AiRadioInfo = {

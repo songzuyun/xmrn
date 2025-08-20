@@ -174,10 +174,22 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     }
   }, [item, playMediaInfo, trackId, cardSubTitle])
 
-  useEffect(() => {
-    if (!isMounted.current || !albumCover) return;
+  // useEffect(() => {
+  //   if (!isMounted.current || !albumCover) return;
 
-    getItemBackgroundColor(albumCover).then((res) => {
+  //   getItemBackgroundColor(albumCover).then((res) => {
+  //     if (isMounted.current) {
+  //       setGradientColors({
+  //         topLeft: res.topLeft,
+  //         bottomRight: res.bottomRight
+  //       })
+  //     }
+  //   })
+  // }, [albumCover])
+
+  useEffect(() => {
+    if (!isMounted.current || !item) return;
+    getItemBackgroundColor(item?.img || '').then((res) => {
       if (isMounted.current) {
         setGradientColors({
           topLeft: res.topLeft,
@@ -185,7 +197,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
         })
       }
     })
-  }, [albumCover])
+  }, [item])
 
 
   const handlePressPlayIcon = useCallback(() => {
@@ -355,75 +367,66 @@ const BannerItem = ({ item, index, width, style }: Props) => {
   }, [item, card_segment_list, userInfo, navigation, isPlaying])
 
   const renderBannerCardItem = () => {
-    // console.log('card = ', JSON.stringify(item?.card) )
-    // console.log('albumCover = ', albumCover)
-    if (albumCover) {
-      // console.log('isPlaying = ', isPlaying)
-      // console.log('playStatus.mediaInfo.card_id = ', playStatus.mediaInfo?.card_id)
-      // console.log('playerId = ', playerId)
-      return (
-        <Touch activeOpacity={1} onPress={handlePressCardJump}>
-          <View
-            style={[
-              styles.container,
-              width ? { width } : null,
-              style
-            ]}>
-            {/* 使用LinearGradient替换背景色 */}
-            <LinearGradient
-              colors={[gradientColors.topLeft, gradientColors.bottomRight]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.gradientBackground}
-            >
-              <View style={styles.cardContent}>
-                {/* 左上标题 */}
-                <View style={styles.titleContainer}>
-                  <GlobalText
-                    style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]}
-                    numberOfLines={1} ellipsizeMode='tail'>
-                    {item.card?.card_title}
-                  </GlobalText>
+    return (
+      <Touch activeOpacity={1} onPress={handlePressCardJump}>
+        <View
+          style={[
+            styles.container,
+            width ? { width } : null,
+            style
+          ]}>
+          {/* 使用LinearGradient替换背景色 */}
+          <LinearGradient
+            colors={[gradientColors.topLeft, gradientColors.bottomRight]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.gradientBackground}
+          >
+            <View style={styles.cardContent}>
+              {/* 左上标题 */}
+              <View style={styles.titleContainer}>
+                <GlobalText
+                  style={[styles.cardTitle, { color: theme.banner_card_common_title_color }]}
+                  numberOfLines={1} ellipsizeMode='tail'>
+                  {item.title}
+                </GlobalText>
 
-                  <GlobalText
-                    style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]}
-                    numberOfLines={1} ellipsizeMode='tail'>
-                    {cardSubTitle}
-                  </GlobalText>
+                <GlobalText
+                  style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]}
+                  numberOfLines={2} ellipsizeMode='tail'>
+                  {item.metadata.source_title}
+                </GlobalText>
 
-                </View>
+              </View>
 
-                {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
-                <View style={styles.playButtonContainer}>
-                  <Image
-                    style={styles.playPauseIcon}
-                    source={isPlaying ? banner_icon_pause : banner_icon_play}
-                  />
-                </View>
-
-                {/* 右下角封面遮罩 */}
+              {/* 左下角播放/暂停按钮，去掉独立点击事件 */}
+              {/* <View style={styles.playButtonContainer}>
                 <Image
-                  style={styles.coverMask}
-                  source={banner_cover_mask}
+                  style={styles.playPauseIcon}
+                  source={isPlaying ? banner_icon_pause : banner_icon_play}
+                />
+              </View> */}
+
+              {/* 右下角封面遮罩 */}
+              <Image
+                style={styles.coverMask}
+                source={banner_cover_mask}
+                resizeMode="cover"
+              />
+
+              {/* 右下角封面图片 */}
+              <View style={styles.coverContainer}>
+                <Image
+                  style={[styles.coverImage]}
+                  source={{ uri: item.img }}
                   resizeMode="cover"
                 />
-
-                {/* 右下角封面图片 */}
-                <View style={styles.coverContainer}>
-                  <Image
-                    style={[styles.coverImage]}
-                    source={{ uri: albumCover }}
-                    resizeMode="cover"
-                  />
-                </View>
               </View>
-            </LinearGradient>
-          </View>
-        </Touch>
-      )
-    } else {
-      return null
-    }
+            </View>
+          </LinearGradient>
+        </View>
+      </Touch>
+    )
   }
 
   // 渲染AI电台卡片
@@ -797,8 +800,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     )
   }
 
-  // 只需要图片风格
-  return renderBannerImageItem()
+  return renderBannerCardItem()
 
   // if (
   //   item.type === BannerCardType.CARD &&
@@ -947,8 +949,9 @@ const styles = StyleSheet.create({
     fontSize: xmCarUIFont(24),
     lineHeight: xmCarUIFont(34),
     color: 'rgba(255, 255, 255, 0.8)', // 将在使用时动态设置theme的相关颜色
-    paddingRight: xmCarUIHSpace(140), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
-    overflow: 'hidden'
+    // paddingRight: xmCarUIHSpace(140), // 考虑到图片宽度(122)+右侧间距(20)+所需额外间距(20)
+    marginRight: xmCarUIHSpace(140),
+    overflow: 'hidden',
   },
   // 播放按钮容器
   playButtonContainer: {
