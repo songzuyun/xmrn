@@ -47,6 +47,7 @@ const SceneListPage = () => {
     const [itemsPerRow, setItemsPerRow] = useState(2)
     const [isAlbumItems, setIsAlbumItems] = useState<boolean>(true)
     const pageNo = useRef(1)
+    const contentListRef = useRef<any[]>([])
     const [contentList, setContentList] = useState<SceneCardT | null>(null)
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
     const [hasMore, setHasMore] = useState(true)
@@ -100,6 +101,7 @@ const SceneListPage = () => {
             const func = isContentPool ? getContentPoolList : getListenList
             const res = await func({ page: currentPageNo, limit: LIST_LENGTH, ids: sceneId })
             const data = res.data[sceneId]
+            console.log('-----res', res);
             const resParsed = {
                 "id": Number(sceneId),
                 "name": data.title,
@@ -115,10 +117,12 @@ const SceneListPage = () => {
 
             if (resParsed.scene?.data) {
                 if (currentPageNo === 1) {
+                    contentListRef.current = resParsed.scene?.data?.body || []
                     setContentList(resParsed)
                     const isAlbumType = data.biz_type === 'album'
                     setIsAlbumItems(isAlbumType)
                 } else {
+                    contentListRef.current = contentListRef.current.concat(resParsed.scene?.data?.body) || []
                     setContentList(prev => {
                         if (!prev?.scene?.data) return resParsed
                         return {
@@ -135,7 +139,8 @@ const SceneListPage = () => {
                     })
                 }
                 // const hasMoreData = resParsed?.scene?.data && resParsed.scene.data.body.length > 0 && resParsed.scene.data.has_more
-                const hasMoreData = resParsed?.scene?.data && resParsed.scene.data.body.length === LIST_LENGTH && resParsed.scene.data.body.length < data.count
+                const hasMoreData = resParsed?.scene?.data && resParsed.scene.data.body.length === LIST_LENGTH && contentListRef.current.length < data.count
+                console.log('----hasMoreData', hasMoreData);
                 if (hasMoreData) {
                     setHasMore(true)
                     pageNo.current = currentPageNo + 1

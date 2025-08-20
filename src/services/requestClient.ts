@@ -31,6 +31,8 @@ interface ResponseData<T = any> {
   message?: string;
   msg?: string;
   data?: T;
+  count?: number
+  total?: number
 }
 
 const BASE_URL = 'https://api.ximalaya.com';

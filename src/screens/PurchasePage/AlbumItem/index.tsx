@@ -29,7 +29,7 @@ const AlbumItem = ({album,}: Props) => {
     const handleJumpAlbumPage = () => {
         navigation.navigate('AlbumDetailPage', {
             title: album.title,
-            albumId: album.id,
+            albumId: album.album_id,
         })
     }
 
@@ -37,10 +37,10 @@ const AlbumItem = ({album,}: Props) => {
         <Touch activeOpacity={1} onPress={handleJumpAlbumPage}>
             <View style={[styles.container, {width: albumItemWidth}]}>
                 <CoverImage
-                    cover={album.cover.large?.url ?? album.cover.middle?.url}
+                    cover={album.img}
                     playCount={album.play_count}
                     tags={album.subscript_configs}
-                    playerId={album.id.toString()}
+                    playerId={album.album_id?.toString()}
                     payType={album.pay_type}
                 />
                 <View style={styles.contentContainer}>

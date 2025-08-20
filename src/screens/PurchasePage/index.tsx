@@ -32,6 +32,8 @@ import { PageType } from "../../types/pageType";
 import StatusBarView from '../../components/StatusBarView';
 import NativePage from '../../specs/NativePage'
 import DefaultLoading from '../../components/DefaultLoading'
+import { getBoughtAlbums } from '../../services/api'
+import { LIST_LENGTH } from '../../constants'
 
 interface RouteParams {
   title: string
@@ -50,7 +52,8 @@ const PurchasePage = () => {
   const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
   const [hasMore, setHasMore] = useState(true)
   const { containerWidth } = useContainerSize()
-  const pageNo = useRef(1)
+  const pageNoRef = useRef(1)
+  const purchaseListTempRef = useRef<any[]>([]) // 保存原生数据
   const navigation = useNavigation<RootNavigationProps>()
   const [loading, setLoading] = useState(false)
 
@@ -63,7 +66,7 @@ const PurchasePage = () => {
 
   useEffect(() => {
     NativePage.setPageType(PageType.PAGE_TYPE_OTHER);
-    pageNo.current = 1
+    pageNoRef.current = 1
     setHasMore(true)
     setFetchStatus(FetchStatus.loading)
     fetchPurchaseList()
@@ -87,22 +90,40 @@ const PurchasePage = () => {
       setLoading(true)
       const currentPageNo = pageNo
       const response = await requestMyPurchaseList(currentPageNo)
-      const resParsed: SubscribeInfo = JSON.parse(response)
+      // const resParsed: SubscribeInfo = JSON.parse(response)
+      // console.log('------response', JSON.parse(response));
 
-      if (resParsed.items) {
+      const resParsed = await getBoughtAlbums({ page: currentPageNo, limit: LIST_LENGTH })
+      // console.log('------resParsed', resParsed);
+
+      // 过滤退款项目
+      const filterList = resParsed.data.filter((o: any) => !o.is_refund)
+      // console.log('-----filterList', filterList);
+
+      if (resParsed) {
         if (currentPageNo === 1) {
-          setPurchaseList(resParsed.items)
+          purchaseListTempRef.current = resParsed.data
+          setPurchaseList(filterList)
         } else {
-          setPurchaseList(prev => [...prev, ...resParsed.items])
+          purchaseListTempRef.current = purchaseListTempRef.current.concat(resParsed.data)
+          setPurchaseList(prev => [...prev, ...filterList])
         }
 
-        const hasMoreData = resParsed.items.length > 0 && currentPageNo < resParsed.pages
+        // const hasMoreData = resParsed.items.length > 0 && currentPageNo < resParsed.pages
+        const hasMoreData = resParsed?.data && resParsed.data.length === LIST_LENGTH && purchaseListTempRef.current.length < (resParsed?.total || 0)
         if (hasMoreData) {
           setHasMore(true)
         } else {
           setHasMore(false)
         }
         setFetchStatus(FetchStatus.finished)
+
+        // 如果过滤后没有数据，主动获取下一页
+        if (hasMoreData && filterList.length === 0 && resParsed.data.length > 0) {
+          const nextPage = pageNoRef.current + 1
+          pageNoRef.current = nextPage
+          fetchPurchaseList(nextPage)
+        }
       }
     } catch (error) {
       console.error('获取订阅数据失败', error)
@@ -114,8 +135,8 @@ const PurchasePage = () => {
 
   const handleLoadMore = () => {
     if (!loading && hasMore) {
-      const nextPage = pageNo.current + 1
-      pageNo.current = nextPage
+      const nextPage = pageNoRef.current + 1
+      pageNoRef.current = nextPage
       fetchPurchaseList(nextPage)
     }
   }

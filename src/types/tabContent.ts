@@ -438,6 +438,8 @@ export type PurchaseItemData = {
     timeline: string | null // 可能为null
     track_update_at: number // Unix时间戳
     pay_type: number
+    img?: string
+    album_id?: number
 }
 
 export type AlbumDetailData = {

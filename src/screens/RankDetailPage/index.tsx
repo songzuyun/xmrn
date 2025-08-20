@@ -33,6 +33,7 @@ const RankDetailPage = () => {
     const theme = useContext(ThemeContext)
     const [loading, setLoading] = useState(false)
     const pageNo = useRef(1)
+    const rankDetailListRef = useRef<any[]>([])
     const [rankDetailList, setRankDetailList] = useState<RankDetailItem[]>([])
     const [fetchStatus, setFetchStatus] = useState<FetchStatus>(FetchStatus.UNSET)
     const [hasMore, setHasMore] = useState(true)
@@ -87,15 +88,19 @@ const RankDetailPage = () => {
 
             const func = isContentPool ? getContentPoolList : getListenList
             const res = await func({ page: currentPageNo, limit: LIST_LENGTH, ids: safetyToString(rank_id) })
+            console.log('-----res', res);
             const data = res.data[rank_id]
             const list = isContentPool ? data['list'] : data['listens']
             if (currentPageNo === 1) {
+                rankDetailListRef.current = list
                 setRankDetailList(list)
             } else {
+                rankDetailListRef.current = rankDetailListRef.current.concat(list)
                 setRankDetailList(prevList => [...prevList, ...list])
             }
 
-            const hasMoreData = list && list.length === LIST_LENGTH && list.length < data.count
+            const hasMoreData = list && list.length === LIST_LENGTH && rankDetailListRef.current.length < data.count
+            console.log('----hasMoreData', hasMoreData);
             if (hasMoreData) {
                 setHasMore(true)
                 pageNo.current = currentPageNo + 1
@@ -129,7 +134,7 @@ const RankDetailPage = () => {
         return <RankDetail rank={index + 1} item={item} />
     }
 
-    function renderSceneContent() {        
+    function renderSceneContent() {
         return (
             <View style={[styles.content]}>
                 <FlashList
