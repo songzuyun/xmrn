@@ -74,6 +74,7 @@ const MediaCardList = ({ data, tabData }: Props) => {
   const fetchListenData = async () => {
     const { jump_value } = data
     const res = await getListenList({ page: 1, limit: 5, ids: safetyToString(jump_value) })
+    console.log('------res', res);
     const result = res.data[jump_value]['listens']
     setList(result)
   }
@@ -182,16 +183,20 @@ const MediaCardList = ({ data, tabData }: Props) => {
 
   // 渲染Track列表（两行）
   const renderTrackRows = () => {
-    if (!data || !data.module_data || !data.module_data.scene || !data.module_data.scene.data || itemWidth === 0) {
+    // if (!data || !data.module_data || !data.module_data.scene || !data.module_data.scene.data || itemWidth === 0) {
+    //   return null;
+    // }
+
+    // const items = data.module_data.scene.data.body || [];
+    // const trackItems = items.filter(item => item.biz_type === 'Track' && item.track);
+    // console.log('data.module_data.id = ' + data.module_data.id)
+    // console.log('trackItems.length = ' + trackItems.length)
+    // if (trackItems.length === 0) return null;
+
+    if (!data || list.length === 0) {
       return null;
     }
-
-    const items = data.module_data.scene.data.body || [];
-    const trackItems = items.filter(item => item.biz_type === 'Track' && item.track);
-    console.log('data.module_data.id = ' + data.module_data.id)
-    console.log('trackItems.length = ' + trackItems.length)
-    if (trackItems.length === 0) return null;
-
+    const trackItems = list
     const rows = [];
 
     // 限制总数，如果总数小于totalItems，则使用实际数量
@@ -216,19 +221,17 @@ const MediaCardList = ({ data, tabData }: Props) => {
               actualRows === 2 && rowIndex === 0 && { marginBottom: xmCarUIVSpace(32) }
             ]}
           >
-            {rowItems.map((item, index) => {
-              // 确保item.track存在
-              if (!item.track) return null;
+            {rowItems.map((item: any, index: number) => {
               return (
                 <View
-                  key={`item-${index}-${item.ref_id || index}`}
+                  key={`item-${index}-${item.id || index}`}
                   style={[
                     { width: itemWidth },
                     index < rowItems.length - 1 && { marginRight: xmCarUIHSpace(32) } // 最后一个元素不需要右边距
                   ]}
                 >
                   <MediaCard
-                    track={item.track}
+                    track={item}
                     activeOpacity={1}
                   />
                 </View>

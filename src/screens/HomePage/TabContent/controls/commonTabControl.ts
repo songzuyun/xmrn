@@ -82,7 +82,21 @@ export default class CommonTabControl extends BaseControl {
               }
               break;
             case "2x2":
-              // module_type: 11
+              formatItem = {
+                ...item, module_type: 11, module_icon: '', media_type: 'Track', module_data: {
+                  id: item.id,
+                  name: item.title,
+                  namespace: "Homepage",
+                  scene: {
+                    id: item.id,
+                    data: {
+                      body: [],
+                      has_more: true
+                    }
+                  }
+
+                }
+              }
               break;
             default:
               break;

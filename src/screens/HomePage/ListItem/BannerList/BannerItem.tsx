@@ -235,7 +235,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     const { jump_type, jump_value = '', title } = item
     switch (jump_type) {
       case 'track':
-        // 2.0再处理
+        // 不支持（播放声音需要专辑id和声音id两个参数）
         break;
       case 'album':
         navigation.navigate('AlbumDetailPage', {
@@ -394,7 +394,7 @@ const BannerItem = ({ item, index, width, style }: Props) => {
                 <GlobalText
                   style={[styles.cardSubTitle, { color: theme.banner_card_common_sub_title_color }]}
                   numberOfLines={2} ellipsizeMode='tail'>
-                  {item.metadata.source_title}
+                  {item.subtitle}
                 </GlobalText>
 
               </View>

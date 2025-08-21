@@ -30,11 +30,11 @@ const MediaCard: React.FC<MediaCardProps> = ({
   const navigation = useNavigation<RootNavigationProps>();
   const defaultSource = themeImage?.default_album_cover;
   console.log('defaultSource = ', defaultSource)
-  const imageUrl = track.image?.url || '';
+  const imageUrl = track.img || '';
   const title = track.title || '';
   const displayedAlbumTitle = track.album_title || '';
   const duration = formatDuration(track.duration || 0);
-  const playerId = String(track.id || '');
+  const playerId = String(track.source_id || '');
   
   // 计算是否是当前播放的曲目
   const isCurrentMedia = playerId && 
@@ -62,7 +62,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
   const handlePress = () => {
     if (track && track.album_id) {
       console.log('handlePress title = ' + track.title)
-      const trackId = String(track.id)
+      const trackId = String(track.source_id)
       NativeRNAudioPlayer.playWithTrack(trackId, String(track.album_id), track.play_source || null)
       navigation.navigate('PlayPage', { trackId: trackId })
     }
@@ -118,7 +118,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
         {/* 底部行 */}
         <View style={styles.bottomRow}>
           {/* 专辑标题 */}
-          <GlobalText
+          {/* <GlobalText
             style={[
               styles.albumTitle,
               { color: theme.regularTextColor }
@@ -127,7 +127,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
             ellipsizeMode="tail"
           >
             {displayedAlbumTitle}
-          </GlobalText>
+          </GlobalText> */}
           
           {/* 时长信息 */}
           <View style={styles.durationContainer}>
