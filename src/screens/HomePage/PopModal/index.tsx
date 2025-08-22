@@ -34,13 +34,13 @@ const PopModal = ({ item, visible, onClose }: Props) => {
 
   const handleRequestClose = () => {
     onClose()
-    eventNewReport.activityCancelClick({ appkey: app_key, activityName: item?.show_content_title || '', url: item?.event_value || '', jumpType: safetyToString(item?.event_type), buttonName: '取消' })
+    eventNewReport.activityCancelClick({ activityName: item?.show_content_title || '', url: item?.event_value || '', jumpType: safetyToString(item?.event_type)})
   }
   // 跳转类型(1=专辑,2=声音,3=url,4=听单,5=页面)
   const handleClickItem = (item: popItemType | undefined) => {
     onClose()
     const { event_type, event_value, show_content_title } = item || {}
-    eventNewReport.activityConfirmClick({ appkey: app_key, activityName: item?.show_content_title || '', url: item?.event_value || '', jumpType: safetyToString(item?.event_type), buttonName: '点击' })
+    eventNewReport.activityConfirmClick({ activityName: item?.show_content_title || '', url: item?.event_value || '', jumpType: safetyToString(item?.event_type) })
     switch (event_type) {
       case 1:
         navigation.navigate('AlbumDetailPage', {

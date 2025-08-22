@@ -8,8 +8,10 @@ import { ThemeContext } from '../../context/themeContext'
 import { Touch } from '@xmly/rn-components'
 import { useAlbumLayout } from '../../context/AlbumlayoutContext'
 import GlobalText from '../GlobalText'
-import {useNavigation} from "@react-navigation/native";
-import {RootNavigationProps} from "../../routes/type";
+import { useNavigation } from "@react-navigation/native";
+import { RootNavigationProps } from "../../routes/type";
+import eventNewReport from '../../eventReport/eventNewReport'
+import { safetyToString } from '@xmly/rn-utils'
 
 type Props = {
   album?: AlbumT
@@ -17,6 +19,8 @@ type Props = {
   withRankNumber?: boolean
   handleClickEventReport?: () => void
   handleExpoEventReport?: () => void
+  moduleId?: string
+  moduleName?: string
 }
 
 const AlbumItem = ({
@@ -24,6 +28,8 @@ const AlbumItem = ({
   index,
   withRankNumber,
   handleClickEventReport,
+  moduleId = '', 
+  moduleName = ''
 }: Props) => {
   const theme = useContext(ThemeContext)
   const navigation = useNavigation<RootNavigationProps>()
@@ -37,17 +43,22 @@ const AlbumItem = ({
       title: album.title,
       albumId: album.album_id
     })
-    if (
-      handleClickEventReport &&
-      typeof handleClickEventReport === 'function'
-    ) {
-      handleClickEventReport()
-    }
+    // if (
+    //   handleClickEventReport &&
+    //   typeof handleClickEventReport === 'function'
+    // ) {
+    //   handleClickEventReport()
+    // }
+    eventNewReport.recommendPageItemClick({ cardId: moduleId, cardName: moduleName, albumName: album.title, albumId: safetyToString(album.album_id)})
+  }
+
+  const handleExpo = () => {
+    eventNewReport.recommendPageItemExpo({ cardId: moduleId, cardName: moduleName, albumName: album.title, albumId: safetyToString(album.album_id)})
   }
 
   return (
     <Touch activeOpacity={1} onPress={handleJumpAlbumPage}>
-      <View style={[styles.container, index === 0 ? { marginLeft: 0 } : { marginLeft: albumItemMargin }]}>
+      <View style={[styles.container, index === 0 ? { marginLeft: 0 } : { marginLeft: albumItemMargin }]} onLayout={handleExpo}>
         <CoverImage
           cover={album.img}
           playCount={album.play_count}
@@ -58,7 +69,7 @@ const AlbumItem = ({
           payType={album.pay_type}
         />
         <GlobalText
-          style={[styles.title, { color: theme.item_title_color, width: albumItemWidth}]}
+          style={[styles.title, { color: theme.item_title_color, width: albumItemWidth }]}
           numberOfLines={2}>
           {album.title}
         </GlobalText>

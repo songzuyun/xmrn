@@ -178,8 +178,7 @@ const HomePage = () => {
       if (result) {
         setCurrentPopItem(item)
         setShowpop(true)
-        const { app_key = '' } = commonParam || {}
-        eventNewReport.activityExpo({ appkey: app_key, activityName: item.show_content_title, url: item.event_value, jumpType: safetyToString(item.event_type) })
+        eventNewReport.activityExpo({ activityName: item.show_content_title, url: item.event_value, jumpType: safetyToString(item.event_type) })
         break;
       }
     }
@@ -187,7 +186,8 @@ const HomePage = () => {
 
   const handleTabContentExpo = (tab: TabItem) => {
     if (tab.tab_type === TabType.Recommend) {
-      eventReport.recommendPageViewExpo()
+      // eventReport.recommendPageViewExpo()
+      eventNewReport.recommendPageViewExpo()
     } else if (tab.tab_type === TabType.Mine) {
       // eventReport.myPageViewShow()
       eventNewReport.myPageViewExpo()
@@ -195,10 +195,11 @@ const HomePage = () => {
       tab.tab_type === TabType.Common ||
       tab.tab_type === TabType.AllCategory
     ) {
-      eventReport.channelPageViewExpo({
-        channelId: safetyToString(tab.id),
-        channelName: tab.tab_name,
-      })
+      // eventReport.channelPageViewExpo({
+      //   channelId: safetyToString(tab.id),
+      //   channelName: tab.tab_name,
+      // })
+      eventNewReport.categoryPageViewExpo()
     }
   }
 
@@ -210,18 +211,34 @@ const HomePage = () => {
       slip: safetyToString(i - from > 0 ? 2 : 1),
     })
     if (tabs[i].tab_type === TabType.Recommend) {
-      eventReport.recommendPageViewExpo()
+      // eventReport.recommendPageViewExpo()
+      eventNewReport.recommendPageViewExpo()
     } else if (tabs[i].tab_type === TabType.Mine) {
       // eventReport.myPageViewShow()
       eventNewReport.myPageViewExpo()
+      eventNewReport.myPageExpo()
     } else if (
       tabs[i].tab_type === TabType.Common ||
       tabs[i].tab_type === TabType.AllCategory
     ) {
-      eventReport.channelPageViewExpo({
-        channelId: safetyToString(tabs[i].id),
-        channelName: tabs[i].tab_name,
-      })
+      // eventReport.channelPageViewExpo({
+      //   channelId: safetyToString(tabs[i].id),
+      //   channelName: tabs[i].tab_name,
+      // })
+      eventNewReport.categoryPageViewExpo()
+    }
+
+    // 离开推荐tab
+    if (from == 1 && i !== 1) {
+      eventNewReport.recommendPageViewExit()
+    }
+    // 离开我的tab
+    if (from == 0 && i !== 0) {
+      eventNewReport.myPageViewExit()
+    }
+    // 离开分类tab
+    if (from == 2 && i !== 2) {
+      eventNewReport.categoryPageViewExit()
     }
   }
 

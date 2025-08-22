@@ -5,6 +5,7 @@ import CoverImage from '../../../../components/CoverImage'
 import { xmCarUIEle, xmCarUIFont } from '../../../../utils/bigScreen'
 import { Touch } from '@xmly/rn-components'
 import eventReport from '../../../../eventReport'
+import eventNewReport from '../../../../eventReport/eventNewReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
@@ -18,9 +19,11 @@ type Props = {
   item: RankGroupItemData
   index: number
   tabData: TabItem
+  moduleId?: string
+  moduleName?: string
 }
 
-const RankGroupItem = ({ item, index, tabData }: Props) => {
+const RankGroupItem = ({ item, index, tabData, moduleId = '', moduleName = '' }: Props) => {
   const navigation = useNavigation<RootNavigationProps>()
   const { albumItemWidth, albumItemMargin } = useAlbumLayout();
 
@@ -45,16 +48,21 @@ const RankGroupItem = ({ item, index, tabData }: Props) => {
     //   rank_id: item.rank_id
     // })
     if (tabData.tab_type === TabType.Recommend) {
-      eventReport.recommendRankGroupItemClick({
-        rankId: safetyToString(item.rank_id),
-        rankName: item.rank_name,
-      })
+      // eventReport.recommendRankGroupItemClick({
+      //   rankId: safetyToString(item.rank_id),
+      //   rankName: item.rank_name,
+      // })
+      eventNewReport.recommendPageItemClick({ cardId: moduleId, cardName: moduleName, contentName: item.rank_name, contentId: safetyToString(jump_value), jumpType: jump_type })
+
     } else if (tabData.tab_type === TabType.Common) {
     }
   }
 
-  const handleRankGroupItemExpo = () => { }
-  console.log('item.rank_name', item.rank_name)
+  const handleRankGroupItemExpo = () => {
+    const { jump_type, jump_value = '', title } = item
+    eventNewReport.recommendPageItemExpo({ cardId: moduleId, cardName: moduleName, contentName: item.rank_name, contentId: safetyToString(jump_value), jumpType: jump_type })
+  }
+
   return (
     <ScrollAnalyticComp
       itemKey={`RankGroupItem_${item.rank_name}_${item.rank_id}`}

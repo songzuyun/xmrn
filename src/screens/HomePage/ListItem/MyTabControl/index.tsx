@@ -10,6 +10,7 @@ import {
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
 import eventReport from '../../../../eventReport'
+import eventNewReport from '../../../../eventReport/eventNewReport'
 import isEqual from 'lodash.isequal'
 import { TAB_HEADER_MARGIN_BOTTOM } from '../../../../constants'
 import GlobalText from '../../../../components/GlobalText'
@@ -35,21 +36,23 @@ const MyTabControl = (props: Props) => {
       )
       return
     }
-    navigation.navigate('PurchasePage', {title: '我的已购'})
+    navigation.navigate('PurchasePage', { title: '我的已购' })
+    eventNewReport.myPagePurchasedClick()
   }
-  
+
   const handlePressSettings = () => {
     NativePage.start('tingcar://open?msg_type=setting')
-    eventReport.myPageSettingsClick()
+    // eventReport.myPageSettingsClick()
+    eventNewReport.myPageSettingsClick()
   }
 
   return (
     <View style={styles.container}>
       {/* 控制按钮 */}
       <View style={styles.toolsRow}>
-        <Touch 
-          activeOpacity={1} 
-          onPress={handlePressPaid} 
+        <Touch
+          activeOpacity={1}
+          onPress={handlePressPaid}
           style={styles.touchButton}
           accessible={true}
           accessibilityLabel="已购"
@@ -69,9 +72,9 @@ const MyTabControl = (props: Props) => {
           </View>
         </Touch>
         <View style={styles.spacer} />
-        <Touch 
-          activeOpacity={1} 
-          onPress={handlePressSettings} 
+        <Touch
+          activeOpacity={1}
+          onPress={handlePressSettings}
           style={styles.touchButton}
           accessible={true}
           accessibilityLabel="设置"

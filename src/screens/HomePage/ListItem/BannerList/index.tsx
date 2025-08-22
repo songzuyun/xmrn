@@ -9,6 +9,8 @@ import { ListType, getItemsPerRow } from '../../../../utils/layoutUtils'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
 import { sortBannerData } from '../../../../utils/bannerDataSort'
 import eventReport from '../../../../eventReport'
+import eventNewReport from '../../../../eventReport/eventNewReport'
+import { hitSlop, safetyToString, xmUIHSpace } from '@xmly/rn-utils'
 
 type Props = {
   data: TabContentBannerList
@@ -25,13 +27,13 @@ const BannerList = ({ data }: Props) => {
   useEffect(() => {
     if (containerWidth) {
       const count = getItemsPerRow(containerWidth, ListType.Banner)
-      console.log('BANNER','banner count = ' + count)
+      console.log('BANNER', 'banner count = ' + count)
       setItemsPerRow(count)
 
       //产品要求banner 最后一个显示电台列表，需要对数据的数组进行重排序
       const cardCount = Math.min(data.module_data.card_list.length, count)
-      
-      console.log('BANNER','cardCount = ', cardCount)
+
+      console.log('BANNER', 'cardCount = ', cardCount)
       // 计算每个项目的宽度
       const totalMargin = bannerSpace * (count - 1) // 间距总宽度
       const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2 // 容器内部宽度（减去左右边距）
@@ -50,9 +52,10 @@ const BannerList = ({ data }: Props) => {
   }
 
   const handleExpo = () => {
-    eventReport.recommendBannerExpo({
-      amount: realData.length.toString(),
-    })
+    // eventReport.recommendBannerExpo({
+    //   amount: realData.length.toString(),
+    // })
+    eventNewReport.recommendPageCardExpo({ cardId: safetyToString(data.id), cardName: data.title })
   }
 
   return (
@@ -61,14 +64,16 @@ const BannerList = ({ data }: Props) => {
         {realData?.slice(0, Math.min(realData.length, itemsPerRow))
           .map((item, index) => {
             return (
-              <BannerItem 
-                key={index} 
-                item={item} 
-                index={index} 
+              <BannerItem
+                key={index}
+                item={item}
+                index={index}
                 width={itemWidth}
                 style={{
                   marginLeft: index === 0 ? 0 : bannerSpace
                 }}
+                moduleId={safetyToString(data.id)}
+                moduleName={data.title}
               />
             )
           })}

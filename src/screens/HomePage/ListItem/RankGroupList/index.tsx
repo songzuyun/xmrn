@@ -6,12 +6,14 @@ import RankGroupItem from './RankGroupItem'
 import { xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import eventReport from '../../../../eventReport'
+import eventNewReport from '../../../../eventReport/eventNewReport'
 import { TabItem, TabType } from '../../../../types/tab'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import isEqual from 'lodash.isequal'
 import { useAlbumLayout } from '../../../../context/AlbumlayoutContext'
-import {useNavigation} from "@react-navigation/native";
-import {RootNavigationProps} from "../../../../routes/type";
+import { useNavigation } from "@react-navigation/native";
+import { RootNavigationProps } from "../../../../routes/type";
+import { hitSlop, safetyToString, xmUIHSpace } from '@xmly/rn-utils'
 
 type Props = {
   data: TabContentRankGroupList
@@ -35,9 +37,10 @@ const RankGroupList = ({ data, tabData }: Props) => {
 
   const handleExpo = () => {
     if (tabData.tab_type === TabType.Recommend) {
-      eventReport.recommendRankGroupExpo({
-        exploreType: '1',
-      })
+      // eventReport.recommendRankGroupExpo({
+      //   exploreType: '1',
+      // })
+      eventNewReport.recommendPageCardExpo({ cardId: safetyToString(data.id), cardName: data.title })
     } else if (tabData.tab_type === TabType.Common) {
     }
   }
@@ -59,6 +62,8 @@ const RankGroupList = ({ data, tabData }: Props) => {
                   item={item}
                   index={index}
                   tabData={tabData}
+                  moduleId={safetyToString(data.id)}
+                  moduleName={data.title}
                 />
               )
             })}

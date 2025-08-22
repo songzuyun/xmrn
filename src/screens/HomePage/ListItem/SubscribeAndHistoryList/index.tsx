@@ -4,6 +4,7 @@ import { AlbumT, TabContentListItem, TrackT } from '../../../../types/tabContent
 import { xmCarUIEle, xmCarUIFont, xmCarUIHSpace, xmCarUIVSpace } from '../../../../utils/bigScreen'
 import CommonView from '../../../../components/CommonView'
 import eventReport from '../../../../eventReport'
+import eventNewReport from '../../../../eventReport/eventNewReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { ScrollAnalyticComp } from '@xmly/react-native-page-analytics'
 import { Touch } from '@xmly/rn-components'
@@ -70,7 +71,8 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   const handleJumpSubscribePage = () => {
-    eventReport.myPageSubscriptionAllClick()
+    // eventReport.myPageSubscriptionAllClick()
+    eventNewReport.myPageSubscriptionAllClick()
     if (!userInfo.detailInfo?.isLogin) {
       NativePage.start(
         `tingcar://open?msg_type=login`,
@@ -82,7 +84,8 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
 
   const handleJumpHistoryPage = () => {
     console.log('handleJumpHistoryPage')
-    eventReport.myPageHistoryAllClick()
+    // eventReport.myPageHistoryAllClick()
+    eventNewReport.myPageHistoryAllClick()
     if (!userInfo.detailInfo?.isLogin) {
       NativePage.start(
         `tingcar://open?msg_type=login`,
@@ -102,8 +105,11 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   const handleAlbumClick = (album: AlbumT) => {
-    eventReport.myPageSubscriptionItemClick({
-      albumId: safetyToString(album.album_id),
+    // eventReport.myPageSubscriptionItemClick({
+    //   albumId: safetyToString(album.album_id),
+    // })
+    eventNewReport.myPageSubscriptionItemClick({
+      albumId: safetyToString(album.album_id), albumName: album.title
     })
     console.log('handleAlbumClick album = ', JSON.stringify(album))
     navigation.navigate('AlbumDetailPage', {
@@ -113,7 +119,8 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
   }
 
   const handleTrackClick = (track: TrackT) => {
-    eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.track_id) })
+    // eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.track_id) })
+    eventNewReport.myPageHistoryItemClick({ trackId: safetyToString(track.track_id), trackName: track.title })
     NativeRNAudioPlayer.playWithAlbum(track.album_id.toString(), track.play_source || null)
     navigation.navigate('PlayPage', { albumId: track.album_id.toString() })
   }

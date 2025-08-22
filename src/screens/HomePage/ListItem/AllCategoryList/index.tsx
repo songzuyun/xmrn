@@ -6,6 +6,7 @@ import AllCategoryItem from './AllCategoryItem'
 import isEqual from 'lodash.isequal'
 import { useContainerSize } from '../../../../context/ContainerSizeContext'
 import NativeActivityConfig from '../../../../specs/NativeActivityConfig'
+import eventNewReport from '../../../../eventReport/eventNewReport'
 
 type Props = {
   data: TabContentAllCategoryList
@@ -17,6 +18,11 @@ const AllCategoryList = ({ data }: Props) => {
   const itemMargin = xmCarUIHSpace(32);
   const [itemsPerRow, setItemsPerRow] = useState(4); // 默认每行4个
   const { containerWidth, isLoading } = useContainerSize();
+
+
+  useEffect(() => {
+    eventNewReport.allCategoryExpo()
+  }, [])
 
   // 初始化布局信息
   useEffect(() => {
@@ -44,15 +50,15 @@ const AllCategoryList = ({ data }: Props) => {
           console.log('获取屏幕类型失败', error);
           // 失败则默认为4个
           setItemsPerRow(4);
-          
+
           const totalMargin = itemMargin * 3; // 使用常量itemMargin
           const containerInnerWidth = containerWidth - xmCarUIHSpace(52) * 2; // 容器内部宽度（减去左右边距）
           const calculatedItemWidth = Math.floor((containerInnerWidth - totalMargin) / 4);
-          
+
           setItemWidth(calculatedItemWidth);
         }
       };
-      
+
       initScreen();
     }
   }, [containerWidth, isLoading]);
@@ -64,20 +70,20 @@ const AllCategoryList = ({ data }: Props) => {
   if (itemWidth === 0) {
     return null
   }
-  
+
   // 获取分类列表数据
   const categoryList = data.module_data?.category_list || [];
   const totalItems = categoryList.length;
-  
+
   return (
     <View style={styles.container}>
       <View style={styles.listWrapper}>
         {categoryList.map((item, index) => {
           return (
-            <AllCategoryItem 
-              key={index} 
-              item={item} 
-              index={index} 
+            <AllCategoryItem
+              key={index}
+              item={item}
+              index={index}
               width={itemWidth}
               margin={itemMargin}
               itemsPerRow={itemsPerRow}

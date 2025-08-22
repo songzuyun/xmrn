@@ -98,6 +98,8 @@ export default class CommonTabControl extends BaseControl {
                 }
               }
               break;
+            case "recommend": // 根据历史推荐，后面走接口再添加，样式同1xN
+              break;
             default:
               break;
           }

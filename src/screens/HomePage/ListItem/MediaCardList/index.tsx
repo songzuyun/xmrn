@@ -9,6 +9,7 @@ import { NativeModules } from 'react-native'
 import { ListType, getItemsPerRow } from '../../../../utils/layoutUtils'
 import { safetyToString } from '@xmly/rn-utils'
 import eventReport from '../../../../eventReport'
+import eventNewReport from '../../../../eventReport/eventNewReport'
 import AlbumItem from '../../../../components/AlbumItem'
 import { LIST_MAX_LENGTH } from '../../../../constants'
 import { TabContentListenList } from '../../../../types/tabContent'
@@ -109,11 +110,12 @@ const MediaCardList = ({ data, tabData }: Props) => {
       sceneNamespace: data.module_data.namespace
     })
     if (tabData.tab_type === TabType.Recommend) {
-      eventReport.recommendListenListAllClick({
-        listeningListId: safetyToString(data.module_data.scene?.id),
-        listening_List_data: safetyToString(data.module_data.namespace),
-        listeningTitle: safetyToString(data.module_data.name),
-      })
+      // eventReport.recommendListenListAllClick({
+      //   listeningListId: safetyToString(data.module_data.scene?.id),
+      //   listening_List_data: safetyToString(data.module_data.namespace),
+      //   listeningTitle: safetyToString(data.module_data.name),
+      // })
+      eventNewReport.recommendPageCardClick({ cardId: safetyToString(data.id), cardName: data.title })
     }
   }
 
@@ -122,14 +124,15 @@ const MediaCardList = ({ data, tabData }: Props) => {
 
     // 曝光上报
     if (tabData.tab_type === TabType.Recommend) {
-      eventReport.recommendListenListExpo({
-        listeningListId: safetyToString(data.module_data.scene?.id),
-        listening_List_data: safetyToString(data.module_data.namespace),
-        listeningTitle: safetyToString(data.module_data.name),
-        specialId: safetyToString(data.module_data.scene?.id),
-        contentId: safetyToString(data.module_data.scene?.id),
-        isDuplicateView: 'false',
-      })
+      // eventReport.recommendListenListExpo({
+      //   listeningListId: safetyToString(data.module_data.scene?.id),
+      //   listening_List_data: safetyToString(data.module_data.namespace),
+      //   listeningTitle: safetyToString(data.module_data.name),
+      //   specialId: safetyToString(data.module_data.scene?.id),
+      //   contentId: safetyToString(data.module_data.scene?.id),
+      //   isDuplicateView: 'false',
+      // })
+      eventNewReport.recommendPageCardExpo({ cardId: safetyToString(data.id), cardName: data.title })
     }
   }
 
@@ -175,6 +178,8 @@ const MediaCardList = ({ data, tabData }: Props) => {
               album={item || undefined}
               index={index}
               handleClickEventReport={() => handleAlbumClickEventReport(item)}
+              moduleId={safetyToString(data.id)}
+              moduleName={data.title}
             />
           ))}
       </View>
@@ -233,6 +238,8 @@ const MediaCardList = ({ data, tabData }: Props) => {
                   <MediaCard
                     track={item}
                     activeOpacity={1}
+                    moduleId={safetyToString(data.id)}
+                    moduleName={data.title}
                   />
                 </View>
               );

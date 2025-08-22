@@ -41,6 +41,7 @@ import NativePage from '../../../../specs/NativePage'
 import { RootNavigationProps } from '../../../../routes/type'
 import NativeLog from '../../../../specs/NativeLog'
 import eventReport from '../../../../eventReport'
+import eventNewReport from '../../../../eventReport/eventNewReport'
 import { safetyToString } from '@xmly/rn-utils'
 
 type Props = {
@@ -48,9 +49,11 @@ type Props = {
   index: number
   width?: number
   style?: ViewStyle
+  moduleId?: string
+  moduleName?: string
 }
 
-const BannerItem = ({ item, index, width, style }: Props) => {
+const BannerItem = ({ item, index, width, style, moduleId = '', moduleName = '' }: Props) => {
   const { userInfo } = useApp()
   const theme = useContext(ThemeContext)
   const playStatus = useContext(PlayStatusContext)
@@ -242,12 +245,14 @@ const BannerItem = ({ item, index, width, style }: Props) => {
           title: '',
           albumId: Number(jump_value)
         })
+        eventNewReport.recommendPageItemClick({ cardId: moduleId, cardName: moduleName, albumName: title, albumId: safetyToString(jump_value), jumpType: jump_type })
         break;
       case 'listen':
         navigation.navigate('SceneListPage', {
           sceneName: title,
           sceneId: safetyToString(jump_value)
         })
+        eventNewReport.recommendPageItemClick({ cardId: moduleId, cardName: moduleName, contentName: title, contentId: safetyToString(jump_value), jumpType: jump_type })
         break;
       case 'content_pool':
         navigation.navigate('SceneListPage', {
@@ -255,16 +260,19 @@ const BannerItem = ({ item, index, width, style }: Props) => {
           sceneId: safetyToString(jump_value),
           isContentPool: true
         })
+        eventNewReport.recommendPageItemClick({ cardId: moduleId, cardName: moduleName, contentName: title, contentId: safetyToString(jump_value), jumpType: jump_type })
         break;
       case 'url':
         navigation.navigate('WebViewPage', {
           title: title,
           sourceURL: jump_value,
         })
+        eventNewReport.recommendPageItemClick({ cardId: moduleId, cardName: moduleName, activityName: title, url: safetyToString(jump_value), jumpType: jump_type })
         break;
       default:
         break;
     }
+
 
     // let link
     // console.log('handlePressCardJump card_id = ', item?.card?.id, 'item.type = ', item)
@@ -366,10 +374,34 @@ const BannerItem = ({ item, index, width, style }: Props) => {
     // }
   }, [item, card_segment_list, userInfo, navigation, isPlaying])
 
+  const handleExpo = () => {
+    const { jump_type, jump_value = '', title } = item
+    switch (jump_type) {
+      case 'track':
+        // 不支持（播放声音需要专辑id和声音id两个参数）
+        break;
+      case 'album':
+        eventNewReport.recommendPageItemExpo({ cardId: moduleId, cardName: moduleName, albumName: title, albumId: safetyToString(jump_value), jumpType: jump_type })
+        break;
+      case 'listen':
+        eventNewReport.recommendPageItemExpo({ cardId: moduleId, cardName: moduleName, contentName: title, contentId: safetyToString(jump_value), jumpType: jump_type })
+        break;
+      case 'content_pool':
+        eventNewReport.recommendPageItemExpo({ cardId: moduleId, cardName: moduleName, contentName: title, contentId: safetyToString(jump_value), jumpType: jump_type })
+        break;
+      case 'url':
+        eventNewReport.recommendPageItemExpo({ cardId: moduleId, cardName: moduleName, activityName: title, url: safetyToString(jump_value), jumpType: jump_type })
+        break;
+      default:
+        break;
+    }
+  }
+
   const renderBannerCardItem = () => {
     return (
-      <Touch activeOpacity={1} onPress={handlePressCardJump}>
+      <Touch activeOpacity={1} onPress={handlePressCardJump} >
         <View
+          onLayout={handleExpo}
           style={[
             styles.container,
             width ? { width } : null,

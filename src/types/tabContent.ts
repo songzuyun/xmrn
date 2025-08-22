@@ -235,6 +235,7 @@ export type TabContentMyRecentListenList = TabContentListItem<{
 
 export type MyRecentListenItemData = {
     album_id: number
+    album_name?: string
     continuity: number
     cover: string
     tag: string
@@ -242,6 +243,7 @@ export type MyRecentListenItemData = {
     track_id: number
     play_source: string
     kind: string
+    data: TabContentMyRecentListenList
 }
 
 // 定义 Radio 类型

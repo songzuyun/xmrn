@@ -13,15 +13,21 @@ import GlobalText from './GlobalText';
 import { useNavigation } from '@react-navigation/native';
 import NativeRNAudioPlayer from '../specs/NativeRNAudioPlayer';
 import { RootNavigationProps } from '../routes/type';
+import eventNewReport from '../eventReport/eventNewReport'
+import { safetyToString } from '@xmly/rn-utils'
 
 interface MediaCardProps {
   track: any;
   activeOpacity?: number;
+  moduleId?: string
+  moduleName?: string
 }
 
 const MediaCard: React.FC<MediaCardProps> = ({
   track,
-  activeOpacity = 0.7
+  activeOpacity = 0.7,
+  moduleId = '',
+  moduleName = ''
 }) => {
   const theme = useContext(ThemeContext);
   const playStatus = useContext(PlayStatusContext);
@@ -35,21 +41,21 @@ const MediaCard: React.FC<MediaCardProps> = ({
   const displayedAlbumTitle = track.album_title || '';
   const duration = formatDuration(track.duration || 0);
   const playerId = String(track.source_id || '');
-  
+
   // 计算是否是当前播放的曲目
-  const isCurrentMedia = playerId && 
-    (playStatus.mediaInfo?.album_id === playerId.toString() || 
-     playStatus.mediaInfo?.track_id === playerId.toString());
-  
+  const isCurrentMedia = playerId &&
+    (playStatus.mediaInfo?.album_id === playerId.toString() ||
+      playStatus.mediaInfo?.track_id === playerId.toString());
+
   const isPlaying = isCurrentMedia && playStatus.state === PlaybackState.STATE_PLAYING;
-  
+
   // 添加 useEffect 监听播放状态变化
   useEffect(() => {
     if (playerId) {
       // console.log(`曲目ID: ${playerId}, 当前状态: ${isPlaying ? '播放' : '暂停'}, isCurrentMedia: ${isCurrentMedia}`)
     }
   }, [playerId, playStatus.state, isCurrentMedia]);
-  
+
   // 格式化音频时长
   function formatDuration(seconds: number): string {
     const minutes = Math.floor(seconds / 60);
@@ -57,7 +63,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
     const finalMinutes = remainingSeconds >= 30 ? minutes + 1 : minutes;
     return `${finalMinutes}分钟`;
   }
-  
+
   // 处理点击事件
   const handlePress = () => {
     if (track && track.album_id) {
@@ -65,16 +71,21 @@ const MediaCard: React.FC<MediaCardProps> = ({
       const trackId = String(track.source_id)
       NativeRNAudioPlayer.playWithTrack(trackId, String(track.album_id), track.play_source || null)
       navigation.navigate('PlayPage', { trackId: trackId })
+
+      eventNewReport.recommendPageItemClick({ cardId: moduleId, cardName: moduleName, trackName: track.title, trackId: safetyToString(track.source_id) })
     }
   };
-  
- 
-  
+
+  const handleExpo = () => {
+    eventNewReport.recommendPageItemExpo({ cardId: moduleId, cardName: moduleName, trackName: track.title, trackId: safetyToString(track.source_id) })
+  }
+
   return (
-    <TouchableOpacity 
+    <TouchableOpacity
       onPress={handlePress}
       style={styles.container}
       activeOpacity={activeOpacity}
+      onLayout={handleExpo}
     >
       {/* 封面图 */}
       <View style={styles.coverContainer}>
@@ -84,7 +95,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
           style={styles.coverImage}
           resizeMode="cover"
         /> */}
-        
+
         {/* 上层实际图片 */}
         {imageUrl && (
           <Image
@@ -94,7 +105,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
             onError={() => console.log('MediaCard图片加载失败:', imageUrl)}
           />
         )}
-        
+
         {/* 播放状态图标 */}
         <Image
           source={isPlaying ? album_icon_pause : album_icon_play}
@@ -114,7 +125,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
         >
           {title}
         </GlobalText>
-        
+
         {/* 底部行 */}
         <View style={styles.bottomRow}>
           {/* 专辑标题 */}
@@ -128,7 +139,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
           >
             {displayedAlbumTitle}
           </GlobalText> */}
-          
+
           {/* 时长信息 */}
           <View style={styles.durationContainer}>
             <View style={styles.iconWrapper}>

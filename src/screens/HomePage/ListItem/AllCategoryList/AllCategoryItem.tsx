@@ -7,6 +7,7 @@ import { FastImage, Touch } from '@xmly/rn-components'
 import { ThemeContext } from '../../../../context/themeContext'
 import { Toast } from '@xmly/rn-sdk'
 import eventReport from '../../../../eventReport'
+import eventNewReport from '../../../../eventReport/eventNewReport'
 import { safetyToString } from '@xmly/rn-utils'
 import { useNavigation } from '@react-navigation/native'
 import { RootNavigationProps } from '../../../../routes/type'
@@ -42,21 +43,22 @@ const AllCategoryItem = ({ item, index, width, margin, itemsPerRow = 4, totalIte
       categoryId: item.id,
       categoryName: item.title,
     })
-    eventReport.allCategoryClick({
-      tabType: safetyToString(item.id),
-      tabname: item.title,
-    })
+    // eventReport.allCategoryClick({
+    //   tabType: safetyToString(item.id),
+    //   tabname: item.title,
+    // })
+    eventNewReport.allCategoryClick({ buttonName: item.title })
   }
 
   // 计算当前元素是否在最后一行
   const isLastRow = () => {
     if (totalItems === 0) return false;
-    
+
     // 计算总行数
     const totalRows = Math.ceil(totalItems / itemsPerRow);
     // 计算当前元素在第几行
     const currentRow = Math.floor(index / itemsPerRow) + 1;
-    
+
     // 如果当前行是最后一行，则返回true
     return currentRow === totalRows;
   }

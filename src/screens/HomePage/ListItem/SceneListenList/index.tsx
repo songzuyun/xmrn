@@ -26,6 +26,7 @@ import {
 } from '../../../../types/tabContent'
 import ModuleHeader from '../ModuleHeader'
 import eventReport from '../../../../eventReport'
+import eventNewReport from '../../../../eventReport/eventNewReport'
 import { ThemeContext } from '../../../../context/themeContext'
 import useApp from '../../../../hooks/useApp'
 import album_icon_play from '../../../../appImages/album_icon_play'
@@ -58,6 +59,7 @@ const ListenItem = memo(
     itemWidth,
     onPress,
     defaultBgColor,
+    data,
   }: {
     item: MyRecentListenItemData
     index: number
@@ -65,6 +67,7 @@ const ListenItem = memo(
     itemWidth: number
     onPress: () => void
     defaultBgColor: string
+    data: TabContentMyRecentListenList
   }) => {
     const theme = useContext(ThemeContext)
     const { isDarkMode } = useApp()
@@ -148,8 +151,13 @@ const ListenItem = memo(
 
     // console.log('ListenItem item = ', JSON.stringify(item))
 
+    const handleExpo = () => {
+      eventNewReport.recommendPageItemExpo({ cardId: safetyToString(data.id), cardName: data.title, trackId: safetyToString(item.track_id), trackName: item.title })
+    }
+
     return (
       <View
+        onLayout={handleExpo}
         style={[
           { width: itemWidth },
           index === total - 1 ? null : styles.itemMargin,
@@ -291,6 +299,7 @@ const SceneListenList = ({ data }: Props) => {
       return {
         ...item,
         album_id: item?.album?.album_id,
+        album_title: item?.album?.title,
         track_id: item?.track?.track_id,
         title: item?.track?.title,
         cover: item?.track?.img,
@@ -310,6 +319,8 @@ const SceneListenList = ({ data }: Props) => {
     //   exploreType: 'commendPage',
     //   isDuplicateView: 'false',
     // })
+
+    eventNewReport.recommendPageCardExpo({ cardId: safetyToString(data.id), cardName: data.title })
   }
 
   // 处理专辑点击上报
@@ -326,15 +337,17 @@ const SceneListenList = ({ data }: Props) => {
 
   // 跳转到专辑页面
   const handleJumpAlbumPage = useCallback((index: number, itemData: MyRecentListenItemData) => {
-    eventReport.myListenClick({
-      trackId: safetyToString(itemData.track_id),
-      trackName: safetyToString(itemData.title),
-      albumId: safetyToString(itemData.album_id),
-      albumName: '未下发或未定义',
-      playType: '未下发或未定义',
-      rec_con: index === 0 ? '正在收听' : '上次收听',
-      positionNew: index.toString(),
-    })
+    // eventReport.myListenClick({
+    //   trackId: safetyToString(itemData.track_id),
+    //   trackName: safetyToString(itemData.title),
+    //   albumId: safetyToString(itemData.album_id),
+    //   albumName: '未下发或未定义',
+    //   playType: '未下发或未定义',
+    //   rec_con: index === 0 ? '正在收听' : '上次收听',
+    //   positionNew: index.toString(),
+    // })
+    eventNewReport.recommendPageItemClick({ cardId: safetyToString(data.id), cardName: data.title, trackId: safetyToString(itemData.track_id), trackName: itemData.title })
+
     NativeRNAudioPlayer.playWithAlbum(itemData.album_id.toString(), itemData.play_source || null)
     navigation.navigate('PlayPage', { albumId: itemData.album_id.toString() })
     handleAlbumClickEventReport(itemData.album_id)
@@ -433,14 +446,8 @@ const SceneListenList = ({ data }: Props) => {
       return null
     }
 
-    const handleExpo = () => {
-      eventReport.myListenExpo({
-        amount: newDisplayItems.length.toString(),
-      })
-    }
-
     return (
-      <View style={styles.listenList} onLayout={handleExpo}>
+      <View style={styles.listenList}>
         {newDisplayItems.map((item, index) => (
           <ListenItem
             key={`listen-${item.album_id || index}-${item.tag}-${forceUpdate}-${item.cover}`}
@@ -450,6 +457,7 @@ const SceneListenList = ({ data }: Props) => {
             itemWidth={itemWidth}
             onPress={() => handleJumpAlbumPage(index, item)}
             defaultBgColor={defaultBgColor}
+            data={data}
           />
         ))}
       </View>

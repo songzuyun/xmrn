@@ -21,6 +21,7 @@ import { useNavigation } from '@react-navigation/native'
 import GlobalText from '../../../../components/GlobalText'
 import NativePage from '../../../../specs/NativePage'
 import { RootNavigationProps } from '../../../../routes/type'
+import eventNewReport from '../../../../eventReport/eventNewReport'
 
 type Props = {
   data: any
@@ -152,7 +153,7 @@ const getVipButtonTextColor = (vipType: number, theme: ThemeStyle) => {
   //   // 暂时返回默认值
   //   return VIP_RENEW_TEXT_COLORS.DEFAULT;
   // }
-  
+
   // 日间模式下根据会员类型返回不同的文字颜色
   switch (vipType) {
     case 1:
@@ -268,10 +269,10 @@ const MyTabUser = (props: Props) => {
     // NativePage.start(
     //   `tingcar://open?msg_type=purchase_dialog&extra=${''}`,
     // )
-    eventReport.myPageBuyVipClick({
-      payStatus: !userInfo.detailInfo?.isVip ? '1' : '2',
-    })
-
+    // eventReport.myPageBuyVipClick({
+    //   payStatus: !userInfo.detailInfo?.isVip ? '1' : '2',
+    // })
+    eventNewReport.myPageVipClick({ buttonName: vipType > 0 ? '续费会员' : '开通会员' })
   }
 
   const handleLogin = () => {
