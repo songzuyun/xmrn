@@ -35,7 +35,7 @@ interface AppConfig {
 // 使用Context Provider包裹的内部App组件
 const InnerApp = (props: NativeInfo) => {
   const [commonParamOK, setCommonParamOK] = useState(false)
-  const [schemeParamOK, setSchemeParamOK] = useState(true)
+  const [schemeParamOK, setSchemeParamOK] = useState(false)
   const [appState, setAppState] = useState(AppState.currentState);
 
   const { fetchTabsData } = useTabs()

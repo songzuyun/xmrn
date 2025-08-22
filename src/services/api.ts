@@ -31,9 +31,9 @@ export const getTokenByMobile = ({ mobile }: { mobile: string }) => {
  * @param mobile 加密手机号
  * @returns 
  */
-export const getTokenByMobileHB = ({ mobile }: { mobile: string }) => {
+export const getTokenByMobileHB = ({ mobile, third_id }: { mobile: string, third_id: string }) => {
     // const url = `/ximalayaos-openapi-xm/haobai/login?mobile=${encodeURIComponent(mobile)}`
-    const url = `/ximalayaos-openapi-xm/haobai/login?mobile=${mobile}`
+    const url = `/ximalayaos-openapi-xm/haobai/login?mobile=${mobile}&third_id=${third_id}`
     return api.get(url)
 }
 
