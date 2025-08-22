@@ -291,7 +291,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
 
     const handleTrackPress = (track: TrackItem) => {
         NativeRNAudioPlayer.playWithMediaId(track.mediaId);
-        navigation.navigate('PlayPage', { albumId: albumId.toString(), from: EntryPlayPageFrom.ALBUM_DETAIL })
+        navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
     }
 
     const handleRetry = () => {
@@ -388,14 +388,14 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                 NativeRNAudioPlayer.pause();
             } else if (isPaused) {
                 NativeRNAudioPlayer.play();
-                navigation.navigate('PlayPage', { albumId: albumId.toString(), from: EntryPlayPageFrom.ALBUM_DETAIL })
+                navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
             } else {
                 NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
-                navigation.navigate('PlayPage', { albumId: albumId.toString(), from: EntryPlayPageFrom.ALBUM_DETAIL })
+                navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
             }
         } else {
             NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
-            navigation.navigate('PlayPage', { albumId: albumId.toString(), from: EntryPlayPageFrom.ALBUM_DETAIL })
+            navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
         }
     };
 

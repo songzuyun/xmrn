@@ -19,6 +19,7 @@ import NativePage from '../../../specs/NativePage';
 import { RootNavigationProps } from '../../../routes/type';
 import LinearGradient from 'react-native-linear-gradient';
 import eventPlayerReport from '../../../eventPlayerReport';
+import eventNewReport from '../../../eventReport/eventNewReport';
 import { getSubscribe, getUnsubscribe, getTracksByAlbumId } from "../../../services/api";
 import { AlbumDetailData } from "../../../types/tabContent";
 import NativeToast from '../../../specs/NativeToast';
@@ -358,7 +359,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
 
   const displayAlbumTitle = useMemo(() => {
     return albumTitle || '';
-  }, [albumTitle]);
+  }, [albumTitle]);  
 
   console.log('isSubscribe', isSubscribe)
   // 添加专辑点击事件处理函数
@@ -373,7 +374,9 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         albumId = match[1];
       }
     }
-    eventPlayerReport.clickAlbumTitle({ albumId: albumId, albumName: displayAlbumTitle, trackId: playStatus.mediaInfo?.track_id || '', trackName: playStatus.mediaInfo?.title || '', categoryName: '' })
+    // eventPlayerReport.clickAlbumTitle({ albumId: albumId, albumName: displayAlbumTitle, trackId: playStatus.mediaInfo?.track_id || '', trackName: playStatus.mediaInfo?.title || '', categoryName: '' })
+    eventNewReport.playerControlClick({ itemName: '专辑', albumId: albumId || '' })
+
     if (albumId && displayAlbumTitle) {
       navigation.navigate('AlbumDetailPage', {
         title: displayAlbumTitle,
@@ -579,7 +582,9 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
         }
       }
       // Call subscribe function
-      eventPlayerReport.clickSubscribe(docfullscreen, { isSubscribe: isSubscribe ? "true" : "false", albumId: albumId, albumName: displayAlbumTitle, trackId: playStatus.mediaInfo?.track_id || '', trackName: playStatus.mediaInfo?.title || '', categoryName: '' })
+      // eventPlayerReport.clickSubscribe(docfullscreen, { isSubscribe: isSubscribe ? "true" : "false", albumId: albumId, albumName: displayAlbumTitle, trackId: playStatus.mediaInfo?.track_id || '', trackName: playStatus.mediaInfo?.title || '', categoryName: '' })
+      eventNewReport.playerControlClick({ itemName: isSubscribed ? "取消订阅" : "订阅", albumId: albumId || '' })
+
       // NativeRNAudioPlayer.subscribe(); // 旧逻辑
 
       // 新逻辑
@@ -678,7 +683,7 @@ const CoverContainer: React.FC<CoverContainerProps> = ({
 
   useEffect(() => {
     if (isShowDocument !== null && isShowDocument !== undefined) {
-      eventPlayerReport.playerPageShowAIDoc(isShowDocument)
+      // eventPlayerReport.playerPageShowAIDoc(isShowDocument)
     }
   }, [isShowDocument])
 

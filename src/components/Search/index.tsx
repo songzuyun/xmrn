@@ -906,7 +906,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
             case 'track':
                 if (item && item.album_id) {
                     playTrack(item.id, item.album_id, item.play_source || null)
-                    navigateToPlayPage(navigation, item.album_id, EntryPlayPageFrom.SEARCH)
+                    navigateToPlayPage(navigation, item.album_id, '搜索')
                 }
                 break;
         }
@@ -923,7 +923,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                 const track = item as TrackV2
                 if (track && track.album_id) {
                     playTrack(item.id, track.album_id, track.play_source || null)
-                    navigateToPlayPage(navigation, track.album_id, EntryPlayPageFrom.SEARCH)
+                    navigateToPlayPage(navigation, track.album_id, '搜索')
                 }
                 break;
             case SearchTab.ANCHOR:

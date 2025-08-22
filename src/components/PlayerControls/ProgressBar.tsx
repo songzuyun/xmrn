@@ -1,10 +1,13 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useContext } from 'react';
 import { View, StyleSheet, NativeModules, PanResponder, GestureResponderEvent, PanResponderGestureState, useWindowDimensions } from 'react-native';
 import { xmCarUIShortSpace, xmCarUIShortFont, xmCarUIEle } from '../../utils/bigScreen';
 import GlobalText from '../GlobalText';
 import { usePlayProgress } from '../../context/playProgressContext';
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 import eventPlayerReport from '../../eventPlayerReport';
+import eventNewReport from '../../eventReport/eventNewReport';
+import PlayStatusContext from '../../context/playStatusContext';
+import { getParamsFromMediaId } from '../../utils';
 
 // 新增props类型定义
 type ProgressBarProps = {
@@ -23,6 +26,17 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ isFullscreen }) => {
   const durationRef = useRef(duration);
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
+
+  // 获取当前mediaId参数
+  const playStatus = useContext(PlayStatusContext);
+  let albumId = playStatus.mediaInfo?.album_id;
+  let trackId = playStatus.mediaInfo?.track_id;
+  if ((!albumId || !trackId) && playStatus.mediaId) {
+    const params = getParamsFromMediaId(playStatus.mediaId);
+    if (!albumId) albumId = params['album_id'];
+    if (!trackId) trackId = params['track_id'];
+  }
+
 
   useEffect(() => {
     durationRef.current = duration;
@@ -70,8 +84,9 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ isFullscreen }) => {
         console.log('newPosition', newPosition);
         console.log('newPosition duration', durationRef.current);
         updateProgress(newPosition, durationRef.current);
-        eventPlayerReport.clickPlayButton('拖动进度条')
         NativeRNAudioPlayer.seekTo(newPosition * 1000);
+        // eventPlayerReport.clickPlayButton('拖动进度条')
+        eventNewReport.playerControlClick({ itemName: '拖动进度条', albumId: albumId || '' })
       },
     })
   ).current;
@@ -109,7 +124,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ isFullscreen }) => {
         styles.timeTextLeft,
         { fontSize: xmCarUIShortFont(24) }
       ]}>{formatTime(displayTime)}</GlobalText>
-      <View 
+      <View
         style={[
           styles.progressBarContainer,
           {
@@ -127,10 +142,10 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ isFullscreen }) => {
         <View style={[styles.progressBar, { height: getSpacing(4), borderRadius: getSpacing(2) }]}>
           <View style={[styles.progressFill, { width: `${displayProgress * 100}%`, borderRadius: getSpacing(2) }]} />
         </View>
-        <View 
+        <View
           style={[
-            styles.progressThumb, 
-            { 
+            styles.progressThumb,
+            {
               left: `${displayProgress * 100}%`,
               width: getSpacing(12),
               height: getSpacing(12),
@@ -138,7 +153,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ isFullscreen }) => {
               marginLeft: getSpacing(-6),
               marginTop: getSpacing(-6)
             }
-          ]} 
+          ]}
         />
       </View>
       <GlobalText style={[

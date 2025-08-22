@@ -11,6 +11,9 @@ import playerPageBack15 from '../../appImages/player_page_back15';
 import playerPageForward15 from '../../appImages/player_page_forward15';
 import NativeRNAudioPlayer from '../../specs/NativeRNAudioPlayer';
 import eventPlayerReport from '../../eventPlayerReport';
+import eventNewReport from '../../eventReport/eventNewReport';
+import { getParamsFromMediaId } from '../../utils';
+import { usePlayProgress } from '../../context/playProgressContext';
 
 // 新增props类型定义
 type PlayControlsProps = {
@@ -29,10 +32,17 @@ const PlayControls: React.FC<PlayControlsProps> = ({ isFullscreen }) => {
   const { radio_id } = useMemo(() => ({
     radio_id: playStatus.mediaInfo?.normal_radio_id
   }), [playStatus.mediaInfo?.normal_radio_id]);
-  const handlePlayPause = () => {
-    eventPlayerReport.clickPlayButton(playStatus.state === PlaybackState.STATE_PLAYING ? '暂停' : '播放')
-    NativeRNAudioPlayer.playPause();
-  };
+
+  // 获取当前mediaId参数
+  let albumId = playStatus.mediaInfo?.album_id;
+  let trackId = playStatus.mediaInfo?.track_id;
+  if ((!albumId || !trackId) && playStatus.mediaId) {
+    const params = getParamsFromMediaId(playStatus.mediaId);
+    if (!albumId) albumId = params['album_id'];
+    if (!trackId) trackId = params['track_id'];
+  }
+
+  const { currentTime, duration, updateProgress } = usePlayProgress();
 
   useEffect(() => {
     if (playStatus.state === PlaybackState.STATE_PLAYING) {
@@ -42,28 +52,39 @@ const PlayControls: React.FC<PlayControlsProps> = ({ isFullscreen }) => {
     }
   }, [playStatus.state])
 
+
+  const handlePlayPause = () => {
+    NativeRNAudioPlayer.playPause();
+    // eventPlayerReport.clickPlayButton(playStatus.state === PlaybackState.STATE_PLAYING ? '暂停' : '播放')
+    eventNewReport.playerControlClick({ itemName: playStatus.state === PlaybackState.STATE_PLAYING ? '暂停' : '播放', albumId: albumId || '' })
+  };
+
   const handlePrevious = () => {
     if (!hasPrevious) return;
     NativeRNAudioPlayer.playPre();
-    eventPlayerReport.clickPlayButton('上一首')
+    // eventPlayerReport.clickPlayButton('上一首')
+    eventNewReport.playerControlClick({ itemName: '上一首', albumId: albumId || '' })
   };
 
   const handleNext = () => {
     if (!hasNext) return;
     NativeRNAudioPlayer.playNext();
-    eventPlayerReport.clickPlayButton('下一首')
+    // eventPlayerReport.clickPlayButton('下一首')
+    eventNewReport.playerControlClick({ itemName: '下一首', albumId: albumId || '' })
   };
 
   const handleBackward = () => {
     if (!!radio_id) return;
     NativeRNAudioPlayer.playBack15();
-    eventPlayerReport.clickPlayButton('快退15秒')
+    // eventPlayerReport.clickPlayButton('快退15秒')
+    eventNewReport.playerControlClick({ itemName: '快退15秒', albumId: albumId || '' })
   };
 
   const handleForward = () => {
     if (!!radio_id) return;
     NativeRNAudioPlayer.playForward15();
-    eventPlayerReport.clickPlayButton('快进15秒')
+    // eventPlayerReport.clickPlayButton('快进15秒')
+    eventNewReport.playerControlClick({ itemName: '快进15秒', albumId: albumId || '' })
   };
 
   const controlHitSlop = {
@@ -75,8 +96,8 @@ const PlayControls: React.FC<PlayControlsProps> = ({ isFullscreen }) => {
 
   return (
     <View style={styles.playControls}>
-      <Pressable 
-        onPress={handleBackward} 
+      <Pressable
+        onPress={handleBackward}
         hitSlop={controlHitSlop}
       >
         <Image
@@ -86,16 +107,16 @@ const PlayControls: React.FC<PlayControlsProps> = ({ isFullscreen }) => {
       </Pressable>
       <View style={styles.centerControls}>
         <Pressable onPress={handlePrevious} hitSlop={controlHitSlop}>
-          <IconFont 
-            iconName={IconMap.play_pre} 
+          <IconFont
+            iconName={IconMap.play_pre}
             style={[
-              styles.playControlIcon, 
+              styles.playControlIcon,
               !hasPrevious && styles.disabledButton,
               { fontSize: xmCarUIShortFont(40) }
-            ]} 
+            ]}
           />
         </Pressable>
-        <Pressable 
+        <Pressable
           style={[
             styles.playButton,
             {
@@ -103,11 +124,11 @@ const PlayControls: React.FC<PlayControlsProps> = ({ isFullscreen }) => {
               height: xmCarUIShortSpace(96),
               marginHorizontal: xmCarUIEle(80),
             }
-          ]} 
+          ]}
           onPress={handlePlayPause}
         >
-          <Image 
-            source={isPlaying ?  playerPagePause : playerPagePlay}
+          <Image
+            source={isPlaying ? playerPagePause : playerPagePlay}
             style={{
               width: '100%',
               height: '100%'
@@ -116,18 +137,18 @@ const PlayControls: React.FC<PlayControlsProps> = ({ isFullscreen }) => {
           />
         </Pressable>
         <Pressable onPress={handleNext} hitSlop={controlHitSlop}>
-          <IconFont 
-            iconName={IconMap.play_next} 
+          <IconFont
+            iconName={IconMap.play_next}
             style={[
               styles.playControlIcon,
               !hasNext && styles.disabledButton,
               { fontSize: xmCarUIShortFont(40) }
-            ]} 
+            ]}
           />
         </Pressable>
       </View>
-      <Pressable 
-        onPress={handleForward} 
+      <Pressable
+        onPress={handleForward}
         hitSlop={controlHitSlop}
       >
         <Image

@@ -122,7 +122,7 @@ const SubscribeAndHistoryList = ({ data }: Props) => {
     // eventReport.myPageHistoryItemClick({ trackId: safetyToString(track.track_id) })
     eventNewReport.myPageHistoryItemClick({ trackId: safetyToString(track.track_id), trackName: track.title })
     NativeRNAudioPlayer.playWithAlbum(track.album_id.toString(), track.play_source || null)
-    navigation.navigate('PlayPage', { albumId: track.album_id.toString() })
+    navigation.navigate('PlayPage', { albumId: track.album_id.toString(),from: '播放历史' })
   }
 
   // 获取订阅数据，确保数据结构完整性

@@ -70,7 +70,7 @@ const MediaCard: React.FC<MediaCardProps> = ({
       console.log('handlePress title = ' + track.title)
       const trackId = String(track.source_id)
       NativeRNAudioPlayer.playWithTrack(trackId, String(track.album_id), track.play_source || null)
-      navigation.navigate('PlayPage', { trackId: trackId })
+      navigation.navigate('PlayPage', { trackId: trackId, from: '声音听单' })
 
       eventNewReport.recommendPageItemClick({ cardId: moduleId, cardName: moduleName, trackName: track.title, trackId: safetyToString(track.source_id) })
     }

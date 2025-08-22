@@ -273,4 +273,82 @@ export default {
       }
     })
   },
+
+
+  /**
+   * --------------------------------以下是播放器埋点---------------------------
+   */
+
+  // 播放页	页面展示
+  playerPageEntry: (data: { albumName: string, albumId: string, albumType: string }) => {
+    NativeTrace.pageView({
+      metaId: 69359,
+      currPage: 'iotPlayerPage',
+      props: {
+        albumName: data.albumName,
+        albumId: data.albumId,
+        albumType: data.albumType,
+      }
+    })
+  },
+  // 播放页	页面离开
+  playerPageExit: (data: { albumName: string, albumId: string, albumType: string }) => {
+    NativeTrace.pageExist({
+      metaId: 69360,
+      currPage: 'iotPlayerPage',
+      props: {
+        albumName: data.albumName,
+        albumId: data.albumId,
+        albumType: data.albumType,
+      }
+    })
+  },
+  // 播放页	点击控制按钮
+  playerControlClick: (data: { itemName: string, albumId: string, activityName?: string }) => {
+    NativeTrace.click({
+      metaId: 69361,
+      currModule: 'iotPlayerPage',
+      props: Object.assign(
+        {
+          itemName: data.itemName,
+          albumId: data.albumId,
+        },
+        data.activityName && {
+          activityName: data.activityName,
+        }
+      )
+    })
+  },
+  // 播放页	开始播放
+  playStart: (data: { playSource: string, payType: string, albumName: string, albumId: string, trackName: string, trackId: string, isTrial?: string }) => {
+    NativeTrace.click({
+      metaId: 66676,
+      currModule: 'iotPlayerPage',
+      props: Object.assign(
+        {
+          playSource: data.playSource,
+          payType: data.payType,
+          albumName: data.albumName,
+          albumId: data.albumId,
+          trackName: data.trackName,
+          trackId: data.trackId,
+        },
+        data.isTrial && {
+          isTrial: data.isTrial,
+        }
+      )
+    })
+  },
+  // 播放页	结束播放
+  playEnd: (data: { albumId: string, trackId: string, playDuration: string }) => {
+    NativeTrace.click({
+      metaId: 66676,
+      currModule: 'iotPlayerPage',
+      props: {
+        albumId: data.albumId,
+        trackId: data.trackId,
+        playDuration: data.playDuration,
+      }
+    })
+  }
 }

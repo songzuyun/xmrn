@@ -19,16 +19,18 @@ import NativeLog from '../../specs/NativeLog';
 import { requestAlbumDetail } from '../../services/requestAlbumList';
 import { AlbumDetailData } from '../../types/tabContent';
 import eventPlayerReport from '../../eventPlayerReport';
-
+import eventNewReport from '../../eventReport/eventNewReport';
+import { getTracksByAlbumId } from "../../services/api";
+import { usePlayProgress } from '../../context/playProgressContext';
 
 interface AlbumInfo {
   title: string
   id: number
   announcerId: string
-  announcerName: string 
+  announcerName: string
 }
 
-interface BarHeight { 
+interface BarHeight {
   statusBarHeight: number
   navigationBarHeight: number
 }
@@ -43,7 +45,70 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   // 添加旋转动画值
   const spinValue = useRef(new Animated.Value(0)).current;
   const [hasCheckedParamsOnce, setHasCheckedParamsOnce] = useState(false);
-  
+  // 专辑详情数据
+  const albumDetailRef = useRef<any>(null)
+
+  const currentTrackInfoRef = useRef<any>(null) // 记录当前最新声音信息
+
+  const { currentTime, duration, updateProgress } = usePlayProgress();
+
+  // 获取当前mediaId参数
+  let albumId = playStatus.mediaInfo?.album_id;
+  let trackId = playStatus.mediaInfo?.track_id;
+  let cardId = playStatus.mediaInfo?.card_id;
+  let radioId = playStatus.mediaInfo?.radio_id;
+  if ((!albumId || !trackId || !cardId || !radioId) && playStatus.mediaId) {
+    const params = getParamsFromMediaId(playStatus.mediaId);
+    if (!albumId) albumId = params['album_id'];
+    if (!trackId) trackId = params['track_id'];
+    if (!cardId) cardId = params['card_id'];
+    if (!radioId) radioId = params['radio_id'];
+  }
+  NativeLog.d("PlayerPage", "PlayerPage albumId = " + albumId);
+  NativeLog.d("PlayerPage", "PlayerPage trackId = " + trackId);
+  NativeLog.d("PlayerPage", "PlayerPage cardId = " + cardId);
+  NativeLog.d("PlayerPage", "PlayerPage route.params  = " + JSON.stringify(route.params));
+
+  // 监听声音变化
+  useEffect(() => {
+    if (!playStatus) return
+
+    // 切换声音（上一首、下一首、播放结束自动下一首）
+    if (playStatus?.mediaInfo?.track_id !== currentTrackInfoRef.current?.mediaInfo?.track_id) {
+      eventNewReport.playEnd({ albumId: currentTrackInfoRef.current?.mediaInfo?.album_id || '', trackId: currentTrackInfoRef.current?.mediaInfo?.track_id || '', playDuration: currentTrackInfoRef.current?.currentTime.toString() || '' })
+      eventNewReport.playStart({
+        playSource: route.params.from || '',
+        payType: [1, 4].includes(albumDetailRef.current?.pay_type) ? 'VIP' : '免费',
+        albumName: albumDetailRef.current.title || '',
+        albumId: albumId || '',
+        trackName: playStatus?.mediaInfo?.title || '',
+        trackId: trackId || '',
+      })
+    }
+    else {
+      // 暂停-》播放
+      if (playStatus.isPlaying && !currentTrackInfoRef.current.isPlaying) {
+        eventNewReport.playStart({
+          playSource: route.params.from || '',
+          payType: [1, 4].includes(albumDetailRef.current?.pay_type) ? 'VIP' : '免费',
+          albumName: albumDetailRef.current.title || '',
+          albumId: albumId || '',
+          trackName: playStatus?.mediaInfo?.title || '',
+          trackId: trackId || '',
+        })
+      }
+    }
+
+
+    // 前2s保留上个声音的播放时长，用于结束埋点入参
+    if (currentTime < 3) {
+      currentTrackInfoRef.current = { ...playStatus, currentTime: currentTrackInfoRef.current.currentTime }
+    } else {
+      currentTrackInfoRef.current = { ...playStatus, currentTime }
+    }
+  }, [playStatus, currentTime])
+
+
   useEffect(() => {
     if (screenWidth === 0 || screenHeight === 0) {
       return
@@ -55,7 +120,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
       // console.log('PlayerPage barHeight', barHeight)
     }
     getBarHeight()
-  }, [screenWidth,screenHeight]);
+  }, [screenWidth, screenHeight]);
   // 启动旋转动画
   useEffect(() => {
     const animation = Animated.loop(
@@ -72,7 +137,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
       spinValue.stopAnimation();
     };
   }, []);
-  
+
   // 创建旋转插值
   const spin = spinValue.interpolate({
     inputRange: [0, 1],
@@ -80,7 +145,9 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   });
 
   const toggleDocFullscreen = () => {
-    eventPlayerReport.clickAIDoc(docfullscreen)
+    // eventPlayerReport.clickAIDoc(docfullscreen)
+    eventNewReport.playerControlClick({ itemName: '开启全屏', albumId: albumId || '' })
+
     setDocfullscreen(prev => !prev);
   };
 
@@ -134,17 +201,17 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
 
       NativeRNAudioPlayer.isEntryPlayer(true);
     });
-    
+
     const unsubscribeBlur = navigation.addListener('blur', () => {
       // 页面失去焦点时退出全屏
       console.log('PlayerPage blur event - cleaning up');
       NativePage.setPageType(PageType.PAGE_TYPE_HOME);
       NativeRNAudioPlayer.isEntryPlayer(false);
-      
+
       // 确保在这里完成所有清理工作，强制同步执行
       // 这样可以确保在AlbumDetailPage的focus事件触发前完成清理
     });
-    
+
     return () => {
       console.log('PlayerPage unsubscribeFocus');
       // 组件卸载时的清理工作
@@ -159,7 +226,9 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
   console.log('PlayerPage isLandscape', isLandscape);
   const handleBack = () => {
     if (docfullscreen) {
-      eventPlayerReport.clickExitFullscreen()
+      // eventPlayerReport.clickExitFullscreen()
+      eventNewReport.playerControlClick({ itemName: '退出全屏', albumId: albumId || '' })
+
       setDocfullscreen(prev => !prev);
       return
     }
@@ -170,26 +239,12 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     return pageInfo.spatialdominantColor || '#000000';
   }, [pageInfo.spatialdominantColor]);
 
-  // 获取当前mediaId参数
-  let albumId = playStatus.mediaInfo?.album_id;
-  let trackId = playStatus.mediaInfo?.track_id;
-  let cardId = playStatus.mediaInfo?.card_id;
-  let radioId = playStatus.mediaInfo?.radio_id;
-  if ((!albumId || !trackId || !cardId || !radioId) && playStatus.mediaId) {
-    const params = getParamsFromMediaId(playStatus.mediaId);
-    if (!albumId) albumId = params['album_id'];
-    if (!trackId) trackId = params['track_id'];
-    if (!cardId) cardId = params['card_id'];
-    if (!radioId) radioId = params['radio_id'];
-  }
+
   let originMargintop = isLandscape ? xmCarUIShortSpace(44) : xmCarUIEle(44)
   if (originMargintop - (barHeight?.statusBarHeight ?? 0) < 30) {
     originMargintop = (barHeight?.statusBarHeight ?? 0) + 30
   }
-  NativeLog.d("PlayerPage","PlayerPage albumId = " + albumId);
-  NativeLog.d("PlayerPage","PlayerPage trackId = " + trackId);
-  NativeLog.d("PlayerPage","PlayerPage cardId = " + cardId);
-  NativeLog.d("PlayerPage","PlayerPage route.params  = " + JSON.stringify(route.params));
+  
 
   useEffect(() => {
     return () => {
@@ -199,7 +254,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
 
   useEffect(() => {
     // 只在首次挂载时做参数一致性校验
-    NativeLog.d("PlayerPage","PlayerPage hasCheckedParamsOnce = " + hasCheckedParamsOnce);
+    NativeLog.d("PlayerPage", "PlayerPage hasCheckedParamsOnce = " + hasCheckedParamsOnce);
     if ((!route.params || !(route.params.albumId || route.params.trackId || route.params.cardId || route.params.radioId))) {
       setHasCheckedParamsOnce(true);
     }
@@ -209,38 +264,53 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
         (route.params.trackId && String(route.params.trackId) === String(trackId)) ||
         (route.params.cardId && String(route.params.cardId) === String(cardId)) ||
         (route.params.radioId && String(route.params.radioId) === String(radioId));
-        NativeLog.d("PlayerPage","PlayerPage isParamsMatch = " + isParamsMatch);
+      NativeLog.d("PlayerPage", "PlayerPage isParamsMatch = " + isParamsMatch);
       if (isParamsMatch) {
         setHasCheckedParamsOnce(true);
       }
     }
-    
+
   }, [route.params, albumId, trackId, cardId, radioId, hasCheckedParamsOnce]);
 
   useEffect(() => {
     if (hasCheckedParamsOnce) {
       const fetchData = async () => {
-        let props = {} 
+        let props = {}
         if (albumId) {
-          const res = await requestAlbumDetail(albumId)
-          const data: AlbumDetailData = JSON.parse(res);
-          props = {
-            albumId: data.id.toString(),
-            albumTitle: data.title,
-            trackId: trackId?.toString() || '',
-            categoryName: data.category_id.toString() || '',
-            trackTitle: playStatus.mediaInfo?.title || '',
-            currPageContentType: "track",
-            currPageContentId: trackId?.toString() || '',
-            from: route.params.from || '',
-          }
+          // const res = await requestAlbumDetail(albumId)
+          // const data: AlbumDetailData = JSON.parse(res);
+
+          const response = await getTracksByAlbumId({ album_id: String(albumId.toString()), page: 1, limit: 1 }) // 只拿专辑信息，不需要声音列表
+          // console.log('------albumDetail', response);
+          const data = response?.data?.album
+          albumDetailRef.current = data
+          const albumTypeText = [1, 4].includes(data.pay_type) ? 'VIP' : '免费'
+          eventNewReport.playerPageEntry({ albumName: data.title, albumId: data.id.toString(), albumType: albumTypeText })
+
+          // props = {
+          //   albumId: data.id.toString(),
+          //   albumTitle: data.title,
+          //   trackId: trackId?.toString() || '',
+          //   categoryName: data.category_id.toString() || '',
+          //   trackTitle: playStatus.mediaInfo?.title || '',
+          //   currPageContentType: "track",
+          //   currPageContentId: trackId?.toString() || '',
+          //   from: route.params.from || '',
+          // }
+          // eventPlayerReport.playerPageEntry(props);
         }
         console.log('PlayerPage props', props);
-        eventPlayerReport.playerPageEntry(props);
       };
       fetchData();
     }
+    return () => {
+      if (albumDetailRef.current) {
+        const albumTypeText = [1, 4].includes(albumDetailRef.current?.pay_type) ? 'VIP' : '免费'
+        eventNewReport.playerPageExit({ albumName: albumDetailRef.current.title, albumId: albumDetailRef.current.id.toString(), albumType: albumTypeText })
+      }
+    }
   }, [hasCheckedParamsOnce]);
+
   // 渲染时判断
   if (!hasCheckedParamsOnce) {
     // 渲染 loading
@@ -250,7 +320,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           onPressBack={handleBack}
           isLandscape={isLandscape}
           docfullscreen={docfullscreen}
-          style={{ marginTop: originMargintop}}
+          style={{ marginTop: originMargintop }}
         />
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <Animated.Image
@@ -297,7 +367,6 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
               )}
               <View style={{ height: isLandscape ? xmCarUIShortSpace(32) : xmCarUIEle(32) }}></View>
               <CoverContainer onDocFullscreenToggle={toggleDocFullscreen} docfullscreen={docfullscreen} />
-
             </View>
           </View>
         </View>
@@ -307,7 +376,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
           overflow: 'hidden',
         }]}>
           <View style={[styles.overlay, { backgroundColor: 'rgba(0, 0, 0, 0.2)' }]} />
-          <PlayListContainer style={{ marginBottom: xmCarUIShortSpace(104) }}/>
+          <PlayListContainer style={{ marginBottom: xmCarUIShortSpace(104) }} />
         </View>}
       </View>
     </View>

@@ -62,7 +62,7 @@ const TrackItem: React.FC<Props> = ({
             console.log('handlePress title = ' + track.title)
 
             NativeRNAudioPlayer.playWithTrack(track.source_id.toString(), track.album_id.toString(), track.play_source || null)
-            navigation.navigate('PlayPage', { albumId: track.album_id.toString() })
+            navigation.navigate('PlayPage', { albumId: track.album_id.toString(),from:'声音听单' })
         }
     };
 
