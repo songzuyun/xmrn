@@ -194,8 +194,8 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
   const getUserLoginStatus = async () => {
     try {
       // const res: AccountGetUserInfoData = await NativeAccount.getUserInfo()
-      // vxsvr0TMHplasK7D/lAJUA==   tjGErj+AVjhvaO8AqX7Gog==   ujO76O66zeAL6yxERTb5Wg==
-      const { mobile = '', user_id = '' } = schemeParam || {}
+      // vxsvr0TMHplasK7D/lAJUA==   tjGErj+AVjhvaO8AqX7Gog==   ujO76O66zeAL6yxERTb5Wg==  FBJvbZbEL6YnpKKT85Bc+w== zppcs003
+      const { mobile = 'FBJvbZbEL6YnpKKT85Bc+w==', user_id = 'zppcs003' } = schemeParam || {}
       const { data: tokenRes } = await getTokenByMobileHB({ mobile: mobile, third_id: user_id })
       const formatUserInfo = {
         uid: tokenRes.xm_user_info.id,
@@ -251,6 +251,7 @@ const AppPage: React.FC<PropsWithChildren<Props>> = ({
     if (schemeParam) {
       getUserLoginStatus()
     }
+    getUserLoginStatus()
     // getPlayBarHeight()
   }, [schemeParam])
 
