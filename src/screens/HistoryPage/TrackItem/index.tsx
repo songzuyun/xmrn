@@ -66,8 +66,12 @@ const TrackItem: React.FC<Props> = ({
     const handlePress = () => {
         if (track && track.album_id) {
             console.log('handlePress title = ' + track.title)
-            NativeRNAudioPlayer.playWithTrack(track.track_id.toString(), track.album_id.toString(), track.play_source || null)
-            navigation.navigate('PlayPage', { albumId: track.album_id.toString(), from: '播放历史' })
+            // NativeRNAudioPlayer.playWithTrack(track.track_id.toString(), track.album_id.toString(), track.play_source || null)
+            // navigation.navigate('PlayPage', { albumId: track.album_id.toString(), from: '播放历史' })
+            navigation.navigate('AlbumDetailPage', {
+                title: '',
+                albumId: track.album_id
+            })
         }
     };
 

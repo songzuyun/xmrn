@@ -109,11 +109,11 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
 
     // 处理Scheme打开APP
     useEffect(() => {
-        if (trackData && fromScheme) {
-            const currentAlbumId = playStatus.mediaInfo?.album_id
-            const currentTrackId = playStatus.mediaInfo?.track_id
+        if (trackData) {
+            const currentAlbumId = playStatus?.mediaInfo?.album_id
+            const currentTrackId = playStatus?.mediaInfo?.track_id
             const firstTrack = trackData?.items?.[0]
-            const { album_id: first_album_id, track_id: first_track_id } = getParamsFromUrl(firstTrack.mediaId)
+            const { album_id: first_album_id, track_id: first_track_id } = getParamsFromUrl(firstTrack?.mediaId)
             if (!currentTrackId || safetyToString(currentAlbumId) !== safetyToString(first_album_id)) {
                 // NativeRNAudioPlayer.playWithMediaId(firstTrack.mediaId);
                 NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
@@ -178,12 +178,12 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
     }, [albumId]);
 
     useEffect(() => {
-        const currentAlbum = playStatus.mediaInfo?.album_id === albumId.toString();
+        const currentAlbum = playStatus?.mediaInfo?.album_id === albumId.toString();
         setIsCurrentAlbum(currentAlbum);
-        console.log(`🎵🎵🎵 是否是当前专辑在播放:${currentAlbum},当前专辑id:${playStatus.mediaInfo?.album_id},当前音乐id:${playStatus.mediaInfo?.track_id}`);
-        setIsPlaying(currentAlbum && playStatus.state === PlaybackState.STATE_PLAYING);
-        setIsPaused(currentAlbum && playStatus.state === PlaybackState.STATE_PAUSED);
-    }, [playStatus.state, playStatus.mediaInfo?.album_id, albumId]);
+        console.log(`🎵🎵🎵 是否是当前专辑在播放:${currentAlbum},当前专辑id:${playStatus?.mediaInfo?.album_id},当前音乐id:${playStatus?.mediaInfo?.track_id}`);
+        setIsPlaying(currentAlbum && playStatus?.state === PlaybackState.STATE_PLAYING);
+        setIsPaused(currentAlbum && playStatus?.state === PlaybackState.STATE_PAUSED);
+    }, [playStatus?.state, playStatus?.mediaInfo?.album_id, albumId]);
 
     useEffect(() => {
         if (albumDetail) {
@@ -291,7 +291,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
 
     const handleTrackPress = (track: TrackItem) => {
         NativeRNAudioPlayer.playWithMediaId(track.mediaId);
-        navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
+        // navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
     }
 
     const handleRetry = () => {
@@ -383,20 +383,20 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
     };
 
     const handlePlayPauseClick = () => {
-        if (isCurrentAlbum) {
-            if (isPlaying) {
-                NativeRNAudioPlayer.pause();
-            } else if (isPaused) {
-                NativeRNAudioPlayer.play();
-                navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
-            } else {
-                NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
-                navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
-            }
-        } else {
-            NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
-            navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
-        }
+        // if (isCurrentAlbum) {
+        //     if (isPlaying) {
+        //         NativeRNAudioPlayer.pause();
+        //     } else if (isPaused) {
+        //         NativeRNAudioPlayer.play();
+        //         navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
+        //     } else {
+        //         NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
+        //         navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
+        //     }
+        // } else {
+        //     NativeRNAudioPlayer.playWithAlbum(albumId.toString(), albumDetail?.play_source);
+        //     navigation.navigate('PlayPage', { albumId: albumId.toString(), from: '专辑' })
+        // }
     };
 
     const getPlayButtonContent = () => {
@@ -601,12 +601,12 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                     </TouchableOpacity>
                     {renderLandscapeStatsInfo()}
                     <View style={styles.actionButtonsLandscape}>
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                             activeOpacity={1}
                             style={[styles.playButton]}
                             onPress={handlePlayPauseClick}>
                             {getPlayButtonContent()}
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                         <TouchableOpacity
                             activeOpacity={1}
                             style={[styles.subscribeButton, { backgroundColor: theme.select_tab_btn_color }]}
@@ -663,12 +663,12 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                     </TouchableOpacity>
                     {renderPortraitStatsInfo()}
                     <View style={styles.actionButtonsPortrait}>
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                             activeOpacity={1}
                             style={[styles.playButton]}
                             onPress={handlePlayPauseClick}>
                             {getPlayButtonContent()}
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                         <TouchableOpacity
                             activeOpacity={1}
                             style={[styles.subscribeButton, { backgroundColor: theme.select_tab_btn_color }]}
@@ -719,7 +719,7 @@ const AlbumDetailPage: React.FC<AlbumDetailPageNavigationProp> = ({ route, navig
                     data={trackData?.items}
                     isCurrentPlaying={isCurrentAlbum}
                     isLandscape={isLandscape}
-                    playingTrackId={playStatus.mediaInfo?.track_id}
+                    playingTrackId={playStatus?.mediaInfo?.track_id}
                     onItemPress={handleTrackPress}
                     targetPosition={targetPosition}
                     hasPrevious={hasPrevious}

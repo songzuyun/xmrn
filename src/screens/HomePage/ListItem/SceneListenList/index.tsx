@@ -348,8 +348,12 @@ const SceneListenList = ({ data }: Props) => {
     // })
     eventNewReport.recommendPageItemClick({ cardId: safetyToString(data.id), cardName: data.title, trackId: safetyToString(itemData.track_id), trackName: itemData.title })
 
-    NativeRNAudioPlayer.playWithAlbum(itemData.album_id.toString(), itemData.play_source || null)
-    navigation.navigate('PlayPage', { albumId: itemData.album_id.toString(), from: '我的收听' })
+    // NativeRNAudioPlayer.playWithAlbum(itemData.album_id.toString(), itemData.play_source || null)
+    // navigation.navigate('PlayPage', { albumId: itemData.album_id.toString(), from: '我的收听' })
+    navigation.navigate('AlbumDetailPage', {
+      title: '',
+      albumId: itemData.album_id
+    })
     handleAlbumClickEventReport(itemData.album_id)
   }, [])
 

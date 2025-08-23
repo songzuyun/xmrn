@@ -863,7 +863,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                 "type": "header",
                 "title": "声音"
             })
-            const format_tracks = tracks.map((item: any) => ({ ...item, type: 'Common', img: item?.album_img }))
+            const format_tracks = tracks.map((item: any) => ({ ...item, type: 'Common', img: item?.album_img, searchType: 'track' }))
             unifiedResults = unifiedResults.concat(format_tracks);
         }
 
@@ -905,7 +905,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
                 break;
             case 'track':
                 if (item && item.album_id) {
-                    playTrack(item.id, item.album_id, item.play_source || null)
+                    // playTrack(item.id, item.album_id, item.play_source || null)
                     navigateToPlayPage(navigation, item.album_id, '搜索')
                 }
                 break;
@@ -922,7 +922,7 @@ const SearchPage: React.FC<SearchPageNavigationProp> = ({ route, navigation }) =
             case SearchTab.TRACK:
                 const track = item as TrackV2
                 if (track && track.album_id) {
-                    playTrack(item.id, track.album_id, track.play_source || null)
+                    // playTrack(item.id, track.album_id, track.play_source || null)
                     navigateToPlayPage(navigation, track.album_id, '搜索')
                 }
                 break;
