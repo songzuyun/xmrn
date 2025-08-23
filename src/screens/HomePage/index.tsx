@@ -306,6 +306,7 @@ const HomePage = () => {
           initialPage={currentPage}
           onChangeTab={handleChangeTab}
           withoutTabBar
+          locked
           parentAnimationValue={mainTabScrollValue}>
           {tabs.map((tab, index) => {
             const tabDetail = tabDetails?.[tab.id] || null
