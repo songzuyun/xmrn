@@ -1,29 +1,30 @@
-import React, { useRef, useEffect } from 'react'
+import React, { useRef, useEffect, memo } from 'react'
 import {
-  View,
-  StyleSheet,
-  FlatList,
-  RefreshControl,
+    View,
+    StyleSheet,
+    FlatList,
+    RefreshControl,
 } from 'react-native'
 import { xmCarUIEle } from '../../../utils/bigScreen'
 import TrackListItem from '../TrackListItem'
 import { TrackItem } from '../index'
 import ListFooter from '../ListFooter'
+import isEqual from 'lodash.isequal'
 
 interface TrackListProps {
-  data: TrackItem[] | null | undefined
-  isCurrentPlaying: boolean
-  isLandscape: boolean
-  playingTrackId: string | undefined
-  onItemPress?: (item: TrackItem) => void
-  targetPosition?: number | null
+    data: TrackItem[] | null | undefined
+    isCurrentPlaying: boolean
+    isLandscape: boolean
+    playingTrackId: string | undefined
+    onItemPress?: (item: TrackItem) => void
+    targetPosition?: number | null
     hasPrevious?: boolean
-  refreshing?: boolean
-  onRefresh?: () => void
-  hasMore?: boolean
-  onLoadMore?: () => void
-  isLoadingMore?: boolean
-  onScroll?: (event: any) => void
+    refreshing?: boolean
+    onRefresh?: () => void
+    hasMore?: boolean
+    onLoadMore?: () => void
+    isLoadingMore?: boolean
+    onScroll?: (event: any) => void
 }
 
 const TrackList: React.FC<TrackListProps> = ({
@@ -32,8 +33,8 @@ const TrackList: React.FC<TrackListProps> = ({
     isLandscape,
     playingTrackId,
     onItemPress,
-                                                 targetPosition,
-                                                 hasPrevious = false,
+    targetPosition,
+    hasPrevious = false,
     refreshing = false,
     onRefresh,
     hasMore = false,
@@ -129,7 +130,7 @@ const TrackList: React.FC<TrackListProps> = ({
         return match ? match[1] : null;
     };
 
-    const renderItem = ({item, index}: { item: TrackItem, index: number }) => (
+    const renderItem = ({ item, index }: { item: TrackItem, index: number }) => (
         <TrackListItem
             item={item}
             index={index}
@@ -185,4 +186,5 @@ const styles = StyleSheet.create({
     },
 })
 
-export default TrackList
+// export default TrackList
+export default memo(TrackList, isEqual)

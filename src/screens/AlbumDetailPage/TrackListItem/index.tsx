@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState, memo } from 'react'
 import { View, StyleSheet, TouchableOpacity, Image, Text } from 'react-native'
 import GlobalText from '../../../components/GlobalText'
 import {
@@ -11,6 +11,7 @@ import { ThemeContext } from '../../../context/themeContext'
 import listen_history_tag from "../../../appImages/listen_history_tag";
 import player_list_current_icon from "../../../appImages/player_list_current_icon";
 import ic_play from "../../../appImages/ic_play";
+import isEqual from 'lodash.isequal'
 
 interface TrackListItemProps {
     item: TrackItem
@@ -218,4 +219,5 @@ const styles = StyleSheet.create({
     },
 })
 
-export default TrackListItem
+// export default TrackListItem
+export default memo(TrackListItem, isEqual)
