@@ -79,7 +79,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
       eventNewReport.playStart({
         playSource: route.params.from || '',
         payType: [1, 4].includes(albumDetailRef.current?.pay_type) ? 'VIP' : '免费',
-        albumName: albumDetailRef.current.title || '',
+        albumName: albumDetailRef.current?.title || '',
         albumId: albumId || '',
         trackName: playStatus?.mediaInfo?.title || '',
         trackId: trackId || '',
@@ -87,11 +87,11 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     }
     else {
       // 暂停-》播放
-      if (playStatus.isPlaying && !currentTrackInfoRef.current.isPlaying) {
+      if (playStatus.isPlaying && !currentTrackInfoRef.current?.isPlaying) {
         eventNewReport.playStart({
           playSource: route.params.from || '',
           payType: [1, 4].includes(albumDetailRef.current?.pay_type) ? 'VIP' : '免费',
-          albumName: albumDetailRef.current.title || '',
+          albumName: albumDetailRef.current?.title || '',
           albumId: albumId || '',
           trackName: playStatus?.mediaInfo?.title || '',
           trackId: trackId || '',
@@ -102,7 +102,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
 
     // 前2s保留上个声音的播放时长，用于结束埋点入参
     if (currentTime < 3) {
-      currentTrackInfoRef.current = { ...playStatus, currentTime: currentTrackInfoRef.current.currentTime }
+      currentTrackInfoRef.current = { ...playStatus, currentTime: currentTrackInfoRef.current?.currentTime }
     } else {
       currentTrackInfoRef.current = { ...playStatus, currentTime }
     }
@@ -306,7 +306,7 @@ const PlayerPage: React.FC<PlayPageNavigationProp> = ({ route, navigation }) => 
     return () => {
       if (albumDetailRef.current) {
         const albumTypeText = [1, 4].includes(albumDetailRef.current?.pay_type) ? 'VIP' : '免费'
-        eventNewReport.playerPageExit({ albumName: albumDetailRef.current.title, albumId: albumDetailRef.current.id.toString(), albumType: albumTypeText })
+        eventNewReport.playerPageExit({ albumName: albumDetailRef.current?.title, albumId: albumDetailRef.current?.id.toString(), albumType: albumTypeText })
       }
     }
   }, [hasCheckedParamsOnce]);
